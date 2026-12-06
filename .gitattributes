@@ -1,0 +1,19 @@
+# Normaliza o fim de linha: LF no repositório E na pasta de trabalho,
+# independentemente do core.autocrlf configurado na máquina.
+# Alinhado ao .editorconfig (end_of_line = lf).
+* text=auto eol=lf
+
+# Arquivos que exigem um fim de linha específico
+*.sh    text eol=lf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Binários: nunca converter nem tentar gerar diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
