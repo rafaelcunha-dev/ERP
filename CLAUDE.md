@@ -86,7 +86,10 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 
 ## Git
 - Conventional Commits; uma branch por etapa (`etapa/NN-descricao`); revisão do diff
-  antes do merge na `main`.
+  antes de qualquer merge na `main`.
+- Antes do merge de uma etapa: revisão de código com `/code-review`, além do diff.
+- Cada commit compila e mantém verdes os testes existentes. Vale a partir da Etapa 2,
+  quando existirem projetos; commits só de documentação não exigem build.
 - Alterações documentais fora de uma etapa: branch `docs/<descricao>`.
 - Exceção: a Etapa 0 (preparação do repositório) é commitada diretamente na `main`,
   pois ainda não existe base para criar branches.
