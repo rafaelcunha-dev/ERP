@@ -37,6 +37,16 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
 - Não declarar uma atividade concluída sem evidência da execução (saída de build,
   testes, comandos).
 
+## Roteiro do projeto
+- `docs/roteiro.md` é a **fonte oficial** do planejamento e do progresso: etapas, status,
+  ponto de retomada e decisões pendentes. As decisões arquiteturais relevantes ficam nos
+  ADRs, e as regras e decisões de negócio ficam nos requisitos.
+- **Antes de iniciar ou retomar qualquer etapa**, ler o roteiro e os ADRs que ele indicar.
+- Atualizar o roteiro **na mesma branch** da mudança que o motivou, conforme a seção
+  "Como manter este roteiro". Quando o status, o planejamento ou uma decisão pendente
+  mudar, o roteiro entra na lista de arquivos afetados da proposta.
+- O roteiro não repete ADRs nem requisitos: aponta para eles.
+
 ## Decisões arquiteturais (ADRs)
 Os ADRs em `docs/adr/` são a **fonte oficial** das decisões arquiteturais. As regras
 resumidas neste arquivo **não substituem** a leitura dos ADRs relevantes antes de propor
@@ -77,6 +87,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 ## Git
 - Conventional Commits; uma branch por etapa (`etapa/NN-descricao`); revisão do diff
   antes do merge na `main`.
+- Alterações documentais fora de uma etapa: branch `docs/<descricao>`.
 - Exceção: a Etapa 0 (preparação do repositório) é commitada diretamente na `main`,
   pois ainda não existe base para criar branches.
 - Commits **sem** a linha `Co-Authored-By` do assistente: o uso de IA já está
