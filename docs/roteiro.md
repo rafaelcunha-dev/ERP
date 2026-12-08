@@ -1,297 +1,646 @@
 # Roteiro do projeto ERP
 
-> **Fonte única do planejamento e do progresso.** As decisões tomadas ficam nos [ADRs](adr/) e os
-> requisitos em `requisitos/`. Este roteiro aponta para eles e não repete o seu conteúdo.
->
-> Última atualização: 2026-12-07.
+> **Fonte única do planejamento e do progresso.**
+> As decisões arquiteturais ficam nos [ADRs](adr/) (*Architecture Decision Records*, registros
+> de decisões arquiteturais) e os requisitos em [`requisitos/`](requisitos/).
+> Este roteiro aponta para eles e não repete o seu conteúdo.
 
-## 1. Situação atual e ponto de retomada
+**Índice**
 
-| | |
-|---|---|
-| Última etapa concluída | Etapa 0: preparação do repositório |
-| Etapa corrente | Etapa 1: requisitos (🟡 planejamento aguardando aprovação) |
-| Pré-condições para continuar | (1) a alteração documental que criou este roteiro concluída e integrada à `main`; (2) autorização explícita do desenvolvedor |
-| Próxima ação | Atendidas as pré-condições: aprovar o planejamento da Etapa 1 (seção 5) e iniciar o bloco B0 |
-| Bloqueios | O B0 não começa antes de as pré-condições acima serem atendidas |
+1. [Situação atual](#1-situação-atual)
+2. [Objetivo](#2-objetivo)
+3. [Escopo do módulo Cadastro de Pessoas](#3-escopo-do-módulo-cadastro-de-pessoas)
+4. [Roadmap](#4-roadmap)
+5. [Detalhamento das etapas](#5-detalhamento-das-etapas)
+6. [Testes de isolamento entre empresas](#6-testes-de-isolamento-entre-empresas)
+7. [Decisões pendentes](#7-decisões-pendentes)
+8. [Verificação contínua](#8-verificação-contínua)
+9. [Como manter este roteiro](#9-como-manter-este-roteiro)
 
-## 2. Objetivo geral
+---
 
-ERP modular e multi-tenant. A stack está no [README](../README.md) e a arquitetura no
-[ADR 0002](adr/0002-monolito-modular.md). É um projeto pessoal de um único desenvolvedor com apoio
-de IA, que também serve ao estudo de Engenharia e Arquitetura de Software e de Engenharia de
-Prompt e de Contexto.
+## 1. Situação atual
 
-**Regra de sequência entre módulos:** o Cadastro de Pessoas é concluído (backend, frontend e
-testes) antes de qualquer outro módulo começar.
+- **Módulo atual:** Cadastro de Pessoas
+- **Última etapa concluída:** Etapa 00 — Preparação do repositório
+- **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
+- **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
+- **Progresso da etapa atual:** 1 de 9 atividades concluídas
+- **Próxima atividade:** 1.2 — Pessoa: dados comuns, pessoa física e pessoa jurídica
+- **Bloqueios:** nenhum
+- **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
+- **Última atualização:** 2026-12-08
+
+---
+
+## 2. Objetivo
+
+ERP modular e multi-tenant (várias empresas usuárias no mesmo sistema, com dados isolados).
+
+- A stack está no [README](../README.md).
+- A arquitetura está no [ADR 0002](adr/0002-monolito-modular.md).
+
+É um projeto pessoal de um único desenvolvedor com apoio de IA. Também serve ao estudo de
+Engenharia e Arquitetura de Software e de Engenharia de Prompt e de Contexto.
+
+---
 
 ## 3. Escopo do módulo Cadastro de Pessoas
 
-O escopo detalhado será definido na Etapa 1, em `requisitos/cadastro-pessoas.md`.
+O escopo detalhado é definido na Etapa 01, em
+[`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md).
 
-**Hipóteses do plano inicial, a confirmar na Etapa 1 (não são requisitos aprovados):**
+### Decisões aprovadas
 
-- pessoas físicas (PF) e jurídicas (PJ) num cadastro único, identificadas por CPF ou CNPJ;
-- uma pessoa pode ter os papéis Cliente, Fornecedor, Vendedor, Transportadora e Colaborador;
-- cadastro, edição, consulta, listagem com filtros e paginação, e exclusão.
+- Cadastro unificado: uma Pessoa central, com papéis (DECISÃO-01 dos requisitos).
+- Cada empresa usuária (tenant) é uma única empresa, identificada pelo CNPJ (DECISÃO-02).
+- O controle de acesso ao ERP não faz parte deste módulo (DECISÃO-03).
+- O escopo é decidido progressivamente, atividade a atividade (DECISÃO-04).
 
-**Restrição já aprovada:** os dados são isolados por empresa (tenant), e o tenant vem só da
-identidade autenticada ([ADR 0002](adr/0002-monolito-modular.md), seção 7).
+### Restrições
 
-**Fora do escopo do módulo:** outros módulos (Produtos, Vendas, Financeiro e outros) e a
-integração entre módulos (ADR 0002, seção 5).
+- Os dados são isolados por empresa, e a empresa vem só da identidade autenticada
+  ([ADR 0002](adr/0002-monolito-modular.md), seção 7).
+- **Sequência entre módulos:** o Cadastro de Pessoas é concluído (backend, frontend e testes)
+  antes de qualquer outro módulo começar.
 
-## 4. Etapas
+### Hipóteses a confirmar na Etapa 01
 
-### 4.1 Ordem de execução (política de trabalho)
+> Hipóteses do plano inicial. **Não são requisitos aprovados.**
+
+- Pessoas físicas e jurídicas identificadas por CPF ou CNPJ.
+- Uma pessoa pode ter os papéis Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
+- Operações: cadastro, edição, consulta, listagem com filtros e paginação, e exclusão.
+
+### Fora do escopo
+
+- Outros módulos (Produtos, Vendas, Financeiro e outros).
+- A integração entre módulos ([ADR 0002](adr/0002-monolito-modular.md), seção 5).
+- O controle de acesso ao ERP (DECISÃO-03 dos requisitos).
+
+---
+
+## 4. Roadmap
+
+### 4.1 Ordem de execução
 
 As etapas são executadas **uma de cada vez, nesta ordem**, e cada uma só começa com aprovação:
 
-0 → 1 → 2 → 3 → **M1 (ADR 0003)** → 4 → 5 → 6 → 7 → 8 → 9
+```
+Etapa 00 → Etapa 01 → Etapa 02 → Etapa 03 → Marco arquitetural
+         → Etapa 04 → Etapa 05 → Etapa 06 → Etapa 07 → Etapa 08 → Etapa 09
+```
 
 Mudar a ordem é uma alteração de planejamento e exige aprovação.
 
-### 4.2 Visão geral e dependências técnicas
+### 4.2 Etapas, status e dependências
 
-A coluna "Depende de" indica as etapas que **produzem algo que esta etapa consome**. Isso é
-diferente da ordem da seção 4.1: uma etapa pode não depender tecnicamente da anterior e, ainda
-assim, ser executada depois dela.
+"Depende de" indica as etapas que **produzem algo que a etapa consome**. Isso é diferente da
+ordem de execução: uma etapa pode não depender tecnicamente da anterior e, ainda assim, ser
+executada depois dela.
 
-| Etapa | Objetivo | Status | Depende de |
-|---|---|---|---|
-| 0 | Preparação do repositório | ✅ | — |
-| 1 | Requisitos e critérios de aceitação | 🟡 | 0 |
-| 2 | Esqueleto da solução | ⬜ | 0 |
-| 3 | Domínio Pessoa (TDD) | ⬜ | 1, 2 |
-| M1 | ADR 0003: Multi-tenancy | ⬜ | ADR 0002 |
-| 4 | Persistência com isolamento | ⬜ | 3, M1 |
-| 5 | Identidade e resolução de tenant | ⬜ | 4, M1 |
-| 6 | Casos de uso e API de Pessoas | ⬜ | 4, 5 |
-| 7 | Fundação do frontend | ⬜ | 5 |
-| 8 | Feature Pessoas no frontend | ⬜ | 6, 7 |
-| 9 | Fechamento do módulo | ⬜ | 1 a 8 |
+- ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
+- 🔵 **Etapa 01 — Requisitos e critérios de aceitação** · Em andamento · depende de: Etapa 00
+- ⚪ **Etapa 02 — Esqueleto da solução** · Não iniciada · depende de: Etapa 00
+- ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
+- ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
+- ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
+- ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
+- ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
+- ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
+- ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
+- ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
 
-Legenda: ⬜ não iniciada · 🟡 em planejamento · 🔵 em andamento · ✅ concluída · ⏸ bloqueada
+**Status possíveis:** ✅ Concluída · 🔵 Em andamento · 🟡 Em planejamento · ⚪ Não iniciada ·
+⏸️ Bloqueada
 
-## 5. Detalhe das etapas
+> Os ADRs aceitos usam a numeração anterior, sem o zero (por exemplo, "Etapa 4" = Etapa 04).
+> ADRs aceitos não são alterados.
 
-Os objetivos e entregáveis abaixo são o planejamento aprovado **no nível de etapa**. Os itens
-marcados como *hipótese* ou com uma decisão pendente (DP) **não estão aprovados**. Os detalhes de
-implementação são propostos e aprovados no início de cada etapa.
+---
 
-### Etapa 0: Preparação do repositório ✅
+## 5. Detalhamento das etapas
 
-- **Objetivo:** repositório versionado e configurado, com as decisões iniciais registradas.
-- **Entregáveis:** `.gitignore`, `.gitattributes`, `.editorconfig`, `global.json` (SDK .NET 10),
-  manifesto de ferramentas locais (`dotnet-ef`), README, as pastas `backend/`, `frontend/` e
-  `docs/adr/`, os ADRs 0001 e 0002, o CLAUDE.md e o repositório privado no GitHub.
-- **Critérios de conclusão:** árvore limpa; `dotnet --version` 10.0.x e `dotnet ef` funcionando
-  pela ferramenta local; ADRs revisados; histórico publicado sem dados pessoais.
-- **Status:** concluída em 2026-12-06. Estado publicado na `main`: `3372bf7`.
+Os objetivos e entregáveis abaixo são o planejamento aprovado **no nível de etapa**. Itens
+marcados como *hipótese* ou ligados a uma decisão pendente **não estão aprovados**. Os detalhes
+de implementação são propostos e aprovados no início de cada etapa.
 
-### Etapa 1: Requisitos e critérios de aceitação 🟡
+### Etapa 00 — Preparação do repositório
 
-- **Objetivo:** descrever o que o módulo deve fazer e sob quais regras, de forma verificável e
-  sem código.
-- **Entregáveis:** `requisitos/cadastro-pessoas.md`, com glossário, requisitos classificados (RF,
-  RNF, RN e INV), critérios no formato Dado/Quando/Então, matriz de rastreabilidade, itens fora
-  do escopo e questões em aberto. Também a resolução da DP-01.
-- **Blocos de discussão** (*planejamento aguardando aprovação*):
+**Status:** ✅ Concluída em 2026-12-06. Estado publicado na `main`: `3372bf7`.
 
-| Bloco | Tema | Situação |
-|---|---|---|
-| B0 | Visão, fontes e glossário | aguardando aprovação |
-| B1 | Pessoa: dados comuns, PF e PJ | aguardando aprovação |
-| B2 | Documento (CPF e CNPJ) | aguardando aprovação |
-| B3 | Papéis | aguardando aprovação |
-| B4 | Endereços e contatos | aguardando aprovação |
-| B5 | Ciclo de vida: cadastro, edição e exclusão | aguardando aprovação |
-| B6 | Consultas | aguardando aprovação |
-| B7 | Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho | aguardando aprovação |
-| B8 | Consolidação e aprovação | aguardando aprovação |
+**Objetivo:** repositório versionado e configurado, com as decisões iniciais registradas.
 
-- **Critérios de conclusão** (*proposta aguardando aprovação*):
-  - todos os blocos discutidos, com cada requisito originado de uma decisão do desenvolvedor, do
-    material de referência ou de uma regra legal verificada;
-  - requisitos classificados e com identificador único;
-  - todo RF, RN e INV com ao menos um critério de aceitação, e matriz de rastreabilidade sem
-    lacunas;
-  - nenhum requisito vago, sem métrica;
-  - DP-01 resolvida;
-  - itens fora do escopo e questões em aberto explícitos, sem nenhuma questão que bloqueie as
-    Etapas 2 e 3;
-  - documento aprovado e integrado à `main`;
-  - nenhum código criado.
+**Dependências:** nenhuma.
 
-### Etapa 2: Esqueleto da solução ⬜
+**Entregáveis:**
 
-- **Objetivo:** estrutura da solução compilando, com os projetos de teste executando.
-- **Entregáveis:** `backend/ERP.slnx`; projetos e referências conforme o ADR 0002 (os
-  BuildingBlocks só quando tiverem conteúdo); SharedKernel mínimo; API com health check; projetos
-  de teste, incluindo `ERP.ArchitectureTests`; comandos de build e teste acrescentados ao
-  CLAUDE.md.
-- **Decisões pendentes:** DP-07 e DP-08.
-- **Critérios de conclusão:** `dotnet build` e `dotnet test` verdes.
+- `.gitignore`, `.gitattributes` e `.editorconfig`.
+- `global.json` (SDK .NET 10) e manifesto de ferramentas locais (`dotnet-ef`).
+- README e as pastas `backend/`, `frontend/` e `docs/adr/`.
+- ADRs 0001 e 0002 e o CLAUDE.md.
+- Repositório versionado e publicado no GitHub.
 
-### Etapa 3: Domínio Pessoa (TDD) ⬜
+**Definition of Done** (critérios para considerar a etapa concluída):
 
-- **Objetivo:** um modelo de domínio cujas invariantes são garantidas por testes unitários
-  escritos antes do código.
-- **Entregáveis:** value objects de documento e a entidade de pessoa, com as operações definidas
-  pelos requisitos da Etapa 1. A forma do modelo depende da DP-02, da DP-03 e da DP-06.
-- **Critérios de conclusão:** todas as invariantes (INV) da Etapa 1 cobertas por testes
-  unitários; `dotnet test` verde.
+- [x] Árvore de trabalho limpa.
+- [x] `dotnet --version` 10.0.x e `dotnet ef` funcionando pela ferramenta local.
+- [x] ADRs revisados.
+- [x] Histórico publicado sem dados pessoais.
 
-### Marco M1: ADR 0003 (Multi-tenancy) ⬜
+---
 
-- **Objetivo:** detalhar o modelo de isolamento entre empresas **antes** de qualquer persistência.
-- **Insumos:** a seção 7 do ADR 0002 e a proposta do plano inicial (DP-09), **a formalizar**:
-  - banco compartilhado com coluna TenantId;
-  - tenant derivado apenas do token emitido pela API;
-  - verificação do vínculo usuário–empresa;
-  - contratos da API sem TenantId;
-  - query filter e interceptor;
-  - índices compostos começando por TenantId;
-  - uso restrito de `IgnoreQueryFilters()`.
-- **Critério de conclusão:** ADR 0003 aceito.
+### Etapa 01 — Requisitos e critérios de aceitação
 
-### Etapa 4: Persistência com isolamento ⬜
+**Status:** 🔵 Em andamento desde 2026-12-08, na branch `etapa/01-requisitos`.
 
-- **Objetivo:** persistir os dados do módulo no SQL Server, com o isolamento entre empresas
-  aplicado tanto na leitura quanto na escrita.
-- **Entregáveis:**
-  - `PessoasDbContext` (schema `pessoas`) e mapeamento Fluent API;
-  - query filters nomeados (tenant e exclusão, conforme a DP-04);
-  - interceptor de tenant e índices;
-  - busca sem acento (conforme a DP-05);
-  - primeira migration;
-  - testes do interceptor e dos filtros.
-- **Validações previstas:**
-  - um `PessoasDbContext` internal funciona com o `dotnet ef` e com os testes de integração
-    (ADR 0002, seção 2);
-  - pacotes EF Core alinhados ao `dotnet-ef` 10.0.x;
-  - busca sem acento: a collation atual do servidor (`Latin1_General_CI_AS`) diferencia acentos.
-- **Critérios de conclusão:** migration aplicada no SQL Server local e conferida; testes de
-  integração verdes.
+**Objetivo:** descrever o que o módulo deve fazer e sob quais regras, de forma verificável e
+sem código.
 
-### Etapa 5: Identidade e resolução de tenant ⬜
+**Dependências:** Etapa 00.
 
-- **Objetivo:** autenticar os usuários e resolver o tenant de cada requisição exclusivamente a
-  partir da identidade autenticada.
-- **Entregáveis:** login com emissão de JWT pela API, vínculo usuário–empresa, troca de empresa,
-  middleware e `ITenantContext`.
-- **Critérios de conclusão:** testes de isolamento T1, T5 e T7 (lista abaixo da Etapa 6).
+**Entregáveis:**
 
-### Etapa 6: Casos de uso e API de Pessoas ⬜
+- [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md), com:
+  - glossário;
+  - requisitos classificados: RF (requisito funcional), RN (regra de negócio), RNF (requisito
+    não funcional) e INV (invariante, regra que o domínio nunca pode violar);
+  - critérios de aceitação no formato Dado/Quando/Então;
+  - matriz de rastreabilidade, itens fora do escopo e questões em aberto.
+- A resolução da PENDÊNCIA-01.
 
-- **Objetivo:** expor pela API os casos de uso do módulo, atendendo aos critérios de aceitação da
-  Etapa 1 e aos testes de isolamento entre tenants.
-- **Entregáveis:**
-  - cadastro e edição (conforme a DP-01);
-  - consulta por id;
-  - listagem com paginação e filtros (conforme a DP-05);
-  - exclusão (conforme a DP-04);
-  - erros em `ProblemDetails`;
-  - testes de integração.
-- **Critérios de conclusão:** os testes de isolamento T1 a T8 passando; critérios de aceitação da
-  Etapa 1 cobertos.
+**Atividades** (planejamento aprovado em 2026-12-08):
 
-**Testes de isolamento previstos no plano inicial** (serão formalizados no ADR 0003; a partir daí
-esta lista passa a ser um link):
+- [x] **1.1** — Visão, fontes e glossário · Concluída em 2026-12-08
+- [ ] **1.2** — Pessoa: dados comuns, pessoa física e pessoa jurídica · Próxima
+- [ ] **1.3** — Documento: CPF e CNPJ
+- [ ] **1.4** — Papéis
+- [ ] **1.5** — Endereços e contatos
+- [ ] **1.6** — Ciclo de vida: cadastro, edição e exclusão
+- [ ] **1.7** — Consultas
+- [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho
+- [ ] **1.9** — Consolidação e aprovação
 
-| ID | Cenário | Resultado esperado |
-|---|---|---|
-| T1 | Requisição sem token; com assinatura inválida ou expirada; token sem tenant | 401; 401; 403 |
-| T2 | O tenant B faz GET, PUT ou DELETE numa pessoa do tenant A | 404, e o registro continua intacto |
-| T3 | Listagem do tenant B, com filtros, em todas as páginas | nenhum registro do tenant A |
-| T4 | Requisição com TenantId de outro tenant no body ou no header `X-Tenant-Id` | **garantia obrigatória:** o cliente nunca determina o tenant usado pela aplicação. Se a requisição é **rejeitada** ou se o valor é **ignorado** (e a gravação ocorre no tenant do token) é uma decisão pendente do ADR 0003 (DP-09) |
-| T5 | Troca para uma empresa sem vínculo | 403 |
-| T6 | Mesmo documento em tenants diferentes; repetido no mesmo tenant | aceito; rejeitado (depende da regra de unicidade a confirmar na Etapa 1) |
-| T7 | Interceptor: alterar o TenantId ou uma entidade de outro tenant | exceção |
-| T8 | Teste de arquitetura | nenhum `IgnoreQueryFilters()` fora da lista permitida |
+**Decisões pendentes:** PENDÊNCIA-01, 03, 04 e 05 (ver a [seção 7](#7-decisões-pendentes)).
 
-### Etapa 7: Fundação do frontend ⬜
+**Definition of Done** (aprovada em 2026-12-08):
 
-- **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
-- **Entregáveis:**
-  - projeto Angular `erp-web` em `frontend/`, criado via `npx`, com a versão major fixada;
-  - estrutura core/shared/features;
-  - login;
-  - interceptor que anexa o token (e nunca o tenant);
-  - guards e layout.
-- **Decisões pendentes:** DP-10, DP-11 e DP-12.
-- **Critérios de conclusão:** `ng build` e `npm test` verdes.
+*Levantamento de requisitos*
 
-### Etapa 8: Feature Pessoas no frontend ⬜
+- [ ] Todas as atividades discutidas.
+- [ ] Cada requisito originado de uma decisão do desenvolvedor, do material de referência ou de
+  uma regra legal verificada.
 
-- **Objetivo:** implementar no frontend os fluxos do Cadastro de Pessoas definidos na Etapa 1.
-- **Entregáveis:** telas de cadastro, edição, listagem com paginação e filtros, e exclusão com
-  confirmação, conforme os requisitos da Etapa 1 (a forma do formulário depende da DP-01, da DP-02
-  e da DP-03). Testes de componentes e serviços com Vitest.
-- **Critérios de conclusão:** `ng build` e `npm test` verdes; critérios de aceitação de interface
-  cobertos.
+*Qualidade e rastreabilidade*
 
-### Etapa 9: Fechamento do módulo ⬜
+- [ ] Requisitos classificados e com identificador único.
+- [ ] Todo RF, RN e INV com ao menos um critério de aceitação.
+- [ ] Matriz de rastreabilidade sem lacunas.
+- [ ] Nenhum requisito vago, sem métrica.
 
-- **Objetivo:** revisar, validar de ponta a ponta e encerrar formalmente o módulo Cadastro de
-  Pessoas.
-- **Entregáveis:** revisão final (`/code-review` e `/security-review`), testes de ponta a ponta do
-  fluxo principal, ADRs atualizados e Definition of Done do módulo.
-- **Critérios de conclusão:** suíte de isolamento passando, build e testes verdes. Só então se
-  discute o próximo módulo.
+*Escopo e decisões*
 
-### Verificação contínua
+- [ ] PENDÊNCIA-01 resolvida.
+- [ ] Itens fora do escopo e questões em aberto explícitos.
+- [ ] Nenhuma questão em aberto bloqueando as Etapas 02 e 03.
+
+*Validação técnica*
+
+- [ ] Nenhum código criado.
+
+*Entrega*
+
+- [ ] Documento aprovado e integrado à `main`.
+
+---
+
+### Etapa 02 — Esqueleto da solução
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** estrutura da solução compilando, com os projetos de teste executando.
+
+**Dependências:** Etapa 00.
+
+**Entregáveis:**
+
+- `backend/ERP.slnx`, com projetos e referências conforme o ADR 0002 (os BuildingBlocks só
+  quando tiverem conteúdo).
+- SharedKernel mínimo.
+- API com health check (endpoint de verificação de saúde).
+- Projetos de teste, incluindo `ERP.ArchitectureTests`.
+- Comandos de build e teste acrescentados ao CLAUDE.md.
+
+**Decisões pendentes:** PENDÊNCIA-07 e PENDÊNCIA-08.
+
+**Definition of Done:**
+
+- [ ] `dotnet build` e `dotnet test` verdes.
+
+---
+
+### Etapa 03 — Domínio Pessoa com TDD
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** um modelo de domínio cujas invariantes são garantidas por testes unitários
+escritos antes do código (TDD, *Test-Driven Development*).
+
+**Dependências:** Etapas 01 e 02.
+
+**Entregáveis:**
+
+- Value objects de documento e a entidade de pessoa.
+- As operações definidas pelos requisitos da Etapa 01.
+
+A forma do modelo depende das PENDÊNCIAS 03 e 06 e da DECISÃO-01 dos requisitos.
+
+**Definition of Done:**
+
+- [ ] Todas as invariantes (INV) da Etapa 01 cobertas por testes unitários.
+- [ ] `dotnet test` verde.
+
+---
+
+### Marco arquitetural — Multi-tenancy (ADR 0003)
+
+**Status:** ⚪ Não iniciado.
+
+**Objetivo:** detalhar o modelo de isolamento entre empresas **antes** de qualquer
+persistência.
+
+**Dependências:** ADR 0002.
+
+**Entregáveis:** o ADR 0003.
+
+**Insumos a formalizar** (proposta do plano inicial, PENDÊNCIA-09):
+
+- Banco compartilhado com coluna TenantId.
+- Tenant derivado apenas do token emitido pela API.
+- Verificação do vínculo usuário–empresa.
+- Contratos da API sem TenantId.
+- Query filter e interceptor.
+- Índices compostos começando por TenantId.
+- Uso restrito de `IgnoreQueryFilters()`.
+- A seção 7 do ADR 0002.
+
+**Decisões pendentes:** PENDÊNCIA-09.
+
+**Definition of Done:**
+
+- [ ] ADR 0003 aceito.
+
+---
+
+### Etapa 04 — Persistência com isolamento
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** persistir os dados do módulo no SQL Server, com o isolamento entre empresas
+aplicado tanto na leitura quanto na escrita.
+
+**Dependências:** Etapa 03 e marco arquitetural.
+
+**Entregáveis:**
+
+- `PessoasDbContext` (schema `pessoas`) e mapeamento Fluent API.
+- Query filters nomeados: empresa e exclusão (conforme a PENDÊNCIA-04).
+- Interceptor de tenant e índices.
+- Busca sem acento (conforme a PENDÊNCIA-05).
+- Primeira migration.
+- Testes do interceptor e dos filtros.
+
+**Decisões pendentes:** mecanismos da PENDÊNCIA-04 e da PENDÊNCIA-05.
+
+**Validações previstas:**
+
+- Um `PessoasDbContext` internal funciona com o `dotnet ef` e com os testes de integração
+  (ADR 0002, seção 2).
+- Pacotes EF Core alinhados ao `dotnet-ef` 10.0.x.
+- Busca sem acento: a collation atual do servidor (`Latin1_General_CI_AS`) diferencia acentos.
+
+**Definition of Done:**
+
+- [ ] Migration aplicada no SQL Server local e conferida.
+- [ ] Testes de integração verdes.
+
+---
+
+### Etapa 05 — Identidade e resolução de tenant
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** autenticar os usuários e resolver a empresa de cada requisição exclusivamente a
+partir da identidade autenticada.
+
+**Dependências:** Etapa 04 e marco arquitetural.
+
+**Entregáveis:**
+
+- Login com emissão de JWT (*JSON Web Token*) pela API.
+- Vínculo usuário–empresa.
+- Troca de empresa, **somente se** a QUESTÃO-01 dos requisitos confirmar que um usuário pode
+  ter vínculo com várias empresas.
+- Middleware e `ITenantContext`.
+
+**Decisões pendentes:** depende da QUESTÃO-01 dos requisitos, resolvida no marco arquitetural.
+
+**Definition of Done:**
+
+- [ ] TESTE-01 e TESTE-07 passando (ver a [seção 6](#6-testes-de-isolamento-entre-empresas)).
+- [ ] TESTE-05 passando, se a troca de empresa fizer parte do escopo (QUESTÃO-01).
+
+---
+
+### Etapa 06 — Casos de uso e API de Pessoas
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** expor pela API os casos de uso do módulo, atendendo aos critérios de aceitação da
+Etapa 01 e aos testes de isolamento entre empresas.
+
+**Dependências:** Etapas 04 e 05.
+
+**Entregáveis:**
+
+- Cadastro e edição (conforme a PENDÊNCIA-01).
+- Consulta por id.
+- Listagem com paginação e filtros (conforme a PENDÊNCIA-05).
+- Exclusão (conforme a PENDÊNCIA-04).
+- Erros em `ProblemDetails` (formato padrão de erro HTTP).
+- Testes de integração.
+
+**Definition of Done:**
+
+- [ ] TESTE-01 a TESTE-08 passando (o TESTE-05, se a troca de empresa fizer parte do escopo;
+  ver a QUESTÃO-01).
+- [ ] Critérios de aceitação da Etapa 01 cobertos.
+
+---
+
+### Etapa 07 — Fundação do frontend
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
+
+**Dependências:** Etapa 05.
+
+**Entregáveis:**
+
+- Projeto Angular `erp-web` em `frontend/`, criado via `npx`, com a versão major fixada.
+- Estrutura core/shared/features.
+- Login.
+- Interceptor que anexa o token (e nunca a empresa).
+- Guards e layout.
+
+**Decisões pendentes:** PENDÊNCIA-10, PENDÊNCIA-11 e PENDÊNCIA-12.
+
+**Definition of Done:**
+
+- [ ] `ng build` e `npm test` verdes.
+
+---
+
+### Etapa 08 — Funcionalidade Pessoas no frontend
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** implementar no frontend os fluxos do Cadastro de Pessoas definidos na Etapa 01.
+
+**Dependências:** Etapas 06 e 07.
+
+**Entregáveis:**
+
+- Telas de cadastro, edição, listagem com paginação e filtros, e exclusão com confirmação,
+  conforme os requisitos da Etapa 01.
+- Testes de componentes e serviços com Vitest.
+
+A forma do formulário depende da PENDÊNCIA-01, da PENDÊNCIA-03 e da DECISÃO-01 dos requisitos.
+
+**Definition of Done:**
+
+- [ ] `ng build` e `npm test` verdes.
+- [ ] Critérios de aceitação de interface cobertos.
+
+---
+
+### Etapa 09 — Fechamento do módulo
+
+**Status:** ⚪ Não iniciada.
+
+**Objetivo:** revisar, validar de ponta a ponta e encerrar formalmente o módulo Cadastro de
+Pessoas.
+
+**Dependências:** Etapas 01 a 08.
+
+**Entregáveis:**
+
+- Revisão final (`/code-review` e `/security-review`).
+- Testes de ponta a ponta do fluxo principal.
+- ADRs atualizados.
+- Definition of Done do módulo.
+
+**Definition of Done:**
+
+- [ ] Suíte de isolamento passando.
+- [ ] Build e testes verdes.
+- [ ] Só então se discute o próximo módulo.
+
+---
+
+## 6. Testes de isolamento entre empresas
+
+Cenários previstos no plano inicial. Serão formalizados no ADR 0003; a partir daí, esta seção
+passa a ser um link.
+
+### TESTE-01 — Autenticação obrigatória
+
+- **Quando** a requisição não tem token, **então** a resposta é **401**.
+- **Quando** o token tem assinatura inválida ou está expirado, **então** a resposta é **401**.
+- **Quando** o token não tem empresa, **então** a resposta é **403**.
+
+### TESTE-02 — Acesso a uma pessoa de outra empresa
+
+- **Dado** uma pessoa cadastrada na empresa A
+- **Quando** a empresa B faz GET, PUT ou DELETE nessa pessoa pelo id
+- **Então** a resposta é **404**, e o registro continua intacto.
+
+### TESTE-03 — Listagem isolada
+
+- **Dado** pessoas cadastradas na empresa A
+- **Quando** a empresa B lista pessoas, com filtros, em todas as páginas
+- **Então** nenhum registro da empresa A aparece.
+
+### TESTE-04 — Empresa enviada pelo cliente
+
+- **Dado** um usuário autenticado
+- **Quando** a requisição traz o TenantId de outra empresa no body ou no header `X-Tenant-Id`
+- **Então** o cliente **nunca** determina a empresa usada pela aplicação.
+
+**Garantia obrigatória.** Se a requisição é **rejeitada** ou se o valor é **ignorado** (e a
+gravação ocorre na empresa do token) é uma decisão pendente do ADR 0003 (PENDÊNCIA-09).
+
+### TESTE-05 — Troca para uma empresa sem vínculo
+
+- **Quando** o usuário pede a troca para uma empresa com a qual não tem vínculo
+- **Então** a resposta é **403**.
+
+Aplicável somente se a troca de empresa existir, o que depende da QUESTÃO-01 dos requisitos.
+
+### TESTE-06 — Documento repetido
+
+- **Quando** o mesmo documento é cadastrado em empresas diferentes, **então** é aceito.
+- **Quando** o documento se repete na mesma empresa, **então** é rejeitado.
+
+Depende da regra de unicidade, ainda em aberto (QUESTÃO-02 dos requisitos).
+
+### TESTE-07 — Proteção na gravação
+
+- **Quando** há tentativa de alterar o TenantId ou de alterar uma entidade de outra empresa
+- **Então** o interceptor lança uma exceção.
+
+### TESTE-08 — Uso restrito de `IgnoreQueryFilters()`
+
+- **Então** um teste de arquitetura garante que não há `IgnoreQueryFilters()` fora da lista
+  permitida.
+
+---
+
+## 7. Decisões pendentes
+
+**Nenhum item desta seção é uma decisão aprovada.** Quando tomada, a decisão sai daqui e é
+registrada:
+
+- num **ADR**, se atender aos critérios do
+  [ADR 0001](adr/0001-registrar-decisoes-arquiteturais.md): é difícil de reverter, afeta mais
+  de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
+- caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
+
+### Etapa 01 — Requisitos
+
+**PENDÊNCIA-01 — Comandos de cadastro e edição**
+
+- **Descrição:** cadastro e edição como um comando ou dois.
+- **Resolução:** atividade 1.6.
+- **Alternativas:** um comando único ou dois comandos separados. Decidir pelos requisitos, não
+  pela nomenclatura.
+
+**PENDÊNCIA-03 — Papéis e seus dados**
+
+- **Descrição:** quais papéis existem e quais dados cada um tem.
+- **Resolução:** atividade 1.4.
+- **Hipótese:** Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
+
+**PENDÊNCIA-04 — Exclusão de pessoa**
+
+- **Descrição:** o que acontece ao excluir uma pessoa.
+- **Resolução:** atividade 1.6; o mecanismo, na Etapa 04.
+- **Hipótese:** exclusão lógica.
+
+**PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento**
+
+- **Descrição:** como as pessoas são consultadas e listadas.
+- **Resolução:** atividade 1.7; a implementação, na Etapa 04.
+- **Hipótese:** filtros por nome, documento e papel; paginação por offset com tamanho máximo.
+
+### Etapa 02 — Esqueleto da solução
+
+**PENDÊNCIA-07 — Estilo de código no build**
+
+- **Descrição:** `EnforceCodeStyleInBuild` e precedência das regras de nome.
+- **Resolução:** Etapa 02.
+- **Validação:** com código descartável, confirmar que uma constante privada recebe PascalCase,
+  e não `_camelCase`.
+
+**PENDÊNCIA-08 — Biblioteca dos testes de arquitetura**
+
+- **Descrição:** ferramenta para os testes de arquitetura.
+- **Resolução:** Etapa 02.
+- **Alternativas:** NetArchTest.Rules ou testes próprios via reflection.
+
+### Etapas 03 e 04 — Domínio e persistência
+
+**PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
+
+- **Descrição:** como os papéis aparecem nas classes e nas tabelas.
+- **Resolução:** Etapas 03 e 04.
+- **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
+
+### Marco arquitetural — Multi-tenancy
+
+**PENDÊNCIA-09 — Modelo detalhado de multi-tenancy**
+
+- **Descrição:** o modelo de isolamento entre empresas.
+- **Resolução:** marco arquitetural (ADR 0003).
+- **Inclui:** os insumos listados no marco; a decisão de rejeitar ou ignorar um TenantId enviado
+  pelo cliente (TESTE-04); e a QUESTÃO-01 dos requisitos (usuário com uma ou várias empresas).
+
+### Etapa 07 — Frontend
+
+**PENDÊNCIA-10 — Biblioteca de componentes de interface**
+
+- **Resolução:** Etapa 07.
+- **Alternativas:** Angular Material ou PrimeNG.
+
+**PENDÊNCIA-11 — Configuração do frontend**
+
+- **Descrição:** destino do `.editorconfig` gerado pelo `ng new`; configuração de Prettier e
+  ESLint.
+- **Resolução:** Etapa 07.
+
+**PENDÊNCIA-12 — Versão do Angular**
+
+- **Descrição:** confirmar que o Angular 22 continua sendo a versão ativa.
+- **Resolução:** Etapa 07.
+
+### Adiadas
+
+**PENDÊNCIA-13 — Row-Level Security do SQL Server**
+
+- **Descrição:** RLS (segurança por linha no banco) como defesa adicional.
+- **Resolução:** adiada; só com ADR próprio.
+
+### Resolvidas
+
+- **PENDÊNCIA-02 — Cadastro único de pessoa com papéis:** resolvida em 2026-12-08 pela
+  DECISÃO-01 dos [requisitos](requisitos/cadastro-pessoas.md).
+
+---
+
+## 8. Verificação contínua
 
 Uma etapa só é concluída com o build e os testes verdes em **todos os projetos que existirem
 naquele momento**:
 
-- **backend**, a partir da Etapa 2: `dotnet build` e `dotnet test`;
-- **frontend**, só depois de o projeto ser criado na Etapa 7: `ng build` e `npm test`.
+- **Backend**, a partir da Etapa 02: `dotnet build` e `dotnet test`.
+- **Frontend**, só depois de o projeto ser criado na Etapa 07: `ng build` e `npm test`.
 
-Antes de existirem projetos (Etapas 0 e 1), não há build nem testes a executar.
+Antes de existirem projetos (Etapas 00 e 01), não há build nem testes a executar.
 
-## 6. Decisões pendentes
+---
 
-**Nenhum item desta tabela é uma decisão aprovada.** Quando tomada, a decisão sai desta tabela e
-é registrada:
+## 9. Como manter este roteiro
 
-- num **ADR**, se atender aos critérios do [ADR 0001](adr/0001-registrar-decisoes-arquiteturais.md):
-  é difícil de reverter, afeta mais de um módulo ou camada, ou alguém provavelmente vai perguntar
-  "por que foi feito assim?";
-- caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
+### Quando atualizar
 
-| ID | Decisão | Quando | Observação |
-|---|---|---|---|
-| DP-01 | Cadastro e edição: um comando ou dois | Etapa 1 (B5) | decidir pelos requisitos, não pela nomenclatura |
-| DP-02 | Cadastro único de pessoa (PF e PJ) com papéis | Etapa 1 (B0–B3) | hipótese do plano inicial |
-| DP-03 | Quais papéis existem e os dados de cada um | Etapa 1 (B3) | hipótese: Cliente, Fornecedor, Vendedor, Transportadora, Colaborador |
-| DP-04 | O que acontece ao excluir uma pessoa | Etapa 1 (B5); mecanismo na Etapa 4 | hipótese: exclusão lógica |
-| DP-05 | Filtros, ordenação, paginação e busca sem acento | Etapa 1 (B6); implementação na Etapa 4 | hipótese: filtros por nome, documento e papel; paginação por offset com tamanho máximo |
-| DP-06 | Representação dos papéis no domínio e no banco | Etapas 3 e 4 | hipótese: uma tabela por papel, relação 1:0..1 com a pessoa |
-| DP-07 | `EnforceCodeStyleInBuild` e precedência das regras de nome | Etapa 2 | validar com código descartável que uma constante privada recebe PascalCase, e não `_camelCase` |
-| DP-08 | Biblioteca dos testes de arquitetura | Etapa 2 | NetArchTest.Rules ou testes próprios via reflection |
-| DP-09 | Modelo detalhado de multi-tenancy | M1 | insumos no marco M1; inclui a decisão de rejeitar ou ignorar um TenantId enviado pelo cliente (T4) |
-| DP-10 | Biblioteca de componentes de interface | Etapa 7 | Angular Material ou PrimeNG |
-| DP-11 | Destino do `.editorconfig` gerado pelo `ng new`; configuração de Prettier e ESLint | Etapa 7 | — |
-| DP-12 | Confirmar que o Angular 22 continua sendo a versão ativa | Etapa 7 | — |
-| DP-13 | Row-Level Security do SQL Server como defesa adicional | adiada | só com ADR próprio |
+Na mesma branch da mudança que motivou a atualização, quando:
 
-## 7. Como manter este roteiro
-
-**Atualizar, na mesma branch da mudança que motivou a atualização, quando:**
-
-1. uma etapa ou marco muda de status (registrar a data);
+1. uma etapa, atividade ou marco muda de status (registrar a data);
 2. o escopo, a ordem, os entregáveis ou os critérios de uma etapa mudam;
-3. uma decisão pendente é tomada: ela sai da seção 6 e passa a ser um link para o ADR ou documento;
+3. uma decisão pendente é tomada: ela vai para "Resolvidas", com o link para o ADR ou documento;
 4. surge uma nova decisão pendente, ou um ADR é aceito ou substituído;
 5. o ponto de retomada muda.
 
-**Não registrar aqui:**
+### O que não registrar
 
-- o conteúdo de ADRs e de requisitos (só links);
-- o hash do commit ou do merge que contém a própria atualização. Seria uma referência circular,
-  porque o hash só existe depois do commit. Identificar a mudança pela data e pelo nome da branch;
-- logs de execução, caminhos locais, dados pessoais ou credenciais.
+- O conteúdo de ADRs e de requisitos (só links).
+- O hash do commit ou do merge que contém a própria atualização. Seria uma referência
+  circular, porque o hash só existe depois do commit. Identificar a mudança pela data e pelo
+  nome da branch.
+- Logs de execução, caminhos locais, dados pessoais ou credenciais.
 
-**Status na `main`:** a `main` mostra apenas o que já foi integrado. Uma etapa em andamento
-aparece como 🔵 na própria branch até o merge.
+### Status na `main`
+
+A `main` mostra apenas o que já foi integrado. Uma etapa em andamento aparece como
+"Em andamento" na própria branch até o merge.

@@ -47,6 +47,13 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
   mudar, o roteiro entra na lista de arquivos afetados da proposta.
 - O roteiro não repete ADRs nem requisitos: aponta para eles.
 
+## Documentação
+- Linguagem profissional e impessoal; o apoio de IA continua documentado.
+- Identificadores: Etapa NN, atividades N.M, DECISÃO-NN, PENDÊNCIA-NN, QUESTÃO-NN,
+  TESTE-NN; RF, RN, RNF e INV com a sigla explicada no primeiro uso.
+- Formato: títulos claros, parágrafos curtos, listas e checklists em vez de tabelas
+  extensas, status por extenso, emojis com moderação e índice em documentos longos.
+
 ## Decisões arquiteturais (ADRs)
 Os ADRs em `docs/adr/` são a **fonte oficial** das decisões arquiteturais. As regras
 resumidas neste arquivo **não substituem** a leitura dos ADRs relevantes antes de propor
@@ -56,7 +63,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 |---|---|
 | Como registrar decisões | 0001 |
 | Camadas, referências, visibilidade, CQRS, persistência, SharedKernel, módulos | 0002 |
-| Multi-tenancy | 0003 (pendente, antes da Etapa 4) |
+| Multi-tenancy | 0003 (pendente, antes da Etapa 04) |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
@@ -88,10 +95,10 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Conventional Commits; uma branch por etapa (`etapa/NN-descricao`); revisão do diff
   antes de qualquer merge na `main`.
 - Antes do merge de uma etapa: revisão de código com `/code-review`, além do diff.
-- Cada commit compila e mantém verdes os testes existentes. Vale a partir da Etapa 2,
+- Cada commit compila e mantém verdes os testes existentes. Vale a partir da Etapa 02,
   quando existirem projetos; commits só de documentação não exigem build.
 - Alterações documentais fora de uma etapa: branch `docs/<descricao>`.
-- Exceção: a Etapa 0 (preparação do repositório) é commitada diretamente na `main`,
+- Exceção: a Etapa 00 (preparação do repositório) é commitada diretamente na `main`,
   pois ainda não existe base para criar branches.
 - Commits **sem** a linha `Co-Authored-By` do assistente: o uso de IA já está
   documentado no README e neste arquivo.
