@@ -50,7 +50,8 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
 ## Documentação
 - Linguagem profissional e impessoal; o apoio de IA continua documentado.
 - Identificadores: Etapa NN, atividades N.M, DECISÃO-NN, PENDÊNCIA-NN, QUESTÃO-NN,
-  TESTE-NN; RF, RN, RNF e INV com a sigla explicada no primeiro uso.
+  TESTE-NN; RF, RN, RNF, INV e CA (critério de aceitação) com a sigla explicada no
+  primeiro uso.
 - Formato: títulos claros, parágrafos curtos, listas e checklists em vez de tabelas
   extensas, status por extenso, emojis com moderação e índice em documentos longos.
 
