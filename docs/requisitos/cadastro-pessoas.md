@@ -2,8 +2,8 @@
 
 > **Status:** em elaboração (Etapa 01). \
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
-> pessoa física e pessoa jurídica. \
-> **Última atualização:** 2026-12-09.
+> pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ. \
+> **Última atualização:** 2026-12-10.
 
 **Índice**
 
@@ -59,7 +59,8 @@ Uma regra de negócio que também é invariante recebe os dois identificadores, 
 **RN-01 · INV-01**, sem repetir o seu conteúdo.
 
 Os critérios de aceitação usam o formato **Dado / Quando / Então**. Nos exemplos, `␣`
-representa um espaço em branco.
+representa um espaço em branco. "Com os demais dados válidos" significa um cadastro que
+atende a todas as outras regras, inclusive o e-mail obrigatório (RN-07).
 
 ---
 
@@ -203,20 +204,24 @@ Data de nascimento (pessoa física) ou de fundação (pessoa jurídica), **opcio
 
 #### Contato
 
-**RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09]* \
-E-mail, celular e telefone, todos **opcionais**, com a normalização da RN-02. Vazio após a
-normalização é considerado não informado.
+**RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10]* \
+Celular e telefone são **opcionais**; o e-mail é **obrigatório**. Todos com a normalização
+da RN-02; vazio após a normalização é considerado não informado.
 
-- **E-mail:** no máximo 80 caracteres, com validação de formato.
+- **E-mail:** obrigatório, no máximo 80 caracteres, com validação de formato e único na
+  mesma empresa, com a mesma regra de comparação da RN-14 (sem registros excluídos e, na
+  alteração, sem o próprio registro).
 - **Celular:** no máximo 15 caracteres.
 - **Telefone:** no máximo 20 caracteres.
+- **Celular e telefone sem máscara:** são guardados sem parênteses, hífen, pontos e
+  espaços. Os limites valem para o valor informado.
 
 Critérios:
 
-- **CA-27** — Dado um cadastro com os demais dados válidos, quando nenhum contato é
-  informado, então a pessoa é cadastrada.
-- **CA-28** — Dado um cadastro com os demais dados válidos, quando um contato é "␣␣␣", então
-  ele fica como não informado.
+- **CA-27** — Dado um cadastro com os demais dados válidos, quando celular e telefone não
+  são informados, então a pessoa é cadastrada.
+- **CA-28** — Dado um cadastro com os demais dados válidos, quando o celular ou o telefone
+  é "␣␣␣", então ele fica como não informado.
 - **CA-29** — Dado um cadastro com os demais dados válidos, quando o e-mail é
   "␣ana@empresa.com␣", então ele é guardado como "ana@empresa.com".
 - **CA-30** — Dado um cadastro com os demais dados válidos, quando o e-mail tem 80
@@ -233,6 +238,18 @@ Critérios:
   caracteres, então é aceito.
 - **CA-42** — Dado um cadastro, quando o telefone tem 21 caracteres, então o cadastro é
   recusado.
+- **CA-65** — Dado um cadastro, quando o e-mail não é informado ou contém só espaços,
+  então o cadastro é recusado.
+- **CA-66** — Dada uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A, quando
+  outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é recusado.
+- **CA-67** — Dada uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A, quando
+  uma pessoa é cadastrada na empresa B com o mesmo e-mail, então o cadastro é aceito.
+- **CA-68** — Dada uma pessoa excluída com o e-mail "ana@empresa.com" na empresa A, quando
+  outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é aceito.
+- **CA-69** — Dada uma pessoa com o e-mail "ana@empresa.com", quando ela é alterada
+  mantendo o mesmo e-mail, então a alteração é aceita.
+- **CA-70** — Dado um cadastro com os demais dados válidos, quando o celular é
+  "(98) 99999-1234", então ele é guardado como "98999991234".
 
 #### Dados gerais
 
@@ -313,6 +330,69 @@ Critérios:
 
 ### 5.2 Documento: CPF e CNPJ (atividade 1.3)
 
+**RN-14 — Documento (CPF ou CNPJ)** *[Referência] [Decisão 2026-12-10]* \
+Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É **opcional**.
+
+- **Normalização:** o documento é comparado e guardado sem a máscara (sem pontos, barra,
+  hífen e espaços). Vazio após a normalização é considerado não informado.
+- **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor
+  informado (com máscara).
+- **Unicidade:** quando informado, é único dentro da mesma empresa. Registros excluídos não
+  entram na comparação, e na alteração o próprio registro também não.
+- **Dígitos verificadores:** não são validados (ver a seção 6).
+
+Critérios:
+
+- **CA-58** — Dado um cadastro com os demais dados válidos, quando o documento não é
+  informado, então a pessoa é cadastrada sem documento.
+- **CA-59** — Dado um cadastro com os demais dados válidos, quando o documento é
+  "123.456.789-09", então ele é guardado como "12345678909".
+- **CA-60** — Dada uma empresa sem pessoas com documento, quando duas pessoas são
+  cadastradas sem documento, então as duas são aceitas.
+- **CA-61** — Dada uma pessoa ativa com o CNPJ "12.345.678/0001-90" na empresa A, quando
+  outra pessoa é cadastrada na empresa A com "12345678000190", então o cadastro é recusado.
+- **CA-62** — Dada uma pessoa ativa com o CNPJ "12345678000190" na empresa A, quando uma
+  pessoa é cadastrada na empresa B com o mesmo CNPJ, então o cadastro é aceito.
+- **CA-63** — Dada uma pessoa excluída com o CPF "12345678909" na empresa A, quando outra
+  pessoa é cadastrada na empresa A com o mesmo CPF, então o cadastro é aceito.
+- **CA-64** — Dada uma pessoa com o CPF "12345678909", quando ela é alterada mantendo o
+  mesmo CPF, então a alteração é aceita.
+- **CA-71** — Dada uma pessoa física com os demais dados válidos, quando o CPF tem 14
+  caracteres ("529.982.247-25"), então é aceito.
+- **CA-72** — Dada uma pessoa física, quando o CPF tem 15 caracteres, então o cadastro é
+  recusado.
+- **CA-73** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ tem 18
+  caracteres ("12.345.678/0001-90"), então é aceito.
+- **CA-74** — Dada uma pessoa jurídica, quando o CNPJ tem 19 caracteres, então o cadastro
+  é recusado.
+
+**RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10]* \
+Para pessoa jurídica, o usuário pode consultar o CNPJ informado num serviço externo. A
+consulta só preenche o formulário: nada é gravado até o usuário salvar o cadastro.
+
+- **Disponível:** só para pessoa jurídica.
+- **Pré-condição:** o CNPJ precisa ter 14 números.
+- **Dados preenchidos:** razão social, nome fantasia, telefone e endereço (CEP,
+  logradouro, número, bairro, cidade, UF e código IBGE do município). O detalhamento do
+  endereço fica na atividade 1.5.
+- **Falhas:** CNPJ não encontrado, falha de comunicação ou limite de consultas do serviço
+  geram um aviso, e o formulário não é alterado.
+
+Critérios:
+
+- **CA-75** — Dada uma pessoa jurídica, quando o formulário é exibido, então a consulta de
+  CNPJ está disponível; dada uma pessoa física, então ela não está disponível.
+- **CA-76** — Dada uma pessoa jurídica com o CNPJ "12.345.678/0001", quando a consulta é
+  pedida, então ela não é feita e o aviso "Digite um CNPJ válido com 14 números." é exibido.
+- **CA-77** — Dada uma pessoa jurídica com um CNPJ existente, quando a consulta é pedida,
+  então razão social, nome fantasia, telefone e endereço são preenchidos com os dados
+  retornados, e nada é gravado até o cadastro ser salvo.
+- **CA-78** — Dada uma pessoa jurídica com um CNPJ inexistente, quando a consulta é pedida,
+  então o aviso "CNPJ não encontrado" é exibido e o formulário não é alterado.
+- **CA-79** — Dada uma pessoa jurídica, quando o serviço de consulta está indisponível ou
+  recusa por excesso de consultas, então um aviso para tentar mais tarde é exibido e o
+  formulário não é alterado.
+
 ### 5.3 Papéis (atividade 1.4)
 
 ### 5.4 Endereços e contatos (atividade 1.5)
@@ -341,6 +421,8 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
   estadual, como o produtor rural.
 - Validar o formato do RG e da inscrição estadual (esta, conforme o estado).
 - Validar o formato do celular e do telefone.
+- Validar os dígitos verificadores do CPF e do CNPJ (RN-14), considerando o CNPJ
+  alfanumérico.
 
 ---
 
@@ -350,9 +432,9 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
 O usuário pertence a uma única empresa ou pode ter vínculo com várias? \
 *Onde decidir:* marco arquitetural — Multi-tenancy (ADR 0003).
 
-**QUESTÃO-02 — Unicidade do CPF/CNPJ** \
+**QUESTÃO-02 — Unicidade do CPF/CNPJ** · Resolvida em 2026-12-10 \
 O mesmo CPF ou CNPJ pode se repetir dentro da mesma empresa? \
-*Onde investigar e decidir:* atividade 1.3.
+*Resposta:* não, quando informado (RN-14).
 
 **QUESTÃO-03 — Modelo de endereço** \
 Campos de endereço na própria Pessoa, uma lista de endereços, ou ambos? \

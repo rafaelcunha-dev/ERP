@@ -25,11 +25,11 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 2 de 9 atividades concluídas
-- **Próxima atividade:** 1.3 — Documento: CPF e CNPJ
+- **Progresso da etapa atual:** 3 de 9 atividades concluídas
+- **Próxima atividade:** 1.4 — Papéis
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-09
+- **Última atualização:** 2026-12-10
 
 ---
 
@@ -173,8 +173,8 @@ sem código.
 
 - [x] **1.1** — Visão, fontes e glossário · Concluída em 2026-12-08
 - [x] **1.2** — Pessoa: dados comuns, pessoa física e pessoa jurídica · Concluída em 2026-12-09
-- [ ] **1.3** — Documento: CPF e CNPJ · Próxima
-- [ ] **1.4** — Papéis
+- [x] **1.3** — Documento: CPF e CNPJ · Concluída em 2026-12-10
+- [ ] **1.4** — Papéis · Próxima
 - [ ] **1.5** — Endereços e contatos
 - [ ] **1.6** — Ciclo de vida: cadastro, edição e exclusão
 - [ ] **1.7** — Consultas
@@ -493,7 +493,7 @@ Aplicável somente se a troca de empresa existir, o que depende da QUESTÃO-01 d
 - **Quando** o mesmo documento é cadastrado em empresas diferentes, **então** é aceito.
 - **Quando** o documento se repete na mesma empresa, **então** é rejeitado.
 
-Depende da regra de unicidade, ainda em aberto (QUESTÃO-02 dos requisitos).
+Regra definida na RN-14 dos requisitos (QUESTÃO-02 resolvida em 2026-12-10).
 
 ### TESTE-07 — Proteção na gravação
 
