@@ -25,11 +25,11 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 3 de 9 atividades concluídas
-- **Próxima atividade:** 1.4 — Papéis
+- **Progresso da etapa atual:** 4 de 9 atividades concluídas
+- **Próxima atividade:** 1.5 — Endereços e contatos
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-10
+- **Última atualização:** 2026-12-12
 
 ---
 
@@ -174,14 +174,14 @@ sem código.
 - [x] **1.1** — Visão, fontes e glossário · Concluída em 2026-12-08
 - [x] **1.2** — Pessoa: dados comuns, pessoa física e pessoa jurídica · Concluída em 2026-12-09
 - [x] **1.3** — Documento: CPF e CNPJ · Concluída em 2026-12-10
-- [ ] **1.4** — Papéis · Próxima
-- [ ] **1.5** — Endereços e contatos
+- [x] **1.4** — Papéis · Concluída em 2026-12-12
+- [ ] **1.5** — Endereços e contatos · Próxima
 - [ ] **1.6** — Ciclo de vida: cadastro, edição e exclusão
 - [ ] **1.7** — Consultas
 - [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho
 - [ ] **1.9** — Consolidação e aprovação
 
-**Decisões pendentes:** PENDÊNCIA-01, 03, 04 e 05 (ver a [seção 7](#7-decisões-pendentes)).
+**Decisões pendentes:** PENDÊNCIA-01, 04 e 05 (ver a [seção 7](#7-decisões-pendentes)).
 
 **Definition of Done** (aprovada em 2026-12-08):
 
@@ -253,7 +253,7 @@ escritos antes do código (TDD, *Test-Driven Development*).
 - Value objects de documento e a entidade de pessoa.
 - As operações definidas pelos requisitos da Etapa 01.
 
-A forma do modelo depende das PENDÊNCIAS 03 e 06 e da DECISÃO-01 dos requisitos.
+A forma do modelo depende da PENDÊNCIA-06, da DECISÃO-01 e das RN-15 a RN-20 dos requisitos.
 
 **Definition of Done:**
 
@@ -416,7 +416,7 @@ Etapa 01 e aos testes de isolamento entre empresas.
   conforme os requisitos da Etapa 01.
 - Testes de componentes e serviços com Vitest.
 
-A forma do formulário depende da PENDÊNCIA-01, da PENDÊNCIA-03 e da DECISÃO-01 dos requisitos.
+A forma do formulário depende da PENDÊNCIA-01, da DECISÃO-01 e das RN-15 a RN-20 dos requisitos.
 
 **Definition of Done:**
 
@@ -526,12 +526,6 @@ registrada:
 - **Alternativas:** um comando único ou dois comandos separados. Decidir pelos requisitos, não
   pela nomenclatura.
 
-**PENDÊNCIA-03 — Papéis e seus dados**
-
-- **Descrição:** quais papéis existem e quais dados cada um tem.
-- **Resolução:** atividade 1.4.
-- **Hipótese:** Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
-
 **PENDÊNCIA-04 — Exclusão de pessoa**
 
 - **Descrição:** o que acontece ao excluir uma pessoa.
@@ -605,6 +599,8 @@ registrada:
 
 - **PENDÊNCIA-02 — Cadastro único de pessoa com papéis:** resolvida em 2026-12-08 pela
   DECISÃO-01 dos [requisitos](requisitos/cadastro-pessoas.md).
+- **PENDÊNCIA-03 — Papéis e seus dados:** resolvida em 2026-12-12 pelas RN-15 a RN-20 dos
+  [requisitos](requisitos/cadastro-pessoas.md); a hipótese dos cinco papéis foi confirmada.
 
 ---
 
