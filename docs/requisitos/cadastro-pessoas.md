@@ -2,7 +2,8 @@
 
 > **Status:** em elaboração (Etapa 01). \
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
-> pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis. \
+> pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
+> Endereços e contatos. \
 > **Última atualização:** 2026-12-12.
 
 **Índice**
@@ -380,9 +381,9 @@ consulta só preenche o formulário: nada é gravado até o usuário salvar o ca
 
 - **Disponível:** só para pessoa jurídica.
 - **Pré-condição:** o CNPJ precisa ter 14 números.
-- **Dados preenchidos:** razão social, nome fantasia, telefone e endereço (CEP,
-  logradouro, número, bairro, cidade, UF e código IBGE do município). O detalhamento do
-  endereço fica na atividade 1.5.
+- **Dados preenchidos:** razão social, nome fantasia, telefone e o endereço principal
+  (CEP, logradouro, número, bairro, cidade, UF e código IBGE do município), conforme as
+  RN-21 e RN-22 · INV-03.
 - **Falhas:** CNPJ não encontrado, falha de comunicação ou limite de consultas do serviço
   geram um aviso, e o formulário não é alterado.
 
@@ -393,8 +394,9 @@ Critérios:
 - **CA-76** — Dada uma pessoa jurídica com o CNPJ "12.345.678/0001", quando a consulta é
   pedida, então ela não é feita e o aviso "Digite um CNPJ válido com 14 números." é exibido.
 - **CA-77** — Dada uma pessoa jurídica com um CNPJ existente, quando a consulta é pedida,
-  então razão social, nome fantasia, telefone e endereço são preenchidos com os dados
-  retornados, e nada é gravado até o cadastro ser salvo.
+  então razão social, nome fantasia, telefone e os dados do endereço principal são
+  preenchidos no formulário com os dados retornados, e nada é gravado até o cadastro ser
+  salvo.
 - **CA-78** — Dada uma pessoa jurídica com um CNPJ inexistente, quando a consulta é pedida,
   então o aviso "CNPJ não encontrado" é exibido e o formulário não é alterado.
 - **CA-79** — Dada uma pessoa jurídica, quando o serviço de consulta está indisponível ou
@@ -674,6 +676,369 @@ Critérios:
 
 ### 5.4 Endereços e contatos (atividade 1.5)
 
+Endereços e contatos pertencem à Pessoa e podem existir várias vezes: os endereços
+representam locais (matriz, filial, local de entrega, cobrança); os contatos representam
+as pessoas com quem a empresa conversa. *[Referência]*
+
+#### Endereços
+
+**RN-21 — Endereços** *[Referência] [Decisão 2026-12-12]* \
+A Pessoa possui uma lista de endereços, **opcional**. Os dados de endereço não se repetem
+no cadastro geral da Pessoa. As regras do endereço principal estão na RN-22 · INV-03.
+
+Dados *[Referência]*:
+
+- **Obrigatórios em cada endereço informado:** nome do local, CEP, logradouro, número,
+  bairro, cidade e UF.
+- **Opcionais:** complemento e código IBGE do município.
+- **Tamanho máximo:** nome do local 60, logradouro 150, número 20, complemento 150, bairro
+  100 e cidade 100 caracteres, sem mínimo.
+- **Número:** texto livre; aceita, por exemplo, "S/N", "123-A" e "KM 12".
+- **CEP:** oito dígitos.
+- **UF:** duas letras.
+
+Decisões do projeto *[Decisão 2026-12-12]*:
+
+- **Nome do local obrigatório:** identifica a finalidade do endereço (a referência diverge
+  entre o formulário, que o exige, e o modelo de dados, que o aceita vazio).
+- **Código IBGE opcional:** a exigência do código para a emissão da nota fiscal pertence ao
+  módulo fiscal.
+- **Normalização:** nome do local, logradouro, número, complemento, bairro e cidade recebem
+  a normalização da RN-02, e os tamanhos são contados após ela. Vazio após a normalização é
+  considerado não informado: nos campos obrigatórios, o endereço é recusado; no
+  complemento, fica sem complemento.
+- **CEP:** aceito somente com oito dígitos consecutivos ("01001000") ou no formato
+  convencional "00000-000" ("01001-000"); qualquer outro formato é recusado. É guardado sem
+  máscara, com os oito dígitos e preservando os zeros à esquerda.
+- **UF:** convertida para maiúsculas; precisa ser uma das 27 unidades federativas (26
+  estados e o Distrito Federal).
+- **Código IBGE:** quando informado, exatamente 7 dígitos.
+- **Espaços no CEP, na UF e no código IBGE:** antes da validação, são removidos somente os
+  espaços do início e do fim; espaços no meio tornam o valor inválido. No código IBGE,
+  vazio após a remoção é considerado não informado.
+
+Critérios:
+
+- **CA-152** — Dado um cadastro com os demais dados válidos, quando nenhum endereço é
+  informado, então a pessoa é cadastrada sem endereço.
+- **CA-153** — Dada uma pessoa, quando é informado um endereço com nome do local "Matriz",
+  CEP "01001-000", logradouro "Praça da Sé", número "100", bairro "Sé", cidade "São Paulo"
+  e UF "SP", sem complemento e sem código IBGE, então o endereço é aceito.
+- **CA-154** — Dada uma pessoa, quando é informado um endereço sem o nome do local e com os
+  demais dados válidos, então o endereço é recusado com a mensagem de que o nome do local é
+  obrigatório.
+- **CA-155** — Dada uma pessoa, quando é informado um endereço sem o CEP e com os demais
+  dados válidos, então o endereço é recusado com a mensagem de que o CEP é obrigatório.
+- **CA-156** — Dada uma pessoa, quando é informado um endereço sem o logradouro e com os
+  demais dados válidos, então o endereço é recusado com a mensagem de que o logradouro é
+  obrigatório.
+- **CA-157** — Dada uma pessoa, quando é informado um endereço sem o número e com os demais
+  dados válidos, então o endereço é recusado com a mensagem de que o número é obrigatório.
+- **CA-158** — Dada uma pessoa, quando é informado um endereço sem o bairro e com os demais
+  dados válidos, então o endereço é recusado com a mensagem de que o bairro é obrigatório.
+- **CA-159** — Dada uma pessoa, quando é informado um endereço sem a cidade e com os demais
+  dados válidos, então o endereço é recusado com a mensagem de que a cidade é obrigatória.
+- **CA-160** — Dada uma pessoa, quando é informado um endereço sem a UF e com os demais
+  dados válidos, então o endereço é recusado com a mensagem de que a UF é obrigatória.
+- **CA-161** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o logradouro "␣Rua␣␣das␣Flores␣", então o endereço é aceito e o logradouro é guardado
+  como "Rua das Flores".
+- **CA-162** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o bairro "␣␣␣", então o endereço é recusado com a mensagem de que o bairro é
+  obrigatório.
+- **CA-163** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o complemento "␣␣␣", então o endereço é aceito sem complemento.
+- **CA-164** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o nome do local com 60 caracteres, então o endereço é aceito.
+- **CA-165** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o nome do local com 61 caracteres, então o endereço é recusado.
+- **CA-166** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o logradouro com 150 caracteres, então o endereço é aceito.
+- **CA-167** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o logradouro com 151 caracteres, então o endereço é recusado.
+- **CA-168** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o número com 20 caracteres, então o endereço é aceito.
+- **CA-169** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o número com 21 caracteres, então o endereço é recusado.
+- **CA-170** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o complemento com 150 caracteres, então o endereço é aceito.
+- **CA-171** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o complemento com 151 caracteres, então o endereço é recusado.
+- **CA-172** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o bairro com 100 caracteres, então o endereço é aceito.
+- **CA-173** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o bairro com 101 caracteres, então o endereço é recusado.
+- **CA-174** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a cidade com 100 caracteres, então o endereço é aceito.
+- **CA-175** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a cidade com 101 caracteres, então o endereço é recusado.
+- **CA-176** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o número "S/N", "123-A" ou "KM 12", então o endereço é aceito com o número informado.
+- **CA-177** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "01001-000", então o endereço é aceito e o CEP é guardado como "01001000".
+- **CA-178** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "01001000", então o endereço é aceito e o CEP é guardado como "01001000", com
+  oito dígitos e o zero à esquerda preservado.
+- **CA-179** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "0100-1000", então o endereço é recusado com a mensagem de que o CEP é inválido.
+- **CA-180** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "0100100" (sete dígitos) ou "010010000" (nove dígitos), então o endereço é
+  recusado com a mensagem de que o CEP é inválido.
+- **CA-181** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "01001-00A", então o endereço é recusado com a mensagem de que o CEP é inválido.
+- **CA-182** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a UF "sp", então o endereço é aceito e a UF é guardada como "SP".
+- **CA-183** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a UF "XX", então o endereço é recusado com a mensagem de que a UF é inválida.
+- **CA-184** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a UF "S", "SPP" ou "S1", então o endereço é recusado com a mensagem de que a UF é
+  inválida.
+- **CA-185** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o código IBGE "3550308", então o endereço é aceito com esse código.
+- **CA-186** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o código IBGE "355030" (seis dígitos) ou "35503080" (oito dígitos), então o endereço é
+  recusado com a mensagem de que o código IBGE é inválido.
+- **CA-187** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o código IBGE "35503A8", então o endereço é recusado com a mensagem de que o código
+  IBGE é inválido.
+- **CA-188** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "␣01001-000␣", então o endereço é aceito e o CEP é guardado como "01001000".
+- **CA-189** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o CEP "01001␣000", então o endereço é recusado com a mensagem de que o CEP é inválido.
+- **CA-190** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e a UF "␣sp␣", então o endereço é aceito e a UF é guardada como "SP".
+- **CA-191** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o código IBGE "␣3550308␣", então o endereço é aceito e o código é guardado como
+  "3550308".
+- **CA-192** — Dada uma pessoa, quando é informado um endereço com os demais dados válidos
+  e o código IBGE "␣␣␣", então o endereço é aceito sem código IBGE.
+
+#### Endereço principal
+
+**RN-22 · INV-03 — Endereço principal** *[Referência] [Decisão 2026-12-12]* \
+Quando a Pessoa possui endereços, **exatamente um** deles é o principal: o endereço usado
+por padrão. *[Referência]* para a finalidade; as regras abaixo são decisões do projeto
+*[Decisão 2026-12-12]*.
+
+- **Inclusão:** o primeiro endereço da Pessoa torna-se o principal automaticamente. Um
+  novo endereço entra como secundário, salvo se for marcado como principal; nesse caso,
+  aplica-se a troca.
+- **Troca:** marcar outro endereço como principal desmarca o anterior na mesma operação.
+- **Desmarcar:** o principal só deixa de ser principal quando outro endereço é marcado no
+  seu lugar; desmarcá-lo sem definir outro é recusado.
+- **Remoção:** um endereço secundário pode ser removido. O principal só pode ser removido
+  quando é o único endereço; havendo outros, a remoção é recusada até outro endereço ser
+  definido como principal.
+- **Consulta de CNPJ (RF-02):** os dados de endereço retornados preenchem o endereço
+  principal no formulário, sem salvar; os demais endereços não são alterados.
+
+Critérios:
+
+- **CA-193** — Dada uma pessoa sem endereços, quando o primeiro endereço é cadastrado sem
+  a marca de principal, então ele é cadastrado como o principal.
+- **CA-194** — Dada uma pessoa com o endereço A como principal, quando o endereço B é
+  cadastrado sem a marca de principal, então B é cadastrado como secundário e A continua
+  como o principal.
+- **CA-195** — Dada uma pessoa com o endereço A como principal, quando o endereço B é
+  cadastrado com a marca de principal, então B passa a ser o principal e A passa a ser
+  secundário.
+- **CA-196** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando B é marcado como principal, então B passa a ser o principal, A passa
+  a ser secundário e a pessoa continua com um único endereço principal.
+- **CA-197** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando a marca de principal de A é retirada sem que outro endereço seja
+  marcado como principal, então a alteração é recusada com a mensagem de que é preciso
+  definir outro endereço principal, e A continua como o principal.
+- **CA-198** — Dada uma pessoa com um único endereço, que é o principal, quando a marca de
+  principal desse endereço é retirada, então a alteração é recusada com a mensagem de que
+  a pessoa com endereços precisa ter um endereço principal, e o endereço continua como o
+  principal.
+- **CA-199** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando B é removido, então a remoção é feita e A continua como o principal.
+- **CA-200** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando a remoção de A é pedida, então ela é recusada com a mensagem de que é
+  preciso definir outro endereço principal antes, e A e B são preservados.
+- **CA-201** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando B é marcado como principal e depois A é removido, então a remoção é
+  feita e B continua como o principal.
+- **CA-202** — Dada uma pessoa com um único endereço, que é o principal, quando ele é
+  removido, então a remoção é feita e a pessoa fica sem endereço.
+- **CA-203** — Dada uma pessoa jurídica com o endereço A como principal e o endereço B
+  como secundário, quando a consulta de CNPJ retorna um endereço, então somente os dados
+  de A são substituídos no formulário pelos dados retornados, e os dados de B não são
+  alterados.
+
+#### Busca por CEP
+
+**RF-03 — Busca por CEP** *[Referência] [Decisão 2026-12-12]* \
+Ao informar o CEP de um endereço, o sistema consulta um serviço externo e preenche parte do
+endereço. A busca é um auxílio de preenchimento, e não uma validação: nada é gravado até o
+usuário salvar.
+
+- **Disponível:** em qualquer endereço da Pessoa, principal ou secundário.
+- **Pré-condição:** o CEP no formato aceito pela RN-21, após a remoção dos espaços do
+  início e do fim. Fora desse formato, a busca não é feita e nenhum aviso é exibido; o erro
+  aparece ao salvar.
+- **Dados preenchidos no formulário:** logradouro, bairro, cidade, UF e código IBGE,
+  substituindo o que já estava preenchido. Nome do local, número e complemento não são
+  alterados. Os campos preenchidos continuam editáveis.
+- **Retorno parcial:** campos que o serviço não retorna, como o logradouro e o bairro de um
+  CEP geral de município, ficam vazios; os obrigatórios precisam ser preenchidos antes de
+  salvar (RN-21).
+- **CEP não encontrado:** aviso "CEP não encontrado."; o formulário não é alterado, e o
+  endereço pode ser preenchido manualmente e salvo.
+- **Falha do serviço:** aviso de que a busca está indisponível e de que o endereço pode ser
+  preenchido manualmente; o formulário não é alterado.
+- *Origem:* a busca, os dados preenchidos, a substituição, a pré-condição de oito dígitos e
+  o aviso de CEP não encontrado vêm da referência. Permitir salvar o CEP não encontrado e o
+  aviso de falha do serviço são decisões do projeto.
+
+Critérios (os CEPs e os retornos são exemplos, sem depender de um serviço específico):
+
+- **CA-204** — Dado um endereço com o CEP "01001-000", quando a busca por CEP é feita,
+  então logradouro "Praça da Sé", bairro "Sé", cidade "São Paulo", UF "SP" e código IBGE
+  "3550308" são preenchidos no formulário.
+- **CA-205** — Dado um endereço com logradouro "Rua Antiga", bairro "Centro", cidade
+  "Campinas", UF "SP" e código IBGE "3509502" já preenchidos, quando o CEP é alterado para
+  "01001-000" e a busca é feita, então esses campos são substituídos pelos dados
+  retornados.
+- **CA-206** — Dado um endereço com nome do local "Matriz", número "100" e complemento
+  "Sala 2", quando a busca por CEP é feita, então o nome do local, o número e o complemento
+  não são alterados.
+- **CA-207** — Dado um endereço preenchido pela busca por CEP, quando o usuário altera o
+  logradouro e salva com os demais dados válidos, então o endereço é guardado com o
+  logradouro alterado pelo usuário.
+- **CA-208** — Dado um endereço preenchido pela busca por CEP, quando o usuário sai do
+  formulário sem salvar, então nada é gravado.
+- **CA-209** — Dado um endereço com um CEP geral de município, para o qual o serviço
+  retorna só cidade, UF e código IBGE, quando a busca é feita, então cidade, UF e código
+  IBGE são preenchidos, e logradouro e bairro ficam vazios.
+- **CA-210** — Dada uma pessoa com o endereço A como principal, quando um novo endereço B é
+  informado com o CEP "01001-000" e a busca é feita, então os campos de B são preenchidos e
+  os dados de A não são alterados.
+- **CA-211** — Dado um endereço com o CEP "99999-999", que o serviço não encontra, quando
+  a busca é feita, então o aviso "CEP não encontrado." é exibido e o formulário não é
+  alterado.
+- **CA-212** — Dado um endereço com o CEP "99999-999", que o serviço não encontra, quando
+  os demais dados são preenchidos manualmente de forma válida e o endereço é salvo, então
+  ele é aceito com o CEP "99999999".
+- **CA-213** — Dado um endereço com o CEP "01001-000", quando o serviço está indisponível e
+  a busca é feita, então é exibido o aviso de que a busca está indisponível e de que o
+  endereço pode ser preenchido manualmente, e o formulário não é alterado.
+- **CA-214** — Dado um endereço cuja busca por CEP falhou por indisponibilidade do serviço,
+  quando os demais dados são preenchidos manualmente de forma válida e o endereço é salvo,
+  então ele é aceito.
+- **CA-215** — Dado um endereço com o CEP "0100100", "0100-1000" ou "01001-00A", quando o
+  usuário termina de informar o CEP, então a busca não é feita, nenhum aviso é exibido e o
+  formulário não é alterado.
+- **CA-216** — Dado um endereço com o CEP "␣01001-000␣", quando o usuário termina de
+  informar o CEP, então a busca é feita com o CEP "01001000".
+
+#### Contatos
+
+**RN-23 — Contatos** *[Referência] [Decisão 2026-12-12]* \
+A Pessoa possui uma lista de contatos, **opcional**: as pessoas com quem a empresa conversa
+dentro dela, como o comprador ou o financeiro. Não há contato principal. Cada contato pode
+ser alterado ou removido sem afetar a Pessoa nem os demais contatos.
+
+Dados *[Referência]*:
+
+- **Nome:** obrigatório, até 100 caracteres.
+- **Departamento:** opcional, até 50 caracteres.
+- **E-mail:** opcional, até 100 caracteres, com validação de formato.
+- **Telefone e celular:** opcionais.
+
+Decisões do projeto *[Decisão 2026-12-12]*:
+
+- **Normalização:** nome, departamento e e-mail recebem a normalização da RN-02, e os
+  tamanhos são contados após ela. Vazio após a normalização é considerado não informado; no
+  nome, o contato é recusado. O nome não tem tamanho mínimo.
+- **E-mail:** guardado como informado, após a normalização. **Não é único:** pode se
+  repetir em contatos e no cadastro de pessoas.
+- **Telefone e celular:** com as regras da RN-07: guardados sem parênteses, hífen, pontos e
+  espaços; telefone com no máximo 20 e celular com no máximo 15 caracteres, contados no
+  valor informado; sem validação de formato (seção 6).
+- **Contato responsável da transportadora (RN-19):** continua independente dos contatos.
+
+Critérios:
+
+- **CA-217** — Dado um cadastro com os demais dados válidos, quando nenhum contato é
+  informado, então a pessoa é cadastrada sem contatos.
+- **CA-218** — Dada uma pessoa com o contato A, quando o contato B é cadastrado com dados
+  válidos, então a pessoa passa a ter os contatos A e B, sem contato principal.
+- **CA-219** — Dada uma pessoa com os contatos A e B, quando o departamento de A é
+  alterado, então somente A é alterado, e B e os dados da pessoa não mudam.
+- **CA-220** — Dada uma pessoa com os contatos A e B, quando A é removido, então a remoção
+  é feita, e B e os dados da pessoa são preservados.
+- **CA-221** — Dada uma pessoa com um único contato, quando ele é removido, então a
+  remoção é feita e a pessoa fica sem contatos.
+- **CA-222** — Dada uma pessoa, quando é informado um contato com o nome "Carlos Silva" e
+  sem departamento, e-mail, telefone e celular, então o contato é aceito.
+- **CA-223** — Dada uma pessoa, quando é informado um contato sem o nome e com os demais
+  dados válidos, então o contato é recusado com a mensagem de que o nome é obrigatório.
+- **CA-224** — Dada uma pessoa, quando é informado um contato com o nome
+  "␣Carlos␣␣Silva␣", então o contato é aceito e o nome é guardado como "Carlos Silva".
+- **CA-225** — Dada uma pessoa, quando é informado um contato com o nome "␣␣␣" e os demais
+  dados válidos, então o contato é recusado com a mensagem de que o nome é obrigatório.
+- **CA-226** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o nome com 1 caractere ("A"), então o contato é aceito.
+- **CA-227** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o nome com 100 caracteres, então o contato é aceito.
+- **CA-228** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o nome com 101 caracteres, então o contato é recusado.
+- **CA-229** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o departamento "␣Compras␣", então o contato é aceito e o departamento é guardado como
+  "Compras".
+- **CA-230** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o departamento "␣␣␣", então o contato é aceito sem departamento.
+- **CA-231** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o departamento com 50 caracteres, então o contato é aceito.
+- **CA-232** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o departamento com 51 caracteres, então o contato é recusado.
+- **CA-233** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o e-mail "␣Carlos@Empresa.com␣", então o contato é aceito e o e-mail é guardado como
+  "Carlos@Empresa.com".
+- **CA-234** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o e-mail "␣␣␣", então o contato é aceito sem e-mail.
+- **CA-235** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o e-mail com 100 caracteres, então o contato é aceito.
+- **CA-236** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o e-mail com 101 caracteres, então o contato é recusado.
+- **CA-237** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o e-mail "carlos@" (fora do formato), então o contato é recusado com a mensagem de que o
+  e-mail é inválido.
+- **CA-238** — Dada uma pessoa com o contato A de e-mail "financeiro@empresa.com", quando o
+  contato B é cadastrado na mesma pessoa com o mesmo e-mail, então o contato B é aceito.
+- **CA-239** — Dada uma pessoa com o e-mail "financeiro@empresa.com", quando um contato é
+  cadastrado nessa mesma pessoa com o e-mail "financeiro@empresa.com", então o contato é
+  aceito.
+- **CA-240** — Dada a pessoa Y com um contato de e-mail "financeiro@empresa.com", quando um
+  contato é cadastrado na pessoa X, da mesma empresa, com o e-mail
+  "financeiro@empresa.com", então o contato é aceito.
+- **CA-241** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o celular "(98) 99999-1234", então o contato é aceito e o celular é guardado como
+  "98999991234".
+- **CA-242** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o telefone "(98) 3222-1234", então o contato é aceito e o telefone é guardado como
+  "9832221234".
+- **CA-243** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o celular ou o telefone "␣␣␣", então o contato é aceito e esse campo fica como não
+  informado.
+- **CA-244** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o celular com 15 caracteres, então o contato é aceito.
+- **CA-245** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o celular com 16 caracteres, então o contato é recusado.
+- **CA-246** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o telefone com 20 caracteres, então o contato é aceito.
+- **CA-247** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
+  o telefone com 21 caracteres, então o contato é recusado.
+- **CA-248** — Dada uma pessoa com o papel Transportadora e o contato responsável "Roberto
+  Silva", quando um contato com o nome "Roberto Silva" é cadastrado, então o contato
+  responsável da transportadora não é alterado.
+- **CA-249** — Dada uma pessoa com o papel Transportadora, o contato responsável "Roberto
+  Silva" e um contato com o nome "Roberto Silva", quando esse contato é removido, então o
+  contato responsável da transportadora não é alterado.
+
 ### 5.5 Ciclo de vida (atividade 1.6)
 
 ### 5.6 Consultas (atividade 1.7)
@@ -703,7 +1068,12 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
 - Validar o formato da chave PIX do fornecedor (RN-17).
 - Validar o formato do site de rastreio da transportadora (RN-19).
 - Unificar o contato responsável da transportadora (RN-19) com os contatos da Pessoa
-  (atividade 1.5), sem compromisso de implementação.
+  (RN-23), sem compromisso de implementação.
+- Atender endereços no exterior (RN-21), sem compromisso de implementação.
+- Verificar a coerência entre cidade, UF e código IBGE do endereço (RN-21), sem compromisso
+  de implementação.
+- Exigir pelo menos um meio de contato (e-mail, telefone ou celular) em cada contato
+  (RN-23), sem compromisso de implementação.
 
 ---
 
@@ -717,9 +1087,10 @@ O usuário pertence a uma única empresa ou pode ter vínculo com várias? \
 O mesmo CPF ou CNPJ pode se repetir dentro da mesma empresa? \
 *Resposta:* não, quando informado (RN-14).
 
-**QUESTÃO-03 — Modelo de endereço** \
+**QUESTÃO-03 — Modelo de endereço** · Resolvida em 2026-12-12 \
 Campos de endereço na própria Pessoa, uma lista de endereços, ou ambos? \
-*Onde decidir:* atividade 1.5.
+*Resposta:* uma lista de endereços, com exatamente um principal quando houver endereços,
+sem repetir os dados de endereço no cadastro geral (RN-21 e RN-22 · INV-03).
 
 **QUESTÃO-04 — Itens ligados a outros módulos** \
 Saldo devedor do cliente, acesso do colaborador e do cliente aos sistemas, e integração com
