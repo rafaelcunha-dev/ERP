@@ -533,6 +533,8 @@ registrada:
 - **Resolução:** Etapa 02.
 - **Validação:** com código descartável, confirmar que uma constante privada recebe PascalCase,
   e não `_camelCase`.
+- **Alternativa de local:** avaliar o `Directory.Build.props` para concentrar essa
+  configuração.
 
 **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura**
 
