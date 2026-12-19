@@ -27,8 +27,13 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
 ## Como trabalhar aqui
 - Responder e documentar em português do Brasil.
 - Etapas pequenas. Antes de alterar, apresentar a proposta conforme a variante (a) do
-  modelo de resposta e aguardar a aprovação individual de cada alteração. Uma alteração
-  só dispensa a apresentação prévia quando o desenvolvedor a autorizar explicitamente.
+  modelo de resposta, um arquivo por vez, e aguardar a aprovação individual de cada
+  alteração. Uma alteração só dispensa a apresentação prévia quando o desenvolvedor a
+  autorizar explicitamente.
+- Procedimentos: antes de uma atividade de requisitos, ler
+  `docs/processo/engenharia-de-requisitos.md`; antes de conferir um documento versionado,
+  `docs/processo/verificacao-de-documentos.md`; antes de fechar uma atividade ou etapa,
+  `docs/processo/fechamento-de-atividade.md`.
 - Nunca gerar a implementação completa automaticamente.
 - Ler o estado atual (arquivo, configuração) antes de alterá-lo. Se já estiver correto,
   preservar.
@@ -51,7 +56,8 @@ as seções e omitir as seções sem conteúdo.
 4. Propostas, justificativas, alternativas e trade-offs.
 5. Critérios de aceitação, com o identificador e o formato Dado / Quando / Então.
 6. Arquivos afetados e testes aplicáveis.
-7. Decisões pedidas, numeradas e independentes.
+7. Decisões pedidas, numeradas e independentes, com até quatro perguntas relacionadas
+   por rodada.
 
 **Variante (b): alteração simples e rotineira**
 1. O que muda, com o texto antes e depois quando for curto.
@@ -143,8 +149,8 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 ## Git
 - Stage, commit, push e publicação só com autorização explícita, cada um separadamente.
 - Nunca force push, `--all` ou `--mirror`.
-- Conventional Commits; uma branch por etapa (`etapa/NN-descricao`); revisão do diff
-  antes de qualquer merge na `main`.
+- Conventional Commits e commits pequenos; uma branch por etapa (`etapa/NN-descricao`);
+  revisão do diff antes de qualquer merge na `main`.
 - Antes do merge de uma etapa: revisão de código com `/code-review`, além do diff.
 - Cada commit compila e mantém verdes os testes existentes. Vale a partir da Etapa 02,
   quando existirem projetos; commits só de documentação não exigem build.

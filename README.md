@@ -24,7 +24,7 @@ Monólito modular com Clean Architecture enxuta. As decisões estão registradas
 ERP/
 ├─ backend/    solution .NET (API, módulos, testes)
 ├─ frontend/   aplicação Angular
-└─ docs/       roteiro, ADRs e requisitos
+└─ docs/       roteiro, ADRs, requisitos e processo
 ```
 
 ## Pré-requisitos

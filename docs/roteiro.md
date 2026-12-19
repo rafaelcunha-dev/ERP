@@ -16,6 +16,7 @@
 7. [Decisões pendentes](#7-decisões-pendentes)
 8. [Verificação contínua](#8-verificação-contínua)
 9. [Como manter este roteiro](#9-como-manter-este-roteiro)
+10. [Revisão da metodologia de trabalho](#10-revisão-da-metodologia-de-trabalho)
 
 ---
 
@@ -27,6 +28,8 @@
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
 - **Progresso da etapa atual:** 6 de 9 atividades concluídas
 - **Próxima atividade:** 1.7 — Consultas
+- **Antes da próxima atividade:** revisão da metodologia de trabalho, em andamento
+  ([seção 10](#10-revisão-da-metodologia-de-trabalho))
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-19
@@ -577,6 +580,15 @@ registrada:
 - **Descrição:** confirmar que o Angular 22 continua sendo a versão ativa.
 - **Resolução:** Etapa 07.
 
+### Revisão da metodologia de trabalho
+
+**PENDÊNCIA-14 — Skills e biblioteca de prompts reutilizáveis**
+
+- **Descrição:** avaliar, em conjunto, se os procedimentos de [`processo/`](processo/) devem
+  ser oferecidos também como Skills do Claude Code e se vale manter uma biblioteca de
+  modelos de prompt para iniciar, verificar e fechar atividades.
+- **Resolução:** avaliação posterior, em decisão separada.
+
 ### Adiadas
 
 **PENDÊNCIA-13 — Row-Level Security do SQL Server**
@@ -638,3 +650,43 @@ Na mesma branch da mudança que motivou a atualização, quando:
 
 A `main` mostra apenas o que já foi integrado. Uma etapa em andamento aparece como
 "Em andamento" na própria branch até o merge.
+
+---
+
+## 10. Revisão da metodologia de trabalho
+
+Revisão do método de trabalho com apoio de IA (Engenharia de Prompt, Engenharia de Contexto
+e configuração do Claude Code), feita antes da atividade 1.7 da Etapa 01. Não altera as
+etapas nem o escopo do módulo. Cada entrega começa somente com aprovação explícita.
+
+- ✅ **Entrega A — Engenharia de Contexto** · Concluída em 2026-12-19 · responsabilidade de
+  cada arquivo, fonte única das regras e hierarquia das instruções no `CLAUDE.md`
+- ✅ **Entrega B — Procedimentos reutilizáveis** · Concluída em 2026-12-19 · procedimentos
+  de requisitos, verificação de documentos e fechamento de atividade em
+  [`processo/`](processo/)
+- ⚪ **Entrega C — Gerenciamento de sessões** · Não iniciada
+- ⚪ **Entrega D — Configuração do Claude Code** · Não iniciada
+- ⚪ **Entrega E — Validação final** · Não iniciada
+
+### Melhorias previstas
+
+- **Entrega C:**
+  - padronizar a abertura, a retomada e o encerramento das sessões, com um modelo de
+    retomada de sessão;
+  - organizar as sessões por atividade, avaliando uma sessão por atividade;
+  - identificar as sessões com `/rename`;
+  - guardar o rascunho de trabalho num local durável, fora do repositório.
+- **Entrega D:**
+  - escolher o modelo e o nível de esforço conforme a complexidade da tarefa;
+  - usar `/context` e `/usage` para acompanhar o consumo de contexto e o uso do plano;
+  - revisar as permissões, incluindo a de leitura da configuração do Git;
+  - avaliar a status line;
+  - organizar as configurações nos níveis global, de projeto e local;
+  - corrigir o comentário do `.gitignore` sobre o `.claude/settings.json` ou criar esse
+    arquivo com regras não pessoais;
+  - preferência pelas ferramentas dedicadas de leitura e busca em vez do terminal.
+- **Entrega E:**
+  - validação final das entregas;
+  - consolidação das melhorias efetivamente aplicadas no ERP, com o conceito aprendido, a
+    aplicação prática e o benefício de cada uma.
+- **Sem entrega definida:** [PENDÊNCIA-14](#7-decisões-pendentes).
