@@ -25,11 +25,11 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 5 de 9 atividades concluídas
-- **Próxima atividade:** 1.6 — Ciclo de vida: cadastro, edição e exclusão
+- **Progresso da etapa atual:** 6 de 9 atividades concluídas
+- **Próxima atividade:** 1.7 — Consultas
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-12
+- **Última atualização:** 2026-12-19
 
 ---
 
@@ -176,12 +176,12 @@ sem código.
 - [x] **1.3** — Documento: CPF e CNPJ · Concluída em 2026-12-10
 - [x] **1.4** — Papéis · Concluída em 2026-12-12
 - [x] **1.5** — Endereços e contatos · Concluída em 2026-12-12
-- [ ] **1.6** — Ciclo de vida: cadastro, edição e exclusão · Próxima
-- [ ] **1.7** — Consultas
+- [x] **1.6** — Ciclo de vida: cadastro, edição e exclusão · Concluída em 2026-12-19
+- [ ] **1.7** — Consultas · Próxima
 - [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho
 - [ ] **1.9** — Consolidação e aprovação
 
-**Decisões pendentes:** PENDÊNCIA-01, 04 e 05 (ver a [seção 7](#7-decisões-pendentes)).
+**Decisões pendentes:** PENDÊNCIA-05 (ver a [seção 7](#7-decisões-pendentes)).
 
 **Definition of Done** (aprovada em 2026-12-08):
 
@@ -200,7 +200,7 @@ sem código.
 
 *Escopo e decisões*
 
-- [ ] PENDÊNCIA-01 resolvida.
+- [x] PENDÊNCIA-01 resolvida.
 - [ ] Itens fora do escopo e questões em aberto explícitos.
 - [ ] Nenhuma questão em aberto bloqueando as Etapas 02 e 03.
 
@@ -519,19 +519,6 @@ registrada:
 
 ### Etapa 01 — Requisitos
 
-**PENDÊNCIA-01 — Comandos de cadastro e edição**
-
-- **Descrição:** cadastro e edição como um comando ou dois.
-- **Resolução:** atividade 1.6.
-- **Alternativas:** um comando único ou dois comandos separados. Decidir pelos requisitos, não
-  pela nomenclatura.
-
-**PENDÊNCIA-04 — Exclusão de pessoa**
-
-- **Descrição:** o que acontece ao excluir uma pessoa.
-- **Resolução:** atividade 1.6; o mecanismo, na Etapa 04.
-- **Hipótese:** exclusão lógica.
-
 **PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento**
 
 - **Descrição:** como as pessoas são consultadas e listadas.
@@ -601,6 +588,15 @@ registrada:
   DECISÃO-01 dos [requisitos](requisitos/cadastro-pessoas.md).
 - **PENDÊNCIA-03 — Papéis e seus dados:** resolvida em 2026-12-12 pelas RN-15 a RN-20 dos
   [requisitos](requisitos/cadastro-pessoas.md); a hipótese dos cinco papéis foi confirmada.
+- **PENDÊNCIA-01 — Comandos de cadastro e edição:** resolvida em 2026-12-14 com base na
+  RN-24 dos [requisitos](requisitos/cadastro-pessoas.md): dois comandos, cadastrar e
+  alterar, com as regras compartilhadas. As regras são as mesmas, mas a alteração identifica
+  a pessoa e tem pré-condições próprias: pessoa existente, da mesma empresa e não excluída.
+  Alternativas descartadas: um comando único "salvar" e adiar a decisão para a Etapa 03.
+- **PENDÊNCIA-04 — Exclusão de pessoa:** resolvida em 2026-12-14 pelas RN-26 a RN-28 dos
+  [requisitos](requisitos/cadastro-pessoas.md); a hipótese da exclusão lógica foi
+  confirmada e complementada pela restauração e pela exclusão definitiva. O mecanismo
+  técnico continua na Etapa 04.
 
 ---
 

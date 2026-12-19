@@ -3,8 +3,8 @@
 > **Status:** em elaboração (Etapa 01). \
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
-> Endereços e contatos. \
-> **Última atualização:** 2026-12-12.
+> Endereços e contatos; 1.6 — Ciclo de vida. \
+> **Última atualização:** 2026-12-19.
 
 **Índice**
 
@@ -339,41 +339,80 @@ Critérios:
 
 ### 5.2 Documento: CPF e CNPJ (atividade 1.3)
 
-**RN-14 — Documento (CPF ou CNPJ)** *[Referência] [Decisão 2026-12-10]* \
+**RN-14 — Documento (CPF ou CNPJ)** *[Referência] [Decisão 2026-12-10] [Decisão
+2026-12-14]* \
 Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É **opcional**.
 
 - **Normalização:** o documento é comparado e guardado sem a máscara (sem pontos, barra,
   hífen e espaços). Vazio após a normalização é considerado não informado.
+- **Somente números:** após a normalização, o documento contém apenas dígitos.
+- **Quantidade de dígitos:** após a normalização, o CPF tem exatamente 11 dígitos e o
+  CNPJ, exatamente 14.
 - **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor
   informado (com máscara).
 - **Unicidade:** quando informado, é único dentro da mesma empresa. Registros excluídos não
   entram na comparação, e na alteração o próprio registro também não.
-- **Dígitos verificadores:** não são validados (ver a seção 6).
+- **Ordem das verificações:** somente números, quantidade de dígitos, tamanho e, por
+  último, unicidade; é exibida a mensagem da primeira regra violada. A unicidade só é
+  verificada para um documento que atende às demais regras.
+- **Dígitos verificadores:** não são validados nesta versão; um documento com a
+  quantidade correta de dígitos é aceito mesmo que os dígitos verificadores não confiram
+  (ver a seção 6).
+- **CNPJ alfanumérico:** não é aceito nesta versão; um CNPJ com letras é recusado pela
+  regra de somente números (ver a seção 6).
 
 Critérios:
 
 - **CA-58** — Dado um cadastro com os demais dados válidos, quando o documento não é
   informado, então a pessoa é cadastrada sem documento.
-- **CA-59** — Dado um cadastro com os demais dados válidos, quando o documento é
+- **CA-59** — Dada uma pessoa física com os demais dados válidos, quando o documento é
   "123.456.789-09", então ele é guardado como "12345678909".
 - **CA-60** — Dada uma empresa sem pessoas com documento, quando duas pessoas são
   cadastradas sem documento, então as duas são aceitas.
 - **CA-61** — Dada uma pessoa ativa com o CNPJ "12.345.678/0001-90" na empresa A, quando
-  outra pessoa é cadastrada na empresa A com "12345678000190", então o cadastro é recusado.
+  outra pessoa jurídica é cadastrada na empresa A com "12345678000190", então o cadastro é
+  recusado.
 - **CA-62** — Dada uma pessoa ativa com o CNPJ "12345678000190" na empresa A, quando uma
-  pessoa é cadastrada na empresa B com o mesmo CNPJ, então o cadastro é aceito.
+  pessoa jurídica é cadastrada na empresa B com o mesmo CNPJ, então o cadastro é aceito.
 - **CA-63** — Dada uma pessoa excluída com o CPF "12345678909" na empresa A, quando outra
-  pessoa é cadastrada na empresa A com o mesmo CPF, então o cadastro é aceito.
+  pessoa física é cadastrada na empresa A com o mesmo CPF, então o cadastro é aceito.
 - **CA-64** — Dada uma pessoa com o CPF "12345678909", quando ela é alterada mantendo o
   mesmo CPF, então a alteração é aceita.
 - **CA-71** — Dada uma pessoa física com os demais dados válidos, quando o CPF tem 14
   caracteres ("529.982.247-25"), então é aceito.
-- **CA-72** — Dada uma pessoa física, quando o CPF tem 15 caracteres, então o cadastro é
-  recusado.
+- **CA-72** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "529..982.247-25" (15 caracteres e 11 dígitos), então o cadastro é recusado com a
+  mensagem de que o CPF tem no máximo 14 caracteres.
 - **CA-73** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ tem 18
   caracteres ("12.345.678/0001-90"), então é aceito.
-- **CA-74** — Dada uma pessoa jurídica, quando o CNPJ tem 19 caracteres, então o cadastro
-  é recusado.
+- **CA-74** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
+  "12..345.678/0001-90" (19 caracteres e 14 dígitos), então o cadastro é recusado com a
+  mensagem de que o CNPJ tem no máximo 18 caracteres.
+- **CA-265** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "529.982.247-2" (10 dígitos), então o cadastro é recusado com a mensagem de que o CPF
+  deve ter 11 dígitos.
+- **CA-266** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "529982247255" (12 dígitos), então o cadastro é recusado com a mensagem de que o CPF deve
+  ter 11 dígitos.
+- **CA-267** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
+  "12.345.678/0001-9" (13 dígitos), então o cadastro é recusado com a mensagem de que o
+  CNPJ deve ter 14 dígitos.
+- **CA-268** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
+  "123456780001901" (15 dígitos), então o cadastro é recusado com a mensagem de que o CNPJ
+  deve ter 14 dígitos.
+- **CA-269** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "529.982.247-2A", então o cadastro é recusado com a mensagem de que o CPF deve conter
+  somente números.
+- **CA-270** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
+  alfanumérico ("12.ABC.345/01DE-35"), então o cadastro é recusado com a mensagem de que o
+  CNPJ deve conter somente números.
+- **CA-278** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "123.456.789-00" (11 dígitos, com dígitos verificadores que não conferem), então o
+  cadastro é aceito.
+- **CA-279** — Dada uma pessoa jurídica ativa com o CNPJ "12345678000190" na empresa A,
+  quando outra pessoa jurídica é cadastrada na empresa A com "12..345.678/0001-90" (19
+  caracteres), então o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
+  caracteres, e não com a de documento já cadastrado.
 
 **RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10]* \
 Para pessoa jurídica, o usuário pode consultar o CNPJ informado num serviço externo. A
@@ -407,30 +446,34 @@ Critérios:
 
 #### Regra geral
 
-**RN-15 — Regra geral dos papéis** *[Referência] [Decisão 2026-12-12]* \
+**RN-15 — Regra geral dos papéis** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14]
+[Decisão 2026-12-15]* \
 Um papel é um relacionamento da empresa com a pessoa, e não um tipo de pessoa.
 
 - Papéis: Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
 - Uma pessoa pode ter nenhum, um ou vários papéis ao mesmo tempo.
 - Incluir ou retirar um papel não altera os dados da pessoa (seção 5.1).
-- Cada papel tem os seus próprios dados. As condições para retirar um papel ficam na
-  QUESTÃO-06.
+- Cada papel tem os seus próprios dados. A retirada e a reinclusão de um papel seguem a
+  RN-29.
+- **Situação dos papéis** *[Referência] [Decisão 2026-12-15]*: só o papel Vendedor tem
+  situação própria (RN-18). Os papéis Cliente, Fornecedor, Transportadora e Colaborador
+  não têm situação própria: para eles valem a situação da Pessoa (RN-25) e a retirada do
+  papel (RN-29).
 
 Critérios:
 
 - **CA-80** — Dado um cadastro com os demais dados válidos, quando nenhum papel é
   informado, então a pessoa é cadastrada.
-- **CA-81** — Dada uma pessoa, quando ela recebe os papéis Cliente e Fornecedor, então os
-  dois papéis ficam ativos ao mesmo tempo.
+- **CA-81** — Dada uma pessoa, quando ela recebe os papéis Cliente e Fornecedor, então ela
+  passa a exercer os dois papéis ao mesmo tempo.
 - **CA-82** — Dada uma pessoa fornecedora, quando ela passa a ser cliente também, então o
   nome, o documento e os demais dados comuns continuam os mesmos.
-- **CA-83** — Dada uma pessoa com os papéis Cliente e Fornecedor, quando a retirada do
-  papel Cliente é permitida e realizada, então os dados comuns e o papel Fornecedor, com os
-  seus dados, são preservados.
+- **CA-83** — Dada uma pessoa com os papéis Cliente e Fornecedor, quando o papel Cliente é
+  retirado, então os dados comuns e o papel Fornecedor, com os seus dados, são preservados.
 
 #### Cliente
 
-**RN-16 — Papel Cliente** *[Referência] [Decisão 2026-12-12]* \
+**RN-16 — Papel Cliente** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
 Guarda o relacionamento comercial de venda com a pessoa. Todos os dados são opcionais.
 
 - **Limite de crédito (R$):** quanto a empresa aceita vender a prazo. Padrão 0,00. De
@@ -443,12 +486,32 @@ Guarda o relacionamento comercial de venda com a pessoa. Todos os dados são opc
   na venda)". As condições são cadastradas no módulo de Vendas.
 - **Bloqueio automático por atraso:** marcação, desligada por padrão. O efeito do bloqueio
   pertence aos módulos de Financeiro e Vendas.
-- **Vendedor responsável:** opcional; no máximo um por cliente. Precisa ser uma pessoa com
-  o papel Vendedor, na mesma empresa. A própria pessoa pode ser o seu vendedor
-  responsável, se tiver os papéis Cliente e Vendedor.
+- **Vendedor responsável:** opcional; no máximo um por cliente. A própria pessoa pode ser
+  o seu vendedor responsável, se tiver os papéis Cliente e Vendedor. *[Referência]
+  [Decisão 2026-12-12]*
+  - **Quem pode ser indicado** *[Decisão 2026-12-15]*: uma pessoa da mesma empresa, ativa
+    (RN-25) e não excluída (RN-26), que exerça o papel Vendedor com a situação ativo
+    (RN-18); um papel Vendedor retirado não atende a essa exigência (RN-29).
+  - **Quando é verificado** *[Decisão 2026-12-15]*: quando o vendedor responsável é
+    indicado ou substituído, inclusive na reinclusão do papel Cliente, em que o vendedor
+    guardado é verificado de novo (RN-29). Manter o mesmo vendedor responsável não é
+    substituição.
+  - **Vínculos existentes** *[Decisão 2026-12-15]*: a inativação do vendedor e o bloqueio
+    da pessoa vendedora não desfazem o vínculo, e o cliente pode ser alterado normalmente,
+    mantendo o mesmo vendedor responsável. Já a retirada do papel Vendedor e a exclusão da
+    pessoa vendedora encerram o relacionamento e, por isso, são recusadas enquanto houver
+    cliente vinculado em atividade: uma pessoa não excluída, com o papel Cliente exercido,
+    que tenha o vendedor como responsável. A recusa indica que o vendedor possui clientes
+    vinculados; o usuário substitui ou remove o vendedor responsável desses clientes antes.
+    O vínculo da própria pessoa conta na retirada do papel Vendedor e pode ser desfeito na
+    mesma operação; não conta na exclusão, porque a própria pessoa é excluída junto. Os
+    vínculos guardados de clientes excluídos ou com o papel Cliente retirado não impedem a
+    retirada nem a exclusão; na reinclusão do papel Cliente, o vendedor guardado é
+    verificado de novo (item "Quando é verificado"); na restauração do cliente, segue-se a
+    RN-27; na exclusão definitiva do vendedor, a RN-28.
 - As observações continuam como dado da Pessoa (RN-09). Saldo devedor, gateway de
-  pagamento e acesso do cliente estão na QUESTÃO-04; situação do cliente e efeito da
-  inativação do vendedor, na QUESTÃO-06.
+  pagamento e acesso do cliente estão na QUESTÃO-04. O cliente não tem situação própria
+  (RN-15).
 
 Critérios:
 
@@ -465,20 +528,69 @@ Critérios:
 - **CA-89** — Dado um cliente, quando o desconto fixo é 0,00 ou 100,00, então é aceito.
 - **CA-90** — Dado um cliente, quando o desconto fixo é −0,01 ou 100,01, então o cadastro
   é recusado.
-- **CA-91** — Dado um cliente, quando o vendedor responsável indicado é uma pessoa com o
-  papel Vendedor na mesma empresa, então é aceito.
+- **CA-91** — Dado o cliente A, quando o vendedor responsável indicado é a pessoa B, da
+  mesma empresa de A, ativa e não excluída, que exerce o papel Vendedor com a situação
+  ativo, então é aceito.
 - **CA-92** — Dado um cliente, quando o vendedor responsável indicado é uma pessoa sem o
   papel Vendedor, então o cadastro é recusado.
 - **CA-93** — Dado um cliente, quando o vendedor responsável indicado é de outra empresa,
   então o cadastro é recusado.
 - **CA-94** — Dada uma pessoa com o papel Cliente, quando nenhum vendedor responsável é
   indicado, então o cliente é cadastrado.
-- **CA-95** — Dada uma pessoa com os papéis Cliente e Vendedor, quando ela é indicada como
-  o seu próprio vendedor responsável, então é aceito.
+- **CA-95** — Dada a pessoa A, ativa e não excluída, com o papel Cliente e com o papel
+  Vendedor exercido com a situação ativo, quando A é indicada como o seu próprio vendedor
+  responsável, na mesma empresa, então é aceito.
+- **CA-336** — Dada a pessoa B, cujo papel Vendedor foi retirado, na mesma empresa do
+  cliente A, quando B é indicada como vendedor responsável de A, então o cadastro é
+  recusado.
+- **CA-337** — Dada a pessoa B excluída, com o papel Vendedor, na mesma empresa do cliente
+  A, quando B é indicada como vendedor responsável de A, então o cadastro é recusado.
+- **CA-338** — Dado o vendedor B inativo, de uma pessoa ativa, na mesma empresa do cliente
+  A sem vendedor responsável, quando B é indicado como vendedor responsável de A, então a
+  alteração é recusada e A continua sem vendedor responsável.
+- **CA-339** — Dada a pessoa B bloqueada, com o papel Vendedor ativo, na mesma empresa do
+  cliente A sem vendedor responsável, quando B é indicada como vendedor responsável de A,
+  então a alteração é recusada e A continua sem vendedor responsável.
+- **CA-340** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois, quando o papel
+  Cliente de A é incluído de novo sem alterar o vendedor responsável, então a alteração é
+  recusada, o papel Cliente de A continua retirado e os dados guardados continuam com o
+  vendedor responsável B.
+- **CA-341** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B; a pessoa B, cujo papel Vendedor foi retirado depois; e a pessoa C, da
+  mesma empresa de A, ativa e não excluída, que exerce o papel Vendedor com a situação
+  ativo, quando o papel Cliente de A é incluído de novo com o vendedor responsável trocado
+  por C, então a alteração é aceita e A volta a ser cliente com o vendedor responsável C.
+- **CA-342** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois, quando o papel
+  Cliente de A é incluído de novo sem vendedor responsável, então a alteração é aceita e A
+  volta a ser cliente sem vendedor responsável.
+- **CA-343** — Dado o cliente A com o vendedor responsável C, ativo, e o vendedor B
+  inativo, na mesma empresa, quando o vendedor responsável de A é substituído por B, então
+  a alteração é recusada e A continua com o vendedor responsável C.
+- **CA-344** — Dado o cliente A com o vendedor responsável B, que foi inativado depois da
+  indicação, quando o limite de crédito de A é alterado mantendo B como vendedor
+  responsável, então a alteração é aceita e A continua com o vendedor responsável B.
+- **CA-345** — Dado o cliente A com o vendedor responsável B, cuja pessoa foi bloqueada
+  depois da indicação, quando o limite de crédito de A é alterado mantendo B como vendedor
+  responsável, então a alteração é aceita e A continua com o vendedor responsável B.
+- **CA-346** — Dado o cliente A com o vendedor responsável B, ativo, quando B é alterado
+  para inativo, então a alteração é aceita e A continua com o vendedor responsável B.
+- **CA-347** — Dado o cliente A com o vendedor responsável B, ativo, de uma pessoa ativa,
+  quando a pessoa B é bloqueada, então a alteração é aceita e A continua com o vendedor
+  responsável B.
+- **CA-348** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B, e o vendedor B, inativado depois, quando o papel Cliente de A é incluído
+  de novo sem alterar o vendedor responsável, então a alteração é recusada, o papel Cliente
+  de A continua retirado e os dados guardados continuam com o vendedor responsável B.
+- **CA-349** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B, e a pessoa B, bloqueada depois, quando o papel Cliente de A é incluído de
+  novo sem alterar o vendedor responsável, então a alteração é recusada, o papel Cliente de
+  A continua retirado e os dados guardados continuam com o vendedor responsável B.
 
 #### Fornecedor
 
-**RN-17 — Papel Fornecedor** *[Referência] [Decisão 2026-12-12]* \
+**RN-17 — Papel Fornecedor** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
 Guarda como a empresa compra da pessoa. Todos os dados são opcionais.
 
 - **Prazo de entrega (dias):** número inteiro, padrão 0. De 0 a 2.147.483.647; o máximo
@@ -490,7 +602,7 @@ Guarda como a empresa compra da pessoa. Todos os dados são opcionais.
   FOB (frete por conta da empresa, que retira ou contrata o transporte). Padrão Nenhum.
 - **Chave PIX:** até 150 caracteres. Só os espaços do início e do fim são removidos;
   vazio após isso é considerado não informado. Sem validação de formato (seção 6).
-- A situação do fornecedor está na QUESTÃO-06.
+- O fornecedor não tem situação própria (RN-15).
 
 Critérios:
 
@@ -525,7 +637,8 @@ Critérios:
 
 #### Vendedor
 
-**RN-18 — Papel Vendedor** *[Referência] [Decisão 2026-12-12]* \
+**RN-18 — Papel Vendedor** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14]
+[Decisão 2026-12-15]* \
 Representa a empresa comercialmente e permite saber quem conduziu cada venda e acompanhar
 metas, comissões e desempenho. É independente do papel Colaborador: um representante
 externo pode ser vendedor sem ser colaborador, e um colaborador pode não ser vendedor.
@@ -533,16 +646,21 @@ Todos os dados são opcionais.
 
 Dados *[Referência]*: código, nome de exibição, comissão padrão (%) (padrão 0,00), meta
 mensal (R$) (padrão 0,00), vendedor ativo (padrão ativo), data de admissão e data de
-inativação. O efeito da inativação está nas QUESTÕES 05 e 06.
+inativação. A situação do vendedor segue o item Situação; o efeito da inativação sobre os
+clientes vinculados está na RN-16.
 
 Decisões do projeto *[Decisão 2026-12-12]*:
 
 - **Código:** até 30 caracteres; só os espaços do início e do fim são removidos; vazio
   após isso é considerado não informado. Quando informado, é único entre os vendedores da
   mesma empresa. A comparação ignora a diferença entre maiúsculas e minúsculas, e o código
-  é guardado como foi informado. Vendedores excluídos não entram na comparação, e na
-  alteração o próprio registro também não. O código de um vendedor inativo continua
-  reservado: inativação não é exclusão.
+  é guardado como foi informado. Na alteração, o próprio registro não entra na comparação.
+  O código de um vendedor inativo continua reservado: inativação não é exclusão nem
+  retirada.
+- **Código de pessoa excluída ou de papel retirado** *[Decisão 2026-12-14]*: não entram na
+  comparação os códigos de pessoas excluídas (RN-26) nem os de papéis Vendedor retirados
+  (RN-29). Na reinclusão do papel, o código guardado passa pela mesma verificação; se ele
+  pertencer a outro vendedor da mesma empresa, a reinclusão é recusada (RN-29).
 - **Nome de exibição:** normalização da RN-02; até 120 caracteres.
 - **Comissão padrão:** de 0,00 a 100,00, com até 2 casas decimais. O cálculo da comissão é
   definido no módulo de Vendas.
@@ -550,6 +668,12 @@ Decisões do projeto *[Decisão 2026-12-12]*:
   limite técnico, e não uma política comercial.
 - **Datas:** a data de inativação, quando informada, não pode ser anterior à data de
   admissão.
+- **Situação** *[Decisão 2026-12-15]*: a marcação "vendedor ativo" define a situação do
+  vendedor, ativo ou inativo, e pode ser alterada nos dois sentidos. A data de inativação
+  é um registro opcional: não altera a situação, nem é exigida para o vendedor inativo, e
+  um vendedor ativo pode tê-la. O vendedor inativo continua exercendo o papel: inativação
+  não é retirada (RN-29). A situação do vendedor é independente da situação da Pessoa
+  (RN-25); os efeitos da inativação em outros módulos estão na QUESTÃO-11.
 
 Critérios:
 
@@ -586,12 +710,49 @@ Critérios:
   recusado.
 - **CA-127** — Dado um vendedor com o código "V01" na empresa A, quando outro vendedor da
   empresa A recebe o código "v01", então o cadastro é recusado.
-- **CA-128** — Dado um vendedor excluído com o código "V01" na empresa A, quando outro
-  vendedor da empresa A recebe "V01", então é aceito.
+- **CA-128** — Dada uma pessoa excluída com o papel Vendedor e o código "V01" na empresa
+  A, quando outro vendedor da empresa A recebe "V01", então é aceito.
 - **CA-129** — Dado um vendedor com o código "V01", quando ele é alterado mantendo o mesmo
   código, então a alteração é aceita.
 - **CA-130** — Dado um vendedor inativo com o código "V01" na empresa A, quando outro
   vendedor da empresa A recebe "V01", então o cadastro é recusado.
+- **CA-318** — Dada uma pessoa cujo papel Vendedor foi retirado quando tinha o código "V01"
+  na empresa A, quando outro vendedor da empresa A recebe "V01", então é aceito.
+- **CA-319** — Dada uma pessoa cujo papel Vendedor foi retirado quando tinha o código
+  "V01", sem outro vendedor com esse código na mesma empresa, quando o papel Vendedor é
+  incluído de novo sem alterar o código, então a alteração é aceita e ela volta a ser
+  vendedora com o código "V01".
+- **CA-320** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
+  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
+  Vendedor de A é incluído de novo sem alterar o código, então a alteração é recusada com a
+  mensagem de que o código de vendedor já pertence a outro vendedor, o papel Vendedor de A
+  continua retirado e os dados guardados continuam com o código "V01".
+- **CA-321** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
+  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
+  Vendedor de A é incluído de novo com o código alterado para "V02", que nenhum outro
+  vendedor da empresa usa, então a alteração é aceita e A volta a ser vendedora com o
+  código "V02".
+- **CA-322** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
+  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
+  Vendedor de A é incluído de novo com o código removido, então a alteração é aceita e A
+  volta a ser vendedora sem código.
+- **CA-323** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
+  "V01", e o vendedor B, que recebeu depois o código "v01" na mesma empresa, quando o papel
+  Vendedor de A é incluído de novo sem alterar o código, então a alteração é recusada com a
+  mensagem de que o código de vendedor já pertence a outro vendedor, o papel Vendedor de A
+  continua retirado e os dados guardados continuam com o código "V01".
+- **CA-328** — Dado um vendedor ativo sem data de inativação, quando ele é alterado para
+  inativo sem informar a data, então a alteração é aceita e ele fica inativo, sem data de
+  inativação.
+- **CA-329** — Dado um vendedor inativo com a data de inativação 10/03/2026, quando ele é
+  alterado para ativo sem alterar a data, então a alteração é aceita e ele fica ativo, com
+  a data 10/03/2026 mantida.
+- **CA-330** — Dado um vendedor ativo sem data de admissão, quando a data de inativação
+  informada é anterior ou posterior à data atual, então a alteração é aceita e ele
+  continua ativo.
+- **CA-331** — Dada uma pessoa com o papel Vendedor ativo, com o código "V01" e a comissão
+  padrão 5,00, quando o vendedor é alterado para inativo, então a alteração é aceita e a
+  pessoa continua com o papel Vendedor, inativo, com o código "V01" e a comissão 5,00.
 
 #### Transportadora
 
@@ -629,7 +790,7 @@ Critérios:
 
 #### Colaborador
 
-**RN-20 — Papel Colaborador** *[Referência] [Decisão 2026-12-12]* \
+**RN-20 — Papel Colaborador** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
 Quem trabalha para a empresa e a ajuda a operar no dia a dia (caixa, estoquista,
 comprador, auxiliar administrativo, gerente). Representa uma relação operacional, e não de
 compra ou venda. O colaborador não é, por si só, um usuário do sistema. Todos os dados são
@@ -648,7 +809,7 @@ Decisões do projeto *[Decisão 2026-12-12]*:
 - **Data de admissão:** precisa ser uma data válida.
 - **Dados de acesso** (usuário, senha e módulos liberados): fora deste módulo
   (DECISÃO-03); insumos registrados na QUESTÃO-04.
-- A situação do colaborador está na QUESTÃO-06; a observação é dado da Pessoa (RN-09).
+- O colaborador não tem situação própria (RN-15); a observação é dado da Pessoa (RN-09).
 
 Critérios:
 
@@ -1041,6 +1202,503 @@ Critérios:
 
 ### 5.5 Ciclo de vida (atividade 1.6)
 
+#### Cadastro e edição
+
+**RN-24 — Cadastro e edição** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+O cadastro e a edição de uma pessoa aplicam as mesmas regras (RN-01 a RN-23).
+
+- **Unicidade na edição:** o próprio registro é desconsiderado (já previsto nas RN-07,
+  RN-14 e RN-18). *[Referência]*
+- **Pessoa existente da mesma empresa:** só ela pode ser alterada; pessoa de outra empresa
+  ou inexistente recebe a mesma resposta, "pessoa não encontrada". *[Referência]* para a
+  regra; *[Decisão 2026-12-14]* para a resposta igual.
+- **Pessoa excluída:** não pode ser alterada; precisa ser restaurada antes (RN-27).
+  *[Referência] [Decisão 2026-12-14]*
+- **Alteração recusada** *[Decisão 2026-12-15]*: a alteração é avaliada pelo resultado de
+  todas as mudanças enviadas na mesma operação; se qualquer uma delas for recusada, a
+  alteração inteira é recusada, nenhuma mudança é gravada e a pessoa continua como estava.
+  O usuário é informado do motivo da recusa; a forma de apresentar mais de um motivo na
+  mesma operação está na QUESTÃO-12.
+- **Tipo de pessoa:** pode ser alterado; passam a valer as regras do novo tipo; papéis,
+  endereços e contatos são preservados. *[Referência]* para a troca; *[Decisão
+  2026-12-14]* para as consequências. Efeitos em módulos futuros: QUESTÃO-07.
+- **Campos de significado duplo na troca de tipo:** RG ou inscrição estadual, apelido ou
+  nome fantasia e data de nascimento ou de fundação mantêm os valores, assim como a isenção
+  de IE e os indicadores fiscais. *[Referência]*
+- **Aviso de revisão na troca de tipo** *[Decisão 2026-12-14]*: ao alterar o tipo de uma
+  pessoa já cadastrada, o formulário exibe um aviso para revisar o RG ou inscrição
+  estadual, o apelido ou nome fantasia, a data de nascimento ou de fundação, a isenção de
+  IE, o indicador de contribuinte e o consumidor final. O aviso não altera valores nem
+  impede salvar. No cadastro de uma pessoa nova, trocar o tipo antes do primeiro
+  salvamento não exibe o aviso.
+
+Critérios:
+
+- **CA-250** — Dada uma pessoa cadastrada, quando o nome é alterado para "Maria Souza" com
+  os demais dados válidos, então a alteração é aceita e o nome passa a ser "Maria Souza".
+- **CA-251** — Dada uma pessoa cadastrada, quando o nome é alterado para "Al", então a
+  alteração é recusada, pela mesma regra aplicada no cadastro (RN-02).
+- **CA-252** — Dada a pessoa A com o e-mail "ana@empresa.com" e a pessoa B, na mesma
+  empresa, quando o e-mail de B é alterado para "ana@empresa.com", então a alteração é
+  recusada.
+- **CA-253** — Dadas as pessoas físicas A, com o CPF "12345678909", e B, na mesma empresa,
+  quando o CPF de B é alterado para "123.456.789-09", então a alteração é recusada.
+- **CA-254** — Dados o vendedor A, com o código "V01", e o vendedor B, na mesma empresa,
+  quando o código de B é alterado para "V01", então a alteração é recusada.
+- **CA-255** — Dada uma pessoa da empresa A, quando um usuário da empresa B pede a
+  alteração dessa pessoa, então a alteração é recusada com a mensagem de que a pessoa não
+  foi encontrada.
+- **CA-256** — Dada uma empresa, quando é pedida a alteração de uma pessoa que não existe,
+  então a alteração é recusada com a mensagem de que a pessoa não foi encontrada.
+- **CA-257** — Dada uma pessoa excluída, quando a sua alteração é pedida, então a
+  alteração é recusada com a mensagem de que a pessoa precisa ser restaurada antes.
+- **CA-258** — Dada uma pessoa física, quando o tipo é alterado para pessoa jurídica com o
+  documento "12.345.678/0001-90" e os demais dados válidos, então a alteração é aceita e a
+  pessoa passa a ser jurídica.
+- **CA-259** — Dada uma pessoa física, quando o tipo é alterado para pessoa jurídica com o
+  documento "12..345.678/0001-90" (19 caracteres e 14 dígitos), então a alteração é
+  recusada com a mensagem de que o CNPJ tem no máximo 18 caracteres.
+- **CA-260** — Dada uma pessoa física com o papel Cliente, um endereço e um contato, quando
+  o tipo é alterado para pessoa jurídica com os demais dados válidos, então o papel, o
+  endereço e o contato são preservados.
+- **CA-261** — Dada uma pessoa física com o CPF "123.456.789-09", quando o tipo é alterado
+  para pessoa jurídica mantendo esse documento, então a alteração é recusada com a mensagem
+  de que o CNPJ deve ter 14 dígitos.
+- **CA-262** — Dada uma pessoa jurídica, quando o tipo é alterado para pessoa física com o
+  documento "529.982.247-25" e os demais dados válidos, então a alteração é aceita e a
+  pessoa passa a ser física.
+- **CA-263** — Dada uma pessoa jurídica com o CNPJ "12.345.678/0001-90", quando o tipo é
+  alterado para pessoa física mantendo esse documento, então a alteração é recusada com a
+  mensagem de que o CPF deve ter 11 dígitos, porque a quantidade de dígitos é verificada
+  antes do tamanho.
+- **CA-264** — Dada uma pessoa jurídica com o papel Fornecedor, um endereço e um contato,
+  quando o tipo é alterado para pessoa física com os demais dados válidos, então o papel, o
+  endereço e o contato são preservados.
+- **CA-271** — Dada uma pessoa física sem documento, quando o tipo é alterado para pessoa
+  jurídica com os demais dados válidos, então a alteração é aceita e a pessoa continua sem
+  documento.
+- **CA-272** — Dada uma pessoa jurídica sem documento, quando o tipo é alterado para
+  pessoa física com os demais dados válidos, então a alteração é aceita e a pessoa continua
+  sem documento.
+- **CA-273** — Dada uma pessoa física com o RG "12.345.678-9", o apelido "Zé", a data de
+  nascimento 10/05/1980, o indicador "não contribuinte" e o consumidor final "sim", quando
+  o tipo é alterado para pessoa jurídica com o documento "12.345.678/0001-90" e a pessoa é
+  salva sem alterar esses campos, após o aviso de revisão, então a alteração é aceita, e os
+  valores são mantidos e passam a ser tratados como inscrição estadual, nome fantasia e
+  data de fundação.
+- **CA-274** — Dada uma pessoa jurídica com a isenção de IE marcada ("ISENTO"), o nome
+  fantasia "Mercadinho do Zé", a data de fundação 01/02/2010, o indicador "contribuinte de
+  ICMS" e o consumidor final "não", quando o tipo é alterado para pessoa física com o
+  documento "529.982.247-25" e a pessoa é salva sem alterar esses campos, após o aviso de
+  revisão, então a alteração é aceita, os valores são mantidos, a isenção continua marcada
+  e os campos passam a ser tratados como RG, apelido e data de nascimento.
+- **CA-275** — Dada uma pessoa física já cadastrada, quando o tipo é alterado para pessoa
+  jurídica no formulário, então é exibido um aviso para revisar o RG ou inscrição estadual,
+  o apelido ou nome fantasia, a data de nascimento ou de fundação, a isenção de IE, o
+  indicador de contribuinte e o consumidor final.
+- **CA-276** — Dada uma pessoa jurídica já cadastrada, quando o tipo é alterado para pessoa
+  física no formulário, então é exibido o mesmo aviso de revisão.
+- **CA-277** — Dado o cadastro de uma pessoa nova ainda não salva, quando o tipo é trocado
+  no formulário, então nenhum aviso de revisão é exibido.
+
+#### Situação da Pessoa
+
+**RN-25 — Situação da Pessoa** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+Toda Pessoa tem uma situação, **obrigatória**: **ativa** ou **bloqueada** (equivale a
+inativa). Padrão: ativa. *[Referência]*
+
+- A situação pode ser escolhida no cadastro e alterada na edição, nos dois sentidos.
+  *[Referência]*
+- **Bloqueada não é excluída:** a pessoa bloqueada continua cadastrada, pode ser alterada e
+  mantém papéis, endereços e contatos. O bloqueio, por si só, não libera os seus valores
+  únicos: o e-mail, o documento e o código de vendedor continuam reservados, porque a
+  comparação de unicidade só desconsidera pessoas excluídas (RN-07, RN-14 e RN-18). O
+  código de vendedor também é liberado pela retirada do papel Vendedor (RN-18), esteja a
+  pessoa ativa ou bloqueada. *[Referência] [Decisão 2026-12-14]*
+- **Efeitos do bloqueio:** neste módulo, a situação é só registrada e consultada; os
+  efeitos nas operações ficam para os módulos correspondentes (QUESTÃO-08).
+  *[Decisão 2026-12-14]*
+- **Situação dos papéis** *[Decisão 2026-12-15]*: a situação da Pessoa e a situação do
+  vendedor (RN-18) são independentes: bloquear ou desbloquear a pessoa não altera a
+  marcação "vendedor ativo", e alterar essa marcação não altera a situação da pessoa. Os
+  demais papéis não têm situação própria (RN-15).
+- Glossário: "bloqueada" equivale a "inativa" (termo usado na referência como sinônimo).
+
+Critérios:
+
+- **CA-280** — Dado um novo cadastro com os demais dados válidos, quando a situação não é
+  informada, então a pessoa é cadastrada como ativa.
+- **CA-281** — Dado um novo cadastro com os demais dados válidos, quando a situação
+  informada é bloqueada, então a pessoa é cadastrada como bloqueada.
+- **CA-282** — Dada uma pessoa ativa, quando a situação é alterada para bloqueada, então a
+  alteração é aceita e a pessoa fica bloqueada.
+- **CA-283** — Dada uma pessoa bloqueada, quando a situação é alterada para ativa, então a
+  alteração é aceita e a pessoa fica ativa.
+- **CA-284** — Dado um cadastro, quando a situação informada não é ativa nem bloqueada,
+  então o cadastro é recusado com a mensagem de que a situação é inválida.
+- **CA-285** — Dada uma pessoa bloqueada, quando o telefone é alterado com os demais dados
+  válidos, então a alteração é aceita e a pessoa continua bloqueada.
+- **CA-286** — Dada uma pessoa com o papel Cliente, um endereço e um contato, quando ela é
+  bloqueada, então o papel, o endereço e o contato são preservados.
+- **CA-287** — Dada uma pessoa bloqueada com o e-mail "ana@empresa.com" na empresa A,
+  quando outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é
+  recusado.
+- **CA-288** — Dada uma pessoa física bloqueada com o CPF "12345678909" na empresa A,
+  quando outra pessoa física é cadastrada na empresa A com o mesmo CPF, então o cadastro é
+  recusado.
+- **CA-289** — Dada uma pessoa bloqueada com o papel Vendedor e o código "V01" na empresa
+  A, quando outro vendedor da empresa A recebe o código "V01", então o cadastro é recusado.
+- **CA-290** — Dada uma pessoa ativa, quando a situação é alterada para um valor que não é
+  ativa nem bloqueada, então a alteração é recusada com a mensagem de que a situação é
+  inválida, e a pessoa continua ativa.
+- **CA-332** — Dada uma pessoa ativa com o papel Vendedor ativo, quando a pessoa é
+  bloqueada, então a alteração é aceita, a pessoa fica bloqueada e o vendedor continua
+  ativo.
+- **CA-333** — Dada uma pessoa bloqueada com o papel Vendedor inativo, quando a pessoa é
+  desbloqueada, então a alteração é aceita, a pessoa fica ativa e o vendedor continua
+  inativo.
+- **CA-334** — Dada uma pessoa bloqueada com o papel Vendedor inativo, quando o vendedor é
+  alterado para ativo, então a alteração é aceita, o vendedor fica ativo e a pessoa
+  continua bloqueada.
+- **CA-335** — Dada uma pessoa ativa com o papel Vendedor ativo, quando o vendedor é
+  alterado para inativo, então a alteração é aceita, o vendedor fica inativo e a pessoa
+  continua ativa.
+- **CA-373** — Dada uma pessoa bloqueada cujo papel Vendedor foi retirado quando tinha o
+  código "V01" na empresa A, quando outro vendedor da empresa A recebe "V01", então é
+  aceito.
+
+#### Exclusão, restauração e exclusão definitiva
+
+**RN-26 — Exclusão da Pessoa** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+A exclusão da Pessoa é **lógica**: a pessoa é marcada como excluída e sai das operações,
+mas todos os seus dados continuam guardados e ela pode ser restaurada (RN-27).
+*[Referência]*
+
+- **Alcance:** a exclusão é da Pessoa inteira; a retirada de um papel segue a RN-29.
+  *[Decisão 2026-12-14]*
+- **Confirmação:** a exclusão só é feita após a confirmação do usuário. *[Referência]*
+- **Dados preservados:** a situação (RN-25), os papéis, os endereços e os contatos são
+  mantidos. *[Referência]*
+- **Valores únicos:** o e-mail, o documento e o código de vendedor da pessoa excluída
+  deixam de entrar na comparação de unicidade (RN-07, RN-14 e RN-18). *[Referência]
+  [Decisão 2026-12-14]*
+- **Pessoa excluída:** não pode ser alterada (RN-24) nem excluída de novo. *[Referência]
+  [Decisão 2026-12-14]*
+- **Pessoa vendedora com clientes vinculados:** a exclusão é recusada enquanto houver
+  cliente vinculado em atividade (RN-16). *[Decisão 2026-12-15]*
+- **Pessoa de outra empresa ou inexistente:** a exclusão é recusada com a mensagem de que a
+  pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+- **Pessoa com operações registradas:** QUESTÃO-09.
+
+Critérios:
+
+- **CA-291** — Dada uma pessoa ativa, quando a exclusão é pedida e confirmada, então a
+  pessoa passa a ser excluída, com todos os seus dados preservados.
+- **CA-292** — Dada uma pessoa ativa, quando a exclusão é pedida e não confirmada, então a
+  pessoa não é excluída.
+- **CA-293** — Dada uma pessoa com o papel Cliente, um endereço e um contato, quando ela é
+  excluída, então o papel, o endereço e o contato são preservados com ela.
+- **CA-294** — Dada uma pessoa bloqueada, quando ela é excluída, então a exclusão é feita e
+  a situação bloqueada é preservada.
+- **CA-295** — Dada uma pessoa da empresa B, quando um usuário da empresa A pede a exclusão
+  dessa pessoa, então a exclusão é recusada com a mensagem de que a pessoa não foi
+  encontrada.
+- **CA-296** — Dada uma empresa, quando é pedida a exclusão de uma pessoa que não existe,
+  então a exclusão é recusada com a mensagem de que a pessoa não foi encontrada.
+- **CA-297** — Dada uma pessoa excluída, quando a exclusão é pedida novamente, então ela é
+  recusada com a mensagem de que a pessoa já está excluída.
+- **CA-353** — Dados o vendedor B e o cliente A, da mesma empresa, com B como vendedor
+  responsável de A, sendo A uma pessoa não excluída, com o papel Cliente exercido, quando a
+  exclusão da pessoa B é pedida e confirmada, então a exclusão é recusada com a mensagem de
+  que o vendedor possui clientes vinculados, B continua não excluída e A continua com o
+  vendedor responsável B.
+- **CA-354** — Dados o vendedor B e o cliente A, da mesma empresa, cujo vendedor
+  responsável B foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não
+  excluída, com o papel Vendedor exercido e a situação ativo) ou removido, sem outro
+  cliente vinculado em atividade a B, quando a exclusão da pessoa B é pedida e confirmada,
+  então a exclusão é aceita e B passa a ser excluída.
+- **CA-357** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+  vendedor responsável, sem outro cliente vinculado em atividade, quando a exclusão de B é
+  pedida e confirmada, então a exclusão é aceita e B passa a ser excluída, com os seus
+  dados preservados, inclusive o vínculo consigo mesma.
+- **CA-361** — Dados o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
+  responsável e está excluída ou com o papel Cliente retirado, sem outro cliente vinculado
+  em atividade a B, quando a exclusão da pessoa B é pedida e confirmada, então a exclusão é
+  aceita, B passa a ser excluída e os dados guardados de A continuam com o vendedor
+  responsável B.
+
+**RN-27 — Restauração** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+Só uma pessoa excluída pode ser restaurada. Ao ser restaurada, ela deixa de estar excluída
+e volta exatamente como estava, salvo o vendedor responsável descrito abaixo: com a mesma
+situação (RN-25), os papéis, os endereços e os contatos. *[Referência]*
+
+- **Conflito de unicidade:** se, enquanto a pessoa estava excluída, outra pessoa da mesma
+  empresa passou a usar o mesmo e-mail, documento ou código de vendedor, a restauração é
+  recusada com a indicação do valor em conflito, e a pessoa continua excluída. A
+  restauração é aceita depois que o conflito é resolvido, com a alteração do valor da
+  outra pessoa, com a exclusão dela ou, no caso do código de vendedor, com a retirada do
+  papel Vendedor dela (RN-29). *[Decisão 2026-12-14] [Decisão 2026-12-15]*
+- **Comparação:** os valores são comparados com as regras de cada campo: o e-mail e o
+  código de vendedor sem diferença entre maiúsculas e minúsculas (RN-07 e RN-18), e o
+  documento sem a máscara (RN-14). *[Decisão 2026-12-15]*
+- **Papel Vendedor já retirado:** o código de um papel Vendedor que já estava retirado
+  quando a pessoa foi excluída não entra na verificação de conflito; na restauração, o
+  papel continua retirado, e a reinclusão segue a RN-18 e a RN-29. *[Decisão 2026-12-15]*
+- **Vendedor responsável do cliente restaurado** *[Decisão 2026-12-15]*: vale quando o
+  papel Cliente da pessoa restaurada é exercido. O vendedor responsável é avaliado pelo seu
+  estado no momento da restauração: se ele estiver com o papel Vendedor retirado ou
+  excluído, o vínculo é desfeito, e o usuário é informado de que o cliente ficou sem
+  vendedor responsável; se exercer o papel Vendedor e não estiver excluído, o vínculo é
+  preservado, mesmo que o vendedor esteja inativo ou a pessoa vendedora bloqueada (RN-16).
+  Quando a pessoa restaurada é o seu próprio vendedor responsável, o vínculo volta com
+  ela. Se o papel Cliente já estava retirado quando a pessoa foi excluída, ele continua
+  retirado, o vendedor guardado não é avaliado na restauração e só é verificado na
+  reinclusão do papel (RN-16).
+- **Operação única** *[Decisão 2026-12-15]*: a restauração da pessoa e o desfazimento do
+  vínculo com o vendedor responsável, quando houver, são uma única operação: ou tudo é
+  gravado, ou nada é gravado, e a pessoa continua excluída, com os seus dados guardados
+  como estavam.
+- **Pessoa de outra empresa ou inexistente:** a restauração é recusada com a mensagem de
+  que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+
+Critérios:
+
+- **CA-298** — Dada uma pessoa excluída, com a situação ativa, o papel Cliente, um endereço
+  e um contato, quando ela é restaurada, então deixa de estar excluída e volta com a
+  situação ativa, o papel, o endereço e o contato.
+- **CA-299** — Dada uma pessoa excluída com a situação bloqueada, quando ela é restaurada,
+  então deixa de estar excluída e continua bloqueada.
+- **CA-300** — Dada uma pessoa que não está excluída, quando a restauração é pedida, então
+  ela é recusada com a mensagem de que a pessoa não está excluída.
+- **CA-301** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
+  cadastrada depois na mesma empresa com o mesmo e-mail, quando a restauração de A é
+  pedida, então ela é recusada com a mensagem de que o e-mail já pertence a outra pessoa, e
+  A continua excluída.
+- **CA-302** — Dada a pessoa física A excluída com o CPF "12345678909" e a pessoa física B,
+  cadastrada depois na mesma empresa com o mesmo CPF, quando a restauração de A é pedida,
+  então ela é recusada com a mensagem de que o documento já pertence a outra pessoa, e A
+  continua excluída.
+- **CA-303** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e o
+  vendedor B, cadastrado depois na mesma empresa com o código "V01", quando a restauração
+  de A é pedida, então ela é recusada com a mensagem de que o código de vendedor já
+  pertence a outro vendedor, e A continua excluída.
+- **CA-304** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
+  cadastrada depois na mesma empresa com o mesmo e-mail e que depois teve o e-mail alterado
+  para "bia@empresa.com" ou foi excluída, quando a restauração de A é pedida, então a
+  restauração é aceita e A volta com o e-mail "ana@empresa.com".
+- **CA-305** — Dada a pessoa física A excluída com o CPF "12345678909" e a pessoa física
+  B, cadastrada depois na mesma empresa com o mesmo CPF e que depois teve o CPF alterado
+  para "529.982.247-25" ou removido, ou foi excluída, quando a restauração de A é pedida,
+  então a restauração é aceita e A volta com o CPF "12345678909".
+- **CA-306** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa
+  B, com o papel Vendedor, cadastrada depois na mesma empresa com o código "V01" e que
+  depois teve o código alterado para "V02" ou removido, ou foi excluída, quando a
+  restauração de A é pedida, então a restauração é aceita e A volta com o papel Vendedor e
+  o código "V01".
+- **CA-307** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
+  restauração dessa pessoa, então a restauração é recusada com a mensagem de que a pessoa
+  não foi encontrada.
+- **CA-308** — Dada uma empresa, quando é pedida a restauração de uma pessoa que não
+  existe, então a restauração é recusada com a mensagem de que a pessoa não foi
+  encontrada.
+- **CA-324** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa
+  B, cadastrada depois na mesma empresa com o papel Vendedor e o código "V01" e que depois
+  teve o papel Vendedor retirado, sem outro conflito de unicidade, quando a restauração de
+  A é pedida, então a restauração é aceita e A volta com o papel Vendedor e o código "V01".
+- **CA-325** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
+  "V01" e que depois foi excluída, e o vendedor B, que recebeu o código "V01" depois da
+  retirada, na mesma empresa, sem outro conflito de unicidade, quando a restauração de A é
+  pedida, então a restauração é aceita e A volta com o papel Vendedor ainda retirado e o
+  código "V01" guardado.
+- **CA-326** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e o
+  vendedor B, cadastrado depois na mesma empresa com o código "v01", quando a restauração
+  de A é pedida, então ela é recusada com a mensagem de que o código de vendedor já
+  pertence a outro vendedor, e A continua excluída.
+- **CA-327** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
+  cadastrada depois na mesma empresa com o e-mail "Ana@Empresa.com", quando a restauração
+  de A é pedida, então ela é recusada com a mensagem de que o e-mail já pertence a outra
+  pessoa, e A continua excluída.
+- **CA-362** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
+  responsável B, que, no momento da restauração, está com o papel Vendedor retirado ou
+  excluída, sem outro impedimento à restauração, quando a restauração de A é pedida, então
+  a restauração é aceita, A volta com o papel Cliente sem vendedor responsável e o usuário
+  é informado de que o cliente ficou sem vendedor responsável.
+- **CA-363** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
+  responsável B, que, no momento da restauração, exerce o papel Vendedor, não está excluída
+  e está inativo ou com a pessoa bloqueada, sem outro impedimento à restauração, quando a
+  restauração de A é pedida, então a restauração é aceita e A volta com o papel Cliente e o
+  vendedor responsável B.
+- **CA-364** — Dada a pessoa B excluída, com os papéis Cliente e Vendedor, que é o seu
+  próprio vendedor responsável, sem outro impedimento à restauração, quando a restauração
+  de B é pedida, então a restauração é aceita e B volta como o seu próprio vendedor
+  responsável.
+- **CA-366** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
+  responsável B, que, enquanto A estava excluída, teve o papel Vendedor retirado e depois
+  reincluído, ou foi excluída e depois restaurada, e que, no momento da restauração de A,
+  exerce o papel Vendedor com a situação ativo e não está excluída, sem outro impedimento à
+  restauração, quando a restauração de A é pedida, então a restauração é aceita, A volta
+  com o papel Cliente e o vendedor responsável B, e o usuário não recebe aviso sobre o
+  vendedor responsável.
+- **CA-367** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+  responsável B e que depois foi excluída, e a pessoa B, que teve o papel Vendedor retirado
+  ou foi excluída enquanto A estava excluída, sem outro impedimento à restauração, quando a
+  restauração de A é pedida, então a restauração é aceita, o papel Cliente de A continua
+  retirado, os dados guardados continuam com o vendedor responsável B e o usuário não
+  recebe aviso sobre o vendedor responsável.
+- **CA-371** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
+  responsável B, que, no momento da restauração, está com o papel Vendedor retirado ou
+  excluída, sem outro impedimento à restauração, quando a restauração de A é pedida e o
+  desfazimento do vínculo com B falha, então nada é gravado, A continua excluída, os dados
+  guardados de A continuam com o vendedor responsável B e o usuário é informado de que a
+  restauração não foi feita.
+
+Premissa dos CA-304 a CA-306: não há outro conflito de unicidade que impeça a restauração.
+
+**RN-28 — Exclusão definitiva** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+Só uma pessoa excluída pode ser excluída definitivamente, e só após a confirmação do
+usuário, com o aviso de que a ação não pode ser desfeita e, quando houver clientes com
+vínculo guardado com ela, de que esses vínculos também serão removidos. *[Referência]
+[Decisão 2026-12-15]*
+
+- **Efeito:** a pessoa e os seus papéis, endereços e contatos são removidos
+  permanentemente e não podem ser restaurados. *[Referência]* para a remoção da pessoa;
+  *[Decisão 2026-12-14]* para a remoção dos dados ligados a ela.
+- **Vínculos guardados com a pessoa vendedora** *[Decisão 2026-12-15]*: na exclusão
+  definitiva, os clientes excluídos ou com o papel Cliente retirado que a tenham como
+  vendedor responsável ficam, nos seus dados guardados, sem vendedor responsável. Isso
+  vale também quando o papel Vendedor da pessoa excluída já estava retirado (RN-29).
+- **Operação única** *[Decisão 2026-12-15]*: a remoção da pessoa, dos dados ligados a ela
+  e dos vínculos guardados é uma única operação: ou tudo é removido, ou nada é removido, e
+  a pessoa continua excluída.
+- **Pessoa de outra empresa ou inexistente:** a exclusão definitiva é recusada com a
+  mensagem de que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+- **Pessoa com operações registradas:** QUESTÃO-09.
+
+Critérios:
+
+- **CA-309** — Dada uma pessoa excluída com o papel Cliente, um endereço e um contato,
+  quando a exclusão definitiva é pedida e confirmada após o aviso de que a ação não pode
+  ser desfeita, então a pessoa, o papel, o endereço e o contato são removidos
+  permanentemente e não podem ser restaurados.
+- **CA-310** — Dada uma pessoa excluída, quando a exclusão definitiva é pedida e não
+  confirmada, então a pessoa continua excluída.
+- **CA-311** — Dada uma pessoa ativa ou bloqueada, quando a exclusão definitiva é pedida,
+  então ela é recusada com a mensagem de que a pessoa precisa ser excluída antes.
+- **CA-312** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
+  exclusão definitiva dessa pessoa, então a exclusão definitiva é recusada com a mensagem
+  de que a pessoa não foi encontrada.
+- **CA-313** — Dada uma empresa, quando é pedida a exclusão definitiva de uma pessoa que
+  não existe, então a exclusão definitiva é recusada com a mensagem de que a pessoa não foi
+  encontrada.
+- **CA-365** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, da mesma
+  empresa, que tem B como vendedor responsável e está excluída ou com o papel Cliente
+  retirado, quando a exclusão definitiva de B é pedida e confirmada após o aviso de que a
+  ação não pode ser desfeita e de que os vínculos guardados com clientes também serão
+  removidos, então B é removida permanentemente e os dados guardados de A ficam sem
+  vendedor responsável.
+- **CA-368** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B
+  como vendedor responsável e está excluída ou com o papel Cliente retirado, quando a
+  exclusão definitiva de B é pedida, então o aviso de confirmação informa que a ação não
+  pode ser desfeita e que os vínculos guardados com clientes também serão removidos.
+- **CA-369** — Dada a pessoa B excluída, com o papel Vendedor, sem nenhum cliente com
+  vínculo guardado com ela, quando a exclusão definitiva de B é pedida, então o aviso de
+  confirmação informa que a ação não pode ser desfeita, sem mencionar vínculos com
+  clientes.
+- **CA-370** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B
+  como vendedor responsável e está excluída ou com o papel Cliente retirado, quando a
+  exclusão definitiva de B é confirmada e a remoção de qualquer parte da operação falha,
+  então nada é removido, B continua excluída, com os seus dados, e os dados guardados de A
+  continuam com o vendedor responsável B.
+- **CA-372** — Dadas a pessoa B excluída, cujo papel Vendedor já estava retirado quando ela
+  foi excluída, e a pessoa A, da mesma empresa, que tem B como vendedor responsável e está
+  excluída ou com o papel Cliente retirado, quando a exclusão definitiva de B é pedida e
+  confirmada após o aviso de que a ação não pode ser desfeita e de que os vínculos
+  guardados com clientes também serão removidos, então B é removida permanentemente e os
+  dados guardados de A ficam sem vendedor responsável.
+
+#### Retirada e reinclusão de papel
+
+**RN-29 — Retirada e reinclusão de papel** *[Referência] [Decisão 2026-12-14] [Decisão
+2026-12-15]* \
+Retirar um papel encerra o relacionamento correspondente sem excluir a pessoa. A retirada é
+**lógica**: a pessoa deixa de exercer o papel, mas os dados do papel ficam guardados.
+*[Referência]*
+
+- **Papel retirado não é papel exercido:** um papel retirado não é considerado um papel
+  atualmente exercido pela pessoa; por exemplo, a pessoa cujo papel Cliente foi retirado
+  deixa de ser cliente, embora os dados do papel continuem guardados. Os detalhes de
+  consultas e listagens ficam para a atividade 1.7. *[Decisão 2026-12-14]*
+- **A pessoa continua cadastrada**, com os seus dados, os demais papéis, os endereços e os
+  contatos, mesmo que fique sem nenhum papel (RN-15). *[Referência] [Decisão 2026-12-14]*
+- **Reinclusão:** incluir de novo um papel retirado recupera os dados guardados, que podem
+  ser alterados na mesma operação; valem as regras do papel. *[Referência] [Decisão
+  2026-12-14]*
+- **Reinclusão recusada:** se a reinclusão for recusada, por exemplo por um dado inválido,
+  o papel continua retirado e os dados guardados são preservados, sem as alterações
+  enviadas. *[Decisão 2026-12-14]*
+- **Condições:** neste módulo, a retirada não depende de outras condições, salvo a do papel
+  Vendedor com clientes vinculados (RN-16); as condições ligadas a operações de outros
+  módulos ficam na QUESTÃO-10. *[Decisão 2026-12-14] [Decisão 2026-12-15]*
+
+Critérios:
+
+- **CA-314** — Dada uma pessoa só com o papel Cliente, quando o papel Cliente é retirado,
+  então ela deixa de ser cliente e continua cadastrada, sem nenhum papel.
+- **CA-315** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
+  crédito "1.500,00" e o desconto fixo "5,00", quando o papel Cliente é incluído de novo
+  sem alterar esses dados, então ela volta a ser cliente com o limite "1.500,00" e o
+  desconto "5,00".
+- **CA-316** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
+  crédito "1.500,00", quando o papel Cliente é incluído de novo com o limite alterado para
+  "2.000,00", então ela volta a ser cliente com o limite "2.000,00".
+- **CA-317** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
+  crédito "1.500,00" e o desconto fixo "5,00", quando o papel Cliente é incluído de novo
+  com o desconto fixo alterado para "100,01", então a alteração é recusada pela regra do
+  desconto fixo, a mesma aplicada a um papel novo (CA-90), o papel Cliente continua
+  retirado e os dados guardados continuam com o limite "1.500,00" e o desconto "5,00".
+- **CA-350** — Dados o vendedor B e o cliente A, da mesma empresa, com B como vendedor
+  responsável de A, sendo A uma pessoa ativa ou bloqueada, não excluída, com o papel
+  Cliente exercido, quando o papel Vendedor de B é retirado, então a alteração é recusada
+  com a mensagem de que o vendedor possui clientes vinculados, B continua com o papel
+  Vendedor e A continua com o vendedor responsável B.
+- **CA-351** — Dados o vendedor B, inativo, e o cliente A, da mesma empresa, não excluído,
+  com o papel Cliente exercido e com B como vendedor responsável, quando o papel Vendedor
+  de B é retirado, então a alteração é recusada com a mensagem de que o vendedor possui
+  clientes vinculados, B continua com o papel Vendedor e A continua com o vendedor
+  responsável B.
+- **CA-352** — Dados o vendedor B e o cliente A, da mesma empresa, cujo vendedor
+  responsável B foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não
+  excluída, com o papel Vendedor exercido e a situação ativo) ou removido, sem outro
+  cliente vinculado em atividade a B, quando o papel Vendedor de B é retirado, então a
+  alteração é aceita e B deixa de ser vendedor.
+- **CA-355** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+  vendedor responsável, sem outro cliente vinculado em atividade, quando o papel Vendedor
+  de B é retirado sem alterar o vendedor responsável do seu papel Cliente, então a
+  alteração é recusada com a mensagem de que o vendedor possui clientes vinculados, e B
+  continua com o papel Vendedor e como o seu próprio vendedor responsável.
+- **CA-356** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+  vendedor responsável, sem outro cliente vinculado em atividade, quando o papel Vendedor
+  de B é retirado e, na mesma operação, o vendedor responsável do seu papel Cliente é
+  removido, então a alteração é aceita, B deixa de ser vendedor e continua cliente, sem
+  vendedor responsável.
+- **CA-358** — Dadas a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+  vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da mesma
+  empresa de B, ativa e não excluída, que exerce o papel Vendedor com a situação ativo,
+  quando o papel Vendedor de B é retirado e, na mesma operação, o vendedor responsável do
+  seu papel Cliente é substituído por C, então a alteração é aceita, B deixa de ser
+  vendedor e continua cliente, com o vendedor responsável C.
+- **CA-359** — Dadas a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+  vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da mesma
+  empresa de B, ativa e não excluída, que exerce o papel Vendedor com a situação inativo,
+  quando o papel Vendedor de B é retirado e, na mesma operação, o vendedor responsável do
+  seu papel Cliente é substituído por C, então a alteração inteira é recusada, nenhuma das
+  mudanças enviadas é gravada, e B continua com o papel Vendedor e como o seu próprio
+  vendedor responsável.
+- **CA-360** — Dados o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
+  responsável e está excluída ou com o papel Cliente retirado, sem outro cliente vinculado
+  em atividade a B, quando o papel Vendedor de B é retirado, então a alteração é aceita, B
+  deixa de ser vendedor e os dados guardados de A continuam com o vendedor responsável B.
+
 ### 5.6 Consultas (atividade 1.7)
 
 ### 5.7 Requisitos não funcionais (atividade 1.8)
@@ -1063,8 +1721,10 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
   estadual, como o produtor rural.
 - Validar o formato do RG e da inscrição estadual (esta, conforme o estado).
 - Validar o formato do celular e do telefone.
-- Validar os dígitos verificadores do CPF e do CNPJ (RN-14), considerando o CNPJ
-  alfanumérico.
+- Validar os dígitos verificadores do CPF e do CNPJ (RN-14).
+- Aceitar o CNPJ alfanumérico (RN-14).
+- Situação própria (ativo/inativo) para os papéis Cliente, Fornecedor, Transportadora e
+  Colaborador (RN-15), sem compromisso de implementação.
 - Validar o formato da chave PIX do fornecedor (RN-17).
 - Validar o formato do site de rastreio da transportadora (RN-19).
 - Unificar o contato responsável da transportadora (RN-19) com os contatos da Pessoa
@@ -1101,17 +1761,60 @@ alteração, sem o próprio registro), senha com no mínimo 6 caracteres e módu
 (frente de caixa, mesas, monitor de preparo, expedição e gerente de operação). \
 *Onde decidir:* atividade 1.8 e os módulos responsáveis pelo acesso e pelo Financeiro.
 
-**QUESTÃO-05 — Situação do vendedor e data de inativação** \
+**QUESTÃO-05 — Situação do vendedor e data de inativação** · Resolvida em 2026-12-15 \
 Como a marcação "vendedor ativo" e a data de inativação se relacionam? Por exemplo: um
 vendedor inativo precisa de data de inativação; um vendedor ativo pode ter essa data; uma
 data futura inativa o vendedor só a partir dela. \
-*Onde decidir:* atividade 1.6.
+*Resposta:* resolvida pelo item Situação da RN-18.
 
-**QUESTÃO-06 — Situação e retirada dos papéis** \
+**QUESTÃO-06 — Situação e retirada dos papéis** · Resolvida em 2026-12-15 \
 Situação ativo/inativo do cliente, do fornecedor e do colaborador; condições para retirar
 um papel (RN-15); efeito da inativação e da retirada do papel Vendedor sobre os clientes
 vinculados (RN-16). \
-*Onde decidir:* atividade 1.6.
+*Resposta:*
+
+- Condições para retirar um papel: RN-29 e QUESTÃO-10.
+- Situação do cliente, do fornecedor e do colaborador: RN-15 (só o papel Vendedor tem
+  situação própria).
+- Efeito da inativação do vendedor e do bloqueio da pessoa vendedora sobre os clientes
+  vinculados: RN-16 (novos vínculos exigem vendedor ativo e pessoa ativa; os existentes são
+  preservados).
+- Efeito da retirada do papel Vendedor e da exclusão da pessoa vendedora: RN-16, RN-26 e
+  RN-29 (recusadas enquanto houver cliente vinculado em atividade); vínculos guardados:
+  RN-16, RN-27 e RN-28.
+
+**QUESTÃO-07 — Troca do tipo de pessoa com operações registradas** \
+Quando existirem vendas, documentos fiscais ou movimentações financeiras ligados à pessoa,
+a troca do tipo continua permitida? \
+*Onde decidir:* nos módulos de Vendas, Fiscal e Financeiro.
+
+**QUESTÃO-08 — Efeitos da pessoa bloqueada** \
+O que uma pessoa bloqueada fica impedida de fazer em vendas, compras, financeiro e no
+acesso aos sistemas? \
+*Onde decidir:* nos módulos correspondentes; o acesso, junto com a QUESTÃO-04.
+
+**QUESTÃO-09 — Exclusão de pessoa com operações registradas** \
+Uma pessoa com vendas, documentos fiscais ou movimentações financeiras pode ser excluída,
+logicamente ou definitivamente? \
+*Onde decidir:* nos módulos de Vendas, Fiscal e Financeiro. A eliminação de dados pessoais
+a pedido do titular (LGPD) é tratada na atividade 1.8.
+
+**QUESTÃO-10 — Retirada de papel com operações registradas** \
+Um papel pode ser retirado quando houver vendas, compras ou movimentações financeiras
+ligadas a ele? \
+*Onde decidir:* nos módulos de Vendas, Compras e Financeiro.
+
+**QUESTÃO-11 — Efeitos do vendedor inativo** \
+O que um vendedor inativo fica impedido de fazer, por exemplo ser indicado em novas
+vendas, receber comissões ou ter metas acompanhadas? Quando a pessoa está bloqueada e o
+vendedor está ativo, o que prevalece? O efeito sobre os clientes vinculados não faz parte
+desta questão (RN-16). \
+*Onde decidir:* no módulo de Vendas, em conjunto com a QUESTÃO-08.
+
+**QUESTÃO-12 — Apresentação de várias recusas na mesma operação** \
+Quando uma operação é recusada por mais de um motivo, o usuário recebe todos os motivos ou
+só o primeiro? Em que ordem? \
+*Onde decidir:* na Etapa 06, junto com o formato das respostas de erro da API.
 
 ---
 
