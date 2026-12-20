@@ -32,7 +32,7 @@
   ([seção 10](#10-revisão-da-metodologia-de-trabalho))
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-19
+- **Última atualização:** 2026-12-20
 
 ---
 
@@ -664,18 +664,16 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
 - ✅ **Entrega B — Procedimentos reutilizáveis** · Concluída em 2026-12-19 · procedimentos
   de requisitos, verificação de documentos e fechamento de atividade em
   [`processo/`](processo/)
-- ⚪ **Entrega C — Gerenciamento de sessões** · Não iniciada
+- ✅ **Entrega C — Gerenciamento de sessões** · Concluída em 2026-12-20 · procedimento de
+  gerenciamento de sessões em [`processo/`](processo/), com abertura, retomada,
+  encerramento, precedência das fontes e registro imediato das aprovações; uma sessão por
+  atividade ou entrega, com nome definido por `/rename`; rascunho de trabalho num local
+  durável, fora do repositório
 - ⚪ **Entrega D — Configuração do Claude Code** · Não iniciada
 - ⚪ **Entrega E — Validação final** · Não iniciada
 
 ### Melhorias previstas
 
-- **Entrega C:**
-  - padronizar a abertura, a retomada e o encerramento das sessões, com um modelo de
-    retomada de sessão;
-  - organizar as sessões por atividade, avaliando uma sessão por atividade;
-  - identificar as sessões com `/rename`;
-  - guardar o rascunho de trabalho num local durável, fora do repositório.
 - **Entrega D:**
   - escolher o modelo e o nível de esforço conforme a complexidade da tarefa;
   - usar `/context` e `/usage` para acompanhar o consumo de contexto e o uso do plano;
@@ -684,7 +682,8 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
   - organizar as configurações nos níveis global, de projeto e local;
   - corrigir o comentário do `.gitignore` sobre o `.claude/settings.json` ou criar esse
     arquivo com regras não pessoais;
-  - preferência pelas ferramentas dedicadas de leitura e busca em vez do terminal.
+  - preferência pelas ferramentas dedicadas de leitura e busca em vez do terminal;
+  - confirmar e ajustar o prazo de retenção dos históricos de sessão.
 - **Entrega E:**
   - validação final das entregas;
   - consolidação das melhorias efetivamente aplicadas no ERP, com o conceito aprendido, a

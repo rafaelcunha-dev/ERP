@@ -30,7 +30,8 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
   modelo de resposta, um arquivo por vez, e aguardar a aprovação individual de cada
   alteração. Uma alteração só dispensa a apresentação prévia quando o desenvolvedor a
   autorizar explicitamente.
-- Procedimentos: antes de uma atividade de requisitos, ler
+- Procedimentos: ao abrir, retomar ou encerrar uma sessão, ler
+  `docs/processo/gerenciamento-de-sessoes.md`; antes de uma atividade de requisitos,
   `docs/processo/engenharia-de-requisitos.md`; antes de conferir um documento versionado,
   `docs/processo/verificacao-de-documentos.md`; antes de fechar uma atividade ou etapa,
   `docs/processo/fechamento-de-atividade.md`.
