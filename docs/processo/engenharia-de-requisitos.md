@@ -48,8 +48,9 @@
 ## 4. Apresentação integral dos itens citados
 
 - Segue a regra de integralidade do `CLAUDE.md` (Modelo de resposta): todo item citado
-  como fundamento (RN, RF, RNF, INV, CA, PENDÊNCIA, QUESTÃO, DECISÃO ou ADR) aparece com
-  o conteúdo integral, uma vez por resposta, junto da explicação correspondente.
+  como fundamento — RN (regra de negócio), RF (requisito funcional), RNF (requisito não
+  funcional), INV (invariante), CA, PENDÊNCIA, QUESTÃO, DECISÃO ou ADR — aparece com o
+  conteúdo integral, uma vez por resposta, junto da explicação correspondente.
 - Integral significa o item inteiro, independentemente do tamanho: nunca só o
   cabeçalho, trechos considerados relevantes ou resumos.
 - Motivo: o desenvolvedor não deve precisar consultar o documento oficial nem o rascunho

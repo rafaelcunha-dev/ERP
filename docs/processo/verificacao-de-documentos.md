@@ -22,8 +22,9 @@
 
 - Critérios de aceitação, nos documentos que os possuem: contar o total, confirmar que
   não há duplicados nem lacunas na numeração e informar a contagem.
-- Toda referência a RN, RF, RNF, INV, CA, QUESTÃO, PENDÊNCIA, DECISÃO ou ADR aponta para
-  um item que existe.
+- Toda referência a RN (regra de negócio), RF (requisito funcional), RNF (requisito não
+  funcional), INV (invariante), CA (critério de aceitação), QUESTÃO, PENDÊNCIA, DECISÃO
+  ou ADR aponta para um item que existe.
 - Nenhum rótulo provisório de trabalho: numeração interna de propostas, nomes de
   "partes" ou "blocos" de discussão, ou marca [Decisão] sem data.
 

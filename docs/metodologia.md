@@ -91,8 +91,10 @@
 - **Aplicação:** `.claude/settings.json` versionado, só com regras não pessoais: leituras
   do Git liberadas e bloqueios de force push, `--mirror` e `--all`. As regras pessoais
   ficam no arquivo local.
-- **Benefício:** as operações destrutivas ficam bloqueadas para qualquer sessão do
-  projeto, sem expor dados pessoais num repositório público.
+- **Benefício:** as formas usuais das operações destrutivas ficam bloqueadas para
+  qualquer sessão do projeto, sem expor dados pessoais num repositório público. O
+  bloqueio é uma proteção adicional: as variações que ele não reconhece continuam
+  pedindo confirmação, porque o push não está liberado.
 
 ### 4.2 Modelo, esforço e consumo
 

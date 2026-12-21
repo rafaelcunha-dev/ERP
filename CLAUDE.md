@@ -26,10 +26,10 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
 
 ## Como trabalhar aqui
 - Responder e documentar em português do Brasil.
-- Etapas pequenas. Antes de alterar, apresentar a proposta conforme a variante (a) do
-  modelo de resposta, um arquivo por vez, e aguardar a aprovação individual de cada
-  alteração. Uma alteração só dispensa a apresentação prévia quando o desenvolvedor a
-  autorizar explicitamente.
+- Etapas pequenas. Antes de alterar, apresentar a proposta conforme a variante (a) ou
+  (b) do modelo de resposta, de acordo com o tipo de alteração, um arquivo por vez, e
+  aguardar a aprovação individual de cada alteração. Uma alteração só dispensa a
+  apresentação prévia quando o desenvolvedor a autorizar explicitamente.
 - Procedimentos: ao abrir, retomar ou encerrar uma sessão, ler
   `docs/processo/gerenciamento-de-sessoes.md`; antes de uma atividade de requisitos,
   `docs/processo/engenharia-de-requisitos.md`; antes de conferir um documento versionado,
