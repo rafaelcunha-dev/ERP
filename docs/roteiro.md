@@ -26,9 +26,9 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 9 de 10 atividades concluídas
-- **Próxima atividade:** 1.10 — Ajustes da revisão de código, em sessão própria; depois,
-  nova revisão do diff, `/code-review` e merge da Etapa 01 na `main`
+- **Progresso da etapa atual:** 10 de 10 atividades concluídas
+- **Próxima atividade:** revisão do diff dos commits da atividade 1.10, `/code-review` e
+  merge da Etapa 01 na `main`
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -156,9 +156,8 @@ de implementação são propostos e aprovados no início de cada etapa.
 ### Etapa 01 — Requisitos e critérios de aceitação
 
 **Status:** 🔵 Em andamento desde 2026-12-08, na branch `etapa/01-requisitos`. Atividades
-1.1 a 1.9 concluídas e requisitos aprovados em 2026-12-21. A revisão de código anterior ao
-merge apontou ajustes nos requisitos, tratados na atividade 1.10; depois dela, o merge na
-`main`.
+1.1 a 1.10 concluídas em 2026-12-21; os ajustes apontados pela revisão de código anterior
+ao merge foram tratados na atividade 1.10. Falta o merge na `main`.
 
 **Objetivo:** descrever o que o módulo deve fazer e sob quais regras, de forma verificável e
 sem código.
@@ -187,13 +186,14 @@ sem código.
 - [x] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho ·
   Concluída em 2026-12-21
 - [x] **1.9** — Consolidação e aprovação · Concluída em 2026-12-21
-- [ ] **1.10** — Ajustes da revisão de código · Não iniciada (incluída em 2026-12-21)
+- [x] **1.10** — Ajustes da revisão de código · Concluída em 2026-12-21
   - Tamanho contado com espaços nas pontas: documento (RN-14), celular e telefone (RN-07
     e RN-23).
   - Limites da foto (RN-08), das observações (RN-09) e da data de nascimento ou fundação
     (RN-06).
   - Acesso do titular aos dados de uma pessoa excluída (RF-10 e RNF-02).
   - Critérios de aceite no limite: CA-109, CA-114, CA-116, CA-137, CA-139 e CA-145.
+  - Faixa das datas de admissão e de inativação (RN-18 e RN-20), incluída em 2026-12-21.
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-05 foi resolvida em 2026-12-21 (ver a
 [seção 7](#7-decisões-pendentes)).
@@ -202,7 +202,7 @@ sem código.
 
 *Levantamento de requisitos*
 
-- [ ] Todas as atividades discutidas (atividade 1.10 incluída em 2026-12-21).
+- [x] Todas as atividades discutidas (atividade 1.10 incluída em 2026-12-21).
 - [x] Cada requisito originado de uma decisão do desenvolvedor, do material de referência ou de
   uma regra legal verificada.
 
@@ -211,7 +211,8 @@ sem código.
 - [x] Requisitos classificados e com identificador único.
 - [x] Todo RF, RN e INV com ao menos um critério de aceitação.
 - [x] Matriz de rastreabilidade sem lacunas.
-- [ ] Nenhum requisito vago, sem métrica (reaberto em 2026-12-21; atividade 1.10).
+- [x] Nenhum requisito vago, sem métrica (reaberto e resolvido em 2026-12-21, na atividade
+  1.10).
 
 *Escopo e decisões*
 

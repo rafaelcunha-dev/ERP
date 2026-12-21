@@ -4,7 +4,7 @@
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
-> funcionais; 1.9 — Consolidação e aprovação. \
+> funcionais; 1.9 — Consolidação e aprovação; 1.10 — Ajustes da revisão de código. \
 > **Última atualização:** 2026-12-21.
 
 **Índice**
@@ -196,17 +196,27 @@ desmarcado, o campo volta a aceitar digitação, sem conteúdo.
 - **CA-24** — Dado um cadastro com a isenção marcada, quando ela é desmarcada, então o RG ou
   inscrição estadual fica vazio e editável.
 
-**RN-06 — Data de nascimento ou fundação** *[Referência]* \
-Data de nascimento (pessoa física) ou de fundação (pessoa jurídica), **opcional**.
+**RN-06 — Data de nascimento ou fundação** *[Referência] [Decisão 2026-12-21]* \
+Data de nascimento (pessoa física) ou de fundação (pessoa jurídica), **opcional**. Quando
+informada, fica entre 01/01/1800 e a data atual, inclusive; a data atual é a do horário de
+Brasília.
 
 - **CA-25** — Dado um cadastro com os demais dados válidos, quando a data não é informada,
   então a pessoa é cadastrada sem data.
 - **CA-26** — Dado um cadastro com os demais dados válidos, quando é informada uma data
   válida, então a pessoa é cadastrada com essa data.
+- **CA-470** — Dado um cadastro com os demais dados válidos, quando a data é igual à data
+  atual, então a pessoa é cadastrada com essa data.
+- **CA-471** — Dado um cadastro, quando a data é o dia seguinte à data atual, então o
+  cadastro é recusado.
+- **CA-472** — Dado um cadastro com os demais dados válidos, quando a data é 01/01/1800,
+  então a pessoa é cadastrada com essa data.
+- **CA-473** — Dado um cadastro, quando a data é 31/12/1799, então o cadastro é recusado.
 
 #### Contato
 
-**RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10] [Decisão 2026-12-12]* \
+**RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10]
+[Decisão 2026-12-12] [Decisão 2026-12-21]* \
 Celular e telefone são **opcionais**; o e-mail é **obrigatório**. Todos com a normalização
 da RN-02; vazio após a normalização é considerado não informado.
 
@@ -217,7 +227,7 @@ da RN-02; vazio após a normalização é considerado não informado.
 - **Celular:** no máximo 15 caracteres.
 - **Telefone:** no máximo 20 caracteres.
 - **Celular e telefone sem máscara:** são guardados sem parênteses, hífen, pontos e
-  espaços. Os limites valem para o valor informado.
+  espaços. Os limites valem para o valor com a máscara, depois da normalização da RN-02.
 
 Critérios:
 
@@ -260,11 +270,22 @@ Critérios:
 - **CA-133** — Dada uma pessoa com o e-mail "ana@empresa.com", quando ela é alterada para
   "ANA@empresa.com", então a alteração é aceita e o e-mail passa a ser guardado como
   "ANA@empresa.com".
+- **CA-459** — Dado um cadastro com os demais dados válidos, quando o celular é
+  "␣(98) 99999-1234␣" (17 caracteres informados e 15 após a normalização), então o
+  cadastro é aceito e o celular é guardado como "98999991234".
+- **CA-460** — Dado um cadastro com os demais dados válidos, quando o celular é
+  "(98)␣␣99999-1234" (16 caracteres informados e 15 após a normalização), então o
+  cadastro é aceito e o celular é guardado como "98999991234".
+- **CA-461** — Dado um cadastro com os demais dados válidos, quando o telefone tem 20
+  caracteres após a normalização e um espaço no início e outro no fim (22 informados),
+  então o cadastro é aceito.
 
 #### Dados gerais
 
-**RN-08 — Foto** *[Referência]* \
-Imagem **opcional**, nos formatos PNG, JPEG, JPG ou WEBP.
+**RN-08 — Foto** *[Referência] [Decisão 2026-12-21]* \
+Imagem **opcional**, nos formatos PNG, JPEG, JPG ou WEBP, com no máximo 2 MB (2.097.152
+bytes). O formato é verificado pelo conteúdo do arquivo, e não apenas pelo nome ou pela
+extensão.
 
 - **CA-34** — Dado um cadastro com os demais dados válidos, quando a foto não é enviada,
   então a pessoa é cadastrada sem foto.
@@ -272,6 +293,12 @@ Imagem **opcional**, nos formatos PNG, JPEG, JPG ou WEBP.
   ela é aceita.
 - **CA-36** — Dado um cadastro, quando é enviado outro formato (por exemplo, PDF), então o
   envio é recusado.
+- **CA-464** — Dado um cadastro com os demais dados válidos, quando é enviada uma foto PNG
+  com 2.097.152 bytes, então ela é aceita.
+- **CA-465** — Dado um cadastro, quando é enviada uma foto PNG com 2.097.153 bytes, então
+  o envio é recusado.
+- **CA-466** — Dado um cadastro, quando é enviado um arquivo PDF renomeado para
+  "foto.png", então o envio é recusado.
 
 **RF-01 — Pré-visualização da foto** *[Referência]* \
 Ao selecionar uma imagem, ela é exibida antes de salvar.
@@ -279,13 +306,21 @@ Ao selecionar uma imagem, ela é exibida antes de salvar.
 - **CA-37** — Dado o formulário de cadastro, quando uma imagem válida é selecionada, então
   ela é exibida antes de salvar.
 
-**RN-09 — Observações** *[Referência]* \
-Texto livre e **opcional**.
+**RN-09 — Observações** *[Referência] [Decisão 2026-12-21]* \
+Texto livre e **opcional**, com no máximo 2.000 caracteres, contados no texto como
+digitado, inclusive espaços e quebras de linha.
 
 - **CA-38** — Dado um cadastro com os demais dados válidos, quando as observações não são
   informadas, então a pessoa é cadastrada.
 - **CA-39** — Dado um cadastro com os demais dados válidos, quando as observações são
   informadas, então são guardadas como digitadas.
+- **CA-467** — Dado um cadastro com os demais dados válidos, quando as observações têm
+  2.000 caracteres, então são aceitas.
+- **CA-468** — Dado um cadastro, quando as observações têm 2.001 caracteres, então o
+  cadastro é recusado.
+- **CA-469** — Dado um cadastro, quando as observações têm 1.999 caracteres de texto, um
+  espaço no início e outro no fim (2.001 caracteres como digitadas), então o cadastro é
+  recusado.
 
 **RN-13 — Responsável** *[Referência] [Decisão 2026-12-09]* \
 Campo **opcional**, com a normalização da RN-02 e no máximo 80 caracteres. Vazio após a
@@ -341,7 +376,7 @@ Critérios:
 ### 5.2 Documento: CPF e CNPJ (atividade 1.3)
 
 **RN-14 — Documento (CPF ou CNPJ)** *[Referência] [Decisão 2026-12-10] [Decisão
-2026-12-14]* \
+2026-12-14] [Decisão 2026-12-21]* \
 Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É **opcional**.
 
 - **Normalização:** o documento é comparado e guardado sem a máscara (sem pontos, barra,
@@ -349,8 +384,8 @@ Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É **opci
 - **Somente números:** após a normalização, o documento contém apenas dígitos.
 - **Quantidade de dígitos:** após a normalização, o CPF tem exatamente 11 dígitos e o
   CNPJ, exatamente 14.
-- **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor
-  informado (com máscara).
+- **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor com
+  a máscara, depois da normalização da RN-02.
 - **Unicidade:** quando informado, é único dentro da mesma empresa. Registros excluídos não
   entram na comparação, e na alteração o próprio registro também não.
 - **Ordem das verificações:** somente números, quantidade de dígitos, tamanho e, por
@@ -414,6 +449,12 @@ Critérios:
   quando outra pessoa jurídica é cadastrada na empresa A com "12..345.678/0001-90" (19
   caracteres), então o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
   caracteres, e não com a de documento já cadastrado.
+- **CA-457** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
+  "␣529.982.247-25␣" (16 caracteres informados e 14 após a normalização), então o
+  cadastro é aceito e o CPF é guardado como "52998224725".
+- **CA-458** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
+  "␣12.345.678/0001-90␣" (20 caracteres informados e 18 após a normalização), então o
+  cadastro é aceito e o CNPJ é guardado como "12345678000190".
 
 **RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10]* \
 Para pessoa jurídica, o usuário pode consultar o CNPJ informado num serviço externo. A
@@ -633,13 +674,14 @@ Critérios:
   é guardada como "empresa@exemplo.com".
 - **CA-108** — Dado um fornecedor, quando a chave PIX contém só espaços, então ela fica
   como não informada.
+- **CA-476** — Dado um fornecedor, quando a chave PIX tem 150 caracteres, então é aceita.
 - **CA-109** — Dado um fornecedor, quando a chave PIX tem 151 caracteres, então o cadastro
   é recusado.
 
 #### Vendedor
 
 **RN-18 — Papel Vendedor** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14]
-[Decisão 2026-12-15]* \
+[Decisão 2026-12-15] [Decisão 2026-12-21]* \
 Representa a empresa comercialmente e permite saber quem conduziu cada venda e acompanhar
 metas, comissões e desempenho. É independente do papel Colaborador: um representante
 externo pode ser vendedor sem ser colaborador, e um colaborador pode não ser vendedor.
@@ -667,8 +709,9 @@ Decisões do projeto *[Decisão 2026-12-12]*:
   definido no módulo de Vendas.
 - **Meta mensal:** de 0,00 a 9.999.999.999.999,99, com até 2 casas decimais; o máximo é um
   limite técnico, e não uma política comercial.
-- **Datas:** a data de inativação, quando informada, não pode ser anterior à data de
-  admissão.
+- **Datas:** a data de admissão e a data de inativação, quando informadas, ficam entre
+  01/01/1900 e 31/12 do ano seguinte ao ano atual, inclusive, com o ano atual no horário
+  de Brasília; a data de inativação não pode ser anterior à data de admissão.
 - **Situação** *[Decisão 2026-12-15]*: a marcação "vendedor ativo" define a situação do
   vendedor, ativo ou inativo, e pode ser alterada nos dois sentidos. A data de inativação
   é um registro opcional: não altera a situação, nem é exigida para o vendedor inativo, e
@@ -687,10 +730,13 @@ Critérios:
   empresa A recebe o código "V01", então o cadastro é recusado.
 - **CA-113** — Dado um vendedor com o código "V01" na empresa A, quando um vendedor da
   empresa B recebe o código "V01", então é aceito.
+- **CA-477** — Dado um vendedor, quando o código tem 30 caracteres, então é aceito.
 - **CA-114** — Dado um vendedor, quando o código tem 31 caracteres, então o cadastro é
   recusado.
 - **CA-115** — Dado um vendedor, quando o nome de exibição é "␣Marcos␣␣Vendas␣", então ele
   é guardado como "Marcos Vendas".
+- **CA-478** — Dado um vendedor, quando o nome de exibição tem 120 caracteres, então é
+  aceito.
 - **CA-116** — Dado um vendedor, quando o nome de exibição tem 121 caracteres, então o
   cadastro é recusado.
 - **CA-117** — Dado um vendedor, quando a comissão é 0,00 ou 100,00, então é aceita.
@@ -754,6 +800,21 @@ Critérios:
 - **CA-331** — Dada uma pessoa com o papel Vendedor ativo, com o código "V01" e a comissão
   padrão 5,00, quando o vendedor é alterado para inativo, então a alteração é aceita e a
   pessoa continua com o papel Vendedor, inativo, com o código "V01" e a comissão 5,00.
+- **CA-482** — Dado um vendedor, quando a data de admissão é 01/01/1900, então é aceita.
+- **CA-483** — Dado um vendedor, quando a data de admissão é 31/12/1899, então o cadastro
+  é recusado.
+- **CA-484** — Dado um vendedor, quando a data de admissão é 31/12 do ano seguinte ao ano
+  atual, então é aceita.
+- **CA-485** — Dado um vendedor, quando a data de admissão é 01/01 do segundo ano após o
+  ano atual, então o cadastro é recusado.
+- **CA-486** — Dado um vendedor sem data de admissão, quando a data de inativação é
+  01/01/1900, então é aceita.
+- **CA-487** — Dado um vendedor sem data de admissão, quando a data de inativação é
+  31/12/1899, então o cadastro é recusado.
+- **CA-488** — Dado um vendedor sem data de admissão, quando a data de inativação é 31/12
+  do ano seguinte ao ano atual, então é aceita.
+- **CA-489** — Dado um vendedor sem data de admissão, quando a data de inativação é 01/01
+  do segundo ano após o ano atual, então o cadastro é recusado.
 
 #### Transportadora
 
@@ -780,10 +841,13 @@ Critérios:
   guardados no papel Transportadora.
 - **CA-136** — Dada uma transportadora, quando o contato responsável é "␣Roberto␣␣Silva␣",
   então ele é guardado como "Roberto Silva".
+- **CA-479** — Dada uma transportadora, quando o contato responsável tem 100 caracteres,
+  então é aceito.
 - **CA-137** — Dada uma transportadora, quando o contato responsável tem 101 caracteres,
   então o cadastro é recusado.
 - **CA-138** — Dada uma transportadora, quando o site é "␣www.jadlog.com.br/rastreio␣",
   então ele é guardado como "www.jadlog.com.br/rastreio".
+- **CA-480** — Dada uma transportadora, quando o site tem 150 caracteres, então é aceito.
 - **CA-139** — Dada uma transportadora, quando o site tem 151 caracteres, então o cadastro
   é recusado.
 - **CA-140** — Dada uma transportadora, quando o site contém só espaços, então ele fica
@@ -791,7 +855,8 @@ Critérios:
 
 #### Colaborador
 
-**RN-20 — Papel Colaborador** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
+**RN-20 — Papel Colaborador** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]
+[Decisão 2026-12-21]* \
 Quem trabalha para a empresa e a ajuda a operar no dia a dia (caixa, estoquista,
 comprador, auxiliar administrativo, gerente). Representa uma relação operacional, e não de
 compra ou venda. O colaborador não é, por si só, um usuário do sistema. Todos os dados são
@@ -807,7 +872,8 @@ Decisões do projeto *[Decisão 2026-12-12]*:
   9.999.999.999.999,99, com até 2 casas decimais; o máximo é um limite técnico. É um dado
   pessoal de natureza confidencial (não é dado pessoal sensível na classificação do
   art. 5º, II, da LGPD); a proteção está no RNF-02, e quem pode vê-lo, na QUESTÃO-13.
-- **Data de admissão:** precisa ser uma data válida.
+- **Data de admissão:** precisa ser uma data válida, entre 01/01/1900 e 31/12 do ano
+  seguinte ao ano atual, inclusive, com o ano atual no horário de Brasília.
 - **Dados de acesso** (usuário, senha e módulos liberados): fora deste módulo
   (DECISÃO-03); insumos registrados na QUESTÃO-04.
 - O colaborador não tem situação própria (RN-15); a observação é dado da Pessoa (RN-09).
@@ -823,6 +889,7 @@ Critérios:
   informado, então ela é aceita.
 - **CA-144** — Dado um colaborador, quando o cargo é "␣Auxiliar␣␣Administrativo␣", então
   ele é guardado como "Auxiliar Administrativo".
+- **CA-481** — Dado um colaborador, quando o cargo tem 150 caracteres, então é aceito.
 - **CA-145** — Dado um colaborador, quando o cargo tem 151 caracteres, então o cadastro é
   recusado.
 - **CA-146** — Dado um colaborador, quando o salário não é informado, então ele fica como
@@ -835,6 +902,14 @@ Critérios:
 - **CA-150** — Dado um colaborador, quando a data de admissão é 29/02/2024, então é aceita.
 - **CA-151** — Dado um colaborador, quando a data de admissão é 30/02/2026, então o
   cadastro é recusado.
+- **CA-490** — Dado um colaborador, quando a data de admissão é 01/01/1900, então é
+  aceita.
+- **CA-491** — Dado um colaborador, quando a data de admissão é 31/12/1899, então o
+  cadastro é recusado.
+- **CA-492** — Dado um colaborador, quando a data de admissão é 31/12 do ano seguinte ao
+  ano atual, então é aceita.
+- **CA-493** — Dado um colaborador, quando a data de admissão é 01/01 do segundo ano após
+  o ano atual, então o cadastro é recusado.
 
 ### 5.4 Endereços e contatos (atividade 1.5)
 
@@ -1098,7 +1173,7 @@ Critérios (os CEPs e os retornos são exemplos, sem depender de um serviço esp
 
 #### Contatos
 
-**RN-23 — Contatos** *[Referência] [Decisão 2026-12-12]* \
+**RN-23 — Contatos** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-21]* \
 A Pessoa possui uma lista de contatos, **opcional**: as pessoas com quem a empresa conversa
 dentro dela, como o comprador ou o financeiro. Não há contato principal. Cada contato pode
 ser alterado ou removido sem afetar a Pessoa nem os demais contatos.
@@ -1118,8 +1193,8 @@ Decisões do projeto *[Decisão 2026-12-12]*:
 - **E-mail:** guardado como informado, após a normalização. **Não é único:** pode se
   repetir em contatos e no cadastro de pessoas.
 - **Telefone e celular:** com as regras da RN-07: guardados sem parênteses, hífen, pontos e
-  espaços; telefone com no máximo 20 e celular com no máximo 15 caracteres, contados no
-  valor informado; sem validação de formato (seção 6).
+  espaços; telefone com no máximo 20 e celular com no máximo 15 caracteres, contados como
+  na RN-07; sem validação de formato (seção 6).
 - **Contato responsável da transportadora (RN-19):** continua independente dos contatos.
 
 Critérios:
@@ -1194,6 +1269,12 @@ Critérios:
   o telefone com 20 caracteres, então o contato é aceito.
 - **CA-247** — Dada uma pessoa, quando é informado um contato com os demais dados válidos e
   o telefone com 21 caracteres, então o contato é recusado.
+- **CA-462** — Dada uma pessoa, quando é informado um contato com os demais dados válidos
+  e o celular "␣(98) 99999-1234␣" (17 caracteres informados e 15 após a normalização),
+  então o contato é aceito e o celular é guardado como "98999991234".
+- **CA-463** — Dada uma pessoa, quando é informado um contato com os demais dados válidos
+  e o telefone com 20 caracteres após a normalização e um espaço no início e outro no fim
+  (22 informados), então o contato é aceito.
 - **CA-248** — Dada uma pessoa com o papel Transportadora e o contato responsável "Roberto
   Silva", quando um contato com o nome "Roberto Silva" é cadastrado, então o contato
   responsável da transportadora não é alterado.
@@ -1946,8 +2027,10 @@ Critérios:
   É a partir da consulta que a pessoa é editada. *[Referência]*
 - **Pessoa de outra empresa ou inexistente:** a consulta é recusada com a mesma resposta,
   "pessoa não encontrada", como na alteração (RN-24). *[Referência] [Decisão 2026-12-21]*
-- **Pessoa excluída:** a consulta é recusada com a mensagem de que a pessoa precisa ser
-  restaurada antes, como na alteração (RN-24). *[Referência] [Decisão 2026-12-21]*
+- **Pessoa excluída:** pode ser consultada só para leitura: os dados são apresentados com
+  a situação "Excluída", e a edição não é oferecida, porque a pessoa precisa ser
+  restaurada antes (RN-24). Atende ao acesso do titular aos dados guardados (RNF-02).
+  *[Decisão 2026-12-21]*
 - **Pessoa bloqueada:** pode ser consultada normalmente, com a situação "Bloqueada".
 - **Papel retirado:** aparece como não exercido. Se o usuário incluir o papel de novo no
   formulário, os dados guardados são exibidos para revisão antes de salvar, conforme a
@@ -1964,8 +2047,9 @@ Critérios:
   encontrada.
 - **CA-426** — Dada uma empresa, quando é pedida a consulta de uma pessoa que não existe,
   então a consulta é recusada com a mensagem de que a pessoa não foi encontrada.
-- **CA-427** — Dada uma pessoa excluída, quando a sua consulta é pedida, então a consulta é
-  recusada com a mensagem de que a pessoa precisa ser restaurada antes.
+- **CA-427** — Dada uma pessoa excluída com o papel Cliente, um endereço e um contato,
+  quando a sua consulta é pedida, então são apresentados os seus dados comuns, o papel
+  Cliente com os seus dados, o endereço e o contato, com a situação "Excluída".
 - **CA-428** — Dada uma pessoa bloqueada, quando ela é consultada, então os seus dados são
   apresentados com a situação "Bloqueada".
 - **CA-429** — Dada uma pessoa com o papel Fornecedor exercido e o papel Cliente retirado
@@ -1975,6 +2059,10 @@ Critérios:
 - **CA-430** — Dada a mesma pessoa do CA-429, quando o papel Cliente é incluído de novo no
   formulário, antes de salvar, então os dados guardados do papel, com o limite de crédito
   "1.500,00", são exibidos para revisão.
+- **CA-474** — Dada uma pessoa excluída quando estava bloqueada, quando ela é consultada,
+  então a situação apresentada é "Excluída".
+- **CA-475** — Dada uma pessoa excluída, quando ela é consultada, então a edição não é
+  oferecida.
 
 ### 5.7 Requisitos não funcionais (atividade 1.8)
 
@@ -2041,10 +2129,10 @@ aplica a eles as garantias abaixo, conforme a Lei nº 13.709/2018 (LGPD).
   sexual, dado genético ou biométrico). *[Lei: art. 5º, II, e art. 11]* *[Decisão
   2026-12-21]*
 - **Direitos do titular:** a empresa usuária, como controladora, atende aos pedidos do
-  titular com as funções do módulo: confirmação e acesso pela consulta (RF-10); correção
-  pela alteração (RN-24); eliminação pela exclusão definitiva (RN-28), com os limites da
-  conservação por obrigação legal e da QUESTÃO-09. *[Lei: art. 5º, VI, art. 16, I, e
-  art. 18, I a IV e VI]* *[Decisão 2026-12-21]*
+  titular com as funções do módulo: confirmação e acesso pela consulta (RF-10), inclusive
+  de pessoa excluída; correção pela alteração (RN-24); eliminação pela exclusão
+  definitiva (RN-28), com os limites da conservação por obrigação legal e da QUESTÃO-09.
+  *[Lei: art. 5º, VI, art. 16, I, e art. 18, I a IV e VI]* *[Decisão 2026-12-21]*
 - **Salário do colaborador:** dado confidencial. Não aparece na listagem nem nos registros
   técnicos; é exibido só na consulta e na edição da pessoa. A restrição por permissão fica
   na QUESTÃO-13. *[Decisão 2026-12-21]*
@@ -2320,7 +2408,7 @@ alterá-lo? \
 
 Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
 regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
-dos quais 3 RN também são INV) e 456 critérios.
+dos quais 3 RN também são INV) e 493 critérios.
 
 ### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
 
@@ -2329,12 +2417,12 @@ dos quais 3 RN também são INV) e 456 critérios.
 - **RN-03** — Nome fantasia ou apelido: CA-12 a CA-16.
 - **RN-04** — RG ou inscrição estadual: CA-17 a CA-21.
 - **RN-05** — Isenção de inscrição estadual: CA-22 a CA-24.
-- **RN-06** — Data de nascimento ou fundação: CA-25 a CA-26.
+- **RN-06** — Data de nascimento ou fundação: CA-25 a CA-26, CA-470 a CA-473.
 - **RN-07** — Dados de contato: CA-27 a CA-33, CA-40 a CA-42, CA-65 a CA-70, CA-131 a
-  CA-133.
-- **RN-08** — Foto: CA-34 a CA-36.
+  CA-133, CA-459 a CA-461.
+- **RN-08** — Foto: CA-34 a CA-36, CA-464 a CA-466.
 - **RF-01** — Pré-visualização da foto: CA-37.
-- **RN-09** — Observações: CA-38 a CA-39.
+- **RN-09** — Observações: CA-38 a CA-39, CA-467 a CA-469.
 - **RN-13** — Responsável: CA-54 a CA-57.
 - **RN-10** — Indicador de contribuinte: CA-43 a CA-44.
 - **RN-11** — Consumidor final: CA-45 a CA-46.
@@ -2343,24 +2431,25 @@ dos quais 3 RN também são INV) e 456 critérios.
 ### Seção 5.2 — Documento: CPF e CNPJ
 
 - **RN-14** — Documento (CPF ou CNPJ): CA-58 a CA-64, CA-71 a CA-74, CA-265 a CA-270,
-  CA-278 a CA-279.
+  CA-278 a CA-279, CA-457 a CA-458.
 - **RF-02** — Consulta de CNPJ: CA-75 a CA-79.
 
 ### Seção 5.3 — Papéis
 
 - **RN-15** — Regra geral dos papéis: CA-80 a CA-83.
 - **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349.
-- **RN-17** — Papel Fornecedor: CA-96 a CA-109.
-- **RN-18** — Papel Vendedor: CA-110 a CA-130, CA-318 a CA-323, CA-328 a CA-331.
-- **RN-19** — Papel Transportadora: CA-134 a CA-140.
-- **RN-20** — Papel Colaborador: CA-141 a CA-151.
+- **RN-17** — Papel Fornecedor: CA-96 a CA-109, CA-476.
+- **RN-18** — Papel Vendedor: CA-110 a CA-130, CA-318 a CA-323, CA-328 a CA-331, CA-477 a
+  CA-478, CA-482 a CA-489.
+- **RN-19** — Papel Transportadora: CA-134 a CA-140, CA-479 a CA-480.
+- **RN-20** — Papel Colaborador: CA-141 a CA-151, CA-481, CA-490 a CA-493.
 
 ### Seção 5.4 — Endereços e contatos
 
 - **RN-21** — Endereços: CA-152 a CA-192.
 - **RN-22 · INV-03** — Endereço principal: CA-193 a CA-203.
 - **RF-03** — Busca por CEP: CA-204 a CA-216.
-- **RN-23** — Contatos: CA-217 a CA-249.
+- **RN-23** — Contatos: CA-217 a CA-249, CA-462 a CA-463.
 
 ### Seção 5.5 — Ciclo de vida
 
@@ -2381,7 +2470,7 @@ dos quais 3 RN também são INV) e 456 critérios.
 - **RF-07** — Filtro por papel: CA-406 a CA-414.
 - **RF-08** — Paginação: CA-415 a CA-420.
 - **RF-09** — Ordenação: CA-421 a CA-423.
-- **RF-10** — Consulta de uma pessoa: CA-424 a CA-430.
+- **RF-10** — Consulta de uma pessoa: CA-424 a CA-430, CA-474 a CA-475.
 
 ### Seção 5.7 — Requisitos não funcionais
 
