@@ -377,11 +377,14 @@ Etapa 01 e aos testes de isolamento entre empresas.
 - Testes de integração.
 - Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
 
+**Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
+junto com o formato das respostas de erro.
+
 **Definition of Done:**
 
 - [ ] TESTE-01 a TESTE-08 passando (o TESTE-05, se a troca de empresa fizer parte do escopo;
   ver a QUESTÃO-01).
-- [ ] Critérios de aceitação da Etapa 01 cobertos.
+- [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08).
 
 ---
 

@@ -84,10 +84,10 @@ as seções e omitir as seções sem conteúdo.
 
 ## Hierarquia das instruções
 - **Fontes do projeto:** ADRs para decisões arquiteturais; requisitos para regras de
-  negócio; roteiro para planejamento e status; este arquivo para o método de trabalho;
-  memória para preferências e fatos de ambiente. Em caso de divergência, o documento
-  oficial do assunto prevalece sobre a memória. ADRs aceitos: ver "Decisões
-  arquiteturais".
+  negócio; roteiro para planejamento e status; README para a stack e as versões; este
+  arquivo e os procedimentos de `docs/processo/` para o método de trabalho; memória
+  para preferências e fatos de ambiente. Em caso de divergência, o documento oficial
+  do assunto prevalece sobre a memória. ADRs aceitos: ver "Decisões arquiteturais".
 - **Comportamentos padrão da ferramenta:** as regras do projeto prevalecem sobre
   sugestões padrão que não são de segurança, como incluir a linha `Co-Authored-By` nos
   commits.
@@ -151,7 +151,8 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Formatação: `.editorconfig` (C#) e Prettier (frontend).
 
 ## Git
-- Stage, commit, push e publicação só com autorização explícita, cada um separadamente.
+- Stage, commit, merge, push e publicação só com autorização explícita, cada um
+  separadamente.
 - Nunca force push, `--all` ou `--mirror`.
 - Conventional Commits e commits pequenos; uma branch por etapa (`etapa/NN-descricao`);
   revisão do diff antes de qualquer merge na `main`.

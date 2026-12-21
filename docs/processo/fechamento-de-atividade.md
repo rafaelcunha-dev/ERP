@@ -41,13 +41,15 @@
   `git commit -F`, sem a linha `Co-Authored-By`.
 - Depois do commit, apresentar `git show --stat` e `git status`.
 
-## 6. Integração de branch documental
+## 6. Integração de branches
 
 - Uma branch `docs/<descricao>` criada a partir de outra branch volta para ela com
   `git merge --ff-only`.
 - Se o fast-forward não for possível, interromper e apresentar a situação, sem outra
   forma de merge.
-- A branch documental é mantida depois da integração.
+- Uma branch de etapa entra na `main` com `git merge --no-ff`, depois da revisão do diff
+  e do `/code-review` (seção 8) e com o roteiro já atualizado na própria branch.
+- As branches documentais e de etapa são mantidas depois da integração.
 
 ## 7. Push
 

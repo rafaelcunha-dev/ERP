@@ -22,10 +22,10 @@
   repetida em vários arquivos tende a divergir com o tempo, e o assistente não tem como
   saber qual versão vale.
 - **Aplicação:** cada assunto tem um documento oficial: ADRs para arquitetura, requisitos
-  para regras de negócio, roteiro para planejamento e status, `CLAUDE.md` para o método
-  de trabalho e memória para preferências e fatos de ambiente. Os demais documentos
-  apontam para ele ou o resumem ([`CLAUDE.md`](../CLAUDE.md), "Hierarquia das
-  instruções").
+  para regras de negócio, roteiro para planejamento e status, README para a stack e as
+  versões, `CLAUDE.md` e procedimentos de `processo/` para o método de trabalho e
+  memória para preferências e fatos de ambiente. Os demais documentos apontam para ele
+  ou o resumem ([`CLAUDE.md`](../CLAUDE.md), "Hierarquia das instruções").
 - **Benefício:** menos contradições e menos texto carregado em cada sessão.
 
 ### 1.2 Hierarquia das instruções

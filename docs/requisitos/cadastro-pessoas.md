@@ -2003,8 +2003,8 @@ empresa.
 - **Métrica:** nenhum dado de outra empresa em nenhuma resposta, verificado por testes
   automatizados de isolamento, que precisam passar para uma etapa ser concluída.
 - **Fora deste requisito:** o mecanismo do isolamento, a decisão de recusar ou ignorar uma
-  indicação de empresa enviada na operação (PENDÊNCIA-09, ADR 0003) e o vínculo
-  usuário–empresa (QUESTÃO-01).
+  indicação de empresa enviada na operação (PENDÊNCIA-09 do roteiro, ADR 0003) e o
+  vínculo usuário–empresa (QUESTÃO-01).
 
 Critérios:
 
