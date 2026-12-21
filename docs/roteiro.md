@@ -26,8 +26,9 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 6 de 9 atividades concluídas
-- **Próxima atividade:** 1.7 — Consultas
+- **Progresso da etapa atual:** 7 de 9 atividades concluídas
+- **Próxima atividade:** 1.8 — Requisitos não funcionais: isolamento, LGPD, concorrência e
+  desempenho
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -178,11 +179,13 @@ sem código.
 - [x] **1.4** — Papéis · Concluída em 2026-12-12
 - [x] **1.5** — Endereços e contatos · Concluída em 2026-12-12
 - [x] **1.6** — Ciclo de vida: cadastro, edição e exclusão · Concluída em 2026-12-19
-- [ ] **1.7** — Consultas · Próxima
-- [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho
+- [x] **1.7** — Consultas · Concluída em 2026-12-21
+- [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho ·
+  Próxima
 - [ ] **1.9** — Consolidação e aprovação
 
-**Decisões pendentes:** PENDÊNCIA-05 (ver a [seção 7](#7-decisões-pendentes)).
+**Decisões pendentes:** nenhuma; a PENDÊNCIA-05 foi resolvida em 2026-12-21 (ver a
+[seção 7](#7-decisões-pendentes)).
 
 **Definition of Done** (aprovada em 2026-12-08):
 
@@ -518,14 +521,6 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapa 01 — Requisitos
-
-**PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento**
-
-- **Descrição:** como as pessoas são consultadas e listadas.
-- **Resolução:** atividade 1.7; a implementação, na Etapa 04.
-- **Hipótese:** filtros por nome, documento e papel; paginação por offset com tamanho máximo.
-
 ### Etapa 02 — Esqueleto da solução
 
 **PENDÊNCIA-07 — Estilo de código no build**
@@ -609,6 +604,12 @@ registrada:
   [requisitos](requisitos/cadastro-pessoas.md); a hipótese da exclusão lógica foi
   confirmada e complementada pela restauração e pela exclusão definitiva. O mecanismo
   técnico continua na Etapa 04.
+- **PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento:** resolvida em
+  2026-12-21 pelos RF-04 a RF-10 dos [requisitos](requisitos/cadastro-pessoas.md):
+  filtros pelo RF-05 e pelo RF-07; busca sem acento pelo RF-06; ordenação pelo RF-09;
+  paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
+  escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
+  fica para a Etapa 06, e o mecanismo (offset ou outro) para a Etapa 04.
 
 ---
 
