@@ -28,8 +28,6 @@
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
 - **Progresso da etapa atual:** 6 de 9 atividades concluídas
 - **Próxima atividade:** 1.7 — Consultas
-- **Antes da próxima atividade:** revisão da metodologia de trabalho, em andamento
-  ([seção 10](#10-revisão-da-metodologia-de-trabalho))
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -674,13 +672,10 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
   local; status line e retenção padrão dos históricos na configuração pessoal; escolha do
   modelo e do esforço e acompanhamento do consumo no procedimento de gerenciamento de
   sessões; uso das ferramentas dedicadas no `CLAUDE.md`
-- ⚪ **Entrega E — Validação final** · Não iniciada
+- ✅ **Entrega E — Validação final** · Concluída em 2026-12-21 · modelos de abertura e de
+  retomada no procedimento de gerenciamento de sessões; validação final das entregas;
+  consolidação das melhorias aplicadas em [`metodologia.md`](metodologia.md)
 
 ### Melhorias previstas
 
-- **Entrega E:**
-  - validação final das entregas;
-  - modelo padronizado de abertura de sessão, complementando o modelo de retomada;
-  - consolidação das melhorias efetivamente aplicadas no ERP, com o conceito aprendido, a
-    aplicação prática e o benefício de cada uma.
 - **Sem entrega definida:** [PENDÊNCIA-14](#7-decisões-pendentes).

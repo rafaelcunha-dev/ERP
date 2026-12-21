@@ -47,6 +47,8 @@ Regras:
 
 ## 4. Abertura
 
+Vale para um item não iniciado. O pedido de abertura segue o modelo da seção 6.
+
 - Ler o roteiro: situação atual, ponto de retomada e o que ele indicar para o item.
 - Ler o rascunho de trabalho do item, quando existir.
 - Conferir a branch atual e o `git status`.
@@ -57,14 +59,32 @@ Regras:
 ## 5. Retomada
 
 Vale para uma sessão nova sobre um item em andamento e para a continuação depois de uma
-compactação.
+compactação. O pedido de retomada segue o modelo da seção 6.
 
 - Reler os documentos oficiais afetados, o roteiro e o rascunho de trabalho antes de
   continuar, seguindo a precedência da seção 1.
 - Conferir a branch e o `git status` e informar o ponto de retomada antes de agir.
 - Recomendar o modelo e o nível de esforço da sessão (seção 8).
 
-## 6. Modelo de retomada
+## 6. Modelos de abertura e de retomada
+
+- **Abertura:** para um item não iniciado.
+- **Retomada:** para um item em andamento, numa sessão nova ou na continuação depois de
+  uma compactação.
+- O objetivo aponta para a fonte oficial (roteiro, requisito ou ADR) ou, para as
+  decisões aprovadas e ainda não aplicadas, para o rascunho do item. O pedido não copia
+  texto aprovado nem apresenta hipóteses como decisões.
+
+### Modelo de abertura
+
+```
+Abra <item> conforme o procedimento de gerenciamento de sessões.
+Situação: <item não iniciado; o que foi concluído antes, só como contexto>.
+Objetivo da sessão: <o que deve ser entregue, com o ponteiro para a seção do roteiro ou do requisito>.
+Restrições desta rodada: <por exemplo, não alterar arquivos ou não fazer commit>.
+```
+
+### Modelo de retomada
 
 ```
 Retome <item> conforme o procedimento de gerenciamento de sessões.

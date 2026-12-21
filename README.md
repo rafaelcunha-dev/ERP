@@ -7,6 +7,8 @@ O primeiro módulo em desenvolvimento é o **Cadastro de Pessoas**, cujo escopo 
 
 O planejamento, as etapas e o progresso do projeto estão em [`docs/roteiro.md`](docs/roteiro.md).
 
+O método de trabalho com apoio de IA está descrito em [`docs/metodologia.md`](docs/metodologia.md).
+
 ## Stack
 
 | Camada | Tecnologia |
@@ -24,7 +26,7 @@ Monólito modular com Clean Architecture enxuta. As decisões estão registradas
 ERP/
 ├─ backend/    solution .NET (API, módulos, testes)
 ├─ frontend/   aplicação Angular
-└─ docs/       roteiro, ADRs, requisitos e processo
+└─ docs/       roteiro, ADRs, requisitos, processo e metodologia
 ```
 
 ## Pré-requisitos
