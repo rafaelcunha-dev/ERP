@@ -32,7 +32,7 @@
   ([seção 10](#10-revisão-da-metodologia-de-trabalho))
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-20
+- **Última atualização:** 2026-12-21
 
 ---
 
@@ -669,21 +669,15 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
   encerramento, precedência das fontes e registro imediato das aprovações; uma sessão por
   atividade ou entrega, com nome definido por `/rename`; rascunho de trabalho num local
   durável, fora do repositório
-- 🔵 **Entrega D — Configuração do Claude Code** · Em andamento desde 2026-12-20
+- ✅ **Entrega D — Configuração do Claude Code** · Concluída em 2026-12-21 · permissões
+  de projeto versionadas em `.claude/settings.json`, com as regras pessoais no arquivo
+  local; status line e retenção padrão dos históricos na configuração pessoal; escolha do
+  modelo e do esforço e acompanhamento do consumo no procedimento de gerenciamento de
+  sessões; uso das ferramentas dedicadas no `CLAUDE.md`
 - ⚪ **Entrega E — Validação final** · Não iniciada
 
 ### Melhorias previstas
 
-- **Entrega D:**
-  - escolher o modelo e o nível de esforço conforme a complexidade da tarefa;
-  - usar `/context` e `/usage` para acompanhar o consumo de contexto e o uso do plano;
-  - revisar as permissões, incluindo a de leitura da configuração do Git;
-  - avaliar a status line;
-  - organizar as configurações nos níveis global, de projeto e local;
-  - corrigir o comentário do `.gitignore` sobre o `.claude/settings.json` ou criar esse
-    arquivo com regras não pessoais;
-  - preferência pelas ferramentas dedicadas de leitura e busca em vez do terminal;
-  - confirmar e ajustar o prazo de retenção dos históricos de sessão.
 - **Entrega E:**
   - validação final das entregas;
   - modelo padronizado de abertura de sessão, complementando o modelo de retomada;

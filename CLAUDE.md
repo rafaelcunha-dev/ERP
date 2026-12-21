@@ -38,6 +38,9 @@ Em alterações simples e rotineiras: ser objetivo, sem explicações nem cerim�
 - Nunca gerar a implementação completa automaticamente.
 - Ler o estado atual (arquivo, configuração) antes de alterá-lo. Se já estiver correto,
   preservar.
+- Ler, buscar e editar arquivos com as ferramentas dedicadas (Read, Grep, Glob, Edit e
+  Write); o terminal fica para o que elas não fazem, como Git, `sha256sum`, scripts de
+  validação, build e testes.
 - Sem overengineering: nenhum pacote ou abstração sem um problema concreto.
 - Antes de finalizar uma atividade, validar os critérios de aceitação e informar o
   resultado dos testes aplicáveis.
