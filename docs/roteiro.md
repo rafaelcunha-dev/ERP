@@ -669,7 +669,7 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
   encerramento, precedência das fontes e registro imediato das aprovações; uma sessão por
   atividade ou entrega, com nome definido por `/rename`; rascunho de trabalho num local
   durável, fora do repositório
-- ⚪ **Entrega D — Configuração do Claude Code** · Não iniciada
+- 🔵 **Entrega D — Configuração do Claude Code** · Em andamento desde 2026-12-20
 - ⚪ **Entrega E — Validação final** · Não iniciada
 
 ### Melhorias previstas
@@ -686,6 +686,7 @@ etapas nem o escopo do módulo. Cada entrega começa somente com aprovação exp
   - confirmar e ajustar o prazo de retenção dos históricos de sessão.
 - **Entrega E:**
   - validação final das entregas;
+  - modelo padronizado de abertura de sessão, complementando o modelo de retomada;
   - consolidação das melhorias efetivamente aplicadas no ERP, com o conceito aprendido, a
     aplicação prática e o benefício de cada uma.
 - **Sem entrega definida:** [PENDÊNCIA-14](#7-decisões-pendentes).
