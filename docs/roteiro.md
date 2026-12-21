@@ -26,8 +26,9 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 8 de 9 atividades concluídas
-- **Próxima atividade:** 1.9 — Consolidação e aprovação
+- **Progresso da etapa atual:** 9 de 9 atividades concluídas
+- **Próxima atividade:** revisão do diff, `/code-review` e merge da Etapa 01 na `main`, em
+  sessão própria
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -65,9 +66,10 @@ O escopo detalhado é definido na Etapa 01, em
 - **Sequência entre módulos:** o Cadastro de Pessoas é concluído (backend, frontend e testes)
   antes de qualquer outro módulo começar.
 
-### Hipóteses a confirmar na Etapa 01
+### Hipóteses do plano inicial
 
-> Hipóteses do plano inicial. **Não são requisitos aprovados.**
+> Avaliadas na Etapa 01. O escopo aprovado está nos
+> [requisitos](requisitos/cadastro-pessoas.md), que prevalecem sobre estas hipóteses.
 
 - Pessoas físicas e jurídicas identificadas por CPF ou CNPJ.
 - Uma pessoa pode ter os papéis Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
@@ -153,7 +155,8 @@ de implementação são propostos e aprovados no início de cada etapa.
 
 ### Etapa 01 — Requisitos e critérios de aceitação
 
-**Status:** 🔵 Em andamento desde 2026-12-08, na branch `etapa/01-requisitos`.
+**Status:** 🔵 Em andamento desde 2026-12-08, na branch `etapa/01-requisitos`. Atividades
+concluídas e requisitos aprovados em 2026-12-21; falta o merge na `main`.
 
 **Objetivo:** descrever o que o módulo deve fazer e sob quais regras, de forma verificável e
 sem código.
@@ -181,7 +184,7 @@ sem código.
 - [x] **1.7** — Consultas · Concluída em 2026-12-21
 - [x] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho ·
   Concluída em 2026-12-21
-- [ ] **1.9** — Consolidação e aprovação · Próxima
+- [x] **1.9** — Consolidação e aprovação · Concluída em 2026-12-21
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-05 foi resolvida em 2026-12-21 (ver a
 [seção 7](#7-decisões-pendentes)).
@@ -190,26 +193,26 @@ sem código.
 
 *Levantamento de requisitos*
 
-- [ ] Todas as atividades discutidas.
-- [ ] Cada requisito originado de uma decisão do desenvolvedor, do material de referência ou de
+- [x] Todas as atividades discutidas.
+- [x] Cada requisito originado de uma decisão do desenvolvedor, do material de referência ou de
   uma regra legal verificada.
 
 *Qualidade e rastreabilidade*
 
-- [ ] Requisitos classificados e com identificador único.
-- [ ] Todo RF, RN e INV com ao menos um critério de aceitação.
-- [ ] Matriz de rastreabilidade sem lacunas.
-- [ ] Nenhum requisito vago, sem métrica.
+- [x] Requisitos classificados e com identificador único.
+- [x] Todo RF, RN e INV com ao menos um critério de aceitação.
+- [x] Matriz de rastreabilidade sem lacunas.
+- [x] Nenhum requisito vago, sem métrica.
 
 *Escopo e decisões*
 
 - [x] PENDÊNCIA-01 resolvida.
-- [ ] Itens fora do escopo e questões em aberto explícitos.
-- [ ] Nenhuma questão em aberto bloqueando as Etapas 02 e 03.
+- [x] Itens fora do escopo e questões em aberto explícitos.
+- [x] Nenhuma questão em aberto bloqueando as Etapas 02 e 03.
 
 *Validação técnica*
 
-- [ ] Nenhum código criado.
+- [x] Nenhum código criado.
 
 *Entrega*
 

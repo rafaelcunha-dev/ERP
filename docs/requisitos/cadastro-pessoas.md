@@ -1,10 +1,10 @@
 # Requisitos — Cadastro de Pessoas
 
-> **Status:** em elaboração (Etapa 01). \
+> **Status:** aprovado em 2026-12-21 (Etapa 01). \
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
-> funcionais. \
+> funcionais; 1.9 — Consolidação e aprovação. \
 > **Última atualização:** 2026-12-21.
 
 **Índice**
@@ -80,7 +80,7 @@ Os dois tipos de Pessoa. Os dados de cada tipo estão na seção 5.1.
 
 **Papel** *[Referência]* \
 Função que uma Pessoa exerce para a empresa, como Cliente ou Fornecedor. A lista e os dados
-de cada papel ficam na atividade 1.4.
+de cada papel estão na seção 5.3.
 
 **Usuário do ERP** *[Referência]* \
 Quem acessa o sistema. O controle de acesso não faz parte deste módulo (DECISÃO-03).
@@ -107,7 +107,7 @@ exclusão antecipada.
 
 ## 5. Requisitos
 
-Cada seção é preenchida na atividade indicada.
+O título de cada seção indica a atividade em que ela foi definida.
 
 ### 5.1 Pessoa: dados comuns, pessoa física e pessoa jurídica (atividade 1.2)
 
@@ -2183,6 +2183,9 @@ Critérios:
 ### Fora do escopo
 
 - Controle de acesso e permissões dos usuários do ERP (DECISÃO-03).
+- Os demais módulos do ERP, como Produtos, Vendas e Financeiro. Os pontos que
+  dependem deles estão nas questões em aberto (seção 7).
+- A integração com outros módulos ([ADR 0002](../adr/0002-monolito-modular.md), seção 5).
 
 ### Possibilidades de evolução futura
 
@@ -2315,4 +2318,74 @@ alterá-lo? \
 
 ## 8. Matriz de rastreabilidade
 
-> Montada na atividade 1.9. Até lá, cada regra lista os seus critérios logo abaixo dela.
+Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
+regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
+dos quais 3 RN também são INV) e 456 critérios.
+
+### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
+
+- **RN-01 · INV-01** — Tipo de pessoa: CA-01 a CA-03.
+- **RN-02 · INV-02** — Nome ou razão social: CA-04 a CA-11.
+- **RN-03** — Nome fantasia ou apelido: CA-12 a CA-16.
+- **RN-04** — RG ou inscrição estadual: CA-17 a CA-21.
+- **RN-05** — Isenção de inscrição estadual: CA-22 a CA-24.
+- **RN-06** — Data de nascimento ou fundação: CA-25 a CA-26.
+- **RN-07** — Dados de contato: CA-27 a CA-33, CA-40 a CA-42, CA-65 a CA-70, CA-131 a
+  CA-133.
+- **RN-08** — Foto: CA-34 a CA-36.
+- **RF-01** — Pré-visualização da foto: CA-37.
+- **RN-09** — Observações: CA-38 a CA-39.
+- **RN-13** — Responsável: CA-54 a CA-57.
+- **RN-10** — Indicador de contribuinte: CA-43 a CA-44.
+- **RN-11** — Consumidor final: CA-45 a CA-46.
+- **RN-12** — Demais dados fiscais: CA-47 a CA-53.
+
+### Seção 5.2 — Documento: CPF e CNPJ
+
+- **RN-14** — Documento (CPF ou CNPJ): CA-58 a CA-64, CA-71 a CA-74, CA-265 a CA-270,
+  CA-278 a CA-279.
+- **RF-02** — Consulta de CNPJ: CA-75 a CA-79.
+
+### Seção 5.3 — Papéis
+
+- **RN-15** — Regra geral dos papéis: CA-80 a CA-83.
+- **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349.
+- **RN-17** — Papel Fornecedor: CA-96 a CA-109.
+- **RN-18** — Papel Vendedor: CA-110 a CA-130, CA-318 a CA-323, CA-328 a CA-331.
+- **RN-19** — Papel Transportadora: CA-134 a CA-140.
+- **RN-20** — Papel Colaborador: CA-141 a CA-151.
+
+### Seção 5.4 — Endereços e contatos
+
+- **RN-21** — Endereços: CA-152 a CA-192.
+- **RN-22 · INV-03** — Endereço principal: CA-193 a CA-203.
+- **RF-03** — Busca por CEP: CA-204 a CA-216.
+- **RN-23** — Contatos: CA-217 a CA-249.
+
+### Seção 5.5 — Ciclo de vida
+
+- **RN-24** — Cadastro e edição: CA-250 a CA-264, CA-271 a CA-277.
+- **RN-25** — Situação da Pessoa: CA-280 a CA-290, CA-332 a CA-335, CA-373.
+- **RN-26** — Exclusão da Pessoa: CA-291 a CA-297, CA-353 a CA-354, CA-357, CA-361.
+- **RN-27** — Restauração: CA-298 a CA-308, CA-324 a CA-327, CA-362 a CA-364, CA-366 a
+  CA-367, CA-371.
+- **RN-28** — Exclusão definitiva: CA-309 a CA-313, CA-365, CA-368 a CA-370, CA-372.
+- **RN-29** — Retirada e reinclusão de papel: CA-314 a CA-317, CA-350 a CA-352,
+  CA-355 a CA-356, CA-358 a CA-360.
+
+### Seção 5.6 — Consultas
+
+- **RF-04** — Listagem de pessoas: CA-374 a CA-382, CA-388 a CA-390.
+- **RF-05** — Filtro por situação: CA-383 a CA-387.
+- **RF-06** — Busca por texto: CA-391 a CA-405.
+- **RF-07** — Filtro por papel: CA-406 a CA-414.
+- **RF-08** — Paginação: CA-415 a CA-420.
+- **RF-09** — Ordenação: CA-421 a CA-423.
+- **RF-10** — Consulta de uma pessoa: CA-424 a CA-430.
+
+### Seção 5.7 — Requisitos não funcionais
+
+- **RNF-01** — Isolamento dos dados entre empresas: CA-431 a CA-438.
+- **RNF-02** — Proteção de dados pessoais: CA-439 a CA-443.
+- **RNF-03** — Operações simultâneas: CA-444 a CA-451.
+- **RNF-04** — Desempenho: CA-452 a CA-456.
