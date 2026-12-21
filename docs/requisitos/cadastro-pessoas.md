@@ -3,7 +3,8 @@
 > **Status:** em elaboração (Etapa 01). \
 > **Atividades concluídas:** 1.1 — Visão, fontes e glossário; 1.2 — Pessoa: dados comuns,
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
-> Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas. \
+> Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
+> funcionais. \
 > **Última atualização:** 2026-12-21.
 
 **Índice**
@@ -805,7 +806,7 @@ Decisões do projeto *[Decisão 2026-12-12]*:
 - **Salário:** sem valor padrão (vazio é considerado não informado); de 0,00 a
   9.999.999.999.999,99, com até 2 casas decimais; o máximo é um limite técnico. É um dado
   pessoal de natureza confidencial (não é dado pessoal sensível na classificação do
-  art. 5º, II, da LGPD); a proteção é tratada na atividade 1.8.
+  art. 5º, II, da LGPD); a proteção está no RNF-02, e quem pode vê-lo, na QUESTÃO-13.
 - **Data de admissão:** precisa ser uma data válida.
 - **Dados de acesso** (usuário, senha e módulos liberados): fora deste módulo
   (DECISÃO-03); insumos registrados na QUESTÃO-04.
@@ -1977,6 +1978,204 @@ Critérios:
 
 ### 5.7 Requisitos não funcionais (atividade 1.8)
 
+#### Isolamento entre empresas
+
+**RNF-01 — Isolamento dos dados entre empresas** *[Referência] [Decisão 2026-12-21]* \
+Os dados do módulo de uma empresa nunca são lidos nem alterados por usuários de outra
+empresa.
+
+- **Pertencimento:** cada pessoa, com os seus papéis, endereços e contatos, pertence a uma
+  única empresa: a do usuário que a cadastrou. A empresa de uma pessoa nunca muda.
+  *[Referência]* para o pertencimento; *[Decisão 2026-12-21]* para a empresa imutável.
+- **Origem da empresa:** a empresa de cada operação vem exclusivamente da identidade
+  autenticada do usuário. Nenhum dado enviado na operação (dados da pessoa, busca, filtros
+  ou identificadores) escolhe ou altera a empresa. *[Decisão 2026-12-21]*
+- **Operação sem empresa identificada:** sem usuário autenticado, ou sem empresa
+  identificada para ele, a operação é recusada, sem ler nem gravar dados. *[Decisão
+  2026-12-21]*
+- **Alcance:** vale para todas as operações do módulo (cadastro, alteração, exclusão,
+  restauração, exclusão definitiva, listagem, busca, paginação e consulta) e para as regras
+  que comparam pessoas, como as unicidades e o vendedor responsável, que consideram só a
+  empresa do usuário.
+- **Pessoa de outra empresa:** recebe sempre a mesma resposta de uma pessoa inexistente,
+  "pessoa não encontrada", inclusive quando está excluída. Nenhuma resposta revela a
+  existência ou a situação de uma pessoa de outra empresa. *[Decisão 2026-12-21]*
+- **Métrica:** nenhum dado de outra empresa em nenhuma resposta, verificado por testes
+  automatizados de isolamento, que precisam passar para uma etapa ser concluída.
+- **Fora deste requisito:** o mecanismo do isolamento, a decisão de recusar ou ignorar uma
+  indicação de empresa enviada na operação (PENDÊNCIA-09, ADR 0003) e o vínculo
+  usuário–empresa (QUESTÃO-01).
+
+Critérios:
+
+- **CA-431** — Dado um usuário da empresa A, quando ele cadastra uma pessoa com os demais
+  dados válidos, sem informar a empresa, então a pessoa é gravada na empresa A.
+- **CA-432** — Dado um usuário da empresa A, quando o cadastro de uma pessoa traz a
+  indicação da empresa B, então a pessoa nunca é gravada na empresa B.
+- **CA-433** — Dada uma pessoa da empresa A, quando um usuário da empresa A a altera e a
+  alteração traz a indicação da empresa B, então a pessoa continua pertencendo à empresa A.
+- **CA-434** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
+  consulta dessa pessoa, então a consulta é recusada com a mensagem de que a pessoa não foi
+  encontrada, e não com a de que precisa ser restaurada.
+- **CA-435** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
+  alteração dessa pessoa, então a alteração é recusada com a mensagem de que a pessoa não
+  foi encontrada, e não com a de que precisa ser restaurada.
+- **CA-436** — Dadas 25 pessoas na empresa B e 3 na empresa A, quando um usuário da empresa
+  A abre a listagem, então aparecem só as 3 pessoas da empresa A e a listagem indica
+  "página 1 de 1".
+- **CA-437** — Dada qualquer operação do módulo, quando ela é pedida sem usuário
+  autenticado, então é recusada e nenhum dado é lido nem gravado.
+- **CA-438** — Dado um usuário autenticado sem empresa identificada, quando ele pede
+  qualquer operação do módulo, então ela é recusada e nenhum dado é lido nem gravado.
+
+#### Proteção de dados pessoais
+
+**RNF-02 — Proteção de dados pessoais** *[Lei] [Decisão 2026-12-21]* \
+O módulo trata dados pessoais de pessoas físicas e dos contatos das pessoas cadastradas e
+aplica a eles as garantias abaixo, conforme a Lei nº 13.709/2018 (LGPD).
+
+- **Abrangência:** todos os dados do módulo recebem a mesma proteção, sem distinção entre
+  pessoa física e pessoa jurídica nem classificação campo a campo. *[Decisão 2026-12-21]*
+- **Dados sensíveis:** nenhum campo do módulo se destina a dado pessoal sensível (origem
+  racial ou étnica, convicção religiosa, opinião política, filiação sindical, saúde, vida
+  sexual, dado genético ou biométrico). *[Lei: art. 5º, II, e art. 11]* *[Decisão
+  2026-12-21]*
+- **Direitos do titular:** a empresa usuária, como controladora, atende aos pedidos do
+  titular com as funções do módulo: confirmação e acesso pela consulta (RF-10); correção
+  pela alteração (RN-24); eliminação pela exclusão definitiva (RN-28), com os limites da
+  conservação por obrigação legal e da QUESTÃO-09. *[Lei: art. 5º, VI, art. 16, I, e
+  art. 18, I a IV e VI]* *[Decisão 2026-12-21]*
+- **Salário do colaborador:** dado confidencial. Não aparece na listagem nem nos registros
+  técnicos; é exibido só na consulta e na edição da pessoa. A restrição por permissão fica
+  na QUESTÃO-13. *[Decisão 2026-12-21]*
+- **Registros técnicos:** os registros técnicos do sistema (logs) e as mensagens de erro
+  técnicas não contêm dados pessoais; identificam a pessoa e a empresa só pelos seus
+  identificadores. *[Lei: art. 6º, VII, e art. 46]* *[Decisão 2026-12-21]*
+- **Comunicação:** os dados do módulo trafegam só por conexão criptografada (HTTPS).
+  *[Lei: art. 46]* *[Decisão 2026-12-21]*
+- **Métricas:** nenhum dado pessoal nos registros técnicos, verificado por testes
+  automatizados em operações aceitas e recusadas; nenhum dado do módulo devolvido por
+  conexão sem criptografia; nenhum dado da pessoa apresentado pelo módulo após a exclusão
+  definitiva.
+- **Fora deste requisito:** o registro das operações de tratamento (art. 37), que é
+  documentação da empresa usuária; cópias de segurança e retenção, que são operação da
+  infraestrutura; a permissão de acesso por perfil (DECISÃO-03).
+
+Critérios:
+
+- **CA-439** — Dado um cadastro recusado da pessoa física "Maria Silva", com o CPF
+  "12345678909" e o e-mail "maria@exemplo.com", quando o registro técnico da operação é
+  gravado, então ele não contém o nome, o CPF nem o e-mail.
+- **CA-440** — Dado um colaborador cujo salário é alterado para "2.500,00", quando a
+  alteração é aceita e o registro técnico da operação é gravado, então ele não contém o
+  salário nem os demais dados pessoais, só os identificadores da pessoa e da empresa.
+- **CA-441** — Dado um colaborador com o salário "2.500,00", quando a listagem é aberta ou
+  a busca encontra essa pessoa, então o salário não aparece.
+- **CA-442** — Dado qualquer pedido ao módulo, quando ele chega por conexão sem
+  criptografia (HTTP), então nenhum dado do módulo é devolvido por essa conexão.
+- **CA-443** — Dada a pessoa física excluída "Maria Silva", com o CPF "12345678909", o
+  papel Cliente, um endereço e um contato, quando a exclusão definitiva é confirmada,
+  então nenhuma listagem, busca (por "maria" ou "12345678909", com qualquer filtro de
+  situação) ou consulta do módulo apresenta dados dela.
+
+#### Operações simultâneas
+
+**RNF-03 — Operações simultâneas** *[Decisão 2026-12-21]* \
+Quando usuários da mesma empresa operam ao mesmo tempo sobre as mesmas pessoas, o
+resultado respeita todas as regras do módulo e nenhuma alteração é perdida sem aviso.
+
+- **Conflito de edição:** a alteração de uma pessoa só é gravada se ela não tiver sido
+  modificada por outra operação desde que o usuário a abriu para edição. Caso contrário, a
+  alteração é recusada com a mensagem de que a pessoa foi alterada por outro usuário e
+  precisa ser aberta de novo, e nada é gravado.
+- **Unidade do conflito:** a pessoa inteira, com os seus papéis, endereços e contatos.
+  Qualquer modificação em uma dessas partes conta como modificação da pessoa.
+- **Exclusão, restauração e exclusão definitiva:** verificam a situação da pessoa no
+  momento em que são executadas, com as regras de cada uma (RN-26 a RN-28), e não no
+  momento em que a tela foi aberta.
+- **Valores únicos:** duas operações simultâneas que gravariam o mesmo e-mail, documento
+  ou código de vendedor na mesma empresa nunca são aceitas juntas; a que não for aceita é
+  recusada pela regra de unicidade correspondente.
+- **Regras entre pessoas:** operações simultâneas nunca deixam um cliente vinculado em
+  atividade a uma pessoa vendedora excluída ou sem o papel Vendedor (RN-16).
+- **Operação única:** toda operação do módulo grava tudo ou nada.
+- **Métrica:** nenhuma alteração perdida e nenhuma regra violada nos testes automatizados
+  com duas operações simultâneas sobre os mesmos dados.
+- **Fora deste requisito:** o mecanismo (controle de versão do registro, índices únicos,
+  transações), definido nas Etapas 04 e 06.
+
+Critérios:
+
+- **CA-444** — Dada a pessoa "Maria Silva", aberta para edição pelos usuários X e Y da
+  mesma empresa, quando X grava o nome "Maria Souza" e depois Y grava o telefone
+  "(11) 3333-4444", então a alteração de Y é recusada com a mensagem de que a pessoa foi
+  alterada por outro usuário e precisa ser aberta de novo, e a pessoa fica com o nome
+  "Maria Souza" e o telefone anterior.
+- **CA-445** — Dada a situação do CA-444, quando Y abre a pessoa de novo e grava o telefone
+  "(11) 3333-4444", então a alteração é aceita e a pessoa fica com o nome "Maria Souza" e o
+  novo telefone.
+- **CA-446** — Dada uma pessoa aberta para edição pelo usuário Y, quando outro usuário
+  inclui um endereço nela e depois Y grava a alteração do nome, então a alteração de Y é
+  recusada com a mensagem de que a pessoa foi alterada por outro usuário, e o endereço
+  incluído é mantido.
+- **CA-447** — Dada uma pessoa aberta para edição pelo usuário Y, quando outro usuário a
+  exclui e depois Y grava uma alteração, então a alteração é recusada, nenhuma mudança é
+  gravada e a pessoa continua excluída.
+- **CA-448** — Dada uma pessoa ativa, quando dois usuários pedem e confirmam a exclusão
+  dela ao mesmo tempo, então ela é excluída uma única vez e o outro pedido é recusado,
+  porque a pessoa já está excluída.
+- **CA-449** — Dada uma empresa sem pessoa com o CPF "12345678909", quando dois usuários
+  cadastram ao mesmo tempo pessoas físicas com esse CPF e os demais dados válidos, então
+  exatamente um cadastro é aceito e o outro é recusado pela unicidade do documento.
+- **CA-450** — Dados o vendedor B, sem clientes vinculados, e a pessoa A, com o papel
+  Cliente e sem vendedor responsável, da mesma empresa, quando ao mesmo tempo um usuário
+  indica B como vendedor responsável de A e outro pede e confirma a exclusão de B, então
+  as duas operações nunca são aceitas juntas: ou A fica vinculada a B e a exclusão é
+  recusada, ou B é excluída e a indicação é recusada.
+- **CA-451** — Dados o vendedor B, sem clientes vinculados, e a pessoa A, com o papel
+  Cliente e sem vendedor responsável, da mesma empresa, quando ao mesmo tempo um usuário
+  indica B como vendedor responsável de A e outro retira o papel Vendedor de B, então as
+  duas operações nunca são aceitas juntas: ou A fica vinculada a B e a retirada é recusada,
+  ou o papel é retirado e a indicação é recusada.
+
+#### Desempenho
+
+**RNF-04 — Desempenho** *[Decisão 2026-12-21]* \
+As operações do módulo respondem dentro dos limites abaixo, nas condições de medição
+definidas.
+
+- **Volume de referência:** 10 empresas com 100.000 pessoas cada (1.000.000 no total),
+  cada pessoa com até 3 papéis, 3 endereços e 3 contatos, e 10% delas excluídas.
+- **Limites** (percentil 95, isto é, 95% das medições ficam dentro do limite):
+  - listagem e busca, com qualquer filtro e em qualquer página: até 500 ms;
+  - consulta de uma pessoa: até 300 ms;
+  - cadastro, alteração, exclusão, restauração e exclusão definitiva: até 500 ms.
+- **Condições de medição:** tempo de resposta da API, sem a rede e sem o frontend; no
+  mínimo 100 medições por operação; um usuário por vez, sem carga simultânea; no ambiente
+  local de desenvolvimento.
+- **Quando é medido:** ao fim da Etapa 06 e na Etapa 09, por um teste de desempenho
+  automatizado sobre uma base gerada com o volume de referência. Não faz parte do build.
+- **Fora deste requisito:** o tempo de exibição no frontend, a rede, a carga com vários
+  usuários simultâneos e o ambiente de produção.
+
+Critérios:
+
+- **CA-452** — Dada a base com o volume de referência, quando um usuário de uma das
+  empresas abre a listagem sem busca e sem filtros, na página 1 e na última página, então
+  95% das respostas da API chegam em até 500 ms.
+- **CA-453** — Dada a base com o volume de referência, quando um usuário busca "silva" com
+  o filtro de situação "Todas (ativas e bloqueadas)" e o filtro de papel "Cliente", na
+  página 1 e na última página, então 95% das respostas da API chegam em até 500 ms.
+- **CA-454** — Dada a base com o volume de referência e uma pessoa com 3 papéis, 3
+  endereços e 3 contatos, quando ela é consultada, então 95% das respostas da API chegam
+  em até 300 ms.
+- **CA-455** — Dada a base com o volume de referência, quando uma pessoa com 1 papel, 1
+  endereço e 1 contato é cadastrada ou alterada, então 95% das respostas da API chegam em
+  até 500 ms.
+- **CA-456** — Dada a base com o volume de referência e uma pessoa vendedora sem clientes
+  vinculados em atividade, quando ela é excluída, restaurada ou excluída definitivamente,
+  então 95% das respostas da API chegam em até 500 ms.
+
 ---
 
 ## 6. Fora do escopo e evoluções futuras
@@ -2014,6 +2213,14 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
   implementação.
 - Buscar palavra por palavra, de modo que "Maria Silva" encontre "Maria da Silva" (RF-06),
   sem compromisso de implementação.
+- Anonimizar a pessoa como alternativa à exclusão definitiva quando houver operações
+  registradas (RNF-02 e QUESTÃO-09), sem compromisso de implementação.
+- Exportar os dados de uma pessoa, para atender à portabilidade (LGPD, art. 18, V)
+  (RNF-02), sem compromisso de implementação.
+- Guardar o histórico de alterações de cada pessoa, com quem alterou e quando (RNF-02), sem
+  compromisso de implementação.
+- Medir o desempenho com vários usuários simultâneos, num teste de carga (RNF-04), sem
+  compromisso de implementação.
 
 ---
 
@@ -2039,7 +2246,9 @@ gateway de pagamento. A condição de pagamento padrão do cliente foi definida 
 colaborador usa usuário obrigatório e único na empresa (sem registros excluídos e, na
 alteração, sem o próprio registro), senha com no mínimo 6 caracteres e módulos liberados
 (frente de caixa, mesas, monitor de preparo, expedição e gerente de operação). \
-*Onde decidir:* atividade 1.8 e os módulos responsáveis pelo acesso e pelo Financeiro.
+*Onde decidir:* nos módulos responsáveis pelo acesso e pelo Financeiro. A atividade 1.8
+não criou requisito para esses itens: os dados de acesso ficam fora deste módulo
+(DECISÃO-03).
 
 **QUESTÃO-05 — Situação do vendedor e data de inativação** · Resolvida em 2026-12-15 \
 Como a marcação "vendedor ativo" e a data de inativação se relacionam? Por exemplo: um
@@ -2077,7 +2286,8 @@ acesso aos sistemas? \
 Uma pessoa com vendas, documentos fiscais ou movimentações financeiras pode ser excluída,
 logicamente ou definitivamente? \
 *Onde decidir:* nos módulos de Vendas, Fiscal e Financeiro. A eliminação de dados pessoais
-a pedido do titular (LGPD) é tratada na atividade 1.8.
+a pedido do titular (LGPD) segue o RNF-02; a anonimização como alternativa à exclusão
+definitiva está nas evoluções futuras.
 
 **QUESTÃO-10 — Retirada de papel com operações registradas** \
 Um papel pode ser retirado quando houver vendas, compras ou movimentações financeiras
@@ -2095,6 +2305,11 @@ desta questão (RN-16). \
 Quando uma operação é recusada por mais de um motivo, o usuário recebe todos os motivos ou
 só o primeiro? Em que ordem? \
 *Onde decidir:* na Etapa 06, junto com o formato das respostas de erro da API.
+
+**QUESTÃO-13 — Quem pode ver o salário do colaborador** \
+O salário é um dado confidencial (RN-20 e RNF-02). Quais usuários podem vê-lo e
+alterá-lo? \
+*Onde decidir:* no módulo de controle de acesso (DECISÃO-03).
 
 ---
 

@@ -26,9 +26,8 @@
 - **Última etapa concluída:** Etapa 00 — Preparação do repositório
 - **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
 - **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 7 de 9 atividades concluídas
-- **Próxima atividade:** 1.8 — Requisitos não funcionais: isolamento, LGPD, concorrência e
-  desempenho
+- **Progresso da etapa atual:** 8 de 9 atividades concluídas
+- **Próxima atividade:** 1.9 — Consolidação e aprovação
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -180,9 +179,9 @@ sem código.
 - [x] **1.5** — Endereços e contatos · Concluída em 2026-12-12
 - [x] **1.6** — Ciclo de vida: cadastro, edição e exclusão · Concluída em 2026-12-19
 - [x] **1.7** — Consultas · Concluída em 2026-12-21
-- [ ] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho ·
-  Próxima
-- [ ] **1.9** — Consolidação e aprovação
+- [x] **1.8** — Requisitos não funcionais: isolamento, LGPD, concorrência e desempenho ·
+  Concluída em 2026-12-21
+- [ ] **1.9** — Consolidação e aprovação · Próxima
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-05 foi resolvida em 2026-12-21 (ver a
 [seção 7](#7-decisões-pendentes)).
@@ -373,6 +372,7 @@ Etapa 01 e aos testes de isolamento entre empresas.
 - Exclusão (conforme a PENDÊNCIA-04).
 - Erros em `ProblemDetails` (formato padrão de erro HTTP).
 - Testes de integração.
+- Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
 
 **Definition of Done:**
 
@@ -442,6 +442,7 @@ Pessoas.
 
 - Revisão final (`/code-review` e `/security-review`).
 - Testes de ponta a ponta do fluxo principal.
+- Nova medição de desempenho (RNF-04 dos requisitos).
 - ADRs atualizados.
 - Definition of Done do módulo.
 
