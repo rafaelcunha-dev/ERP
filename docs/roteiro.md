@@ -23,12 +23,11 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 00 — Preparação do repositório
-- **Etapa atual:** Etapa 01 — Requisitos e critérios de aceitação (em andamento)
-- **Progresso geral:** 1 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Progresso da etapa atual:** 10 de 10 atividades concluídas
-- **Próxima atividade:** revisão do diff dos commits da atividade 1.10, `/code-review` e
-  merge da Etapa 01 na `main`
+- **Última etapa concluída:** Etapa 01 — Requisitos e critérios de aceitação
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
+- **Próxima atividade:** abertura da Etapa 02 — Esqueleto da solução, com as decisões
+  pendentes da Etapa 02 (seção 7)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-21
@@ -103,7 +102,7 @@ ordem de execução: uma etapa pode não depender tecnicamente da anterior e, ai
 executada depois dela.
 
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
-- 🔵 **Etapa 01 — Requisitos e critérios de aceitação** · Em andamento · depende de: Etapa 00
+- ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ⚪ **Etapa 02 — Esqueleto da solução** · Não iniciada · depende de: Etapa 00
 - ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
@@ -155,9 +154,10 @@ de implementação são propostos e aprovados no início de cada etapa.
 
 ### Etapa 01 — Requisitos e critérios de aceitação
 
-**Status:** 🔵 Em andamento desde 2026-12-08, na branch `etapa/01-requisitos`. Atividades
-1.1 a 1.10 concluídas em 2026-12-21; os ajustes apontados pela revisão de código anterior
-ao merge foram tratados na atividade 1.10. Falta o merge na `main`.
+**Status:** ✅ Concluída em 2026-12-21, com a integração da branch `etapa/01-requisitos` na
+`main`. Iniciada em 2026-12-08; atividades 1.1 a 1.10 concluídas, a última em 2026-12-21.
+As correções das revisões do diff e de código anteriores ao merge foram aplicadas na
+própria branch.
 
 **Objetivo:** descrever o que o módulo deve fazer e sob quais regras, de forma verificável e
 sem código.
@@ -226,7 +226,7 @@ sem código.
 
 *Entrega*
 
-- [ ] Documento aprovado e integrado à `main`.
+- [x] Documento aprovado e integrado à `main`.
 
 ---
 
