@@ -283,14 +283,14 @@ Critérios:
 #### Dados gerais
 
 **RN-08 — Foto** *[Referência] [Decisão 2026-12-21]* \
-Imagem **opcional**, nos formatos PNG, JPEG, JPG ou WEBP, com no máximo 2 MB (2.097.152
-bytes). O formato é verificado pelo conteúdo do arquivo, e não apenas pelo nome ou pela
-extensão.
+Imagem **opcional**, nos formatos PNG, JPEG (extensões .jpg e .jpeg) ou WEBP, com no
+máximo 2 MB (2.097.152 bytes). O formato é verificado pelo conteúdo do arquivo, e não
+apenas pelo nome ou pela extensão.
 
 - **CA-34** — Dado um cadastro com os demais dados válidos, quando a foto não é enviada,
   então a pessoa é cadastrada sem foto.
-- **CA-35** — Dado um cadastro, quando é enviada uma imagem PNG, JPEG, JPG ou WEBP, então
-  ela é aceita.
+- **CA-35** — Dado um cadastro, quando é enviada uma imagem PNG, JPEG (.jpg ou .jpeg) ou
+  WEBP, então ela é aceita.
 - **CA-36** — Dado um cadastro, quando é enviado outro formato (por exemplo, PDF), então o
   envio é recusado.
 - **CA-464** — Dado um cadastro com os demais dados válidos, quando é enviada uma foto PNG
@@ -456,7 +456,7 @@ Critérios:
   "␣12.345.678/0001-90␣" (20 caracteres informados e 18 após a normalização), então o
   cadastro é aceito e o CNPJ é guardado como "12345678000190".
 
-**RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10]* \
+**RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10] [Decisão 2026-12-21]* \
 Para pessoa jurídica, o usuário pode consultar o CNPJ informado num serviço externo. A
 consulta só preenche o formulário: nada é gravado até o usuário salvar o cadastro.
 
@@ -465,6 +465,9 @@ consulta só preenche o formulário: nada é gravado até o usuário salvar o ca
 - **Dados preenchidos:** razão social, nome fantasia, telefone e o endereço principal
   (CEP, logradouro, número, bairro, cidade, UF e código IBGE do município), conforme as
   RN-21 e RN-22 · INV-03.
+- **Pessoa jurídica sem endereço:** a consulta cria o endereço principal no formulário com
+  os dados retornados e o nome do local vazio, que o usuário preenche antes de salvar
+  (RN-21).
 - **Falhas:** CNPJ não encontrado, falha de comunicação ou limite de consultas do serviço
   geram um aviso, e o formulário não é alterado.
 
@@ -483,6 +486,9 @@ Critérios:
 - **CA-79** — Dada uma pessoa jurídica, quando o serviço de consulta está indisponível ou
   recusa por excesso de consultas, então um aviso para tentar mais tarde é exibido e o
   formulário não é alterado.
+- **CA-494** — Dada uma pessoa jurídica sem endereço e com um CNPJ existente, quando a
+  consulta é pedida, então o endereço principal é criado no formulário com os dados
+  retornados e o nome do local vazio, e nada é gravado até o cadastro ser salvo.
 
 ### 5.3 Papéis (atividade 1.4)
 
@@ -795,8 +801,8 @@ Critérios:
   alterado para ativo sem alterar a data, então a alteração é aceita e ele fica ativo, com
   a data 10/03/2026 mantida.
 - **CA-330** — Dado um vendedor ativo sem data de admissão, quando a data de inativação
-  informada é anterior ou posterior à data atual, então a alteração é aceita e ele
-  continua ativo.
+  informada, dentro da faixa da RN-18, é anterior ou posterior à data atual, então a
+  alteração é aceita e ele continua ativo.
 - **CA-331** — Dada uma pessoa com o papel Vendedor ativo, com o código "V01" e a comissão
   padrão 5,00, quando o vendedor é alterado para inativo, então a alteração é aceita e a
   pessoa continua com o papel Vendedor, inativo, com o código "V01" e a comissão 5,00.
@@ -1800,7 +1806,7 @@ papéis. *[Referência]*
   - situação (RF-05).
 - **Ações:**
   - pessoa não excluída: editar e excluir;
-  - pessoa excluída: restaurar e excluir definitivamente.
+  - pessoa excluída: consultar (só leitura, RF-10), restaurar e excluir definitivamente.
 - **Sem resultados:** a mensagem "Nenhum registro encontrado."
 - **Filtros, busca, paginação e ordenação:** RF-05 a RF-09.
 
@@ -1829,7 +1835,8 @@ Critérios:
 - **CA-381** — Dada uma pessoa não excluída exibida na listagem, então as ações disponíveis
   para ela são editar e excluir; restaurar e excluir definitivamente não estão disponíveis.
 - **CA-382** — Dada uma pessoa excluída exibida na listagem, então as ações disponíveis para
-  ela são restaurar e excluir definitivamente; editar e excluir não estão disponíveis.
+  ela são consultar, restaurar e excluir definitivamente; editar e excluir não estão
+  disponíveis.
 - **CA-388** — Dada uma pessoa física com o CPF guardado como "52998224725", quando ela
   aparece na listagem, então o documento é exibido como "529.982.247-25", com o tipo
   "Pessoa física".
@@ -2104,7 +2111,7 @@ Critérios:
   alteração traz a indicação da empresa B, então a pessoa continua pertencendo à empresa A.
 - **CA-434** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
   consulta dessa pessoa, então a consulta é recusada com a mensagem de que a pessoa não foi
-  encontrada, e não com a de que precisa ser restaurada.
+  encontrada, e nenhum dado da pessoa é apresentado.
 - **CA-435** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
   alteração dessa pessoa, então a alteração é recusada com a mensagem de que a pessoa não
   foi encontrada, e não com a de que precisa ser restaurada.
@@ -2408,7 +2415,7 @@ alterá-lo? \
 
 Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
 regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
-dos quais 3 RN também são INV) e 493 critérios.
+dos quais 3 RN também são INV) e 494 critérios.
 
 ### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
 
@@ -2432,7 +2439,7 @@ dos quais 3 RN também são INV) e 493 critérios.
 
 - **RN-14** — Documento (CPF ou CNPJ): CA-58 a CA-64, CA-71 a CA-74, CA-265 a CA-270,
   CA-278 a CA-279, CA-457 a CA-458.
-- **RF-02** — Consulta de CNPJ: CA-75 a CA-79.
+- **RF-02** — Consulta de CNPJ: CA-75 a CA-79, CA-494.
 
 ### Seção 5.3 — Papéis
 

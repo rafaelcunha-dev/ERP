@@ -1,9 +1,9 @@
 # Procedimento: fechamento de atividade
 
 > Como concluir uma atividade ou etapa, da versão consolidada até o push. As regras de Git
-> estão no `CLAUDE.md` (seção Git); este procedimento define a ordem dos passos. Cada
-> passo que altera arquivos ou o Git depende de autorização explícita e separada do
-> desenvolvedor.
+> estão no `CLAUDE.md` (seção Git); este procedimento define os passos. A seção 8 indica
+> onde o build, os testes e a revisão de código entram na sequência. Cada passo que altera
+> arquivos ou o Git depende de autorização explícita e separada do desenvolvedor.
 
 ## 1. Consolidação
 
