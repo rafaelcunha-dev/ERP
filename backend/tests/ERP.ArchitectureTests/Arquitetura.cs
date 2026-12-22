@@ -16,6 +16,9 @@ internal static class Arquitetura
 
     private static readonly string[] _camadasDeModulo = ["Domain", "Application", "Infrastructure", "Contracts"];
 
+    // Projetos compartilhados (ADR 0002, seção 6): os módulos podem usá-los, e eles não são módulos.
+    private static readonly string[] _projetosCompartilhados = ["BuildingBlocks", "SharedKernel"];
+
     /// <summary>Assemblies de produção: os ERP.*.dll da pasta de saída, trazidos pela referência à Api, exceto o dos testes.</summary>
     public static IReadOnlyList<Assembly> Assemblies { get; } = CarregarAssemblies();
 
@@ -24,12 +27,12 @@ internal static class Arquitetura
         .LoadAssemblies([.. Assemblies, typeof(ControllerBase).Assembly])
         .Build();
 
-    /// <summary>Módulos, pelo segundo segmento do namespace dos tipos dos assemblies ERP.&lt;Modulo&gt;.&lt;Camada&gt;.</summary>
+    /// <summary>Módulos, pelo segundo segmento do namespace dos tipos dos assemblies ERP.&lt;Modulo&gt;.&lt;Camada&gt;, exceto os projetos compartilhados.</summary>
     public static IReadOnlyList<string> Modulos { get; } = [.. Assemblies
         .Where(a => a.GetName().Name!.Split('.') is ["ERP", _, var camada] && _camadasDeModulo.Contains(camada))
         .SelectMany(a => a.GetTypes())
         .Select(t => t.Namespace?.Split('.'))
-        .Where(partes => partes is ["ERP", _, ..])
+        .Where(partes => partes is ["ERP", var nome, ..] && !_projetosCompartilhados.Contains(nome))
         .Select(partes => partes![1])
         .Distinct()
         .Order()];

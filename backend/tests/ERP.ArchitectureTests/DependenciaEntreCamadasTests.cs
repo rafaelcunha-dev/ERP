@@ -3,7 +3,10 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace ERP.ArchitectureTests;
 
-/// <summary>ADR 0002, seção 5: o Domain e a Application não dependem das camadas externas nem dos frameworks.</summary>
+/// <summary>
+/// ADR 0002, seções 1 e 5: o Domain e a Application não dependem das camadas externas nem dos frameworks,
+/// e a Infrastructure não depende do ASP.NET Core.
+/// </summary>
 /// <remarks>Types(true) inclui os tipos de pacotes externos (EF Core, ASP.NET Core), que não são carregados.</remarks>
 public class DependenciaEntreCamadasTests
 {
@@ -19,10 +22,17 @@ public class DependenciaEntreCamadasTests
             .Check(Arquitetura.Solucao);
 
     [Fact]
-    public void Application_nao_depende_de_EF_Core_nem_Infrastructure() =>
+    public void Application_nao_depende_de_EF_Core_AspNetCore_nem_Infrastructure() =>
         Types().That().ResideInAssemblyMatching(Arquitetura.Application)
             .Should().NotDependOnAny(Types(true).That()
                 .ResideInNamespaceOrBelow("Microsoft.EntityFrameworkCore")
+                .Or().ResideInNamespaceOrBelow("Microsoft.AspNetCore")
                 .Or().ResideInAssemblyMatching(Arquitetura.Infrastructure))
+            .Check(Arquitetura.Solucao);
+
+    [Fact]
+    public void Infrastructure_nao_depende_de_AspNetCore() =>
+        Types().That().ResideInAssemblyMatching(Arquitetura.Infrastructure)
+            .Should().NotDependOnAny(Types(true).That().ResideInNamespaceOrBelow("Microsoft.AspNetCore"))
             .Check(Arquitetura.Solucao);
 }
