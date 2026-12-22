@@ -3,9 +3,11 @@
 Projeto pessoal de estudo de Engenharia e Arquitetura de Software, desenvolvido com apoio de IA (Claude Code).
 
 ERP modular, multi-empresa (multi-tenant), construído com ASP.NET Core e Angular.
-O primeiro módulo em desenvolvimento é o **Cadastro de Pessoas**, cujo escopo é definido na Etapa 1 do roteiro.
+O primeiro módulo em desenvolvimento é o **Cadastro de Pessoas**, cujo escopo é definido na Etapa 01 do roteiro.
 
 O planejamento, as etapas e o progresso do projeto estão em [`docs/roteiro.md`](docs/roteiro.md).
+
+O método de trabalho com apoio de IA está descrito em [`docs/metodologia.md`](docs/metodologia.md).
 
 ## Stack
 
@@ -24,7 +26,7 @@ Monólito modular com Clean Architecture enxuta. As decisões estão registradas
 ERP/
 ├─ backend/    solution .NET (API, módulos, testes)
 ├─ frontend/   aplicação Angular
-└─ docs/       roteiro, ADRs e requisitos
+└─ docs/       roteiro, ADRs, requisitos, processo e metodologia
 ```
 
 ## Pré-requisitos
