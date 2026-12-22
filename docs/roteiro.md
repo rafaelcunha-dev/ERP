@@ -24,9 +24,10 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 02 — Esqueleto da solução
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
+  `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** abertura da Etapa 03 — Domínio Pessoa com TDD (planejamento)
+- **Próxima atividade:** atividade 3.2 — Fundações
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -103,7 +104,7 @@ executada depois dela.
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
-- ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
+- 🔵 **Etapa 03 — Domínio Pessoa com TDD** · Em andamento · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
@@ -292,24 +293,71 @@ na revisão da etapa, fica para a Etapa 04.
 
 ### Etapa 03 — Domínio Pessoa com TDD
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento desde 2026-12-22, na branch `etapa/03-dominio-pessoa`.
 
 **Objetivo:** um modelo de domínio cujas invariantes são garantidas por testes unitários
 escritos antes do código (TDD, *Test-Driven Development*).
 
 **Dependências:** Etapas 01 e 02.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-22):
 
-- Value objects de documento e a entidade de pessoa.
-- As operações definidas pelos requisitos da Etapa 01.
+- `ERP.SharedKernel` com `Entity`, `Result` e `Error`.
+- `ERP.Pessoas.Domain`, com:
+  - os value objects de documento (CPF e CNPJ);
+  - a entidade Pessoa, com o tipo como enum;
+  - as entidades dos cinco papéis, os endereços e os contatos;
+  - as operações das RN-01 a RN-29 dos requisitos que pertencem ao domínio.
+- Projetos de teste `ERP.SharedKernel.Tests` e `ERP.Pessoas.Domain.Tests`.
+- Teste de arquitetura do SharedKernel sem dependências.
 
-A forma do modelo depende da PENDÊNCIA-06, da DECISÃO-01 e das RN-15 a RN-23 dos requisitos.
+**Decisões de modelagem** (aprovadas em 2026-12-22):
 
-**Definition of Done:**
+- **Papéis:** uma classe por papel, como entidade filha da Pessoa, com no máximo um de
+  cada (1:0..1) e a marca de retirado (RN-29); só o Vendedor tem situação própria
+  (RN-15). É a parte de domínio da PENDÊNCIA-06. Alternativas descartadas: uma coleção
+  polimórfica de papéis e os dados de todos os papéis na própria Pessoa.
+- **Agregado:** Pessoa sem herança, porque o tipo pode mudar (RN-24); papéis, endereços
+  e contatos ficam dentro do agregado; outras pessoas são referenciadas só pelo Id. As
+  regras que dependem de outras pessoas ou do banco, como a unicidade, ficam na
+  Application (Etapa 06), e o domínio recebe o resultado da verificação como dado.
+- **Recusas:** `Result` com uma lista de `Error`, com o primeiro erro de cada campo; cada
+  operação valida antes de aplicar, e uma recusa não altera a pessoa; exceções só para
+  erros de programação. A QUESTÃO-12 dos requisitos continua na Etapa 06.
+- **Identidade:** Id `Guid` versão 7, gerado no domínio.
+- **Data atual:** recebida como parâmetro (`DateOnly`); a Application a calcula no
+  horário de Brasília (RN-06), na Etapa 06.
+- **Testes:** xUnit, só com o `Assert`, sem biblioteca de asserções.
+- **Rastreabilidade:** os critérios de aceitação de cada atividade são classificados no
+  início dela (domínio ou outra etapa), e cada teste de domínio leva
+  `[Trait("CA", "CA-NN")]`. Os critérios que dependem do banco, da Application, da API,
+  da interface ou de integração ficam para as Etapas 04, 06 e 08.
 
-- [ ] Todas as invariantes (INV) da Etapa 01 cobertas por testes unitários.
-- [ ] `dotnet test` verde.
+**Atividades** (planejamento aprovado em 2026-12-22):
+
+- [x] **3.1** — Planejamento no roteiro · Concluída em 2026-12-22
+- [ ] **3.2** — Fundações: SharedKernel, projetos de teste e teste de arquitetura
+- [ ] **3.3** — Documento: CPF e CNPJ (RN-14)
+- [ ] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02)
+- [ ] **3.5** — Papéis (RN-15 a RN-20)
+- [ ] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03)
+- [ ] **3.7** — Ciclo de vida (RN-24 a RN-29)
+- [ ] **3.8** — Fechamento
+
+Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
+atividades 3.2 a 3.7.
+
+**Decisões pendentes:** a PENDÊNCIA-06 continua aberta para a parte do banco (Etapa 04).
+
+**Definition of Done** (aprovada em 2026-12-22):
+
+- [ ] INV-01, INV-02 e INV-03 cobertas por testes unitários.
+- [ ] Critérios classificados como domínio cobertos e marcados com `Trait` (CA-E03-03).
+- [ ] CA-E03-01 a CA-E03-03 validados, com a evidência registrada.
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [ ] Parte de domínio da PENDÊNCIA-06 registrada no roteiro.
+- [ ] Revisão do diff e `/code-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -578,7 +626,8 @@ registrada:
 **PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
 
 - **Descrição:** como os papéis aparecem nas classes e nas tabelas.
-- **Resolução:** Etapas 03 e 04.
+- **Resolução:** Etapas 03 e 04. A parte de domínio foi decidida em 2026-12-22 (ver
+  "Decisões de modelagem" da Etapa 03); falta a parte do banco, na Etapa 04.
 - **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
 
 **PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`**
