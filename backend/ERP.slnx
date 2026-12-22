@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ERP.Api/ERP.Api.csproj" />
+    <Project Path="src/ERP.SharedKernel/ERP.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Pessoas/">
+    <Project Path="src/Modules/Pessoas/ERP.Pessoas.Application/ERP.Pessoas.Application.csproj" />
+    <Project Path="src/Modules/Pessoas/ERP.Pessoas.Domain/ERP.Pessoas.Domain.csproj" />
+    <Project Path="src/Modules/Pessoas/ERP.Pessoas.Infrastructure/ERP.Pessoas.Infrastructure.csproj" />
+  </Folder>
+</Solution>

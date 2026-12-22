@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
   `etapa/02-esqueleto`)
 - **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 2.2 — Solução e projetos de produção
+- **Próxima atividade:** atividade 2.3 — Estilo de código no build
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -261,7 +261,7 @@ sem código.
 **Atividades** (planejamento aprovado em 2026-12-22):
 
 - [x] **2.1** — Planejamento no roteiro · Concluída em 2026-12-22
-- [ ] **2.2** — Solução e projetos de produção
+- [x] **2.2** — Solução e projetos de produção · Concluída em 2026-12-22
 - [ ] **2.3** — Estilo de código no build
 - [ ] **2.4** — Testes de arquitetura
 - [ ] **2.5** — Teste do health check
