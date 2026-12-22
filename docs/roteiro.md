@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
   `etapa/02-esqueleto`)
 - **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 2.4 — Testes de arquitetura
+- **Próxima atividade:** atividade 2.5 — Teste do health check
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -263,7 +263,7 @@ sem código.
 - [x] **2.1** — Planejamento no roteiro · Concluída em 2026-12-22
 - [x] **2.2** — Solução e projetos de produção · Concluída em 2026-12-22
 - [x] **2.3** — Estilo de código no build · Concluída em 2026-12-22
-- [ ] **2.4** — Testes de arquitetura
+- [x] **2.4** — Testes de arquitetura · Concluída em 2026-12-22
 - [ ] **2.5** — Teste do health check
 - [ ] **2.6** — Fechamento
 
@@ -645,7 +645,9 @@ registrada:
   `IgnoreQueryFilters()`. É a alternativa que analisa também o corpo dos métodos e segue
   mantida. Alternativas descartadas: NetArchTest.Rules (sem versão nova desde 2021) e
   testes próprios via reflection (não enxergam o corpo dos métodos). A compatibilidade
-  com o .NET 10 e o xUnit 4 é confirmada na atividade 2.4.
+  com o .NET 10 e o xUnit 4 foi confirmada na atividade 2.4, com a extensão xUnitV3
+  do ArchUnitNET. O xUnit 4 exige o executor Microsoft.Testing.Platform (MTP), que
+  substitui o VSTest e está configurado no `global.json`.
 - **PENDÊNCIA-07 — Estilo de código no build:** resolvida em 2026-12-22:
   `EnforceCodeStyleInBuild` e `TreatWarningsAsErrors` ativados no
   `backend/Directory.Build.props`, que concentra também a configuração comum dos

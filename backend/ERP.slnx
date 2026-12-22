@@ -9,4 +9,7 @@
     <Project Path="src/Modules/Pessoas/ERP.Pessoas.Domain/ERP.Pessoas.Domain.csproj" />
     <Project Path="src/Modules/Pessoas/ERP.Pessoas.Infrastructure/ERP.Pessoas.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ERP.ArchitectureTests/ERP.ArchitectureTests.csproj" />
+  </Folder>
 </Solution>
