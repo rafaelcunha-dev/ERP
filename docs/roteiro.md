@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
   `etapa/02-esqueleto`)
 - **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 2.3 — Estilo de código no build
+- **Próxima atividade:** atividade 2.4 — Testes de arquitetura
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -262,7 +262,7 @@ sem código.
 
 - [x] **2.1** — Planejamento no roteiro · Concluída em 2026-12-22
 - [x] **2.2** — Solução e projetos de produção · Concluída em 2026-12-22
-- [ ] **2.3** — Estilo de código no build
+- [x] **2.3** — Estilo de código no build · Concluída em 2026-12-22
 - [ ] **2.4** — Testes de arquitetura
 - [ ] **2.5** — Teste do health check
 - [ ] **2.6** — Fechamento
@@ -649,9 +649,9 @@ registrada:
 - **PENDÊNCIA-07 — Estilo de código no build:** resolvida em 2026-12-22:
   `EnforceCodeStyleInBuild` e `TreatWarningsAsErrors` ativados no
   `backend/Directory.Build.props`, que concentra também a configuração comum dos
-  projetos. A precedência das regras de nome é validada na atividade 2.3, com código
-  descartável. Se a regra de campos privados prevalecer sobre a de constantes, uma regra
-  própria para constantes privadas é acrescentada ao `.editorconfig`.
+  projetos. A precedência das regras de nome foi validada na atividade 2.3, com código
+  descartável: a regra de constantes prevalece sobre a de campos privados, e o
+  `.editorconfig` não precisou de regra adicional.
 
 ---
 

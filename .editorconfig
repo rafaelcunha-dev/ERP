@@ -1,6 +1,7 @@
 # EditorConfig: convenções de formatação do ERP.
 # Lido por VS, VS Code, Rider e pelos analisadores do compilador C#.
-# Severidades ":warning" valem na IDE; no build, via EnforceCodeStyleInBuild (Etapa 2).
+# Severidades ":warning" valem na IDE e, no build, viram erros: EnforceCodeStyleInBuild
+# e TreatWarningsAsErrors em backend/Directory.Build.props (PENDÊNCIA-07).
 root = true
 
 [*]
