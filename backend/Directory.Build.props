@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- Configuração comum a todos os projetos .NET de backend/ (PENDÊNCIA-07). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Estilo de código verificado no build: regras do .editorconfig como avisos, e avisos como erros. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

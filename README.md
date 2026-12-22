@@ -47,7 +47,20 @@ dotnet --version
 dotnet ef --version
 ```
 
-As instruções de build, execução e testes serão adicionadas conforme os projetos forem criados.
+## Build, execução e testes
+
+Os comandos são executados a partir da raiz do repositório.
+
+```bash
+# Compila a solução (avisos, inclusive de estilo, viram erros)
+dotnet build backend/ERP.slnx
+
+# Executa os testes (executor Microsoft.Testing.Platform, definido em global.json)
+dotnet test --solution backend/ERP.slnx
+
+# Inicia a API; o endereço aparece no console e o health check responde em /health
+dotnet run --project backend/src/ERP.Api
+```
 
 ## Convenções
 

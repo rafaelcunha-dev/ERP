@@ -167,4 +167,10 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - `git add` com arquivos explícitos (nunca `-A` ou `.` sem revisar o `git status`).
 
 ## Comandos
+Executados a partir da raiz do repositório.
 - `dotnet tool restore`: restaura as ferramentas locais (dotnet-ef).
+- `dotnet build backend/ERP.slnx`: compila a solução; avisos, inclusive de estilo, viram
+  erros.
+- `dotnet test --solution backend/ERP.slnx`: executa os testes (executor MTP, definido no
+  `global.json`; sem `--logger`).
+- `dotnet run --project backend/src/ERP.Api`: inicia a API; health check em `/health`.
