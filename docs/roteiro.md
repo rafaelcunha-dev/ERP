@@ -24,13 +24,13 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 01 — Requisitos e critérios de aceitação
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
+  `etapa/02-esqueleto`)
 - **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** abertura da Etapa 02 — Esqueleto da solução, com as decisões
-  pendentes da Etapa 02 (seção 7)
+- **Próxima atividade:** atividade 2.2 — Solução e projetos de produção
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-21
+- **Última atualização:** 2026-12-22
 
 ---
 
@@ -103,7 +103,7 @@ executada depois dela.
 
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
-- ⚪ **Etapa 02 — Esqueleto da solução** · Não iniciada · depende de: Etapa 00
+- 🔵 **Etapa 02 — Esqueleto da solução** · Em andamento · depende de: Etapa 00
 - ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
@@ -232,26 +232,55 @@ sem código.
 
 ### Etapa 02 — Esqueleto da solução
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento desde 2026-12-22, na branch `etapa/02-esqueleto`.
 
 **Objetivo:** estrutura da solução compilando, com os projetos de teste executando.
 
 **Dependências:** Etapa 00.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-22):
 
-- `backend/ERP.slnx`, com projetos e referências conforme o ADR 0002 (os BuildingBlocks só
-  quando tiverem conteúdo).
-- SharedKernel mínimo.
-- API com health check (endpoint de verificação de saúde).
-- Projetos de teste, incluindo `ERP.ArchitectureTests`.
-- Comandos de build e teste acrescentados ao CLAUDE.md.
+- `backend/ERP.slnx`, com a estrutura `src/`, `tests/` e `src/Modules/Pessoas/`.
+- `backend/Directory.Build.props`, com `EnforceCodeStyleInBuild`, `TreatWarningsAsErrors`,
+  `TargetFramework`, `Nullable` e `ImplicitUsings` (PENDÊNCIA-07).
+- `backend/Directory.Packages.props`, com o gerenciamento central das versões dos pacotes
+  (CPM, *Central Package Management*).
+- Projetos de produção, com as referências conforme o ADR 0002 (os BuildingBlocks só
+  quando tiverem conteúdo):
+  - `ERP.SharedKernel` criado e referenciado, ainda sem tipos: `Entity`, `Result` e
+    `Error` entram na Etapa 03; `ITenantOwned` e `ISoftDeletable`, na Etapa 04, depois do
+    ADR 0003;
+  - `ERP.Pessoas.Domain`, `ERP.Pessoas.Application` e `ERP.Pessoas.Infrastructure`, com
+    os métodos de registro no DI;
+  - `ERP.Api` com controllers e health check (endpoint de verificação de saúde), sem
+    OpenAPI (decisão na Etapa 06).
+- Projetos de teste: `ERP.ArchitectureTests` (PENDÊNCIA-08) e `ERP.Api.Tests`. Os demais
+  são criados na etapa do primeiro teste.
+- Comandos de build e teste acrescentados ao CLAUDE.md e ao README.
 
-**Decisões pendentes:** PENDÊNCIA-07 e PENDÊNCIA-08.
+**Atividades** (planejamento aprovado em 2026-12-22):
 
-**Definition of Done:**
+- [x] **2.1** — Planejamento no roteiro · Concluída em 2026-12-22
+- [ ] **2.2** — Solução e projetos de produção
+- [ ] **2.3** — Estilo de código no build
+- [ ] **2.4** — Testes de arquitetura
+- [ ] **2.5** — Teste do health check
+- [ ] **2.6** — Fechamento
 
-- [ ] `dotnet build` e `dotnet test` verdes.
+Os critérios de aceitação técnicos da etapa (CA-E02-01 a CA-E02-09) são verificados nas
+atividades 2.2 a 2.5.
+
+**Decisões pendentes:** nenhuma; a PENDÊNCIA-07 e a PENDÊNCIA-08 foram resolvidas em
+2026-12-21 e 2026-12-22 (ver a [seção 7](#7-decisões-pendentes)).
+
+**Definition of Done** (aprovada em 2026-12-22):
+
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [ ] CA-E02-01 a CA-E02-09 validados, com a evidência registrada.
+- [ ] Compatibilidade do ArchUnitNET com o .NET 10 e o xUnit 4 registrada (CA-E02-09).
+- [ ] PENDÊNCIA-07 e PENDÊNCIA-08 em "Resolvidas".
+- [ ] Revisão do diff e `/code-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -538,23 +567,6 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapa 02 — Esqueleto da solução
-
-**PENDÊNCIA-07 — Estilo de código no build**
-
-- **Descrição:** `EnforceCodeStyleInBuild` e precedência das regras de nome.
-- **Resolução:** Etapa 02.
-- **Validação:** com código descartável, confirmar que uma constante privada recebe PascalCase,
-  e não `_camelCase`.
-- **Alternativa de local:** avaliar o `Directory.Build.props` para concentrar essa
-  configuração.
-
-**PENDÊNCIA-08 — Biblioteca dos testes de arquitetura**
-
-- **Descrição:** ferramenta para os testes de arquitetura.
-- **Resolução:** Etapa 02.
-- **Alternativas:** NetArchTest.Rules ou testes próprios via reflection.
-
 ### Etapas 03 e 04 — Domínio e persistência
 
 **PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
@@ -627,6 +639,19 @@ registrada:
   paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
   escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
   fica para a Etapa 06, e o mecanismo (offset ou outro) para a Etapa 04.
+- **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura:** resolvida em 2026-12-21:
+  ArchUnitNET para as regras de dependência e de visibilidade da seção 5 do
+  [ADR 0002](adr/0002-monolito-modular.md), e código próprio para a varredura de
+  `IgnoreQueryFilters()`. É a alternativa que analisa também o corpo dos métodos e segue
+  mantida. Alternativas descartadas: NetArchTest.Rules (sem versão nova desde 2021) e
+  testes próprios via reflection (não enxergam o corpo dos métodos). A compatibilidade
+  com o .NET 10 e o xUnit 4 é confirmada na atividade 2.4.
+- **PENDÊNCIA-07 — Estilo de código no build:** resolvida em 2026-12-22:
+  `EnforceCodeStyleInBuild` e `TreatWarningsAsErrors` ativados no
+  `backend/Directory.Build.props`, que concentra também a configuração comum dos
+  projetos. A precedência das regras de nome é validada na atividade 2.3, com código
+  descartável. Se a regra de campos privados prevalecer sobre a de constantes, uma regra
+  própria para constantes privadas é acrescentada ao `.editorconfig`.
 
 ---
 
