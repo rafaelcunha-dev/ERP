@@ -10,6 +10,7 @@
     <Project Path="src/Modules/Pessoas/ERP.Pessoas.Infrastructure/ERP.Pessoas.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ERP.Api.Tests/ERP.Api.Tests.csproj" />
     <Project Path="tests/ERP.ArchitectureTests/ERP.ArchitectureTests.csproj" />
   </Folder>
 </Solution>

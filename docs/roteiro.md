@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
   `etapa/02-esqueleto`)
 - **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 2.5 — Teste do health check
+- **Próxima atividade:** atividade 2.6 — Fechamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -264,7 +264,7 @@ sem código.
 - [x] **2.2** — Solução e projetos de produção · Concluída em 2026-12-22
 - [x] **2.3** — Estilo de código no build · Concluída em 2026-12-22
 - [x] **2.4** — Testes de arquitetura · Concluída em 2026-12-22
-- [ ] **2.5** — Teste do health check
+- [x] **2.5** — Teste do health check · Concluída em 2026-12-22
 - [ ] **2.6** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E02-01 a CA-E02-09) são verificados nas
