@@ -23,11 +23,10 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 01 — Requisitos e critérios de aceitação
-- **Etapa atual:** Etapa 02 — Esqueleto da solução (em andamento na branch
-  `etapa/02-esqueleto`)
-- **Progresso geral:** 2 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 2.6 — Fechamento
+- **Última etapa concluída:** Etapa 02 — Esqueleto da solução
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
+- **Próxima atividade:** abertura da Etapa 03 — Domínio Pessoa com TDD (planejamento)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-22
@@ -103,7 +102,7 @@ executada depois dela.
 
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
-- 🔵 **Etapa 02 — Esqueleto da solução** · Em andamento · depende de: Etapa 00
+- ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
@@ -232,7 +231,9 @@ sem código.
 
 ### Etapa 02 — Esqueleto da solução
 
-**Status:** 🔵 Em andamento desde 2026-12-22, na branch `etapa/02-esqueleto`.
+**Status:** ✅ Concluída em 2026-12-22, com a integração da branch `etapa/02-esqueleto` na
+`main`. Iniciada em 2026-12-22; atividades 2.1 a 2.6 concluídas. As correções da revisão
+do diff e do `/code-review` anteriores ao merge foram aplicadas na própria branch.
 
 **Objetivo:** estrutura da solução compilando, com os projetos de teste executando.
 
@@ -265,22 +266,27 @@ sem código.
 - [x] **2.3** — Estilo de código no build · Concluída em 2026-12-22
 - [x] **2.4** — Testes de arquitetura · Concluída em 2026-12-22
 - [x] **2.5** — Teste do health check · Concluída em 2026-12-22
-- [ ] **2.6** — Fechamento
+- [x] **2.6** — Fechamento · Concluída em 2026-12-22
+  - Testes de arquitetura ampliados pela revisão: ASP.NET proibido na Application e na
+    Infrastructure (CA-E02-10) e projetos compartilhados fora da lista de módulos
+    (CA-E02-11).
 
-Os critérios de aceitação técnicos da etapa (CA-E02-01 a CA-E02-09) são verificados nas
-atividades 2.2 a 2.5.
+Os critérios de aceitação técnicos da etapa (CA-E02-01 a CA-E02-11) são verificados nas
+atividades 2.2 a 2.6.
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-07 e a PENDÊNCIA-08 foram resolvidas em
-2026-12-21 e 2026-12-22 (ver a [seção 7](#7-decisões-pendentes)).
+2026-12-21 e 2026-12-22 (ver a [seção 7](#7-decisões-pendentes)). A PENDÊNCIA-15, surgida
+na revisão da etapa, fica para a Etapa 04.
 
 **Definition of Done** (aprovada em 2026-12-22):
 
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] CA-E02-01 a CA-E02-09 validados, com a evidência registrada.
-- [ ] Compatibilidade do ArchUnitNET com o .NET 10 e o xUnit 4 registrada (CA-E02-09).
-- [ ] PENDÊNCIA-07 e PENDÊNCIA-08 em "Resolvidas".
-- [ ] Revisão do diff e `/code-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] CA-E02-01 a CA-E02-11 validados, com a evidência registrada (CA-E02-10 e CA-E02-11
+  incluídos em 2026-12-22, na revisão da etapa).
+- [x] Compatibilidade do ArchUnitNET com o .NET 10 e o xUnit 4 registrada (CA-E02-09).
+- [x] PENDÊNCIA-07 e PENDÊNCIA-08 em "Resolvidas".
+- [x] Revisão do diff e `/code-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -575,6 +581,15 @@ registrada:
 - **Resolução:** Etapas 03 e 04.
 - **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
 
+**PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`**
+
+- **Descrição:** a varredura do teste de arquitetura procura o texto exato
+  `IgnoreQueryFilters(`. Não detecta variações de formatação (espaço antes do parêntese ou
+  chamada quebrada em duas linhas), e a lista permitida compara os caminhos diferenciando
+  maiúsculas de minúsculas.
+- **Resolução:** Etapa 04, junto com o TESTE-08, quando surgir o primeiro uso real.
+- **Origem:** `/code-review` da Etapa 02, em 2026-12-22.
+
 ### Marco arquitetural — Multi-tenancy
 
 **PENDÊNCIA-09 — Modelo detalhado de multi-tenancy**
@@ -645,9 +660,10 @@ registrada:
   `IgnoreQueryFilters()`. É a alternativa que analisa também o corpo dos métodos e segue
   mantida. Alternativas descartadas: NetArchTest.Rules (sem versão nova desde 2021) e
   testes próprios via reflection (não enxergam o corpo dos métodos). A compatibilidade
-  com o .NET 10 e o xUnit 4 foi confirmada na atividade 2.4, com a extensão xUnitV3
-  do ArchUnitNET. O xUnit 4 exige o executor Microsoft.Testing.Platform (MTP), que
-  substitui o VSTest e está configurado no `global.json`.
+  com o .NET 10 e o xUnit 4 foi confirmada em 2026-12-22, na atividade 2.4, com a
+  extensão xUnitV3 do ArchUnitNET. O xUnit 4 exige o executor
+  Microsoft.Testing.Platform (MTP), que substitui o VSTest e está configurado no
+  `global.json`.
 - **PENDÊNCIA-07 — Estilo de código no build:** resolvida em 2026-12-22:
   `EnforceCodeStyleInBuild` e `TreatWarningsAsErrors` ativados no
   `backend/Directory.Build.props`, que concentra também a configuração comum dos
