@@ -12,5 +12,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/ERP.Api.Tests/ERP.Api.Tests.csproj" />
     <Project Path="tests/ERP.ArchitectureTests/ERP.ArchitectureTests.csproj" />
+    <Project Path="tests/ERP.SharedKernel.Tests/ERP.SharedKernel.Tests.csproj" />
   </Folder>
 </Solution>
