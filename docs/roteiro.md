@@ -27,10 +27,10 @@
 - **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
   `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.2 — Fundações
+- **Próxima atividade:** atividade 3.3 — Documento: CPF e CNPJ (RN-14)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-22
+- **Última atualização:** 2026-12-23
 
 ---
 
@@ -336,16 +336,21 @@ escritos antes do código (TDD, *Test-Driven Development*).
 **Atividades** (planejamento aprovado em 2026-12-22):
 
 - [x] **3.1** — Planejamento no roteiro · Concluída em 2026-12-22
-- [ ] **3.2** — Fundações: SharedKernel, projetos de teste e teste de arquitetura
-- [ ] **3.3** — Documento: CPF e CNPJ (RN-14)
+- [x] **3.2** — Fundações: SharedKernel, `ERP.SharedKernel.Tests` e teste de arquitetura ·
+  Concluída em 2026-12-23
+- [ ] **3.3** — Documento: CPF e CNPJ (RN-14), com a criação do `ERP.Pessoas.Domain.Tests`
 - [ ] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02)
 - [ ] **3.5** — Papéis (RN-15 a RN-20)
 - [ ] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03)
 - [ ] **3.7** — Ciclo de vida (RN-24 a RN-29)
 - [ ] **3.8** — Fechamento
 
+O `ERP.Pessoas.Domain.Tests` passou da atividade 3.2 para a 3.3 em 2026-12-23: o executor
+MTP encerra com erro quando um projeto de teste não tem nenhum teste.
+
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
-atividades 3.2 a 3.7.
+atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
+violação descartável fez o teste de arquitetura falhar e foi removida antes do commit.
 
 **Decisões pendentes:** a PENDÊNCIA-06 continua aberta para a parte do banco (Etapa 04).
 
