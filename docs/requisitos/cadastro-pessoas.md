@@ -216,7 +216,7 @@ Brasília.
 #### Contato
 
 **RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10]
-[Decisão 2026-12-12] [Decisão 2026-12-21]* \
+[Decisão 2026-12-12] [Decisão 2026-12-21] [Decisão 2026-12-23]* \
 Celular e telefone são **opcionais**; o e-mail é **obrigatório**. Todos com a normalização
 da RN-02; vazio após a normalização é considerado não informado.
 
@@ -224,10 +224,14 @@ da RN-02; vazio após a normalização é considerado não informado.
   mesma empresa, com a mesma regra de comparação da RN-14 (sem registros excluídos e, na
   alteração, sem o próprio registro). A comparação ignora a diferença entre maiúsculas e
   minúsculas; o e-mail é guardado como informado, após a normalização.
+- **Formato do e-mail** *[Decisão 2026-12-23]*: verificado após a normalização. O
+  e-mail tem exatamente um "@", ao menos um caractere antes dele e, depois dele, um
+  domínio com ao menos um ponto, que não começa nem termina com ponto; não contém espaços.
 - **Celular:** no máximo 15 caracteres.
 - **Telefone:** no máximo 20 caracteres.
 - **Celular e telefone sem máscara:** são guardados sem parênteses, hífen, pontos e
   espaços. Os limites valem para o valor com a máscara, depois da normalização da RN-02.
+  Vazio após a remoção da máscara é considerado não informado *[Decisão 2026-12-23]*.
 
 Critérios:
 
@@ -279,6 +283,22 @@ Critérios:
 - **CA-461** — Dado um cadastro com os demais dados válidos, quando o telefone tem 20
   caracteres após a normalização e um espaço no início e outro no fim (22 informados),
   então o cadastro é aceito.
+- **CA-495** — Dado um cadastro com os demais dados válidos, quando o e-mail é
+  "ana.silva@empresa.com.br", então é aceito.
+- **CA-496** — Dado um cadastro, quando o e-mail não tem "@" (por exemplo,
+  "ana.empresa.com"), então o cadastro é recusado.
+- **CA-497** — Dado um cadastro, quando o e-mail tem mais de um "@" (por exemplo,
+  "ana@x@empresa.com"), então o cadastro é recusado.
+- **CA-498** — Dado um cadastro, quando o e-mail não tem nada antes do "@" (por exemplo,
+  "@empresa.com"), então o cadastro é recusado.
+- **CA-499** — Dado um cadastro, quando o domínio do e-mail não tem ponto (por exemplo,
+  "ana@empresa"), então o cadastro é recusado.
+- **CA-500** — Dado um cadastro, quando o domínio do e-mail começa ou termina com ponto
+  (por exemplo, "ana@.empresa.com" ou "ana@empresa.com."), então o cadastro é recusado.
+- **CA-501** — Dado um cadastro, quando o e-mail tem um espaço no meio (por exemplo,
+  "ana␣silva@empresa.com"), então o cadastro é recusado.
+- **CA-502** — Dado um cadastro com os demais dados válidos, quando o celular ou o
+  telefone é "(␣)␣-", então ele fica como não informado.
 
 #### Dados gerais
 
@@ -337,12 +357,16 @@ normalização é considerado não informado.
 
 #### Dados fiscais
 
-**RN-10 — Indicador de contribuinte** *[Referência]* \
+**RN-10 — Indicador de contribuinte** *[Referência] [Decisão 2026-12-23]* \
 Contribuinte de ICMS, contribuinte isento ou não contribuinte. Padrão: **não contribuinte**.
+Quando não informado, vale o padrão; um valor diferente desses três é recusado.
 
 - **CA-43** — Dado um novo cadastro, então o indicador vem como "não contribuinte".
 - **CA-44** — Dado um cadastro, quando se escolhe "contribuinte de ICMS" ou "contribuinte
   isento", então o valor é guardado.
+- **CA-503** — Dado um cadastro, quando o indicador de contribuinte não é contribuinte
+  de ICMS, contribuinte isento nem não contribuinte (por exemplo, "X"), então o cadastro é
+  recusado com a mensagem de que o indicador de contribuinte é inválido.
 
 **RN-11 — Consumidor final** *[Referência]* \
 Sim ou não (revenda). Padrão: **sim**.
@@ -351,13 +375,13 @@ Sim ou não (revenda). Padrão: **sim**.
 - **CA-46** — Dado um cadastro, quando se escolhe "não", então o valor é guardado como
   revenda.
 
-**RN-12 — Demais dados fiscais** *[Referência] [Decisão 2026-12-09]* \
+**RN-12 — Demais dados fiscais** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-23]* \
 Todos **opcionais**, com a normalização da RN-02. Vazio após a normalização é considerado
 não informado.
 
 - **Inscrição municipal:** no máximo 30 caracteres.
 - **Inscrição SUFRAMA:** no máximo 20 caracteres.
-- **E-mail para o XML da nota fiscal:** no máximo 100 caracteres, com validação de formato.
+- **E-mail para o XML da nota fiscal:** no máximo 100 caracteres, com o formato da RN-07.
 - **ID estrangeiro:** no máximo 20 caracteres.
 
 Critérios:
@@ -2426,12 +2450,12 @@ dos quais 3 RN também são INV) e 494 critérios.
 - **RN-05** — Isenção de inscrição estadual: CA-22 a CA-24.
 - **RN-06** — Data de nascimento ou fundação: CA-25 a CA-26, CA-470 a CA-473.
 - **RN-07** — Dados de contato: CA-27 a CA-33, CA-40 a CA-42, CA-65 a CA-70, CA-131 a
-  CA-133, CA-459 a CA-461.
+  CA-133, CA-459 a CA-461, CA-495 a CA-502.
 - **RN-08** — Foto: CA-34 a CA-36, CA-464 a CA-466.
 - **RF-01** — Pré-visualização da foto: CA-37.
 - **RN-09** — Observações: CA-38 a CA-39, CA-467 a CA-469.
 - **RN-13** — Responsável: CA-54 a CA-57.
-- **RN-10** — Indicador de contribuinte: CA-43 a CA-44.
+- **RN-10** — Indicador de contribuinte: CA-43 a CA-44, CA-503.
 - **RN-11** — Consumidor final: CA-45 a CA-46.
 - **RN-12** — Demais dados fiscais: CA-47 a CA-53.
 
