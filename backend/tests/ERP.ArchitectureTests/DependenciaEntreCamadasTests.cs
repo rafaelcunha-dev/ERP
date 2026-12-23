@@ -4,12 +4,21 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace ERP.ArchitectureTests;
 
 /// <summary>
-/// ADR 0002, seções 1 e 5: o Domain e a Application não dependem das camadas externas nem dos frameworks,
-/// e a Infrastructure não depende do ASP.NET Core.
+/// ADR 0002, seções 1, 5 e 6: o SharedKernel só depende de si mesmo e do .NET; o Domain e a Application
+/// não dependem das camadas externas nem dos frameworks; e a Infrastructure não depende do ASP.NET Core.
 /// </summary>
 /// <remarks>Types(true) inclui os tipos de pacotes externos (EF Core, ASP.NET Core), que não são carregados.</remarks>
 public class DependenciaEntreCamadasTests
 {
+    // NotDependOnAny em vez de OnlyDependOn: no ArchUnitNET 0.13.5, OnlyDependOn com ResideInAssemblyMatching não acusa a violação (verificado na atividade 3.2).
+    [Fact]
+    public void SharedKernel_so_depende_de_si_mesmo_e_do_System() =>
+        Types().That().ResideInAssemblyMatching(Arquitetura.SharedKernel)
+            .Should().NotDependOnAny(Types(true).That()
+                .DoNotResideInAssemblyMatching(Arquitetura.SharedKernel)
+                .And().DoNotResideInNamespaceOrBelow("System"))
+            .Check(Arquitetura.Solucao);
+
     [Fact]
     public void Domain_nao_depende_de_EF_Core_AspNetCore_Application_nem_Infrastructure() =>
         Types().That().ResideInAssemblyMatching(Arquitetura.Domain)

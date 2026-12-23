@@ -10,6 +10,7 @@ internal static class Arquitetura
 {
     // Padrões com curinga, aplicados ao nome completo do assembly ("ERP.Pessoas.Domain, Version=...").
     public const string Api = "ERP.Api,*";
+    public const string SharedKernel = "ERP.SharedKernel,*";
     public const string Domain = "ERP.*.Domain,*";
     public const string Application = "ERP.*.Application,*";
     public const string Infrastructure = "ERP.*.Infrastructure,*";
