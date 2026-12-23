@@ -28,7 +28,7 @@ public sealed record Documento
             throw new ArgumentException("Documento vazio: consulte EstaVazio antes de criar.", nameof(texto));
         }
 
-        string comMascara = AjustarEspacos(texto);
+        string comMascara = Normalizacao.AjustarEspacos(texto);
         string numero = TirarMascara(comMascara);
 
         if (!numero.All(char.IsAsciiDigit))
@@ -51,10 +51,6 @@ public sealed record Documento
 
         return Result<Documento>.Success(new Documento(numero));
     }
-
-    // Normalização da RN-02: tira os espaços das pontas e junta os repetidos do meio.
-    private static string AjustarEspacos(string texto) =>
-        string.Join(' ', texto.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     private static string TirarMascara(string texto) =>
         string.Concat(texto.Where(c => c is not ('.' or '/' or '-' or ' ')));
