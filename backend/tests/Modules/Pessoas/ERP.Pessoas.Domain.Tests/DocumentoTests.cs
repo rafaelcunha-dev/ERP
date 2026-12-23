@@ -90,6 +90,48 @@ public class DocumentoTests
             Documento.CriarCpf("529..982.247-2A"), // Viola somente números e tamanho.
             "Documento.SomenteNumeros", "O CPF deve conter somente números.");
 
+    // CNPJ aceito.
+
+    [Fact]
+    [Trait("CA", "CA-73")]
+    public void Cnpj_com_18_caracteres_e_aceito() =>
+        AssertAceito(Documento.CriarCnpj("12.345.678/0001-90"), "12345678000190");
+
+    [Fact]
+    [Trait("CA", "CA-458")]
+    public void Cnpj_com_espacos_nas_pontas_e_aceito_e_guardado_sem_eles() =>
+        AssertAceito(Documento.CriarCnpj(" 12.345.678/0001-90 "), "12345678000190");
+
+    // CNPJ recusado.
+
+    [Fact]
+    [Trait("CA", "CA-270")]
+    public void Cnpj_alfanumerico_e_recusado() =>
+        AssertRecusado(
+            Documento.CriarCnpj("12.ABC.345/01DE-35"),
+            "Documento.SomenteNumeros", "O CNPJ deve conter somente números.");
+
+    [Fact]
+    [Trait("CA", "CA-267")]
+    public void Cnpj_com_13_digitos_e_recusado() =>
+        AssertRecusado(
+            Documento.CriarCnpj("12.345.678/0001-9"),
+            "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.");
+
+    [Fact]
+    [Trait("CA", "CA-268")]
+    public void Cnpj_com_15_digitos_e_recusado() =>
+        AssertRecusado(
+            Documento.CriarCnpj("123456780001901"),
+            "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.");
+
+    [Fact]
+    [Trait("CA", "CA-74")]
+    public void Cnpj_com_19_caracteres_e_recusado() =>
+        AssertRecusado(
+            Documento.CriarCnpj("12..345.678/0001-90"),
+            "Documento.TamanhoMaximo", "O CNPJ tem no máximo 18 caracteres.");
+
     // Erros de programação e igualdade.
 
     [Theory]
@@ -102,6 +144,10 @@ public class DocumentoTests
     [Fact]
     public void CriarCpf_com_nulo_lanca_ArgumentNullException() =>
         Assert.Throws<ArgumentNullException>(() => Documento.CriarCpf(null!));
+
+    [Fact]
+    public void CriarCnpj_com_texto_vazio_lanca_ArgumentException() =>
+        Assert.Throws<ArgumentException>(() => Documento.CriarCnpj("./-"));
 
     [Fact]
     public void Documentos_com_o_mesmo_numero_sao_iguais() =>

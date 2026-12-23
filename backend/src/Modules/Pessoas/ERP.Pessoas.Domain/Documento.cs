@@ -16,6 +16,9 @@ public sealed record Documento
     /// <exception cref="ArgumentException">Texto vazio depois de tirar a máscara: consulte EstaVazio antes.</exception>
     public static Result<Documento> CriarCpf(string texto) => Criar(texto, "CPF", digitos: 11, tamanhoMaximo: 14);
 
+    /// <exception cref="ArgumentException">Texto vazio depois de tirar a máscara: consulte EstaVazio antes.</exception>
+    public static Result<Documento> CriarCnpj(string texto) => Criar(texto, "CNPJ", digitos: 14, tamanhoMaximo: 18);
+
     // Ordem das verificações da RN-14: somente números, quantidade de dígitos e tamanho.
     private static Result<Documento> Criar(string texto, string nome, int digitos, int tamanhoMaximo)
     {
