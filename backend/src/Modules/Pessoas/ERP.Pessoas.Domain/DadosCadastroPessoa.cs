@@ -52,4 +52,10 @@ public sealed record DadosCadastroPessoa
 
     /// <summary>Papel Cliente; não informado (null) quando a pessoa não é cliente.</summary>
     public DadosCliente? Cliente { get; init; }
+
+    /// <summary>Papel Fornecedor; não informado (null) quando a pessoa não é fornecedora.</summary>
+    public DadosFornecedor? Fornecedor { get; init; }
+
+    /// <summary>Papel Transportadora; não informado (null) quando a pessoa não é transportadora.</summary>
+    public DadosTransportadora? Transportadora { get; init; }
 }

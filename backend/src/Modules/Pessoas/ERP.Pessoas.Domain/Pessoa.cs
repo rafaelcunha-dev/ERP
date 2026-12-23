@@ -65,6 +65,12 @@ public sealed class Pessoa : Entity
     /// <summary>Papel Cliente; null quando a pessoa não é cliente.</summary>
     public Cliente? Cliente { get; private init; }
 
+    /// <summary>Papel Fornecedor; null quando a pessoa não é fornecedora.</summary>
+    public Fornecedor? Fornecedor { get; private init; }
+
+    /// <summary>Papel Transportadora; null quando a pessoa não é transportadora.</summary>
+    public Transportadora? Transportadora { get; private init; }
+
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
     public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
@@ -86,6 +92,9 @@ public sealed class Pessoa : Entity
         string? idEstrangeiro = Normalizacao.Normalizar(dados.IdEstrangeiro);
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
         Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
+        Result<Fornecedor>? fornecedor = dados.Fornecedor is null ? null : Fornecedor.Criar(dados.Fornecedor);
+        Result<Transportadora>? transportadora =
+            dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
 
         Error?[] verificacoes =
         [
@@ -128,7 +137,13 @@ public sealed class Pessoa : Entity
         ];
 
         // Os erros dos papéis vêm depois dos dados comuns e do documento, na ordem dos requisitos (seção 5.3).
-        Error[] erros = [.. verificacoes.OfType<Error>(), .. cliente?.Errors ?? []];
+        Error[] erros =
+        [
+            .. verificacoes.OfType<Error>(),
+            .. cliente?.Errors ?? [],
+            .. fornecedor?.Errors ?? [],
+            .. transportadora?.Errors ?? [],
+        ];
         if (erros.Length > 0)
         {
             return Result<Pessoa>.Failure(erros);
@@ -154,6 +169,8 @@ public sealed class Pessoa : Entity
             IdEstrangeiro = idEstrangeiro,
             Documento = documento,
             Cliente = cliente?.Value,
+            Fornecedor = fornecedor?.Value,
+            Transportadora = transportadora?.Value,
         });
     }
 

@@ -1,6 +1,6 @@
 namespace ERP.Pessoas.Domain;
 
-/// <summary>Normalização da RN-02, que vale para todos os textos da pessoa.</summary>
+/// <summary>Tratamento dos textos da pessoa: a normalização da RN-02 e, onde os requisitos pedem, só a remoção dos espaços das pontas (RN-17, RN-18 e RN-19).</summary>
 internal static class Normalizacao
 {
     /// <summary>Tira os espaços (só U+0020) das pontas e junta os repetidos do meio.</summary>
@@ -17,5 +17,12 @@ internal static class Normalizacao
 
         string normalizado = AjustarEspacos(texto);
         return normalizado.Length == 0 ? null : normalizado;
+    }
+
+    /// <summary>Tira só os espaços (só U+0020) das pontas, mantendo os do meio, e devolve null quando o texto fica vazio, ou seja, não informado.</summary>
+    public static string? TirarEspacosDasPontas(string? texto)
+    {
+        string? semEspacosNasPontas = texto?.Trim(' ');
+        return string.IsNullOrEmpty(semEspacosNasPontas) ? null : semEspacosNasPontas;
     }
 }
