@@ -5,6 +5,8 @@ namespace ERP.Pessoas.Domain;
 /// <summary>Verificações compartilhadas pela Pessoa e pelos papéis: devolvem o erro, ou null quando o valor é aceito.</summary>
 internal static class Verificacao
 {
+    private static readonly DateOnly _dataMinimaDoPapel = new(1900, 1, 1);
+
     /// <summary>Recusa o texto acima do tamanho máximo; texto não informado (null) é aceito.</summary>
     public static Error? TamanhoMaximo(string? valor, int maximo, string codigo, string mensagem) =>
         valor?.Length > maximo ? new Error(codigo, mensagem) : null;
@@ -22,4 +24,9 @@ internal static class Verificacao
         { } v when v != decimal.Round(v, 2) => casasDecimais,
         _ => null,
     };
+
+    /// <summary>Recusa a data dos papéis fora da faixa de 01/01/1900 a 31/12 do ano seguinte ao da data atual (RN-18 e RN-20); data não informada (null) é aceita.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    public static Error? DataDoPapel(DateOnly? data, DateOnly dataAtual, Error foraDoIntervalo) =>
+        data < _dataMinimaDoPapel || data > new DateOnly(dataAtual.Year + 1, 12, 31) ? foraDoIntervalo : null;
 }

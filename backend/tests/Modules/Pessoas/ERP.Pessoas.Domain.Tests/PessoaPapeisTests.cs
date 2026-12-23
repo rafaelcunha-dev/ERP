@@ -15,6 +15,7 @@ public class PessoaPapeisTests
 
         Assert.Null(pessoa.Cliente);
         Assert.Null(pessoa.Fornecedor);
+        Assert.Null(pessoa.Vendedor);
         Assert.Null(pessoa.Transportadora);
     }
 
@@ -39,6 +40,7 @@ public class PessoaPapeisTests
             {
                 Cliente = new DadosCliente { LimiteCredito = -1m },
                 Fornecedor = new DadosFornecedor { PrazoEntregaDias = -1 },
+                Vendedor = new DadosVendedor { ComissaoPadrao = -1m },
                 Transportadora = new DadosTransportadora { ContatoResponsavel = new string('a', 101) },
             },
             DadosPessoaValidos.Hoje);
@@ -47,6 +49,7 @@ public class PessoaPapeisTests
             [
                 new Error("Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99."),
                 new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias."),
+                new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00."),
                 new Error("Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres."),
             ],
             resultado.Errors);

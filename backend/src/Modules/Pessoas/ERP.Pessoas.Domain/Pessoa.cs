@@ -68,6 +68,9 @@ public sealed class Pessoa : Entity
     /// <summary>Papel Fornecedor; null quando a pessoa não é fornecedora.</summary>
     public Fornecedor? Fornecedor { get; private init; }
 
+    /// <summary>Papel Vendedor; null quando a pessoa não é vendedora.</summary>
+    public Vendedor? Vendedor { get; private init; }
+
     /// <summary>Papel Transportadora; null quando a pessoa não é transportadora.</summary>
     public Transportadora? Transportadora { get; private init; }
 
@@ -93,6 +96,7 @@ public sealed class Pessoa : Entity
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
         Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
         Result<Fornecedor>? fornecedor = dados.Fornecedor is null ? null : Fornecedor.Criar(dados.Fornecedor);
+        Result<Vendedor>? vendedor = dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual);
         Result<Transportadora>? transportadora =
             dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
 
@@ -142,6 +146,7 @@ public sealed class Pessoa : Entity
             .. verificacoes.OfType<Error>(),
             .. cliente?.Errors ?? [],
             .. fornecedor?.Errors ?? [],
+            .. vendedor?.Errors ?? [],
             .. transportadora?.Errors ?? [],
         ];
         if (erros.Length > 0)
@@ -170,6 +175,7 @@ public sealed class Pessoa : Entity
             Documento = documento,
             Cliente = cliente?.Value,
             Fornecedor = fornecedor?.Value,
+            Vendedor = vendedor?.Value,
             Transportadora = transportadora?.Value,
         });
     }
