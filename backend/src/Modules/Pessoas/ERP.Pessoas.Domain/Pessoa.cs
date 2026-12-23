@@ -62,6 +62,9 @@ public sealed class Pessoa : Entity
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica).</summary>
     public Documento? Documento { get; private init; }
 
+    /// <summary>Papel Cliente; null quando a pessoa não é cliente.</summary>
+    public Cliente? Cliente { get; private init; }
+
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
     public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
@@ -82,48 +85,50 @@ public sealed class Pessoa : Entity
         string? emailNotaFiscal = Normalizacao.Normalizar(dados.EmailNotaFiscal);
         string? idEstrangeiro = Normalizacao.Normalizar(dados.IdEstrangeiro);
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
+        Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
 
         Error?[] verificacoes =
         [
             ValidarTipo(dados.Tipo),
             ValidarNome(nome),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 nomeFantasia, 150,
                 "Pessoa.NomeFantasia.TamanhoMaximo", "O nome fantasia ou apelido tem no máximo 150 caracteres."),
             dados.IsentoInscricaoEstadual
                 ? null
-                : ValidarTamanhoMaximo(
+                : Verificacao.TamanhoMaximo(
                     rgInscricaoEstadual, 25,
                     "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres."),
             ValidarDataNascimentoFundacao(dados.DataNascimentoFundacao, dataAtual),
             ValidarEmail(email),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 celular, 15,
                 "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres."),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 telefone, 20,
                 "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres."),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 dados.Observacoes, 2000,
                 "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres."),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 responsavel, 80,
                 "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres."),
             ValidarIndicadorContribuinte(dados.IndicadorContribuinte),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 inscricaoMunicipal, 30,
                 "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres."),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 inscricaoSuframa, 20,
                 "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres."),
             ValidarEmailNotaFiscal(emailNotaFiscal),
-            ValidarTamanhoMaximo(
+            Verificacao.TamanhoMaximo(
                 idEstrangeiro, 20,
                 "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
             erroDocumento,
         ];
 
-        Error[] erros = [.. verificacoes.OfType<Error>()];
+        // Os erros dos papéis vêm depois dos dados comuns e do documento, na ordem dos requisitos (seção 5.3).
+        Error[] erros = [.. verificacoes.OfType<Error>(), .. cliente?.Errors ?? []];
         if (erros.Length > 0)
         {
             return Result<Pessoa>.Failure(erros);
@@ -148,6 +153,7 @@ public sealed class Pessoa : Entity
             EmailNotaFiscal = emailNotaFiscal,
             IdEstrangeiro = idEstrangeiro,
             Documento = documento,
+            Cliente = cliente?.Value,
         });
     }
 
@@ -165,9 +171,6 @@ public sealed class Pessoa : Entity
         { Length: > 150 } => new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres."),
         _ => null,
     };
-
-    private static Error? ValidarTamanhoMaximo(string? valor, int maximo, string codigo, string mensagem) =>
-        valor?.Length > maximo ? new Error(codigo, mensagem) : null;
 
     // Data não informada (null) não entra nas comparações: ambas resultam em false.
     private static Error? ValidarDataNascimentoFundacao(DateOnly? data, DateOnly dataAtual) =>
