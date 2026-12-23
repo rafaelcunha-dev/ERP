@@ -1,0 +1,57 @@
+using ERP.SharedKernel;
+
+namespace ERP.Pessoas.Domain;
+
+/// <summary>Papel Colaborador (RN-20): quem trabalha para a empresa, numa relação operacional; entidade filha da Pessoa. Não é, por si só, um usuário do sistema.</summary>
+public sealed class Colaborador : Entity
+{
+    private Colaborador()
+    {
+    }
+
+    /// <summary>Cargo ou função, normalizado (RN-02).</summary>
+    public string? Cargo { get; private init; }
+
+    /// <summary>Salário em reais; null quando não informado. Dado confidencial (RNF-02).</summary>
+    public decimal? Salario { get; private init; }
+
+    public DateOnly? DataAdmissao { get; private init; }
+
+    /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    internal static Result<Colaborador> Criar(DadosColaborador dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        string? cargo = Normalizacao.Normalizar(dados.Cargo);
+
+        Error?[] verificacoes =
+        [
+            Verificacao.TamanhoMaximo(
+                cargo, 150,
+                "Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
+            Verificacao.Valor(
+                dados.Salario, Verificacao.ValorMaximoEmReais,
+                new Error("Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99."),
+                new Error("Colaborador.Salario.CasasDecimais", "O salário tem no máximo 2 casas decimais.")),
+            Verificacao.DataDoPapel(
+                dados.DataAdmissao, dataAtual,
+                new Error(
+                    "Colaborador.DataAdmissao.ForaDoIntervalo",
+                    "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.")),
+        ];
+
+        Error[] erros = [.. verificacoes.OfType<Error>()];
+        if (erros.Length > 0)
+        {
+            return Result<Colaborador>.Failure(erros);
+        }
+
+        return Result<Colaborador>.Success(new Colaborador
+        {
+            Cargo = cargo,
+            Salario = dados.Salario,
+            DataAdmissao = dados.DataAdmissao,
+        });
+    }
+}

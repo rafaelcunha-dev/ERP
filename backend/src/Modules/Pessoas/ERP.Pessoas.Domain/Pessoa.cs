@@ -74,6 +74,9 @@ public sealed class Pessoa : Entity
     /// <summary>Papel Transportadora; null quando a pessoa não é transportadora.</summary>
     public Transportadora? Transportadora { get; private init; }
 
+    /// <summary>Papel Colaborador; null quando a pessoa não é colaboradora.</summary>
+    public Colaborador? Colaborador { get; private init; }
+
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
     public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
@@ -99,6 +102,8 @@ public sealed class Pessoa : Entity
         Result<Vendedor>? vendedor = dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual);
         Result<Transportadora>? transportadora =
             dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
+        Result<Colaborador>? colaborador =
+            dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
 
         Error?[] verificacoes =
         [
@@ -148,6 +153,7 @@ public sealed class Pessoa : Entity
             .. fornecedor?.Errors ?? [],
             .. vendedor?.Errors ?? [],
             .. transportadora?.Errors ?? [],
+            .. colaborador?.Errors ?? [],
         ];
         if (erros.Length > 0)
         {
@@ -177,6 +183,7 @@ public sealed class Pessoa : Entity
             Fornecedor = fornecedor?.Value,
             Vendedor = vendedor?.Value,
             Transportadora = transportadora?.Value,
+            Colaborador = colaborador?.Value,
         });
     }
 

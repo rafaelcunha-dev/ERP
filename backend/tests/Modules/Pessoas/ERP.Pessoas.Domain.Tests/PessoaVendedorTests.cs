@@ -27,8 +27,13 @@ public class PessoaVendedorTests
 
     [Fact]
     [Trait("CA", "CA-111")]
-    public void Pessoa_com_o_papel_vendedor_e_sem_o_papel_colaborador_e_aceita() =>
-        Assert.NotNull(Cadastrar(ComVendedor(new DadosVendedor())).Vendedor);
+    public void Pessoa_com_o_papel_vendedor_e_sem_o_papel_colaborador_e_aceita()
+    {
+        Pessoa pessoa = Cadastrar(ComVendedor(new DadosVendedor()));
+
+        Assert.NotNull(pessoa.Vendedor);
+        Assert.Null(pessoa.Colaborador);
+    }
 
     // Código (RN-18): só os espaços das pontas são removidos; a unicidade fica na Etapa 06.
 

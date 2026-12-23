@@ -61,4 +61,7 @@ public sealed record DadosCadastroPessoa
 
     /// <summary>Papel Transportadora; não informado (null) quando a pessoa não é transportadora.</summary>
     public DadosTransportadora? Transportadora { get; init; }
+
+    /// <summary>Papel Colaborador; não informado (null) quando a pessoa não é colaboradora.</summary>
+    public DadosColaborador? Colaborador { get; init; }
 }

@@ -17,6 +17,7 @@ public class PessoaPapeisTests
         Assert.Null(pessoa.Fornecedor);
         Assert.Null(pessoa.Vendedor);
         Assert.Null(pessoa.Transportadora);
+        Assert.Null(pessoa.Colaborador);
     }
 
     [Fact]
@@ -42,6 +43,7 @@ public class PessoaPapeisTests
                 Fornecedor = new DadosFornecedor { PrazoEntregaDias = -1 },
                 Vendedor = new DadosVendedor { ComissaoPadrao = -1m },
                 Transportadora = new DadosTransportadora { ContatoResponsavel = new string('a', 101) },
+                Colaborador = new DadosColaborador { Cargo = new string('a', 151) },
             },
             DadosPessoaValidos.Hoje);
 
@@ -51,6 +53,7 @@ public class PessoaPapeisTests
                 new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias."),
                 new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00."),
                 new Error("Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres."),
+                new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
             ],
             resultado.Errors);
     }
