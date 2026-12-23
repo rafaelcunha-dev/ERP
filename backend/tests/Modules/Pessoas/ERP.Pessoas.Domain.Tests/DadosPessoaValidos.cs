@@ -10,5 +10,6 @@ internal static class DadosPessoaValidos
     {
         Tipo = TipoPessoa.Fisica,
         Nome = "Maria Silva",
+        Email = "maria@empresa.com",
     };
 }

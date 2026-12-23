@@ -19,6 +19,14 @@ public sealed record DadosCadastroPessoa
     /// <summary>Data de nascimento (pessoa física) ou de fundação (pessoa jurídica).</summary>
     public DateOnly? DataNascimentoFundacao { get; init; }
 
+    public string? Email { get; init; }
+
+    /// <summary>Celular, com ou sem máscara.</summary>
+    public string? Celular { get; init; }
+
+    /// <summary>Telefone, com ou sem máscara.</summary>
+    public string? Telefone { get; init; }
+
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica), com ou sem máscara.</summary>
     public string? Documento { get; init; }
 }

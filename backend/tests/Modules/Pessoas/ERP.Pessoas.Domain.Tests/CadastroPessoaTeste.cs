@@ -1,0 +1,25 @@
+using ERP.SharedKernel;
+
+namespace ERP.Pessoas.Domain.Tests;
+
+/// <summary>Verificações comuns dos testes de cadastro da pessoa.</summary>
+internal static class CadastroPessoaTeste
+{
+    /// <summary>Cadastra com a data atual dos testes e exige sucesso.</summary>
+    public static Pessoa Cadastrar(DadosCadastroPessoa dados)
+    {
+        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, DadosPessoaValidos.Hoje);
+
+        Assert.True(resultado.IsSuccess);
+        return resultado.Value;
+    }
+
+    /// <summary>Exige a recusa com um único erro, o informado.</summary>
+    public static void AssertRecusado(DadosCadastroPessoa dados, string codigo, string mensagem)
+    {
+        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, DadosPessoaValidos.Hoje);
+
+        Assert.True(resultado.IsFailure);
+        Assert.Equal([new Error(codigo, mensagem)], resultado.Errors);
+    }
+}

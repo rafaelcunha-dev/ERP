@@ -8,10 +8,11 @@ public sealed class Pessoa : Entity
     private const string Isento = "ISENTO";
     private static readonly DateOnly _dataMinima = new(1800, 1, 1);
 
-    private Pessoa(TipoPessoa tipo, string nome)
+    private Pessoa(TipoPessoa tipo, string nome, string email)
     {
         Tipo = tipo;
         Nome = nome;
+        Email = email;
     }
 
     public TipoPessoa Tipo { get; }
@@ -30,6 +31,15 @@ public sealed class Pessoa : Entity
     /// <summary>Data de nascimento (pessoa física) ou de fundação (pessoa jurídica).</summary>
     public DateOnly? DataNascimentoFundacao { get; private init; }
 
+    /// <summary>E-mail normalizado, guardado como informado (sem mudar maiúsculas e minúsculas).</summary>
+    public string Email { get; }
+
+    /// <summary>Celular sem a máscara (parênteses, hífen, pontos e espaços).</summary>
+    public string? Celular { get; private init; }
+
+    /// <summary>Telefone sem a máscara (parênteses, hífen, pontos e espaços).</summary>
+    public string? Telefone { get; private init; }
+
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica).</summary>
     public Documento? Documento { get; private init; }
 
@@ -44,6 +54,9 @@ public sealed class Pessoa : Entity
         string? rgInscricaoEstadual = dados.IsentoInscricaoEstadual
             ? Isento
             : Normalizacao.Normalizar(dados.RgInscricaoEstadual);
+        string? email = Normalizacao.Normalizar(dados.Email);
+        string? celular = Normalizacao.Normalizar(dados.Celular);
+        string? telefone = Normalizacao.Normalizar(dados.Telefone);
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
 
         Error?[] verificacoes =
@@ -59,6 +72,13 @@ public sealed class Pessoa : Entity
                     rgInscricaoEstadual, 25,
                     "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres."),
             ValidarDataNascimentoFundacao(dados.DataNascimentoFundacao, dataAtual),
+            ValidarEmail(email),
+            ValidarTamanhoMaximo(
+                celular, 15,
+                "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres."),
+            ValidarTamanhoMaximo(
+                telefone, 20,
+                "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres."),
             erroDocumento,
         ];
 
@@ -68,12 +88,14 @@ public sealed class Pessoa : Entity
             return Result<Pessoa>.Failure(erros);
         }
 
-        return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!)
+        return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!, email!)
         {
             NomeFantasia = nomeFantasia,
             RgInscricaoEstadual = rgInscricaoEstadual,
             IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
             DataNascimentoFundacao = dados.DataNascimentoFundacao,
+            Celular = TirarMascaraTelefone(celular),
+            Telefone = TirarMascaraTelefone(telefone),
             Documento = documento,
         });
     }
@@ -103,6 +125,27 @@ public sealed class Pessoa : Entity
                 "Pessoa.DataNascimentoFundacao.ForaDoIntervalo",
                 "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.")
             : null;
+
+    private static Error? ValidarEmail(string? email) => email switch
+    {
+        null => new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório."),
+        { Length: > 80 } => new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres."),
+        { } texto when !FormatoEmail.EhValido(texto) =>
+            new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido."),
+        _ => null,
+    };
+
+    // Vazio depois de tirar a máscara é considerado não informado (RN-07).
+    private static string? TirarMascaraTelefone(string? texto)
+    {
+        if (texto is null)
+        {
+            return null;
+        }
+
+        string semMascara = string.Concat(texto.Where(c => c is not ('(' or ')' or '-' or '.' or ' ')));
+        return semMascara.Length == 0 ? null : semMascara;
+    }
 
     // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
     private static (Documento? Documento, Error? Erro) CriarDocumento(TipoPessoa tipo, string? texto)

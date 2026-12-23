@@ -1,4 +1,5 @@
 using ERP.SharedKernel;
+using static ERP.Pessoas.Domain.Tests.CadastroPessoaTeste;
 
 namespace ERP.Pessoas.Domain.Tests;
 
@@ -267,20 +268,4 @@ public class PessoaIdentificacaoTests
     [Fact]
     public void Pessoa_cadastrada_recebe_um_id() =>
         Assert.NotEqual(Guid.Empty, Cadastrar(DadosPessoaValidos.Criar()).Id);
-
-    private static Pessoa Cadastrar(DadosCadastroPessoa dados)
-    {
-        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, DadosPessoaValidos.Hoje);
-
-        Assert.True(resultado.IsSuccess);
-        return resultado.Value;
-    }
-
-    private static void AssertRecusado(DadosCadastroPessoa dados, string codigo, string mensagem)
-    {
-        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, DadosPessoaValidos.Hoje);
-
-        Assert.True(resultado.IsFailure);
-        Assert.Equal([new Error(codigo, mensagem)], resultado.Errors);
-    }
 }
