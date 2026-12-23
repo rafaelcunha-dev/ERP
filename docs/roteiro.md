@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
   `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.5 — Papéis (RN-15 a RN-20)
+- **Próxima atividade:** atividade 3.6 — Endereços e contatos (RN-21 a RN-23, INV-03)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-23
@@ -342,7 +342,7 @@ escritos antes do código (TDD, *Test-Driven Development*).
   `ERP.Pessoas.Domain.Tests` · Concluída em 2026-12-23
 - [x] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02) · Concluída
   em 2026-12-23
-- [ ] **3.5** — Papéis (RN-15 a RN-20)
+- [x] **3.5** — Papéis (RN-15 a RN-20) · Concluída em 2026-12-23
 - [ ] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03)
 - [ ] **3.7** — Ciclo de vida (RN-24 a RN-29)
 - [ ] **3.8** — Fechamento
@@ -359,6 +359,16 @@ atividade 3.7, com a RN-24. Os critérios das RN-01 a RN-13 que não dependem s�
 foram encaminhados: a parte de edição do CA-23 e o CA-24 para a atividade 3.7 e a Etapa
 08; o CA-37 (pré-visualização da foto) para a Etapa 08; a RN-08 (foto: CA-34 a CA-36 e
 CA-464 a CA-466) e a unicidade do e-mail (CA-66 a CA-69, CA-131 e CA-133) para a Etapa 06.
+
+Na atividade 3.5, só o cadastro com papéis foi coberto; a inclusão de papel numa pessoa
+existente, a alteração dos dados do papel, a retirada e a reinclusão, com a marca de
+retirado, entram na atividade 3.7, com a RN-24 e a RN-29. O vendedor responsável chega ao
+domínio como o resultado da verificação feita pela Application. Os critérios das RN-15 a
+RN-20 que não dependem só do domínio foram encaminhados: os CA-82, CA-83, CA-95 e CA-328
+a CA-331 para a atividade 3.7; os CA-129, CA-319 a CA-323 e CA-338 a CA-349 para a
+atividade 3.7 e a Etapa 06; a unicidade do código de vendedor (CA-112, CA-113, CA-127,
+CA-128, CA-130, CA-318 e a parte do CA-124) e os valores que os tipos do domínio não
+representam (CA-101, a recusa do CA-102 e o CA-151) para a Etapa 06.
 
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
 atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
