@@ -27,6 +27,26 @@ public sealed record DadosCadastroPessoa
     /// <summary>Telefone, com ou sem máscara.</summary>
     public string? Telefone { get; init; }
 
+    /// <summary>Texto livre, guardado como digitado.</summary>
+    public string? Observacoes { get; init; }
+
+    public string? Responsavel { get; init; }
+
+    /// <summary>Não informado (0) vale o padrão, não contribuinte.</summary>
+    public IndicadorContribuinte IndicadorContribuinte { get; init; }
+
+    /// <summary>Não informado (null) vale o padrão, sim; não indica revenda.</summary>
+    public bool? ConsumidorFinal { get; init; }
+
+    public string? InscricaoMunicipal { get; init; }
+
+    public string? InscricaoSuframa { get; init; }
+
+    /// <summary>E-mail para o XML da nota fiscal.</summary>
+    public string? EmailNotaFiscal { get; init; }
+
+    public string? IdEstrangeiro { get; init; }
+
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica), com ou sem máscara.</summary>
     public string? Documento { get; init; }
 }

@@ -40,6 +40,25 @@ public sealed class Pessoa : Entity
     /// <summary>Telefone sem a máscara (parênteses, hífen, pontos e espaços).</summary>
     public string? Telefone { get; private init; }
 
+    /// <summary>Texto livre, guardado como digitado (sem normalização).</summary>
+    public string? Observacoes { get; private init; }
+
+    public string? Responsavel { get; private init; }
+
+    public IndicadorContribuinte IndicadorContribuinte { get; private init; }
+
+    /// <summary>Verdadeiro para consumidor final; falso para revenda.</summary>
+    public bool ConsumidorFinal { get; private init; }
+
+    public string? InscricaoMunicipal { get; private init; }
+
+    public string? InscricaoSuframa { get; private init; }
+
+    /// <summary>E-mail para o XML da nota fiscal, normalizado.</summary>
+    public string? EmailNotaFiscal { get; private init; }
+
+    public string? IdEstrangeiro { get; private init; }
+
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica).</summary>
     public Documento? Documento { get; private init; }
 
@@ -57,6 +76,11 @@ public sealed class Pessoa : Entity
         string? email = Normalizacao.Normalizar(dados.Email);
         string? celular = Normalizacao.Normalizar(dados.Celular);
         string? telefone = Normalizacao.Normalizar(dados.Telefone);
+        string? responsavel = Normalizacao.Normalizar(dados.Responsavel);
+        string? inscricaoMunicipal = Normalizacao.Normalizar(dados.InscricaoMunicipal);
+        string? inscricaoSuframa = Normalizacao.Normalizar(dados.InscricaoSuframa);
+        string? emailNotaFiscal = Normalizacao.Normalizar(dados.EmailNotaFiscal);
+        string? idEstrangeiro = Normalizacao.Normalizar(dados.IdEstrangeiro);
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
 
         Error?[] verificacoes =
@@ -79,6 +103,23 @@ public sealed class Pessoa : Entity
             ValidarTamanhoMaximo(
                 telefone, 20,
                 "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres."),
+            ValidarTamanhoMaximo(
+                dados.Observacoes, 2000,
+                "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres."),
+            ValidarTamanhoMaximo(
+                responsavel, 80,
+                "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres."),
+            ValidarIndicadorContribuinte(dados.IndicadorContribuinte),
+            ValidarTamanhoMaximo(
+                inscricaoMunicipal, 30,
+                "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres."),
+            ValidarTamanhoMaximo(
+                inscricaoSuframa, 20,
+                "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres."),
+            ValidarEmailNotaFiscal(emailNotaFiscal),
+            ValidarTamanhoMaximo(
+                idEstrangeiro, 20,
+                "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
             erroDocumento,
         ];
 
@@ -96,6 +137,16 @@ public sealed class Pessoa : Entity
             DataNascimentoFundacao = dados.DataNascimentoFundacao,
             Celular = TirarMascaraTelefone(celular),
             Telefone = TirarMascaraTelefone(telefone),
+            Observacoes = dados.Observacoes,
+            Responsavel = responsavel,
+            IndicadorContribuinte = dados.IndicadorContribuinte == 0
+                ? IndicadorContribuinte.NaoContribuinte
+                : dados.IndicadorContribuinte,
+            ConsumidorFinal = dados.ConsumidorFinal ?? true,
+            InscricaoMunicipal = inscricaoMunicipal,
+            InscricaoSuframa = inscricaoSuframa,
+            EmailNotaFiscal = emailNotaFiscal,
+            IdEstrangeiro = idEstrangeiro,
             Documento = documento,
         });
     }
@@ -132,6 +183,22 @@ public sealed class Pessoa : Entity
         { Length: > 80 } => new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres."),
         { } texto when !FormatoEmail.EhValido(texto) =>
             new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido."),
+        _ => null,
+    };
+
+    // Não informado (0) não é erro: vale o padrão, não contribuinte (RN-10).
+    private static Error? ValidarIndicadorContribuinte(IndicadorContribuinte indicador) =>
+        indicador != 0 && !Enum.IsDefined(indicador)
+            ? new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.")
+            : null;
+
+    private static Error? ValidarEmailNotaFiscal(string? email) => email switch
+    {
+        null => null,
+        { Length: > 100 } => new Error(
+            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres."),
+        { } texto when !FormatoEmail.EhValido(texto) => new Error(
+            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
         _ => null,
     };
 
