@@ -27,7 +27,8 @@
 - **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
   `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.3 — Documento: CPF e CNPJ (RN-14)
+- **Próxima atividade:** atividade 3.4 — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e
+  INV-02)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-23
@@ -338,7 +339,8 @@ escritos antes do código (TDD, *Test-Driven Development*).
 - [x] **3.1** — Planejamento no roteiro · Concluída em 2026-12-22
 - [x] **3.2** — Fundações: SharedKernel, `ERP.SharedKernel.Tests` e teste de arquitetura ·
   Concluída em 2026-12-23
-- [ ] **3.3** — Documento: CPF e CNPJ (RN-14), com a criação do `ERP.Pessoas.Domain.Tests`
+- [x] **3.3** — Documento: CPF e CNPJ (RN-14), com a criação do
+  `ERP.Pessoas.Domain.Tests` · Concluída em 2026-12-23
 - [ ] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02)
 - [ ] **3.5** — Papéis (RN-15 a RN-20)
 - [ ] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03)
@@ -347,6 +349,10 @@ escritos antes do código (TDD, *Test-Driven Development*).
 
 O `ERP.Pessoas.Domain.Tests` passou da atividade 3.2 para a 3.3 em 2026-12-23: o executor
 MTP encerra com erro quando um projeto de teste não tem nenhum teste.
+
+Na atividade 3.3, os critérios da RN-14 que não dependem só do documento foram
+encaminhados: o CA-58 para a atividade 3.4, e os CA-60 a CA-64 e o CA-279 (unicidade)
+para a Etapa 06.
 
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
 atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
