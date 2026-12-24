@@ -23,13 +23,13 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 02 — Esqueleto da solução
+- **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** nenhuma em andamento
-- **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** abertura da Etapa 03 — Domínio Pessoa com TDD (planejamento)
+- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural não iniciado
+- **Próxima atividade:** abertura do marco arquitetural — Multi-tenancy (ADR 0003)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-22
+- **Última atualização:** 2026-12-24
 
 ---
 
@@ -103,7 +103,7 @@ executada depois dela.
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
-- ⚪ **Etapa 03 — Domínio Pessoa com TDD** · Não iniciada · depende de: Etapas 01 e 02
+- ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
@@ -292,24 +292,138 @@ na revisão da etapa, fica para a Etapa 04.
 
 ### Etapa 03 — Domínio Pessoa com TDD
 
-**Status:** ⚪ Não iniciada.
+**Status:** ✅ Concluída em 2026-12-24, com a integração da branch
+`etapa/03-dominio-pessoa` na `main`. Iniciada em 2026-12-22; atividades 3.1 a 3.8
+concluídas. As correções da revisão do diff e do `/code-review` anteriores ao merge foram
+aplicadas na própria branch.
 
 **Objetivo:** um modelo de domínio cujas invariantes são garantidas por testes unitários
 escritos antes do código (TDD, *Test-Driven Development*).
 
 **Dependências:** Etapas 01 e 02.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-22):
 
-- Value objects de documento e a entidade de pessoa.
-- As operações definidas pelos requisitos da Etapa 01.
+- `ERP.SharedKernel` com `Entity`, `Result` e `Error`.
+- `ERP.Pessoas.Domain`, com:
+  - os value objects de documento (CPF e CNPJ);
+  - a entidade Pessoa, com o tipo como enum;
+  - as entidades dos cinco papéis, os endereços e os contatos;
+  - as operações das RN-01 a RN-29 dos requisitos que pertencem ao domínio.
+- Projetos de teste `ERP.SharedKernel.Tests` e `ERP.Pessoas.Domain.Tests`.
+- Teste de arquitetura do SharedKernel sem dependências.
 
-A forma do modelo depende da PENDÊNCIA-06, da DECISÃO-01 e das RN-15 a RN-23 dos requisitos.
+**Decisões de modelagem** (aprovadas em 2026-12-22):
 
-**Definition of Done:**
+- **Papéis:** uma classe por papel, como entidade filha da Pessoa, com no máximo um de
+  cada (1:0..1) e a marca de retirado (RN-29); só o Vendedor tem situação própria
+  (RN-15). É a parte de domínio da PENDÊNCIA-06. Alternativas descartadas: uma coleção
+  polimórfica de papéis e os dados de todos os papéis na própria Pessoa.
+- **Agregado:** Pessoa sem herança, porque o tipo pode mudar (RN-24); papéis, endereços
+  e contatos ficam dentro do agregado; outras pessoas são referenciadas só pelo Id. As
+  regras que dependem de outras pessoas ou do banco, como a unicidade, ficam na
+  Application (Etapa 06), e o domínio recebe o resultado da verificação como dado.
+- **Recusas:** `Result` com uma lista de `Error`, com o primeiro erro de cada campo; cada
+  operação valida antes de aplicar, e uma recusa não altera a pessoa; exceções só para
+  erros de programação. A QUESTÃO-12 dos requisitos continua na Etapa 06.
+- **Identidade:** Id `Guid` versão 7, gerado no domínio.
+- **Data atual:** recebida como parâmetro (`DateOnly`); a Application a calcula no
+  horário de Brasília (RN-06), na Etapa 06.
+- **Testes:** xUnit, só com o `Assert`, sem biblioteca de asserções.
+- **Rastreabilidade:** os critérios de aceitação de cada atividade são classificados no
+  início dela (domínio ou outra etapa), e cada teste de domínio leva
+  `[Trait("CA", "CA-NN")]`. Os critérios que dependem do banco, da Application, da API,
+  da interface ou de integração ficam para as Etapas 04, 06 e 08.
 
-- [ ] Todas as invariantes (INV) da Etapa 01 cobertas por testes unitários.
-- [ ] `dotnet test` verde.
+**Atividades** (planejamento aprovado em 2026-12-22):
+
+- [x] **3.1** — Planejamento no roteiro · Concluída em 2026-12-22
+- [x] **3.2** — Fundações: SharedKernel, `ERP.SharedKernel.Tests` e teste de arquitetura ·
+  Concluída em 2026-12-23
+- [x] **3.3** — Documento: CPF e CNPJ (RN-14), com a criação do
+  `ERP.Pessoas.Domain.Tests` · Concluída em 2026-12-23
+- [x] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02) · Concluída
+  em 2026-12-23
+- [x] **3.5** — Papéis (RN-15 a RN-20) · Concluída em 2026-12-23
+- [x] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03) · Concluída em
+  2026-12-24
+- [x] **3.7** — Ciclo de vida (RN-24 a RN-29) · Concluída em 2026-12-24
+- [x] **3.8** — Fechamento · Concluída em 2026-12-24
+  - Recusa sem efeito (CA-E03-02) verificada também no Fornecedor, na Transportadora, no
+    Colaborador e na restauração.
+  - Correções do `/code-review`: e-mail recusado com qualquer caractere de espaço (RN-07)
+    e listas de endereços e contatos protegidas contra alteração externa (INV-03).
+  - QUESTÃO-14 e QUESTÃO-15 dos requisitos registradas para a Etapa 06.
+
+O `ERP.Pessoas.Domain.Tests` passou da atividade 3.2 para a 3.3 em 2026-12-23: o executor
+MTP encerra com erro quando um projeto de teste não tem nenhum teste.
+
+Na atividade 3.3, os critérios da RN-14 que não dependem só do documento foram
+encaminhados: o CA-58 para a atividade 3.4, e os CA-60 a CA-64 e o CA-279 (unicidade)
+para a Etapa 06.
+
+Na atividade 3.4, só o cadastro foi coberto; a alteração dos dados comuns entra na
+atividade 3.7, com a RN-24. Os critérios das RN-01 a RN-13 que não dependem só do domínio
+foram encaminhados: a parte de edição do CA-23 e o CA-24 para a atividade 3.7 e a Etapa
+08; o CA-37 (pré-visualização da foto) para a Etapa 08; a RN-08 (foto: CA-34 a CA-36 e
+CA-464 a CA-466) e a unicidade do e-mail (CA-66 a CA-69, CA-131 e CA-133) para a Etapa 06.
+
+Na atividade 3.5, só o cadastro com papéis foi coberto; a inclusão de papel numa pessoa
+existente, a alteração dos dados do papel, a retirada e a reinclusão, com a marca de
+retirado, entram na atividade 3.7, com a RN-24 e a RN-29. O vendedor responsável chega ao
+domínio como o resultado da verificação feita pela Application. Os critérios das RN-15 a
+RN-20 que não dependem só do domínio foram encaminhados: os CA-82, CA-83, CA-95 e CA-328
+a CA-331 para a atividade 3.7; os CA-129, CA-319, CA-321, CA-322, CA-338 a CA-345,
+CA-348 e CA-349 para a atividade 3.7 e a Etapa 06; a unicidade do código de vendedor
+(CA-112, CA-113, CA-127, CA-128, CA-130, CA-318 e a parte do CA-124) e os valores que os
+tipos do domínio não representam (CA-101, a recusa do CA-102 e o CA-151) para a Etapa 06.
+
+Na atividade 3.6, os endereços e os contatos entraram no cadastro e passaram a ser
+incluídos, alterados e removidos um a um numa pessoa existente, com o Id gerado no
+domínio; a alteração em lote (RN-24) e a troca de tipo continuam na atividade 3.7. Os
+critérios das RN-21 a RN-23 que não dependem só do domínio foram encaminhados: o
+CA-203 (a consulta de CNPJ preenche o endereço principal no formulário) para a Etapa
+08; o CA-240 (e-mail repetido em contato de outra pessoa) para a Etapa 06, para
+confirmar que a unicidade do e-mail não se estende aos contatos. A identificação do
+endereço ou contato recusado no cadastro com vários deles segue com a QUESTÃO-12, na
+Etapa 06. A etapa das consultas externas (RF-02 e RF-03) é a PENDÊNCIA-16.
+
+Na atividade 3.7, a pessoa existente passou a ter os dados comuns alterados com as mesmas
+regras do cadastro, inclusive a troca de tipo; ganhou a situação (ativa ou bloqueada), a
+exclusão lógica e a restauração; e os papéis passaram a ser incluídos, alterados,
+retirados e reincluídos, com a marca de retirado e os dados guardados. O domínio recebe
+da Application o resultado das verificações que dependem de outras pessoas (clientes
+vinculados ao vendedor e estado do vendedor responsável) e decide o efeito; a
+autoindicação como vendedor responsável é verificada pelo próprio domínio. Os critérios
+das RN-24 a RN-29 que não dependem só do domínio foram encaminhados para a Etapa 06:
+a unicidade (CA-252 a CA-254, CA-287 a CA-289, CA-373, CA-301 a CA-306, CA-324, CA-326,
+CA-327 e, reclassificados da atividade 3.5, CA-320 e CA-323); a localização da pessoa
+(CA-255 e CA-307, com o TESTE-02, CA-256 e CA-308); a exclusão (CA-295, com o TESTE-02,
+e CA-296); a operação sobre outra pessoa (CA-346 e CA-347, reclassificados da atividade
+3.5); a exclusão definitiva e a transação, com a Etapa 04 (CA-309, CA-312, CA-313,
+CA-365 e CA-370 a CA-372); e a ordem e o tudo ou nada da operação conjunta (CA-356,
+CA-358 e CA-359). Os avisos e as confirmações do formulário foram encaminhados para a
+Etapa 08 (CA-275 a CA-277, CA-292, CA-310, CA-368 e CA-369, e a parte de interface dos
+CA-23, CA-24, CA-273, CA-274, CA-291 e CA-309).
+
+Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
+atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
+violação descartável fez o teste de arquitetura falhar e foi removida antes do commit.
+Os CA-E03-02 e CA-E03-03 foram validados em 2026-12-24, na atividade 3.8: cada operação
+que altera a pessoa tem um teste de recusa sem efeito, e os 330 critérios marcados com
+`Trait` existem nos requisitos e cobrem os classificados como domínio.
+
+**Decisões pendentes:** a PENDÊNCIA-06 continua aberta para a parte do banco (Etapa 04).
+
+**Definition of Done** (aprovada em 2026-12-22):
+
+- [x] INV-01, INV-02 e INV-03 cobertas por testes unitários.
+- [x] Critérios classificados como domínio cobertos e marcados com `Trait` (CA-E03-03).
+- [x] CA-E03-01 a CA-E03-03 validados, com a evidência registrada.
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] Parte de domínio da PENDÊNCIA-06 registrada no roteiro.
+- [x] Revisão do diff e `/code-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -423,7 +537,23 @@ Etapa 01 e aos testes de isolamento entre empresas.
 - Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
 
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
-junto com o formato das respostas de erro.
+junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
+cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
+API.
+
+**Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
+da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
+a pessoa. Avaliar o mesmo para os demais campos com padrão (indicador de contribuinte e
+consumidor final).
+
+**Pontos da atividade 3.8** (`/code-review` da Etapa 03):
+
+- Alterar ou reincluir um papel substitui todos os dados dele pelos enviados, e um campo
+  não enviado volta ao padrão: por exemplo, o vendedor volta a ativo e o frete padrão do
+  fornecedor, a nenhum. O contrato exige os dados completos do papel, e, na reinclusão, a
+  Application carrega os dados guardados (RN-29).
+- Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
+  o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
 
 **Definition of Done:**
 
@@ -578,7 +708,8 @@ registrada:
 **PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
 
 - **Descrição:** como os papéis aparecem nas classes e nas tabelas.
-- **Resolução:** Etapas 03 e 04.
+- **Resolução:** Etapas 03 e 04. A parte de domínio foi decidida em 2026-12-22 (ver
+  "Decisões de modelagem" da Etapa 03); falta a parte do banco, na Etapa 04.
 - **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
 
 **PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`**
@@ -598,6 +729,17 @@ registrada:
 - **Resolução:** marco arquitetural (ADR 0003).
 - **Inclui:** os insumos listados no marco; a decisão de rejeitar ou ignorar um TenantId enviado
   pelo cliente (TESTE-04); e a QUESTÃO-01 dos requisitos (usuário com uma ou várias empresas).
+
+### Etapas 06 e 08 — API e frontend
+
+**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
+
+- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
+  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
+  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
+- **Resolução:** antes da Etapa 06.
+- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
+- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
 
 ### Etapa 07 — Frontend
 
