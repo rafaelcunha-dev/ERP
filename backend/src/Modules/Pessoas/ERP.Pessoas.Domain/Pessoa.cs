@@ -8,6 +8,9 @@ public sealed class Pessoa : Entity
     private const string Isento = "ISENTO";
     private static readonly DateOnly _dataMinima = new(1800, 1, 1);
 
+    private static readonly Error _enderecoNaoEncontrado =
+        new("Endereco.NaoEncontrado", "O endereço não foi encontrado.");
+
     private readonly List<Endereco> _enderecos = [];
 
     private Pessoa(TipoPessoa tipo, string nome, string email)
@@ -215,21 +218,84 @@ public sealed class Pessoa : Entity
         return endereco;
     }
 
+    /// <summary>Altera um endereço: substitui os dados e aplica a marca de principal (RN-22 · INV-03); uma recusa não altera a pessoa.</summary>
+    public Result AlterarEndereco(Guid enderecoId, DadosEndereco dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
+        if (endereco is null)
+        {
+            return Result.Failure(_enderecoNaoEncontrado);
+        }
+
+        // Os erros dos dados vêm antes do erro da marca de principal.
+        Result<Endereco> novosDados = Endereco.Criar(dados);
+        Error? erroDaMarca = ValidarRetiradaDaMarca(endereco, dados.Principal);
+        Error[] erros = erroDaMarca is null ? [.. novosDados.Errors] : [.. novosDados.Errors, erroDaMarca];
+        if (erros.Length > 0)
+        {
+            return Result.Failure(erros);
+        }
+
+        endereco.CopiarDadosDe(novosDados.Value);
+        if (dados.Principal)
+        {
+            MarcarComoPrincipal(endereco);
+        }
+
+        return Result.Success();
+    }
+
+    /// <summary>Remove um endereço: o principal só sai quando é o único (RN-22 · INV-03); uma recusa não altera a pessoa.</summary>
+    public Result RemoverEndereco(Guid enderecoId)
+    {
+        Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
+        if (endereco is null)
+        {
+            return Result.Failure(_enderecoNaoEncontrado);
+        }
+
+        if (endereco.Principal && _enderecos.Count > 1)
+        {
+            return Result.Failure(new Error(
+                "Endereco.Remocao.Principal", "Defina outro endereço como principal antes de remover este."));
+        }
+
+        _enderecos.Remove(endereco);
+        return Result.Success();
+    }
+
     // Inclusão (RN-22 · INV-03): o primeiro endereço é o principal; um endereço marcado troca o principal; os demais entram como secundários.
     private void AdicionarEndereco(Endereco endereco, bool marcadoComoPrincipal)
     {
-        if (_enderecos.Count == 0 || marcadoComoPrincipal)
+        _enderecos.Add(endereco);
+        if (_enderecos.Count == 1 || marcadoComoPrincipal)
         {
-            foreach (Endereco existente in _enderecos)
-            {
-                existente.Principal = false;
-            }
+            MarcarComoPrincipal(endereco);
+        }
+    }
 
-            endereco.Principal = true;
+    // Troca (RN-22 · INV-03): marcar um endereço como principal desmarca os demais na mesma operação.
+    private void MarcarComoPrincipal(Endereco endereco)
+    {
+        foreach (Endereco existente in _enderecos)
+        {
+            existente.Principal = false;
         }
 
-        _enderecos.Add(endereco);
+        endereco.Principal = true;
     }
+
+    // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.
+    private Error? ValidarRetiradaDaMarca(Endereco endereco, bool marcadoComoPrincipal) =>
+        !endereco.Principal || marcadoComoPrincipal
+            ? null
+            : _enderecos.Count == 1
+                ? new Error("Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.")
+                : new Error(
+                    "Endereco.Principal.DefinirOutro",
+                    "Para retirar a marca de principal, defina outro endereço como principal.");
 
     private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
     {

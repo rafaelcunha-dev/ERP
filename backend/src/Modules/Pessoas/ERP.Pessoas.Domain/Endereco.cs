@@ -109,6 +109,23 @@ public sealed class Endereco : Entity
             });
     }
 
+    /// <summary>Substitui os dados deste endereço pelos de outro, já validado, mantendo o Id e a marca de principal.</summary>
+    /// <remarks>Quem decide a marca é a Pessoa (RN-22); manter o mesmo objeto preserva o rastreamento do EF Core (Etapa 04).</remarks>
+    internal void CopiarDadosDe(Endereco origem)
+    {
+        ArgumentNullException.ThrowIfNull(origem);
+
+        NomeLocal = origem.NomeLocal;
+        Cep = origem.Cep;
+        Logradouro = origem.Logradouro;
+        Numero = origem.Numero;
+        Complemento = origem.Complemento;
+        Bairro = origem.Bairro;
+        Cidade = origem.Cidade;
+        Uf = origem.Uf;
+        CodigoIbge = origem.CodigoIbge;
+    }
+
     // Campo obrigatório com tamanho máximo: não informado (null) é recusado antes do tamanho.
     private static Error? Obrigatorio(
         string? valor, int maximo, string campo, string mensagemObrigatorio, string mensagemTamanhoMaximo) =>
