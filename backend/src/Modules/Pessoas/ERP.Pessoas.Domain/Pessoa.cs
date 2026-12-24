@@ -176,8 +176,8 @@ public sealed class Pessoa : Entity
             RgInscricaoEstadual = rgInscricaoEstadual,
             IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
             DataNascimentoFundacao = dados.DataNascimentoFundacao,
-            Celular = TirarMascaraTelefone(celular),
-            Telefone = TirarMascaraTelefone(telefone),
+            Celular = Normalizacao.TirarMascaraTelefone(celular),
+            Telefone = Normalizacao.TirarMascaraTelefone(telefone),
             Observacoes = dados.Observacoes,
             Responsavel = responsavel,
             IndicadorContribuinte = dados.IndicadorContribuinte == 0
@@ -344,18 +344,6 @@ public sealed class Pessoa : Entity
             "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
         _ => null,
     };
-
-    // Vazio depois de tirar a máscara é considerado não informado (RN-07).
-    private static string? TirarMascaraTelefone(string? texto)
-    {
-        if (texto is null)
-        {
-            return null;
-        }
-
-        string semMascara = string.Concat(texto.Where(c => c is not ('(' or ')' or '-' or '.' or ' ')));
-        return semMascara.Length == 0 ? null : semMascara;
-    }
 
     // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
     private static (Documento? Documento, Error? Erro) CriarDocumento(TipoPessoa tipo, string? texto)

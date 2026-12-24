@@ -1,6 +1,6 @@
 namespace ERP.Pessoas.Domain;
 
-/// <summary>Tratamento dos textos da pessoa: a normalização da RN-02 e, onde os requisitos pedem, só a remoção dos espaços das pontas (RN-17, RN-18 e RN-19).</summary>
+/// <summary>Tratamento dos textos da pessoa: a normalização da RN-02, a remoção da máscara dos telefones (RN-07 e RN-23) e, onde os requisitos pedem, só a remoção dos espaços das pontas (RN-17, RN-18, RN-19 e RN-21).</summary>
 internal static class Normalizacao
 {
     /// <summary>Tira os espaços (só U+0020) das pontas e junta os repetidos do meio.</summary>
@@ -24,5 +24,17 @@ internal static class Normalizacao
     {
         string? semEspacosNasPontas = texto?.Trim(' ');
         return string.IsNullOrEmpty(semEspacosNasPontas) ? null : semEspacosNasPontas;
+    }
+
+    /// <summary>Tira a máscara do telefone (parênteses, hífen, pontos e espaços) e devolve null quando o texto fica vazio, ou seja, não informado (RN-07).</summary>
+    public static string? TirarMascaraTelefone(string? texto)
+    {
+        if (texto is null)
+        {
+            return null;
+        }
+
+        string semMascara = string.Concat(texto.Where(c => c is not ('(' or ')' or '-' or '.' or ' ')));
+        return semMascara.Length == 0 ? null : semMascara;
     }
 }
