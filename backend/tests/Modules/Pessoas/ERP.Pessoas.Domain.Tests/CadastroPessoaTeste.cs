@@ -2,7 +2,7 @@ using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Domain.Tests;
 
-/// <summary>Verificações comuns dos testes de cadastro da pessoa.</summary>
+/// <summary>Verificações comuns dos testes de cadastro e das operações da pessoa.</summary>
 internal static class CadastroPessoaTeste
 {
     /// <summary>Cadastra com a data atual dos testes e exige sucesso.</summary>
@@ -19,6 +19,13 @@ internal static class CadastroPessoaTeste
     {
         Result<Pessoa> resultado = Pessoa.Cadastrar(dados, DadosPessoaValidos.Hoje);
 
+        Assert.True(resultado.IsFailure);
+        Assert.Equal([new Error(codigo, mensagem)], resultado.Errors);
+    }
+
+    /// <summary>Exige a recusa da operação com um único erro, o informado.</summary>
+    public static void AssertRecusado(Result resultado, string codigo, string mensagem)
+    {
         Assert.True(resultado.IsFailure);
         Assert.Equal([new Error(codigo, mensagem)], resultado.Errors);
     }

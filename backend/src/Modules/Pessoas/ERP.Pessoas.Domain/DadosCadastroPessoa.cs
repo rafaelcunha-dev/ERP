@@ -64,4 +64,7 @@ public sealed record DadosCadastroPessoa
 
     /// <summary>Papel Colaborador; não informado (null) quando a pessoa não é colaboradora.</summary>
     public DadosColaborador? Colaborador { get; init; }
+
+    /// <summary>Endereços, na ordem informada, que decide o principal (RN-22); não informado (null) ou vazio quando a pessoa não tem endereço.</summary>
+    public IReadOnlyList<DadosEndereco>? Enderecos { get; init; }
 }

@@ -8,6 +8,8 @@ public sealed class Pessoa : Entity
     private const string Isento = "ISENTO";
     private static readonly DateOnly _dataMinima = new(1800, 1, 1);
 
+    private readonly List<Endereco> _enderecos = [];
+
     private Pessoa(TipoPessoa tipo, string nome, string email)
     {
         Tipo = tipo;
@@ -77,6 +79,9 @@ public sealed class Pessoa : Entity
     /// <summary>Papel Colaborador; null quando a pessoa não é colaboradora.</summary>
     public Colaborador? Colaborador { get; private init; }
 
+    /// <summary>Endereços da pessoa, na ordem de inclusão; com endereços, exatamente um é o principal (INV-03).</summary>
+    public IReadOnlyList<Endereco> Enderecos => _enderecos;
+
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
     public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
@@ -104,6 +109,7 @@ public sealed class Pessoa : Entity
             dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
         Result<Colaborador>? colaborador =
             dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
+        Result<Endereco>[] enderecos = [.. (dados.Enderecos ?? []).Select(Endereco.Criar)];
 
         Error?[] verificacoes =
         [
@@ -145,7 +151,7 @@ public sealed class Pessoa : Entity
             erroDocumento,
         ];
 
-        // Os erros dos papéis vêm depois dos dados comuns e do documento, na ordem dos requisitos (seção 5.3).
+        // Os erros dos papéis e depois os dos endereços vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
         Error[] erros =
         [
             .. verificacoes.OfType<Error>(),
@@ -154,13 +160,14 @@ public sealed class Pessoa : Entity
             .. vendedor?.Errors ?? [],
             .. transportadora?.Errors ?? [],
             .. colaborador?.Errors ?? [],
+            .. enderecos.SelectMany(endereco => endereco.Errors),
         ];
         if (erros.Length > 0)
         {
             return Result<Pessoa>.Failure(erros);
         }
 
-        return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!, email!)
+        var pessoa = new Pessoa(dados.Tipo, nome!, email!)
         {
             NomeFantasia = nomeFantasia,
             RgInscricaoEstadual = rgInscricaoEstadual,
@@ -184,7 +191,44 @@ public sealed class Pessoa : Entity
             Vendedor = vendedor?.Value,
             Transportadora = transportadora?.Value,
             Colaborador = colaborador?.Value,
-        });
+        };
+
+        foreach ((Result<Endereco> endereco, DadosEndereco dadosEndereco) in enderecos.Zip(dados.Enderecos ?? []))
+        {
+            pessoa.AdicionarEndereco(endereco.Value, dadosEndereco.Principal);
+        }
+
+        return Result<Pessoa>.Success(pessoa);
+    }
+
+    /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
+    public Result<Endereco> IncluirEndereco(DadosEndereco dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        Result<Endereco> endereco = Endereco.Criar(dados);
+        if (endereco.IsSuccess)
+        {
+            AdicionarEndereco(endereco.Value, dados.Principal);
+        }
+
+        return endereco;
+    }
+
+    // Inclusão (RN-22 · INV-03): o primeiro endereço é o principal; um endereço marcado troca o principal; os demais entram como secundários.
+    private void AdicionarEndereco(Endereco endereco, bool marcadoComoPrincipal)
+    {
+        if (_enderecos.Count == 0 || marcadoComoPrincipal)
+        {
+            foreach (Endereco existente in _enderecos)
+            {
+                existente.Principal = false;
+            }
+
+            endereco.Principal = true;
+        }
+
+        _enderecos.Add(endereco);
     }
 
     private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
