@@ -14,6 +14,13 @@ public sealed class Pessoa : Entity
     private static readonly Error _contatoNaoEncontrado =
         new("Contato.NaoEncontrado", "O contato não foi encontrado.");
 
+    private static readonly Error _pessoaExcluida =
+        new("Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+
+    private static readonly Error _vendedorComClientesVinculados = new(
+        "Vendedor.ClientesVinculados",
+        "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
+
     private readonly List<Endereco> _enderecos = [];
 
     private readonly List<Contato> _contatos = [];
@@ -74,6 +81,9 @@ public sealed class Pessoa : Entity
 
     /// <summary>Situação da pessoa (RN-25); independente da situação do vendedor.</summary>
     public SituacaoPessoa Situacao { get; private set; }
+
+    /// <summary>Exclusão lógica (RN-26): os dados continuam guardados e a pessoa pode ser restaurada (RN-27).</summary>
+    public bool Excluida { get; private set; }
 
     /// <summary>Papel Cliente; null quando a pessoa não é cliente.</summary>
     public Cliente? Cliente { get; private set; }
@@ -264,6 +274,11 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
         Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual);
         if (novosDados.IsFailure)
         {
@@ -274,10 +289,57 @@ public sealed class Pessoa : Entity
         return Result.Success();
     }
 
+    /// <summary>Exclui a pessoa logicamente (RN-26), preservando todos os dados; recusada para a pessoa já excluída e para o vendedor com clientes vinculados (RN-16).</summary>
+    /// <param name="possuiClientesVinculados">Resultado da verificação feita pela Application: há cliente não excluído, com o papel Cliente exercido, que tem a pessoa como vendedor responsável, sem contar a própria pessoa.</param>
+    public Result Excluir(bool possuiClientesVinculados)
+    {
+        if (Excluida)
+        {
+            return Result.Failure(new Error("Pessoa.Exclusao.JaExcluida", "A pessoa já está excluída."));
+        }
+
+        if (possuiClientesVinculados)
+        {
+            return Result.Failure(_vendedorComClientesVinculados);
+        }
+
+        Excluida = true;
+        return Result.Success();
+    }
+
+    /// <summary>Verifica se a pessoa pode ser excluída definitivamente (RN-28): só a pessoa excluída; a remoção é feita pelo repositório.</summary>
+    public Result VerificarExclusaoDefinitiva() =>
+        Excluida
+            ? Result.Success()
+            : Result.Failure(new Error("Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes."));
+
+    /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel.</summary>
+    /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
+    public Result Restaurar(bool vendedorResponsavelExercePapel)
+    {
+        if (!Excluida)
+        {
+            return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
+        }
+
+        if (Cliente?.VendedorResponsavelId is not null && !vendedorResponsavelExercePapel)
+        {
+            Cliente.DesfazerVinculoComVendedor();
+        }
+
+        Excluida = false;
+        return Result.Success();
+    }
+
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
+
+        if (Excluida)
+        {
+            return Result<Endereco>.Failure(_pessoaExcluida);
+        }
 
         Result<Endereco> endereco = Endereco.Criar(dados);
         if (endereco.IsSuccess)
@@ -292,6 +354,11 @@ public sealed class Pessoa : Entity
     public Result AlterarEndereco(Guid enderecoId, DadosEndereco dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
+
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
 
         Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
         if (endereco is null)
@@ -320,6 +387,11 @@ public sealed class Pessoa : Entity
     /// <summary>Remove um endereço: o principal só sai quando é o único (RN-22 · INV-03); uma recusa não altera a pessoa.</summary>
     public Result RemoverEndereco(Guid enderecoId)
     {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
         Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
         if (endereco is null)
         {
@@ -341,6 +413,11 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        if (Excluida)
+        {
+            return Result<Contato>.Failure(_pessoaExcluida);
+        }
+
         Result<Contato> contato = Contato.Criar(dados);
         if (contato.IsSuccess)
         {
@@ -354,6 +431,11 @@ public sealed class Pessoa : Entity
     public Result AlterarContato(Guid contatoId, DadosContato dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
+
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
 
         Contato? contato = _contatos.Find(c => c.Id == contatoId);
         if (contato is null)
@@ -374,6 +456,11 @@ public sealed class Pessoa : Entity
     /// <summary>Remove um contato sem afetar os demais nem a pessoa (RN-23); uma recusa não altera a pessoa.</summary>
     public Result RemoverContato(Guid contatoId)
     {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
         Contato? contato = _contatos.Find(c => c.Id == contatoId);
         if (contato is null)
         {

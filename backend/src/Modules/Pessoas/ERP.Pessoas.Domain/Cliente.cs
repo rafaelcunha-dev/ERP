@@ -21,7 +21,7 @@ public sealed class Cliente : Entity
     public bool BloqueioAutomaticoAtraso { get; private init; }
 
     /// <summary>Id da pessoa que é o vendedor responsável; outras pessoas são referenciadas só pelo Id.</summary>
-    public Guid? VendedorResponsavelId { get; private init; }
+    public Guid? VendedorResponsavelId { get; private set; }
 
     /// <summary>Cria o papel: valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     internal static Result<Cliente> Criar(DadosCliente dados)
@@ -58,6 +58,9 @@ public sealed class Cliente : Entity
             VendedorResponsavelId = dados.VendedorResponsavelId,
         });
     }
+
+    // Restauração (RN-27): o vínculo com um vendedor que não exerce mais o papel é desfeito.
+    internal void DesfazerVinculoComVendedor() => VendedorResponsavelId = null;
 
     // Sem indicação, o resultado da verificação é ignorado (CA-94); com indicação, só o vendedor apto é aceito.
     private static Error? ValidarVendedorResponsavel(Guid? vendedorResponsavelId, bool apto) =>

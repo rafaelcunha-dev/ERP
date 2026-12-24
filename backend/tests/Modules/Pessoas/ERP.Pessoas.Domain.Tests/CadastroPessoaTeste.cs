@@ -18,6 +18,10 @@ internal static class CadastroPessoaTeste
     public static void Alterar(Pessoa pessoa, DadosComunsPessoa dados) =>
         Assert.True(pessoa.Alterar(dados, DadosPessoaValidos.Hoje).IsSuccess);
 
+    /// <summary>Exclui a pessoa sem clientes vinculados e exige sucesso.</summary>
+    public static void Excluir(Pessoa pessoa) =>
+        Assert.True(pessoa.Excluir(possuiClientesVinculados: false).IsSuccess);
+
     /// <summary>Exige a recusa com um único erro, o informado.</summary>
     public static void AssertRecusado(DadosCadastroPessoa dados, string codigo, string mensagem)
     {
