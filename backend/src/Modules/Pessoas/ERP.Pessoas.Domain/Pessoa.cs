@@ -426,6 +426,51 @@ public sealed class Pessoa : Entity
     /// <summary>Retira o papel Colaborador (RN-29): a pessoa deixa de ser colaboradora e os dados do papel ficam guardados.</summary>
     public Result RetirarColaborador() => RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
 
+    /// <summary>Inclui o papel Vendedor (RN-18) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    public Result IncluirVendedor(DadosVendedor dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return IncluirPapel(
+            Vendedor, () => Vendedor.Criar(dados, dataAtual), novo => Vendedor = novo,
+            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Vendedor", "vendedora"));
+    }
+
+    /// <summary>Altera os dados do papel Vendedor exercido, mantendo o mesmo papel; a situação do vendedor é independente da situação da pessoa (RN-25); uma recusa não altera a pessoa.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    public Result AlterarVendedor(DadosVendedor dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return AlterarPapel(
+            Vendedor, () => Vendedor.Criar(dados, dataAtual), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            NaoExercido("Vendedor", "vendedora"));
+    }
+
+    /// <summary>Retira o papel Vendedor (RN-29), recusada para o vendedor com clientes vinculados (RN-16); os dados do papel ficam guardados.</summary>
+    /// <param name="possuiOutrosClientesVinculados">Resultado da verificação feita pela Application: há outro cliente não excluído, com o papel Cliente exercido, que tem a pessoa como vendedor responsável.</param>
+    public Result RetirarVendedor(bool possuiOutrosClientesVinculados)
+    {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
+        if (Vendedor is null or { Retirado: true })
+        {
+            return Result.Failure(NaoExercido("Vendedor", "vendedora"));
+        }
+
+        if (possuiOutrosClientesVinculados)
+        {
+            return Result.Failure(_vendedorComClientesVinculados);
+        }
+
+        Vendedor.Retirar();
+        return Result.Success();
+    }
+
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
     {

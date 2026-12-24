@@ -3,30 +3,30 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Papel Vendedor (RN-18): quem representa a empresa comercialmente; entidade filha da Pessoa, com situação própria.</summary>
-public sealed class Vendedor : Entity
+public sealed class Vendedor : Papel
 {
     private Vendedor()
     {
     }
 
     /// <summary>Código sem os espaços das pontas, guardado como informado.</summary>
-    public string? Codigo { get; private init; }
+    public string? Codigo { get; private set; }
 
     /// <summary>Nome de exibição, normalizado (RN-02).</summary>
-    public string? NomeExibicao { get; private init; }
+    public string? NomeExibicao { get; private set; }
 
     /// <summary>Comissão padrão em porcentagem.</summary>
-    public decimal ComissaoPadrao { get; private init; }
+    public decimal ComissaoPadrao { get; private set; }
 
     /// <summary>Meta mensal em reais.</summary>
-    public decimal MetaMensal { get; private init; }
+    public decimal MetaMensal { get; private set; }
 
     /// <summary>Situação do vendedor; independente da data de inativação e da situação da Pessoa.</summary>
-    public bool Ativo { get; private init; }
+    public bool Ativo { get; private set; }
 
-    public DateOnly? DataAdmissao { get; private init; }
+    public DateOnly? DataAdmissao { get; private set; }
 
-    public DateOnly? DataInativacao { get; private init; }
+    public DateOnly? DataInativacao { get; private set; }
 
     /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
@@ -77,6 +77,21 @@ public sealed class Vendedor : Entity
             DataAdmissao = dados.DataAdmissao,
             DataInativacao = dados.DataInativacao,
         });
+    }
+
+    /// <summary>Substitui os dados deste papel pelos de outro, já validado, mantendo o Id e a marca de retirado.</summary>
+    /// <remarks>Manter o mesmo objeto preserva o rastreamento do EF Core (Etapa 04).</remarks>
+    internal void CopiarDadosDe(Vendedor origem)
+    {
+        ArgumentNullException.ThrowIfNull(origem);
+
+        Codigo = origem.Codigo;
+        NomeExibicao = origem.NomeExibicao;
+        ComissaoPadrao = origem.ComissaoPadrao;
+        MetaMensal = origem.MetaMensal;
+        Ativo = origem.Ativo;
+        DataAdmissao = origem.DataAdmissao;
+        DataInativacao = origem.DataInativacao;
     }
 
     // Primeiro a faixa, depois a ordem entre as datas; sem uma das datas (null), a comparação resulta em false.
