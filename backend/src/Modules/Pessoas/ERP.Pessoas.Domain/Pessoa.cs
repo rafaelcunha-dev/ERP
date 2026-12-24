@@ -322,7 +322,10 @@ public sealed class Pessoa : Entity
             return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
         }
 
-        if (Cliente is { Retirado: false, VendedorResponsavelId: not null } && !vendedorResponsavelExercePapel)
+        // O vínculo consigo mesma é mantido (CA-364): enquanto excluída, a pessoa não passaria na verificação da Application.
+        if (Cliente is { Retirado: false, VendedorResponsavelId: not null }
+            && Cliente.VendedorResponsavelId != Id
+            && !vendedorResponsavelExercePapel)
         {
             Cliente.DesfazerVinculoComVendedor();
         }
@@ -336,18 +339,23 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        // Na reinclusão, o vendedor guardado é verificado de novo: não vale "manter" (CA-340, CA-348 e CA-349).
+        DadosCliente verificados = ComAptidaoDoVendedor(dados, vendedorGuardado: null);
+
         return IncluirPapel(
-            Cliente, () => Cliente.Criar(dados), novo => Cliente = novo,
+            Cliente, () => Cliente.Criar(verificados), novo => Cliente = novo,
             (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Cliente", "cliente"));
     }
 
-    /// <summary>Altera os dados do papel Cliente exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
+    /// <summary>Altera os dados do papel Cliente exercido, mantendo o mesmo papel; manter o vendedor responsável não é substituí-lo; uma recusa não altera a pessoa.</summary>
     public Result AlterarCliente(DadosCliente dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        DadosCliente verificados = ComAptidaoDoVendedor(dados, Cliente?.VendedorResponsavelId);
+
         return AlterarPapel(
-            Cliente, () => Cliente.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            Cliente, () => Cliente.Criar(verificados), (guardado, novo) => guardado.CopiarDadosDe(novo),
             NaoExercido("Cliente", "cliente"));
     }
 
@@ -462,7 +470,8 @@ public sealed class Pessoa : Entity
             return Result.Failure(NaoExercido("Vendedor", "vendedora"));
         }
 
-        if (possuiOutrosClientesVinculados)
+        // A própria pessoa, cliente com o vínculo consigo mesma, também conta como cliente vinculado (CA-355).
+        if (possuiOutrosClientesVinculados || (Cliente is { Retirado: false } && Cliente.VendedorResponsavelId == Id))
         {
             return Result.Failure(_vendedorComClientesVinculados);
         }
@@ -731,6 +740,26 @@ public sealed class Pessoa : Entity
         guardado.Retirar();
         return Result.Success();
     }
+
+    // Manter o vendedor guardado não é substituí-lo (CA-344 e CA-345); a autoindicação é verificada pelo domínio, que conhece a pessoa (CA-95).
+    private DadosCliente ComAptidaoDoVendedor(DadosCliente dados, Guid? vendedorGuardado)
+    {
+        if (dados.VendedorResponsavelId is not null && dados.VendedorResponsavelId == vendedorGuardado)
+        {
+            return dados with { VendedorResponsavelApto = true };
+        }
+
+        if (dados.VendedorResponsavelId == Id)
+        {
+            return dados with { VendedorResponsavelApto = PodeSerOProprioVendedor() };
+        }
+
+        return dados;
+    }
+
+    // A própria pessoa é vendedora apta quando está ativa, não excluída e exerce o papel Vendedor com a situação ativo.
+    private bool PodeSerOProprioVendedor() =>
+        Situacao == SituacaoPessoa.Ativa && !Excluida && Vendedor is { Retirado: false, Ativo: true };
 
     // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.
     private Error? ValidarRetiradaDaMarca(Endereco endereco, bool marcadoComoPrincipal) =>
