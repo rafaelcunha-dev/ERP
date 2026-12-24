@@ -25,67 +25,67 @@ public sealed class Pessoa : Entity
         Email = email;
     }
 
-    public TipoPessoa Tipo { get; }
+    public TipoPessoa Tipo { get; private set; }
 
     /// <summary>Nome (pessoa física) ou razão social (pessoa jurídica), normalizado.</summary>
-    public string Nome { get; }
+    public string Nome { get; private set; }
 
     /// <summary>Nome fantasia (pessoa jurídica) ou apelido (pessoa física).</summary>
-    public string? NomeFantasia { get; private init; }
+    public string? NomeFantasia { get; private set; }
 
     /// <summary>RG (pessoa física) ou inscrição estadual (pessoa jurídica); "ISENTO" quando há isenção.</summary>
-    public string? RgInscricaoEstadual { get; private init; }
+    public string? RgInscricaoEstadual { get; private set; }
 
-    public bool IsentoInscricaoEstadual { get; private init; }
+    public bool IsentoInscricaoEstadual { get; private set; }
 
     /// <summary>Data de nascimento (pessoa física) ou de fundação (pessoa jurídica).</summary>
-    public DateOnly? DataNascimentoFundacao { get; private init; }
+    public DateOnly? DataNascimentoFundacao { get; private set; }
 
     /// <summary>E-mail normalizado, guardado como informado (sem mudar maiúsculas e minúsculas).</summary>
-    public string Email { get; }
+    public string Email { get; private set; }
 
     /// <summary>Celular sem a máscara (parênteses, hífen, pontos e espaços).</summary>
-    public string? Celular { get; private init; }
+    public string? Celular { get; private set; }
 
     /// <summary>Telefone sem a máscara (parênteses, hífen, pontos e espaços).</summary>
-    public string? Telefone { get; private init; }
+    public string? Telefone { get; private set; }
 
     /// <summary>Texto livre, guardado como digitado (sem normalização).</summary>
-    public string? Observacoes { get; private init; }
+    public string? Observacoes { get; private set; }
 
-    public string? Responsavel { get; private init; }
+    public string? Responsavel { get; private set; }
 
-    public IndicadorContribuinte IndicadorContribuinte { get; private init; }
+    public IndicadorContribuinte IndicadorContribuinte { get; private set; }
 
     /// <summary>Verdadeiro para consumidor final; falso para revenda.</summary>
-    public bool ConsumidorFinal { get; private init; }
+    public bool ConsumidorFinal { get; private set; }
 
-    public string? InscricaoMunicipal { get; private init; }
+    public string? InscricaoMunicipal { get; private set; }
 
-    public string? InscricaoSuframa { get; private init; }
+    public string? InscricaoSuframa { get; private set; }
 
     /// <summary>E-mail para o XML da nota fiscal, normalizado.</summary>
-    public string? EmailNotaFiscal { get; private init; }
+    public string? EmailNotaFiscal { get; private set; }
 
-    public string? IdEstrangeiro { get; private init; }
+    public string? IdEstrangeiro { get; private set; }
 
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica).</summary>
-    public Documento? Documento { get; private init; }
+    public Documento? Documento { get; private set; }
 
     /// <summary>Papel Cliente; null quando a pessoa não é cliente.</summary>
-    public Cliente? Cliente { get; private init; }
+    public Cliente? Cliente { get; private set; }
 
     /// <summary>Papel Fornecedor; null quando a pessoa não é fornecedora.</summary>
-    public Fornecedor? Fornecedor { get; private init; }
+    public Fornecedor? Fornecedor { get; private set; }
 
     /// <summary>Papel Vendedor; null quando a pessoa não é vendedora.</summary>
-    public Vendedor? Vendedor { get; private init; }
+    public Vendedor? Vendedor { get; private set; }
 
     /// <summary>Papel Transportadora; null quando a pessoa não é transportadora.</summary>
-    public Transportadora? Transportadora { get; private init; }
+    public Transportadora? Transportadora { get; private set; }
 
     /// <summary>Papel Colaborador; null quando a pessoa não é colaboradora.</summary>
-    public Colaborador? Colaborador { get; private init; }
+    public Colaborador? Colaborador { get; private set; }
 
     /// <summary>Endereços da pessoa, na ordem de inclusão; com endereços, exatamente um é o principal (INV-03).</summary>
     public IReadOnlyList<Endereco> Enderecos => _enderecos;
@@ -99,6 +99,54 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        Result<Pessoa> comuns = CriarComDadosComuns(ParaDadosComuns(dados), dataAtual);
+        Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
+        Result<Fornecedor>? fornecedor = dados.Fornecedor is null ? null : Fornecedor.Criar(dados.Fornecedor);
+        Result<Vendedor>? vendedor = dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual);
+        Result<Transportadora>? transportadora =
+            dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
+        Result<Colaborador>? colaborador =
+            dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
+        Result<Endereco>[] enderecos = [.. (dados.Enderecos ?? []).Select(Endereco.Criar)];
+        Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
+
+        // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
+        Error[] erros =
+        [
+            .. comuns.Errors,
+            .. cliente?.Errors ?? [],
+            .. fornecedor?.Errors ?? [],
+            .. vendedor?.Errors ?? [],
+            .. transportadora?.Errors ?? [],
+            .. colaborador?.Errors ?? [],
+            .. enderecos.SelectMany(endereco => endereco.Errors),
+            .. contatos.SelectMany(contato => contato.Errors),
+        ];
+        if (erros.Length > 0)
+        {
+            return Result<Pessoa>.Failure(erros);
+        }
+
+        Pessoa pessoa = comuns.Value;
+        pessoa.Cliente = cliente?.Value;
+        pessoa.Fornecedor = fornecedor?.Value;
+        pessoa.Vendedor = vendedor?.Value;
+        pessoa.Transportadora = transportadora?.Value;
+        pessoa.Colaborador = colaborador?.Value;
+
+        foreach ((Result<Endereco> endereco, DadosEndereco dadosEndereco) in enderecos.Zip(dados.Enderecos ?? []))
+        {
+            pessoa.AdicionarEndereco(endereco.Value, dadosEndereco.Principal);
+        }
+
+        pessoa._contatos.AddRange(contatos.Select(contato => contato.Value));
+
+        return Result<Pessoa>.Success(pessoa);
+    }
+
+    /// <summary>Normaliza e valida os dados comuns, com o primeiro erro de cada campo na ordem dos requisitos; o cadastro e a alteração usam a mesma validação (RN-24).</summary>
+    private static Result<Pessoa> CriarComDadosComuns(DadosComunsPessoa dados, DateOnly dataAtual)
+    {
         string? nome = Normalizacao.Normalizar(dados.Nome);
         string? nomeFantasia = Normalizacao.Normalizar(dados.NomeFantasia);
         string? rgInscricaoEstadual = dados.IsentoInscricaoEstadual
@@ -113,15 +161,6 @@ public sealed class Pessoa : Entity
         string? emailNotaFiscal = Normalizacao.Normalizar(dados.EmailNotaFiscal);
         string? idEstrangeiro = Normalizacao.Normalizar(dados.IdEstrangeiro);
         (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
-        Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
-        Result<Fornecedor>? fornecedor = dados.Fornecedor is null ? null : Fornecedor.Criar(dados.Fornecedor);
-        Result<Vendedor>? vendedor = dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual);
-        Result<Transportadora>? transportadora =
-            dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
-        Result<Colaborador>? colaborador =
-            dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
-        Result<Endereco>[] enderecos = [.. (dados.Enderecos ?? []).Select(Endereco.Criar)];
-        Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
 
         Error?[] verificacoes =
         [
@@ -163,24 +202,13 @@ public sealed class Pessoa : Entity
             erroDocumento,
         ];
 
-        // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
-        Error[] erros =
-        [
-            .. verificacoes.OfType<Error>(),
-            .. cliente?.Errors ?? [],
-            .. fornecedor?.Errors ?? [],
-            .. vendedor?.Errors ?? [],
-            .. transportadora?.Errors ?? [],
-            .. colaborador?.Errors ?? [],
-            .. enderecos.SelectMany(endereco => endereco.Errors),
-            .. contatos.SelectMany(contato => contato.Errors),
-        ];
+        Error[] erros = [.. verificacoes.OfType<Error>()];
         if (erros.Length > 0)
         {
             return Result<Pessoa>.Failure(erros);
         }
 
-        var pessoa = new Pessoa(dados.Tipo, nome!, email!)
+        return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!, email!)
         {
             NomeFantasia = nomeFantasia,
             RgInscricaoEstadual = rgInscricaoEstadual,
@@ -199,22 +227,30 @@ public sealed class Pessoa : Entity
             EmailNotaFiscal = emailNotaFiscal,
             IdEstrangeiro = idEstrangeiro,
             Documento = documento,
-            Cliente = cliente?.Value,
-            Fornecedor = fornecedor?.Value,
-            Vendedor = vendedor?.Value,
-            Transportadora = transportadora?.Value,
-            Colaborador = colaborador?.Value,
-        };
-
-        foreach ((Result<Endereco> endereco, DadosEndereco dadosEndereco) in enderecos.Zip(dados.Enderecos ?? []))
-        {
-            pessoa.AdicionarEndereco(endereco.Value, dadosEndereco.Principal);
-        }
-
-        pessoa._contatos.AddRange(contatos.Select(contato => contato.Value));
-
-        return Result<Pessoa>.Success(pessoa);
+        });
     }
+
+    private static DadosComunsPessoa ParaDadosComuns(DadosCadastroPessoa dados) => new()
+    {
+        Tipo = dados.Tipo,
+        Nome = dados.Nome,
+        NomeFantasia = dados.NomeFantasia,
+        RgInscricaoEstadual = dados.RgInscricaoEstadual,
+        IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
+        DataNascimentoFundacao = dados.DataNascimentoFundacao,
+        Email = dados.Email,
+        Celular = dados.Celular,
+        Telefone = dados.Telefone,
+        Observacoes = dados.Observacoes,
+        Responsavel = dados.Responsavel,
+        IndicadorContribuinte = dados.IndicadorContribuinte,
+        ConsumidorFinal = dados.ConsumidorFinal,
+        InscricaoMunicipal = dados.InscricaoMunicipal,
+        InscricaoSuframa = dados.InscricaoSuframa,
+        EmailNotaFiscal = dados.EmailNotaFiscal,
+        IdEstrangeiro = dados.IdEstrangeiro,
+        Documento = dados.Documento,
+    };
 
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
