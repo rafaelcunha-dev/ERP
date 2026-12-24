@@ -63,6 +63,8 @@ public class PessoaContatoTests
     [InlineData("ana@.empresa.com")]
     [InlineData("ana@empresa.com.")]
     [InlineData("ana silva@empresa.com")]
+    [InlineData("ana\tsilva@empresa.com")]
+    [InlineData("ana silva@empresa.com")]
     public void Email_fora_do_formato_e_recusado(string email) =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Email = email },
