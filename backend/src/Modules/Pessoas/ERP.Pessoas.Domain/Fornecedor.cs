@@ -3,21 +3,21 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Papel Fornecedor (RN-17): como a empresa compra da pessoa; entidade filha da Pessoa.</summary>
-public sealed class Fornecedor : Entity
+public sealed class Fornecedor : Papel
 {
     private Fornecedor()
     {
     }
 
-    public int PrazoEntregaDias { get; private init; }
+    public int PrazoEntregaDias { get; private set; }
 
     /// <summary>Pedido mínimo em reais.</summary>
-    public decimal PedidoMinimo { get; private init; }
+    public decimal PedidoMinimo { get; private set; }
 
-    public TipoFrete FretePadrao { get; private init; }
+    public TipoFrete FretePadrao { get; private set; }
 
     /// <summary>Chave PIX sem os espaços das pontas.</summary>
-    public string? ChavePix { get; private init; }
+    public string? ChavePix { get; private set; }
 
     /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     internal static Result<Fornecedor> Criar(DadosFornecedor dados)
@@ -54,6 +54,18 @@ public sealed class Fornecedor : Entity
             FretePadrao = dados.FretePadrao == 0 ? TipoFrete.Nenhum : dados.FretePadrao,
             ChavePix = chavePix,
         });
+    }
+
+    /// <summary>Substitui os dados deste papel pelos de outro, já validado, mantendo o Id e a marca de retirado.</summary>
+    /// <remarks>Manter o mesmo objeto preserva o rastreamento do EF Core (Etapa 04).</remarks>
+    internal void CopiarDadosDe(Fornecedor origem)
+    {
+        ArgumentNullException.ThrowIfNull(origem);
+
+        PrazoEntregaDias = origem.PrazoEntregaDias;
+        PedidoMinimo = origem.PedidoMinimo;
+        FretePadrao = origem.FretePadrao;
+        ChavePix = origem.ChavePix;
     }
 
     // O máximo (2.147.483.647) é o limite do int: um valor maior não chega ao domínio (CA-102, Etapa 06).

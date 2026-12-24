@@ -3,19 +3,19 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Papel Colaborador (RN-20): quem trabalha para a empresa, numa relação operacional; entidade filha da Pessoa. Não é, por si só, um usuário do sistema.</summary>
-public sealed class Colaborador : Entity
+public sealed class Colaborador : Papel
 {
     private Colaborador()
     {
     }
 
     /// <summary>Cargo ou função, normalizado (RN-02).</summary>
-    public string? Cargo { get; private init; }
+    public string? Cargo { get; private set; }
 
     /// <summary>Salário em reais; null quando não informado. Dado confidencial (RNF-02).</summary>
-    public decimal? Salario { get; private init; }
+    public decimal? Salario { get; private set; }
 
-    public DateOnly? DataAdmissao { get; private init; }
+    public DateOnly? DataAdmissao { get; private set; }
 
     /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
@@ -53,5 +53,16 @@ public sealed class Colaborador : Entity
             Salario = dados.Salario,
             DataAdmissao = dados.DataAdmissao,
         });
+    }
+
+    /// <summary>Substitui os dados deste papel pelos de outro, já validado, mantendo o Id e a marca de retirado.</summary>
+    /// <remarks>Manter o mesmo objeto preserva o rastreamento do EF Core (Etapa 04).</remarks>
+    internal void CopiarDadosDe(Colaborador origem)
+    {
+        ArgumentNullException.ThrowIfNull(origem);
+
+        Cargo = origem.Cargo;
+        Salario = origem.Salario;
+        DataAdmissao = origem.DataAdmissao;
     }
 }

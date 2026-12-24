@@ -322,7 +322,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
         }
 
-        if (Cliente?.VendedorResponsavelId is not null && !vendedorResponsavelExercePapel)
+        if (Cliente is { Retirado: false, VendedorResponsavelId: not null } && !vendedorResponsavelExercePapel)
         {
             Cliente.DesfazerVinculoComVendedor();
         }
@@ -330,6 +330,101 @@ public sealed class Pessoa : Entity
         Excluida = false;
         return Result.Success();
     }
+
+    /// <summary>Inclui o papel Cliente (RN-16) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    public Result IncluirCliente(DadosCliente dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return IncluirPapel(
+            Cliente, () => Cliente.Criar(dados), novo => Cliente = novo,
+            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Cliente", "cliente"));
+    }
+
+    /// <summary>Altera os dados do papel Cliente exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
+    public Result AlterarCliente(DadosCliente dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return AlterarPapel(
+            Cliente, () => Cliente.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            NaoExercido("Cliente", "cliente"));
+    }
+
+    /// <summary>Retira o papel Cliente (RN-29): a pessoa deixa de ser cliente e os dados do papel ficam guardados.</summary>
+    public Result RetirarCliente() => RetirarPapel(Cliente, NaoExercido("Cliente", "cliente"));
+
+    /// <summary>Inclui o papel Fornecedor (RN-17) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    public Result IncluirFornecedor(DadosFornecedor dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return IncluirPapel(
+            Fornecedor, () => Fornecedor.Criar(dados), novo => Fornecedor = novo,
+            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Fornecedor", "fornecedora"));
+    }
+
+    /// <summary>Altera os dados do papel Fornecedor exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
+    public Result AlterarFornecedor(DadosFornecedor dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return AlterarPapel(
+            Fornecedor, () => Fornecedor.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            NaoExercido("Fornecedor", "fornecedora"));
+    }
+
+    /// <summary>Retira o papel Fornecedor (RN-29): a pessoa deixa de ser fornecedora e os dados do papel ficam guardados.</summary>
+    public Result RetirarFornecedor() => RetirarPapel(Fornecedor, NaoExercido("Fornecedor", "fornecedora"));
+
+    /// <summary>Inclui o papel Transportadora (RN-19) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    public Result IncluirTransportadora(DadosTransportadora dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return IncluirPapel(
+            Transportadora, () => Transportadora.Criar(dados), novo => Transportadora = novo,
+            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Transportadora", "transportadora"));
+    }
+
+    /// <summary>Altera os dados do papel Transportadora exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
+    public Result AlterarTransportadora(DadosTransportadora dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return AlterarPapel(
+            Transportadora, () => Transportadora.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            NaoExercido("Transportadora", "transportadora"));
+    }
+
+    /// <summary>Retira o papel Transportadora (RN-29): a pessoa deixa de ser transportadora e os dados do papel ficam guardados.</summary>
+    public Result RetirarTransportadora() =>
+        RetirarPapel(Transportadora, NaoExercido("Transportadora", "transportadora"));
+
+    /// <summary>Inclui o papel Colaborador (RN-20) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    public Result IncluirColaborador(DadosColaborador dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return IncluirPapel(
+            Colaborador, () => Colaborador.Criar(dados, dataAtual), novo => Colaborador = novo,
+            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Colaborador", "colaboradora"));
+    }
+
+    /// <summary>Altera os dados do papel Colaborador exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
+    public Result AlterarColaborador(DadosColaborador dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        return AlterarPapel(
+            Colaborador, () => Colaborador.Criar(dados, dataAtual), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            NaoExercido("Colaborador", "colaboradora"));
+    }
+
+    /// <summary>Retira o papel Colaborador (RN-29): a pessoa deixa de ser colaboradora e os dados do papel ficam guardados.</summary>
+    public Result RetirarColaborador() => RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
 
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
@@ -516,6 +611,82 @@ public sealed class Pessoa : Entity
         Situacao = origem.Situacao;
     }
 
+    // Inclusão ou reinclusão (RN-29): sem papel guardado, cria; com o papel retirado, copia os dados enviados e tira a marca; uma recusa não altera a pessoa.
+    private Result IncluirPapel<TPapel>(
+        TPapel? guardado, Func<Result<TPapel>> criar, Action<TPapel> definir, Action<TPapel, TPapel> copiar, Error jaExercido)
+        where TPapel : Papel
+    {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
+        if (guardado is { Retirado: false })
+        {
+            return Result.Failure(jaExercido);
+        }
+
+        Result<TPapel> novo = criar();
+        if (novo.IsFailure)
+        {
+            return Result.Failure([.. novo.Errors]);
+        }
+
+        if (guardado is null)
+        {
+            definir(novo.Value);
+        }
+        else
+        {
+            copiar(guardado, novo.Value);
+            guardado.Reincluir();
+        }
+
+        return Result.Success();
+    }
+
+    // Alteração (RN-24): substitui os dados do papel exercido, mantendo o Id; uma recusa não altera a pessoa.
+    private Result AlterarPapel<TPapel>(
+        TPapel? guardado, Func<Result<TPapel>> criar, Action<TPapel, TPapel> copiar, Error naoExercido)
+        where TPapel : Papel
+    {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
+        if (guardado is null or { Retirado: true })
+        {
+            return Result.Failure(naoExercido);
+        }
+
+        Result<TPapel> novo = criar();
+        if (novo.IsFailure)
+        {
+            return Result.Failure([.. novo.Errors]);
+        }
+
+        copiar(guardado, novo.Value);
+        return Result.Success();
+    }
+
+    // Retirada (RN-29): o papel exercido passa a retirado e os dados continuam guardados.
+    private Result RetirarPapel(Papel? guardado, Error naoExercido)
+    {
+        if (Excluida)
+        {
+            return Result.Failure(_pessoaExcluida);
+        }
+
+        if (guardado is null or { Retirado: true })
+        {
+            return Result.Failure(naoExercido);
+        }
+
+        guardado.Retirar();
+        return Result.Success();
+    }
+
     // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.
     private Error? ValidarRetiradaDaMarca(Endereco endereco, bool marcadoComoPrincipal) =>
         !endereco.Principal || marcadoComoPrincipal
@@ -525,6 +696,12 @@ public sealed class Pessoa : Entity
                 : new Error(
                     "Endereco.Principal.DefinirOutro",
                     "Para retirar a marca de principal, defina outro endereço como principal.");
+
+    private static Error JaExercido(string papel, string descricao) =>
+        new($"{papel}.JaExercido", $"A pessoa já é {descricao}.");
+
+    private static Error NaoExercido(string papel, string descricao) =>
+        new($"{papel}.NaoExercido", $"A pessoa não é {descricao}.");
 
     private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
     {

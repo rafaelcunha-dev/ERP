@@ -3,22 +3,22 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Papel Cliente (RN-16): relacionamento comercial de venda com a pessoa; entidade filha da Pessoa.</summary>
-public sealed class Cliente : Entity
+public sealed class Cliente : Papel
 {
     private Cliente()
     {
     }
 
     /// <summary>Limite de crédito em reais.</summary>
-    public decimal LimiteCredito { get; private init; }
+    public decimal LimiteCredito { get; private set; }
 
     /// <summary>Desconto fixo em porcentagem.</summary>
-    public decimal DescontoFixo { get; private init; }
+    public decimal DescontoFixo { get; private set; }
 
     /// <summary>Condição de pagamento do módulo de Vendas; null significa livre, escolhida na venda.</summary>
-    public Guid? CondicaoPagamentoId { get; private init; }
+    public Guid? CondicaoPagamentoId { get; private set; }
 
-    public bool BloqueioAutomaticoAtraso { get; private init; }
+    public bool BloqueioAutomaticoAtraso { get; private set; }
 
     /// <summary>Id da pessoa que é o vendedor responsável; outras pessoas são referenciadas só pelo Id.</summary>
     public Guid? VendedorResponsavelId { get; private set; }
@@ -57,6 +57,19 @@ public sealed class Cliente : Entity
             BloqueioAutomaticoAtraso = dados.BloqueioAutomaticoAtraso,
             VendedorResponsavelId = dados.VendedorResponsavelId,
         });
+    }
+
+    /// <summary>Substitui os dados deste papel pelos de outro, já validado, mantendo o Id e a marca de retirado.</summary>
+    /// <remarks>Manter o mesmo objeto preserva o rastreamento do EF Core (Etapa 04).</remarks>
+    internal void CopiarDadosDe(Cliente origem)
+    {
+        ArgumentNullException.ThrowIfNull(origem);
+
+        LimiteCredito = origem.LimiteCredito;
+        DescontoFixo = origem.DescontoFixo;
+        CondicaoPagamentoId = origem.CondicaoPagamentoId;
+        BloqueioAutomaticoAtraso = origem.BloqueioAutomaticoAtraso;
+        VendedorResponsavelId = origem.VendedorResponsavelId;
     }
 
     // Restauração (RN-27): o vínculo com um vendedor que não exerce mais o papel é desfeito.
