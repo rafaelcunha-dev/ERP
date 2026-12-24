@@ -5,7 +5,7 @@
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
 > funcionais; 1.9 — Consolidação e aprovação; 1.10 — Ajustes da revisão de código. \
-> **Última atualização:** 2026-12-21.
+> **Última atualização:** 2026-12-24.
 
 **Índice**
 
@@ -188,7 +188,8 @@ informado.
 **RN-05 — Isenção de inscrição estadual** *[Referência]* \
 Indicador **opcional**, desmarcado por padrão, disponível para os dois tipos de pessoa.
 Quando marcado, o RG ou inscrição estadual fica bloqueado e passa a indicar "ISENTO". Quando
-desmarcado, o campo volta a aceitar digitação, sem conteúdo.
+desmarcado, o campo volta a aceitar digitação, sem conteúdo. O texto "ISENTO" digitado com
+a isenção desmarcada está na QUESTÃO-15.
 
 - **CA-22** — Dado um novo cadastro, então a isenção vem desmarcada.
 - **CA-23** — Dado um cadastro, quando a isenção é marcada, então o RG ou inscrição estadual
@@ -1091,6 +1092,7 @@ por padrão. *[Referência]* para a finalidade; as regras abaixo são decisões 
   novo endereço entra como secundário, salvo se for marcado como principal; nesse caso,
   aplica-se a troca.
 - **Troca:** marcar outro endereço como principal desmarca o anterior na mesma operação.
+- **Mais de um principal no cadastro:** ver a QUESTÃO-14.
 - **Desmarcar:** o principal só deixa de ser principal quando outro endereço é marcado no
   seu lugar; desmarcá-lo sem definir outro é recusado.
 - **Remoção:** um endereço secundário pode ser removido. O principal só pode ser removido
@@ -2433,13 +2435,23 @@ O salário é um dado confidencial (RN-20 e RNF-02). Quais usuários podem vê-l
 alterá-lo? \
 *Onde decidir:* no módulo de controle de acesso (DECISÃO-03).
 
+**QUESTÃO-14 — Mais de um endereço marcado como principal no cadastro** \
+Quando o cadastro traz mais de um endereço marcado como principal, ele é recusado ou vale
+o último marcado, como na troca da RN-22? \
+*Onde decidir:* na Etapa 06, junto com o contrato da API.
+
+**QUESTÃO-15 — Texto "ISENTO" com a isenção desmarcada** \
+Com a isenção de inscrição estadual desmarcada (RN-05), o RG ou inscrição estadual pode
+receber o texto "ISENTO" digitado, ou esse valor é recusado? \
+*Onde decidir:* na Etapa 06, junto com o contrato da API.
+
 ---
 
 ## 8. Matriz de rastreabilidade
 
 Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
 regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
-dos quais 3 RN também são INV) e 494 critérios.
+dos quais 3 RN também são INV) e 503 critérios.
 
 ### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
 
