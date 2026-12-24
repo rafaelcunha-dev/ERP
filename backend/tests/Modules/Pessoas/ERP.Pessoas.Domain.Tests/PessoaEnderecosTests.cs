@@ -333,7 +333,7 @@ public class PessoaEnderecosTests
             "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.");
 
     [Fact]
-    public void Erros_dos_enderecos_vem_depois_dos_papeis_e_na_ordem_da_lista()
+    public void Erros_dos_enderecos_e_dos_contatos_vem_depois_dos_papeis_e_na_ordem_das_listas()
     {
         Result<Pessoa> resultado = Pessoa.Cadastrar(
             DadosPessoaValidos.Criar() with
@@ -344,6 +344,11 @@ public class PessoaEnderecosTests
                     DadosEnderecoValidos.Criar() with { Cep = null },
                     DadosEnderecoValidos.Criar() with { Uf = "XX" },
                 ],
+                Contatos =
+                [
+                    DadosContatoValidos.Criar() with { Nome = null },
+                    DadosContatoValidos.Criar() with { Email = "carlos@" },
+                ],
             },
             DadosPessoaValidos.Hoje);
 
@@ -352,6 +357,8 @@ public class PessoaEnderecosTests
                 new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
                 new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório."),
                 new Error("Endereco.Uf.Invalido", "A UF é inválida."),
+                new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório."),
+                new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido."),
             ],
             resultado.Errors);
     }

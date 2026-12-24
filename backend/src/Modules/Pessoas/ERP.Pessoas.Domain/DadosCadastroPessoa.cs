@@ -67,4 +67,7 @@ public sealed record DadosCadastroPessoa
 
     /// <summary>Endereços, na ordem informada, que decide o principal (RN-22); não informado (null) ou vazio quando a pessoa não tem endereço.</summary>
     public IReadOnlyList<DadosEndereco>? Enderecos { get; init; }
+
+    /// <summary>Contatos, na ordem informada; não informado (null) ou vazio quando a pessoa não tem contato.</summary>
+    public IReadOnlyList<DadosContato>? Contatos { get; init; }
 }

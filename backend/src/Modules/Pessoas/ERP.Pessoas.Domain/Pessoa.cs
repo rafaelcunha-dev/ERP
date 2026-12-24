@@ -11,7 +11,12 @@ public sealed class Pessoa : Entity
     private static readonly Error _enderecoNaoEncontrado =
         new("Endereco.NaoEncontrado", "O endereço não foi encontrado.");
 
+    private static readonly Error _contatoNaoEncontrado =
+        new("Contato.NaoEncontrado", "O contato não foi encontrado.");
+
     private readonly List<Endereco> _enderecos = [];
+
+    private readonly List<Contato> _contatos = [];
 
     private Pessoa(TipoPessoa tipo, string nome, string email)
     {
@@ -85,6 +90,9 @@ public sealed class Pessoa : Entity
     /// <summary>Endereços da pessoa, na ordem de inclusão; com endereços, exatamente um é o principal (INV-03).</summary>
     public IReadOnlyList<Endereco> Enderecos => _enderecos;
 
+    /// <summary>Contatos da pessoa, na ordem de inclusão; não há contato principal (RN-23).</summary>
+    public IReadOnlyList<Contato> Contatos => _contatos;
+
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
     public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
@@ -113,6 +121,7 @@ public sealed class Pessoa : Entity
         Result<Colaborador>? colaborador =
             dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
         Result<Endereco>[] enderecos = [.. (dados.Enderecos ?? []).Select(Endereco.Criar)];
+        Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
 
         Error?[] verificacoes =
         [
@@ -154,7 +163,7 @@ public sealed class Pessoa : Entity
             erroDocumento,
         ];
 
-        // Os erros dos papéis e depois os dos endereços vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
+        // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
         Error[] erros =
         [
             .. verificacoes.OfType<Error>(),
@@ -164,6 +173,7 @@ public sealed class Pessoa : Entity
             .. transportadora?.Errors ?? [],
             .. colaborador?.Errors ?? [],
             .. enderecos.SelectMany(endereco => endereco.Errors),
+            .. contatos.SelectMany(contato => contato.Errors),
         ];
         if (erros.Length > 0)
         {
@@ -200,6 +210,8 @@ public sealed class Pessoa : Entity
         {
             pessoa.AdicionarEndereco(endereco.Value, dadosEndereco.Principal);
         }
+
+        pessoa._contatos.AddRange(contatos.Select(contato => contato.Value));
 
         return Result<Pessoa>.Success(pessoa);
     }
@@ -263,6 +275,54 @@ public sealed class Pessoa : Entity
         }
 
         _enderecos.Remove(endereco);
+        return Result.Success();
+    }
+
+    /// <summary>Inclui um contato no fim da lista (RN-23); uma recusa não altera a pessoa.</summary>
+    public Result<Contato> IncluirContato(DadosContato dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        Result<Contato> contato = Contato.Criar(dados);
+        if (contato.IsSuccess)
+        {
+            _contatos.Add(contato.Value);
+        }
+
+        return contato;
+    }
+
+    /// <summary>Altera um contato: substitui os dados sem afetar os demais contatos nem a pessoa (RN-23); uma recusa não altera a pessoa.</summary>
+    public Result AlterarContato(Guid contatoId, DadosContato dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        Contato? contato = _contatos.Find(c => c.Id == contatoId);
+        if (contato is null)
+        {
+            return Result.Failure(_contatoNaoEncontrado);
+        }
+
+        Result<Contato> novosDados = Contato.Criar(dados);
+        if (novosDados.IsFailure)
+        {
+            return Result.Failure([.. novosDados.Errors]);
+        }
+
+        contato.CopiarDadosDe(novosDados.Value);
+        return Result.Success();
+    }
+
+    /// <summary>Remove um contato sem afetar os demais nem a pessoa (RN-23); uma recusa não altera a pessoa.</summary>
+    public Result RemoverContato(Guid contatoId)
+    {
+        Contato? contato = _contatos.Find(c => c.Id == contatoId);
+        if (contato is null)
+        {
+            return Result.Failure(_contatoNaoEncontrado);
+        }
+
+        _contatos.Remove(contato);
         return Result.Success();
     }
 
