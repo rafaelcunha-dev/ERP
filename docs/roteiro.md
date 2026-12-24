@@ -27,10 +27,10 @@
 - **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
   `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.6 — Endereços e contatos (RN-21 a RN-23, INV-03)
+- **Próxima atividade:** atividade 3.7 — Ciclo de vida (RN-24 a RN-29)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-23
+- **Última atualização:** 2026-12-24
 
 ---
 
@@ -343,7 +343,8 @@ escritos antes do código (TDD, *Test-Driven Development*).
 - [x] **3.4** — Pessoa, dados comuns (RN-01 a RN-13, INV-01 e INV-02) · Concluída
   em 2026-12-23
 - [x] **3.5** — Papéis (RN-15 a RN-20) · Concluída em 2026-12-23
-- [ ] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03)
+- [x] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03) · Concluída em
+  2026-12-24
 - [ ] **3.7** — Ciclo de vida (RN-24 a RN-29)
 - [ ] **3.8** — Fechamento
 
@@ -369,6 +370,16 @@ a CA-331 para a atividade 3.7; os CA-129, CA-319 a CA-323 e CA-338 a CA-349 para
 atividade 3.7 e a Etapa 06; a unicidade do código de vendedor (CA-112, CA-113, CA-127,
 CA-128, CA-130, CA-318 e a parte do CA-124) e os valores que os tipos do domínio não
 representam (CA-101, a recusa do CA-102 e o CA-151) para a Etapa 06.
+
+Na atividade 3.6, os endereços e os contatos entraram no cadastro e passaram a ser
+incluídos, alterados e removidos um a um numa pessoa existente, com o Id gerado no
+domínio; a alteração em lote (RN-24) e a troca de tipo continuam na atividade 3.7. Os
+critérios das RN-21 a RN-23 que não dependem só do domínio foram encaminhados: o
+CA-203 (a consulta de CNPJ preenche o endereço principal no formulário) para a Etapa
+08; o CA-240 (e-mail repetido em contato de outra pessoa) para a Etapa 06, para
+confirmar que a unicidade do e-mail não se estende aos contatos. A identificação do
+endereço ou contato recusado no cadastro com vários deles segue com a QUESTÃO-12, na
+Etapa 06. A etapa das consultas externas (RF-02 e RF-03) é a PENDÊNCIA-16.
 
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
 atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
@@ -674,6 +685,17 @@ registrada:
 - **Resolução:** marco arquitetural (ADR 0003).
 - **Inclui:** os insumos listados no marco; a decisão de rejeitar ou ignorar um TenantId enviado
   pelo cliente (TESTE-04); e a QUESTÃO-01 dos requisitos (usuário com uma ou várias empresas).
+
+### Etapas 06 e 08 — API e frontend
+
+**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
+
+- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
+  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
+  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
+- **Resolução:** antes da Etapa 06.
+- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
+- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
 
 ### Etapa 07 — Frontend
 
