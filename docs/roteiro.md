@@ -27,7 +27,7 @@
 - **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
   `etapa/03-dominio-pessoa`)
 - **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.7 — Ciclo de vida (RN-24 a RN-29)
+- **Próxima atividade:** atividade 3.8 — Fechamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-24
@@ -345,7 +345,7 @@ escritos antes do código (TDD, *Test-Driven Development*).
 - [x] **3.5** — Papéis (RN-15 a RN-20) · Concluída em 2026-12-23
 - [x] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03) · Concluída em
   2026-12-24
-- [ ] **3.7** — Ciclo de vida (RN-24 a RN-29)
+- [x] **3.7** — Ciclo de vida (RN-24 a RN-29) · Concluída em 2026-12-24
 - [ ] **3.8** — Fechamento
 
 O `ERP.Pessoas.Domain.Tests` passou da atividade 3.2 para a 3.3 em 2026-12-23: o executor
@@ -366,10 +366,10 @@ existente, a alteração dos dados do papel, a retirada e a reinclusão, com a m
 retirado, entram na atividade 3.7, com a RN-24 e a RN-29. O vendedor responsável chega ao
 domínio como o resultado da verificação feita pela Application. Os critérios das RN-15 a
 RN-20 que não dependem só do domínio foram encaminhados: os CA-82, CA-83, CA-95 e CA-328
-a CA-331 para a atividade 3.7; os CA-129, CA-319 a CA-323 e CA-338 a CA-349 para a
-atividade 3.7 e a Etapa 06; a unicidade do código de vendedor (CA-112, CA-113, CA-127,
-CA-128, CA-130, CA-318 e a parte do CA-124) e os valores que os tipos do domínio não
-representam (CA-101, a recusa do CA-102 e o CA-151) para a Etapa 06.
+a CA-331 para a atividade 3.7; os CA-129, CA-319, CA-321, CA-322, CA-338 a CA-345,
+CA-348 e CA-349 para a atividade 3.7 e a Etapa 06; a unicidade do código de vendedor
+(CA-112, CA-113, CA-127, CA-128, CA-130, CA-318 e a parte do CA-124) e os valores que os
+tipos do domínio não representam (CA-101, a recusa do CA-102 e o CA-151) para a Etapa 06.
 
 Na atividade 3.6, os endereços e os contatos entraram no cadastro e passaram a ser
 incluídos, alterados e removidos um a um numa pessoa existente, com o Id gerado no
@@ -380,6 +380,24 @@ CA-203 (a consulta de CNPJ preenche o endereço principal no formulário) para a
 confirmar que a unicidade do e-mail não se estende aos contatos. A identificação do
 endereço ou contato recusado no cadastro com vários deles segue com a QUESTÃO-12, na
 Etapa 06. A etapa das consultas externas (RF-02 e RF-03) é a PENDÊNCIA-16.
+
+Na atividade 3.7, a pessoa existente passou a ter os dados comuns alterados com as mesmas
+regras do cadastro, inclusive a troca de tipo; ganhou a situação (ativa ou bloqueada), a
+exclusão lógica e a restauração; e os papéis passaram a ser incluídos, alterados,
+retirados e reincluídos, com a marca de retirado e os dados guardados. O domínio recebe
+da Application o resultado das verificações que dependem de outras pessoas (clientes
+vinculados ao vendedor e estado do vendedor responsável) e decide o efeito; a
+autoindicação como vendedor responsável é verificada pelo próprio domínio. Os critérios
+das RN-24 a RN-29 que não dependem só do domínio foram encaminhados para a Etapa 06:
+a unicidade (CA-252 a CA-254, CA-287 a CA-289, CA-373, CA-301 a CA-306, CA-324, CA-326,
+CA-327 e, reclassificados da atividade 3.5, CA-320 e CA-323); a localização da pessoa
+(CA-255 e CA-307, com o TESTE-02, CA-256 e CA-308); a exclusão (CA-295, com o TESTE-02,
+e CA-296); a operação sobre outra pessoa (CA-346 e CA-347, reclassificados da atividade
+3.5); a exclusão definitiva e a transação, com a Etapa 04 (CA-309, CA-312, CA-313,
+CA-365 e CA-370 a CA-372); e a ordem e o tudo ou nada da operação conjunta (CA-356,
+CA-358 e CA-359). Os avisos e as confirmações do formulário foram encaminhados para a
+Etapa 08 (CA-275 a CA-277, CA-292, CA-310, CA-368 e CA-369, e a parte de interface dos
+CA-23, CA-24, CA-273, CA-274, CA-291 e CA-309).
 
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
 atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
@@ -510,6 +528,11 @@ Etapa 01 e aos testes de isolamento entre empresas.
 
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
 junto com o formato das respostas de erro.
+
+**Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
+da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
+a pessoa. Avaliar o mesmo para os demais campos com padrão (indicador de contribuinte e
+consumidor final).
 
 **Definition of Done:**
 
