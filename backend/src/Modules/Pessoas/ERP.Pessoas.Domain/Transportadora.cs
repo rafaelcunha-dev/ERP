@@ -33,7 +33,7 @@ public sealed class Transportadora : Papel
                 "Transportadora.SiteRastreio.TamanhoMaximo", "O site de rastreio tem no máximo 150 caracteres."),
         ];
 
-        Error[] erros = verificacoes.OfType<Error>().ToArray();
+        Error[] erros = [.. verificacoes.OfType<Error>()];
         if (erros.Length > 0)
         {
             return Result<Transportadora>.Failure(erros);

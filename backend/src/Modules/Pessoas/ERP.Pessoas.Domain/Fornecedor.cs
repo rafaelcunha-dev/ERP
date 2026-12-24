@@ -41,7 +41,7 @@ public sealed class Fornecedor : Papel
                 "Fornecedor.ChavePix.TamanhoMaximo", "A chave PIX tem no máximo 150 caracteres."),
         ];
 
-        Error[] erros = verificacoes.OfType<Error>().ToArray();
+        Error[] erros = [.. verificacoes.OfType<Error>()];
         if (erros.Length > 0)
         {
             return Result<Fornecedor>.Failure(erros);
@@ -69,18 +69,14 @@ public sealed class Fornecedor : Papel
     }
 
     // O máximo (2.147.483.647) é o limite do int: um valor maior não chega ao domínio (CA-102, Etapa 06).
-    private static Error? ValidarPrazoEntrega(int prazo)
-    {
-        return prazo < 0
+    private static Error? ValidarPrazoEntrega(int prazo) =>
+        prazo < 0
             ? new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.")
             : null;
-    }
 
     // Não informado (0) não é erro: vale o padrão, nenhum (RN-17).
-    private static Error? ValidarFretePadrao(TipoFrete frete)
-    {
-        return frete != 0 && !Enum.IsDefined(frete)
+    private static Error? ValidarFretePadrao(TipoFrete frete) =>
+        frete != 0 && !Enum.IsDefined(frete)
             ? new Error("Fornecedor.FretePadrao.Invalido", "O frete padrão é inválido.")
             : null;
-    }
 }

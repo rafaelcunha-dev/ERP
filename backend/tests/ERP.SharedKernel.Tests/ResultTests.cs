@@ -2,8 +2,8 @@ namespace ERP.SharedKernel.Tests;
 
 public class ResultTests
 {
-    private static readonly Error _erro1 = new Error("Teste.Codigo1", "Mensagem 1.");
-    private static readonly Error _erro2 = new Error("Teste.Codigo2", "Mensagem 2.");
+    private static readonly Error _erro1 = new("Teste.Codigo1", "Mensagem 1.");
+    private static readonly Error _erro2 = new("Teste.Codigo2", "Mensagem 2.");
 
     [Fact]
     public void Success_e_sucesso_sem_erros()
@@ -26,10 +26,8 @@ public class ResultTests
     }
 
     [Fact]
-    public void Failure_sem_erros_lanca_ArgumentException()
-    {
+    public void Failure_sem_erros_lanca_ArgumentException() =>
         Assert.Throws<ArgumentException>(() => Result.Failure([]));
-    }
 
     [Fact]
     public void Failure_copia_a_lista_recebida()
@@ -43,8 +41,6 @@ public class ResultTests
     }
 
     [Fact]
-    public void Failure_aceita_um_erro_so()
-    {
+    public void Failure_aceita_um_erro_so() =>
         Assert.Equal([_erro1], Result.Failure(_erro1).Errors);
-    }
 }

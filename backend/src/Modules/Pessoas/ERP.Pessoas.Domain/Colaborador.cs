@@ -41,7 +41,7 @@ public sealed class Colaborador : Papel
                     "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.")),
         ];
 
-        Error[] erros = verificacoes.OfType<Error>().ToArray();
+        Error[] erros = [.. verificacoes.OfType<Error>()];
         if (erros.Length > 0)
         {
             return Result<Colaborador>.Failure(erros);

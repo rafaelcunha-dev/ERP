@@ -50,7 +50,7 @@ public sealed class Contato : Entity
                 "Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres."),
         ];
 
-        Error[] erros = verificacoes.OfType<Error>().ToArray();
+        Error[] erros = [.. verificacoes.OfType<Error>()];
         if (erros.Length > 0)
         {
             return Result<Contato>.Failure(erros);
@@ -80,39 +80,21 @@ public sealed class Contato : Entity
         Telefone = origem.Telefone;
     }
 
-    private static Error? ValidarNome(string? nome)
+    private static Error? ValidarNome(string? nome) => nome switch
     {
-        if (nome is null)
-        {
-            return new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.");
-        }
-
-        if (nome.Length > 100)
-        {
-            return new Error("Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres.");
-        }
-
-        return null;
-    }
+        null => new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório."),
+        { Length: > 100 } => new Error("Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres."),
+        _ => null,
+    };
 
     // Opcional: não informado (null) é aceito; o formato só é conferido dentro do tamanho.
-    private static Error? ValidarEmail(string? email)
+    private static Error? ValidarEmail(string? email) => email switch
     {
-        if (email is null)
-        {
-            return null;
-        }
-
-        if (email.Length > 100)
-        {
-            return new Error("Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres.");
-        }
-
-        if (!FormatoEmail.EhValido(email))
-        {
-            return new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.");
-        }
-
-        return null;
-    }
+        null => null,
+        { Length: > 100 } => new Error(
+            "Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres."),
+        { } texto when !FormatoEmail.EhValido(texto) => new Error(
+            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido."),
+        _ => null,
+    };
 }
