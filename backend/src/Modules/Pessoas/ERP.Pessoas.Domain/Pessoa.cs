@@ -6,24 +6,24 @@ namespace ERP.Pessoas.Domain;
 public sealed class Pessoa : Entity
 {
     private const string Isento = "ISENTO";
-    private static readonly DateOnly _dataMinima = new(1800, 1, 1);
+    private static readonly DateOnly _dataMinima = new DateOnly(1800, 1, 1);
 
     private static readonly Error _enderecoNaoEncontrado =
-        new("Endereco.NaoEncontrado", "O endereço não foi encontrado.");
+        new Error("Endereco.NaoEncontrado", "O endereço não foi encontrado.");
 
     private static readonly Error _contatoNaoEncontrado =
-        new("Contato.NaoEncontrado", "O contato não foi encontrado.");
+        new Error("Contato.NaoEncontrado", "O contato não foi encontrado.");
 
     private static readonly Error _pessoaExcluida =
-        new("Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+        new Error("Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
 
-    private static readonly Error _vendedorComClientesVinculados = new(
+    private static readonly Error _vendedorComClientesVinculados = new Error(
         "Vendedor.ClientesVinculados",
         "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
 
-    private readonly List<Endereco> _enderecos = [];
+    private readonly List<Endereco> _enderecos = new List<Endereco>();
 
-    private readonly List<Contato> _contatos = [];
+    private readonly List<Contato> _contatos = new List<Contato>();
 
     private Pessoa(TipoPessoa tipo, string nome, string email)
     {
@@ -101,10 +101,22 @@ public sealed class Pessoa : Entity
     public Colaborador? Colaborador { get; private set; }
 
     /// <summary>Endereços da pessoa, na ordem de inclusão; com endereços, exatamente um é o principal (INV-03).</summary>
-    public IReadOnlyList<Endereco> Enderecos => _enderecos;
+    public IReadOnlyList<Endereco> Enderecos
+    {
+        get
+        {
+            return _enderecos;
+        }
+    }
 
     /// <summary>Contatos da pessoa, na ordem de inclusão; não há contato principal (RN-23).</summary>
-    public IReadOnlyList<Contato> Contatos => _contatos;
+    public IReadOnlyList<Contato> Contatos
+    {
+        get
+        {
+            return _contatos;
+        }
+    }
 
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
@@ -120,39 +132,59 @@ public sealed class Pessoa : Entity
             dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
         Result<Colaborador>? colaborador =
             dados.Colaborador is null ? null : Colaborador.Criar(dados.Colaborador, dataAtual);
-        Result<Endereco>[] enderecos = [.. (dados.Enderecos ?? []).Select(Endereco.Criar)];
-        Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
 
         // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
-        Error[] erros =
-        [
-            .. comuns.Errors,
-            .. cliente?.Errors ?? [],
-            .. fornecedor?.Errors ?? [],
-            .. vendedor?.Errors ?? [],
-            .. transportadora?.Errors ?? [],
-            .. colaborador?.Errors ?? [],
-            .. enderecos.SelectMany(endereco => endereco.Errors),
-            .. contatos.SelectMany(contato => contato.Errors),
-        ];
-        if (erros.Length > 0)
+        var erros = new List<Error>(comuns.Errors);
+        AdicionarErrosDe(erros, cliente);
+        AdicionarErrosDe(erros, fornecedor);
+        AdicionarErrosDe(erros, vendedor);
+        AdicionarErrosDe(erros, transportadora);
+        AdicionarErrosDe(erros, colaborador);
+
+        var enderecos = new List<Result<Endereco>>();
+        if (dados.Enderecos != null)
+        {
+            foreach (DadosEndereco dadosEndereco in dados.Enderecos)
+            {
+                Result<Endereco> endereco = Endereco.Criar(dadosEndereco);
+                enderecos.Add(endereco);
+                erros.AddRange(endereco.Errors);
+            }
+        }
+
+        var contatos = new List<Result<Contato>>();
+        if (dados.Contatos != null)
+        {
+            foreach (DadosContato dadosContato in dados.Contatos)
+            {
+                Result<Contato> contato = Contato.Criar(dadosContato);
+                contatos.Add(contato);
+                erros.AddRange(contato.Errors);
+            }
+        }
+
+        if (erros.Count > 0)
         {
             return Result<Pessoa>.Failure(erros);
         }
 
         Pessoa pessoa = comuns.Value;
-        pessoa.Cliente = cliente?.Value;
-        pessoa.Fornecedor = fornecedor?.Value;
-        pessoa.Vendedor = vendedor?.Value;
-        pessoa.Transportadora = transportadora?.Value;
-        pessoa.Colaborador = colaborador?.Value;
+        pessoa.Cliente = cliente != null ? cliente.Value : null;
+        pessoa.Fornecedor = fornecedor != null ? fornecedor.Value : null;
+        pessoa.Vendedor = vendedor != null ? vendedor.Value : null;
+        pessoa.Transportadora = transportadora != null ? transportadora.Value : null;
+        pessoa.Colaborador = colaborador != null ? colaborador.Value : null;
 
-        foreach ((Result<Endereco> endereco, DadosEndereco dadosEndereco) in enderecos.Zip(dados.Enderecos ?? []))
+        // Cada endereço criado está na mesma posição dos dados enviados; a marca de principal vem dos dados.
+        for (int posicao = 0; posicao < enderecos.Count; posicao++)
         {
-            pessoa.AdicionarEndereco(endereco.Value, dadosEndereco.Principal);
+            pessoa.AdicionarEndereco(enderecos[posicao].Value, dados.Enderecos![posicao].Principal);
         }
 
-        pessoa._contatos.AddRange(contatos.Select(contato => contato.Value));
+        foreach (Result<Contato> contato in contatos)
+        {
+            pessoa._contatos.Add(contato.Value);
+        }
 
         return Result<Pessoa>.Success(pessoa);
     }
@@ -173,7 +205,24 @@ public sealed class Pessoa : Entity
         string? inscricaoSuframa = Normalizacao.Normalizar(dados.InscricaoSuframa);
         string? emailNotaFiscal = Normalizacao.Normalizar(dados.EmailNotaFiscal);
         string? idEstrangeiro = Normalizacao.Normalizar(dados.IdEstrangeiro);
-        (Documento? documento, Error? erroDocumento) = CriarDocumento(dados.Tipo, dados.Documento);
+
+        Documento? documento = null;
+        Error? erroDocumento = null;
+        Result<Documento>? resultadoDocumento = CriarDocumento(dados.Tipo, dados.Documento);
+        if (resultadoDocumento != null)
+        {
+            if (resultadoDocumento.IsSuccess)
+            {
+                documento = resultadoDocumento.Value;
+            }
+            else
+            {
+                erroDocumento = resultadoDocumento.Errors[0];
+            }
+        }
+
+        // Não informado (null) vale o padrão, consumidor final.
+        bool consumidorFinal = dados.ConsumidorFinal != null ? dados.ConsumidorFinal.Value : true;
 
         Error?[] verificacoes =
         [
@@ -216,7 +265,7 @@ public sealed class Pessoa : Entity
             ValidarSituacao(dados.Situacao),
         ];
 
-        Error[] erros = [.. verificacoes.OfType<Error>()];
+        Error[] erros = verificacoes.OfType<Error>().ToArray();
         if (erros.Length > 0)
         {
             return Result<Pessoa>.Failure(erros);
@@ -235,7 +284,7 @@ public sealed class Pessoa : Entity
             IndicadorContribuinte = dados.IndicadorContribuinte == 0
                 ? IndicadorContribuinte.NaoContribuinte
                 : dados.IndicadorContribuinte,
-            ConsumidorFinal = dados.ConsumidorFinal ?? true,
+            ConsumidorFinal = consumidorFinal,
             InscricaoMunicipal = inscricaoMunicipal,
             InscricaoSuframa = inscricaoSuframa,
             EmailNotaFiscal = emailNotaFiscal,
@@ -245,28 +294,31 @@ public sealed class Pessoa : Entity
         });
     }
 
-    private static DadosComunsPessoa ParaDadosComuns(DadosCadastroPessoa dados) => new()
+    private static DadosComunsPessoa ParaDadosComuns(DadosCadastroPessoa dados)
     {
-        Tipo = dados.Tipo,
-        Nome = dados.Nome,
-        NomeFantasia = dados.NomeFantasia,
-        RgInscricaoEstadual = dados.RgInscricaoEstadual,
-        IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
-        DataNascimentoFundacao = dados.DataNascimentoFundacao,
-        Email = dados.Email,
-        Celular = dados.Celular,
-        Telefone = dados.Telefone,
-        Observacoes = dados.Observacoes,
-        Responsavel = dados.Responsavel,
-        IndicadorContribuinte = dados.IndicadorContribuinte,
-        ConsumidorFinal = dados.ConsumidorFinal,
-        InscricaoMunicipal = dados.InscricaoMunicipal,
-        InscricaoSuframa = dados.InscricaoSuframa,
-        EmailNotaFiscal = dados.EmailNotaFiscal,
-        IdEstrangeiro = dados.IdEstrangeiro,
-        Documento = dados.Documento,
-        Situacao = dados.Situacao,
-    };
+        return new DadosComunsPessoa
+        {
+            Tipo = dados.Tipo,
+            Nome = dados.Nome,
+            NomeFantasia = dados.NomeFantasia,
+            RgInscricaoEstadual = dados.RgInscricaoEstadual,
+            IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
+            DataNascimentoFundacao = dados.DataNascimentoFundacao,
+            Email = dados.Email,
+            Celular = dados.Celular,
+            Telefone = dados.Telefone,
+            Observacoes = dados.Observacoes,
+            Responsavel = dados.Responsavel,
+            IndicadorContribuinte = dados.IndicadorContribuinte,
+            ConsumidorFinal = dados.ConsumidorFinal,
+            InscricaoMunicipal = dados.InscricaoMunicipal,
+            InscricaoSuframa = dados.InscricaoSuframa,
+            EmailNotaFiscal = dados.EmailNotaFiscal,
+            IdEstrangeiro = dados.IdEstrangeiro,
+            Documento = dados.Documento,
+            Situacao = dados.Situacao,
+        };
+    }
 
     /// <summary>Altera os dados comuns com as mesmas regras do cadastro (RN-24) e substitui os dados; papéis, endereços e contatos são preservados; uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
@@ -282,7 +334,7 @@ public sealed class Pessoa : Entity
         Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual);
         if (novosDados.IsFailure)
         {
-            return Result.Failure([.. novosDados.Errors]);
+            return Result.Failure(novosDados.Errors);
         }
 
         CopiarDadosComunsDe(novosDados.Value);
@@ -308,10 +360,12 @@ public sealed class Pessoa : Entity
     }
 
     /// <summary>Verifica se a pessoa pode ser excluída definitivamente (RN-28): só a pessoa excluída; a remoção é feita pelo repositório.</summary>
-    public Result VerificarExclusaoDefinitiva() =>
-        Excluida
+    public Result VerificarExclusaoDefinitiva()
+    {
+        return Excluida
             ? Result.Success()
             : Result.Failure(new Error("Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes."));
+    }
 
     /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel.</summary>
     /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
@@ -322,7 +376,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
         }
 
-        if (Cliente is { Retirado: false, VendedorResponsavelId: not null } && !vendedorResponsavelExercePapel)
+        if (Cliente != null && !Cliente.Retirado && Cliente.VendedorResponsavelId != null && !vendedorResponsavelExercePapel)
         {
             Cliente.DesfazerVinculoComVendedor();
         }
@@ -336,9 +390,29 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return IncluirPapel(
-            Cliente, () => Cliente.Criar(dados), novo => Cliente = novo,
-            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Cliente", "cliente"));
+        Error? recusa = VerificarInclusaoDePapel(Cliente, JaExercido("Cliente", "cliente"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Cliente> novo = Cliente.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        if (Cliente == null)
+        {
+            Cliente = novo.Value;
+        }
+        else
+        {
+            Cliente.CopiarDadosDe(novo.Value);
+            Cliente.Reincluir();
+        }
+
+        return Result.Success();
     }
 
     /// <summary>Altera os dados do papel Cliente exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
@@ -346,22 +420,56 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return AlterarPapel(
-            Cliente, () => Cliente.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
-            NaoExercido("Cliente", "cliente"));
+        Error? recusa = VerificarPapelExercido(Cliente, NaoExercido("Cliente", "cliente"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Cliente> novo = Cliente.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        Cliente!.CopiarDadosDe(novo.Value);
+        return Result.Success();
     }
 
     /// <summary>Retira o papel Cliente (RN-29): a pessoa deixa de ser cliente e os dados do papel ficam guardados.</summary>
-    public Result RetirarCliente() => RetirarPapel(Cliente, NaoExercido("Cliente", "cliente"));
+    public Result RetirarCliente()
+    {
+        return RetirarPapel(Cliente, NaoExercido("Cliente", "cliente"));
+    }
 
     /// <summary>Inclui o papel Fornecedor (RN-17) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
     public Result IncluirFornecedor(DadosFornecedor dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return IncluirPapel(
-            Fornecedor, () => Fornecedor.Criar(dados), novo => Fornecedor = novo,
-            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Fornecedor", "fornecedora"));
+        Error? recusa = VerificarInclusaoDePapel(Fornecedor, JaExercido("Fornecedor", "fornecedora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Fornecedor> novo = Fornecedor.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        if (Fornecedor == null)
+        {
+            Fornecedor = novo.Value;
+        }
+        else
+        {
+            Fornecedor.CopiarDadosDe(novo.Value);
+            Fornecedor.Reincluir();
+        }
+
+        return Result.Success();
     }
 
     /// <summary>Altera os dados do papel Fornecedor exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
@@ -369,22 +477,56 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return AlterarPapel(
-            Fornecedor, () => Fornecedor.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
-            NaoExercido("Fornecedor", "fornecedora"));
+        Error? recusa = VerificarPapelExercido(Fornecedor, NaoExercido("Fornecedor", "fornecedora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Fornecedor> novo = Fornecedor.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        Fornecedor!.CopiarDadosDe(novo.Value);
+        return Result.Success();
     }
 
     /// <summary>Retira o papel Fornecedor (RN-29): a pessoa deixa de ser fornecedora e os dados do papel ficam guardados.</summary>
-    public Result RetirarFornecedor() => RetirarPapel(Fornecedor, NaoExercido("Fornecedor", "fornecedora"));
+    public Result RetirarFornecedor()
+    {
+        return RetirarPapel(Fornecedor, NaoExercido("Fornecedor", "fornecedora"));
+    }
 
     /// <summary>Inclui o papel Transportadora (RN-19) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
     public Result IncluirTransportadora(DadosTransportadora dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return IncluirPapel(
-            Transportadora, () => Transportadora.Criar(dados), novo => Transportadora = novo,
-            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Transportadora", "transportadora"));
+        Error? recusa = VerificarInclusaoDePapel(Transportadora, JaExercido("Transportadora", "transportadora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Transportadora> novo = Transportadora.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        if (Transportadora == null)
+        {
+            Transportadora = novo.Value;
+        }
+        else
+        {
+            Transportadora.CopiarDadosDe(novo.Value);
+            Transportadora.Reincluir();
+        }
+
+        return Result.Success();
     }
 
     /// <summary>Altera os dados do papel Transportadora exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
@@ -392,14 +534,27 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return AlterarPapel(
-            Transportadora, () => Transportadora.Criar(dados), (guardado, novo) => guardado.CopiarDadosDe(novo),
-            NaoExercido("Transportadora", "transportadora"));
+        Error? recusa = VerificarPapelExercido(Transportadora, NaoExercido("Transportadora", "transportadora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Transportadora> novo = Transportadora.Criar(dados);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        Transportadora!.CopiarDadosDe(novo.Value);
+        return Result.Success();
     }
 
     /// <summary>Retira o papel Transportadora (RN-29): a pessoa deixa de ser transportadora e os dados do papel ficam guardados.</summary>
-    public Result RetirarTransportadora() =>
-        RetirarPapel(Transportadora, NaoExercido("Transportadora", "transportadora"));
+    public Result RetirarTransportadora()
+    {
+        return RetirarPapel(Transportadora, NaoExercido("Transportadora", "transportadora"));
+    }
 
     /// <summary>Inclui o papel Colaborador (RN-20) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
@@ -407,9 +562,29 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return IncluirPapel(
-            Colaborador, () => Colaborador.Criar(dados, dataAtual), novo => Colaborador = novo,
-            (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Colaborador", "colaboradora"));
+        Error? recusa = VerificarInclusaoDePapel(Colaborador, JaExercido("Colaborador", "colaboradora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Colaborador> novo = Colaborador.Criar(dados, dataAtual);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        if (Colaborador == null)
+        {
+            Colaborador = novo.Value;
+        }
+        else
+        {
+            Colaborador.CopiarDadosDe(novo.Value);
+            Colaborador.Reincluir();
+        }
+
+        return Result.Success();
     }
 
     /// <summary>Altera os dados do papel Colaborador exercido, mantendo o mesmo papel; uma recusa não altera a pessoa.</summary>
@@ -418,13 +593,27 @@ public sealed class Pessoa : Entity
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        return AlterarPapel(
-            Colaborador, () => Colaborador.Criar(dados, dataAtual), (guardado, novo) => guardado.CopiarDadosDe(novo),
-            NaoExercido("Colaborador", "colaboradora"));
+        Error? recusa = VerificarPapelExercido(Colaborador, NaoExercido("Colaborador", "colaboradora"));
+        if (recusa != null)
+        {
+            return Result.Failure(recusa);
+        }
+
+        Result<Colaborador> novo = Colaborador.Criar(dados, dataAtual);
+        if (novo.IsFailure)
+        {
+            return Result.Failure(novo.Errors);
+        }
+
+        Colaborador!.CopiarDadosDe(novo.Value);
+        return Result.Success();
     }
 
     /// <summary>Retira o papel Colaborador (RN-29): a pessoa deixa de ser colaboradora e os dados do papel ficam guardados.</summary>
-    public Result RetirarColaborador() => RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
+    public Result RetirarColaborador()
+    {
+        return RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
+    }
 
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
@@ -455,7 +644,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(_pessoaExcluida);
         }
 
-        Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
+        Endereco? endereco = BuscarEndereco(enderecoId);
         if (endereco is null)
         {
             return Result.Failure(_enderecoNaoEncontrado);
@@ -464,8 +653,13 @@ public sealed class Pessoa : Entity
         // Os erros dos dados vêm antes do erro da marca de principal.
         Result<Endereco> novosDados = Endereco.Criar(dados);
         Error? erroDaMarca = ValidarRetiradaDaMarca(endereco, dados.Principal);
-        Error[] erros = erroDaMarca is null ? [.. novosDados.Errors] : [.. novosDados.Errors, erroDaMarca];
-        if (erros.Length > 0)
+        var erros = new List<Error>(novosDados.Errors);
+        if (erroDaMarca != null)
+        {
+            erros.Add(erroDaMarca);
+        }
+
+        if (erros.Count > 0)
         {
             return Result.Failure(erros);
         }
@@ -487,7 +681,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(_pessoaExcluida);
         }
 
-        Endereco? endereco = _enderecos.Find(e => e.Id == enderecoId);
+        Endereco? endereco = BuscarEndereco(enderecoId);
         if (endereco is null)
         {
             return Result.Failure(_enderecoNaoEncontrado);
@@ -532,7 +726,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(_pessoaExcluida);
         }
 
-        Contato? contato = _contatos.Find(c => c.Id == contatoId);
+        Contato? contato = BuscarContato(contatoId);
         if (contato is null)
         {
             return Result.Failure(_contatoNaoEncontrado);
@@ -541,7 +735,7 @@ public sealed class Pessoa : Entity
         Result<Contato> novosDados = Contato.Criar(dados);
         if (novosDados.IsFailure)
         {
-            return Result.Failure([.. novosDados.Errors]);
+            return Result.Failure(novosDados.Errors);
         }
 
         contato.CopiarDadosDe(novosDados.Value);
@@ -556,7 +750,7 @@ public sealed class Pessoa : Entity
             return Result.Failure(_pessoaExcluida);
         }
 
-        Contato? contato = _contatos.Find(c => c.Id == contatoId);
+        Contato? contato = BuscarContato(contatoId);
         if (contato is null)
         {
             return Result.Failure(_contatoNaoEncontrado);
@@ -611,164 +805,227 @@ public sealed class Pessoa : Entity
         Situacao = origem.Situacao;
     }
 
-    // Inclusão ou reinclusão (RN-29): sem papel guardado, cria; com o papel retirado, copia os dados enviados e tira a marca; uma recusa não altera a pessoa.
-    private Result IncluirPapel<TPapel>(
-        TPapel? guardado, Func<Result<TPapel>> criar, Action<TPapel> definir, Action<TPapel, TPapel> copiar, Error jaExercido)
-        where TPapel : Papel
+    // Inclusão ou reinclusão (RN-29): recusada para a pessoa excluída e para o papel já exercido; o papel retirado pode ser reincluído.
+    private Error? VerificarInclusaoDePapel(Papel? guardado, Error jaExercido)
     {
         if (Excluida)
         {
-            return Result.Failure(_pessoaExcluida);
+            return _pessoaExcluida;
         }
 
-        if (guardado is { Retirado: false })
+        if (guardado != null && !guardado.Retirado)
         {
-            return Result.Failure(jaExercido);
+            return jaExercido;
         }
 
-        Result<TPapel> novo = criar();
-        if (novo.IsFailure)
-        {
-            return Result.Failure([.. novo.Errors]);
-        }
-
-        if (guardado is null)
-        {
-            definir(novo.Value);
-        }
-        else
-        {
-            copiar(guardado, novo.Value);
-            guardado.Reincluir();
-        }
-
-        return Result.Success();
+        return null;
     }
 
-    // Alteração (RN-24): substitui os dados do papel exercido, mantendo o Id; uma recusa não altera a pessoa.
-    private Result AlterarPapel<TPapel>(
-        TPapel? guardado, Func<Result<TPapel>> criar, Action<TPapel, TPapel> copiar, Error naoExercido)
-        where TPapel : Papel
+    // Alteração e retirada: recusadas para a pessoa excluída e para o papel que a pessoa não exerce (nunca teve ou retirado).
+    private Error? VerificarPapelExercido(Papel? guardado, Error naoExercido)
     {
         if (Excluida)
         {
-            return Result.Failure(_pessoaExcluida);
+            return _pessoaExcluida;
         }
 
-        if (guardado is null or { Retirado: true })
+        if (guardado == null || guardado.Retirado)
         {
-            return Result.Failure(naoExercido);
+            return naoExercido;
         }
 
-        Result<TPapel> novo = criar();
-        if (novo.IsFailure)
-        {
-            return Result.Failure([.. novo.Errors]);
-        }
-
-        copiar(guardado, novo.Value);
-        return Result.Success();
+        return null;
     }
 
     // Retirada (RN-29): o papel exercido passa a retirado e os dados continuam guardados.
     private Result RetirarPapel(Papel? guardado, Error naoExercido)
     {
-        if (Excluida)
+        Error? recusa = VerificarPapelExercido(guardado, naoExercido);
+        if (recusa != null)
         {
-            return Result.Failure(_pessoaExcluida);
+            return Result.Failure(recusa);
         }
 
-        if (guardado is null or { Retirado: true })
-        {
-            return Result.Failure(naoExercido);
-        }
-
-        guardado.Retirar();
+        guardado!.Retirar();
         return Result.Success();
     }
 
+    private Endereco? BuscarEndereco(Guid enderecoId)
+    {
+        foreach (Endereco endereco in _enderecos)
+        {
+            if (endereco.Id == enderecoId)
+            {
+                return endereco;
+            }
+        }
+
+        return null;
+    }
+
+    private Contato? BuscarContato(Guid contatoId)
+    {
+        foreach (Contato contato in _contatos)
+        {
+            if (contato.Id == contatoId)
+            {
+                return contato;
+            }
+        }
+
+        return null;
+    }
+
+    // Papel não informado (null) não tem erros.
+    private static void AdicionarErrosDe(List<Error> erros, Result? resultado)
+    {
+        if (resultado != null)
+        {
+            erros.AddRange(resultado.Errors);
+        }
+    }
+
     // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.
-    private Error? ValidarRetiradaDaMarca(Endereco endereco, bool marcadoComoPrincipal) =>
-        !endereco.Principal || marcadoComoPrincipal
+    private Error? ValidarRetiradaDaMarca(Endereco endereco, bool marcadoComoPrincipal)
+    {
+        return !endereco.Principal || marcadoComoPrincipal
             ? null
             : _enderecos.Count == 1
                 ? new Error("Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.")
                 : new Error(
                     "Endereco.Principal.DefinirOutro",
                     "Para retirar a marca de principal, defina outro endereço como principal.");
+    }
 
-    private static Error JaExercido(string papel, string descricao) =>
-        new($"{papel}.JaExercido", $"A pessoa já é {descricao}.");
-
-    private static Error NaoExercido(string papel, string descricao) =>
-        new($"{papel}.NaoExercido", $"A pessoa não é {descricao}.");
-
-    private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
+    private static Error JaExercido(string papel, string descricao)
     {
-        _ when tipo == 0 => new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório."),
-        _ when !Enum.IsDefined(tipo) => new Error("Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido."),
-        _ => null,
-    };
+        return new Error($"{papel}.JaExercido", $"A pessoa já é {descricao}.");
+    }
 
-    private static Error? ValidarNome(string? nome) => nome switch
+    private static Error NaoExercido(string papel, string descricao)
     {
-        null => new Error("Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório."),
-        { Length: < 3 } => new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres."),
-        { Length: > 150 } => new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres."),
-        _ => null,
-    };
+        return new Error($"{papel}.NaoExercido", $"A pessoa não é {descricao}.");
+    }
 
-    // Data não informada (null) não entra nas comparações: ambas resultam em false.
-    private static Error? ValidarDataNascimentoFundacao(DateOnly? data, DateOnly dataAtual) =>
-        data < _dataMinima || data > dataAtual
+    private static Error? ValidarTipo(TipoPessoa tipo)
+    {
+        if (tipo == 0)
+        {
+            return new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.");
+        }
+
+        if (!Enum.IsDefined(tipo))
+        {
+            return new Error("Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.");
+        }
+
+        return null;
+    }
+
+    private static Error? ValidarNome(string? nome)
+    {
+        if (nome is null)
+        {
+            return new Error("Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório.");
+        }
+
+        if (nome.Length < 3)
+        {
+            return new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.");
+        }
+
+        if (nome.Length > 150)
+        {
+            return new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres.");
+        }
+
+        return null;
+    }
+
+    // Opcional: não informada (null) é aceita.
+    private static Error? ValidarDataNascimentoFundacao(DateOnly? data, DateOnly dataAtual)
+    {
+        if (data is null)
+        {
+            return null;
+        }
+
+        return data < _dataMinima || data > dataAtual
             ? new Error(
                 "Pessoa.DataNascimentoFundacao.ForaDoIntervalo",
                 "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.")
             : null;
+    }
 
-    private static Error? ValidarEmail(string? email) => email switch
+    private static Error? ValidarEmail(string? email)
     {
-        null => new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório."),
-        { Length: > 80 } => new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres."),
-        { } texto when !FormatoEmail.EhValido(texto) =>
-            new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido."),
-        _ => null,
-    };
+        if (email is null)
+        {
+            return new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.");
+        }
+
+        if (email.Length > 80)
+        {
+            return new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.");
+        }
+
+        if (!FormatoEmail.EhValido(email))
+        {
+            return new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido.");
+        }
+
+        return null;
+    }
 
     // Não informado (0) não é erro: vale o padrão, não contribuinte (RN-10).
-    private static Error? ValidarIndicadorContribuinte(IndicadorContribuinte indicador) =>
-        indicador != 0 && !Enum.IsDefined(indicador)
+    private static Error? ValidarIndicadorContribuinte(IndicadorContribuinte indicador)
+    {
+        return indicador != 0 && !Enum.IsDefined(indicador)
             ? new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.")
             : null;
+    }
 
-    private static Error? ValidarEmailNotaFiscal(string? email) => email switch
+    // Opcional: não informado (null) é aceito; o formato só é conferido dentro do tamanho.
+    private static Error? ValidarEmailNotaFiscal(string? email)
     {
-        null => null,
-        { Length: > 100 } => new Error(
-            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres."),
-        { } texto when !FormatoEmail.EhValido(texto) => new Error(
-            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
-        _ => null,
-    };
+        if (email is null)
+        {
+            return null;
+        }
+
+        if (email.Length > 100)
+        {
+            return new Error(
+                "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres.");
+        }
+
+        if (!FormatoEmail.EhValido(email))
+        {
+            return new Error(
+                "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido.");
+        }
+
+        return null;
+    }
 
     // Não informada (0) não é erro: vale o padrão, ativa (RN-25).
-    private static Error? ValidarSituacao(SituacaoPessoa situacao) =>
-        situacao != 0 && !Enum.IsDefined(situacao)
+    private static Error? ValidarSituacao(SituacaoPessoa situacao)
+    {
+        return situacao != 0 && !Enum.IsDefined(situacao)
             ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.")
             : null;
+    }
 
-    // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
-    private static (Documento? Documento, Error? Erro) CriarDocumento(TipoPessoa tipo, string? texto)
+    // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado. Devolve null quando o documento não foi informado ou o tipo é inválido.
+    private static Result<Documento>? CriarDocumento(TipoPessoa tipo, string? texto)
     {
         if (!Enum.IsDefined(tipo) || Documento.EstaVazio(texto))
         {
-            return (null, null);
+            return null;
         }
 
-        Result<Documento> resultado = tipo == TipoPessoa.Fisica
+        return tipo == TipoPessoa.Fisica
             ? Documento.CriarCpf(texto!)
             : Documento.CriarCnpj(texto!);
-
-        return resultado.IsSuccess ? (resultado.Value, null) : (null, resultado.Errors[0]);
     }
 }
