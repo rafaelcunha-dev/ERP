@@ -9,7 +9,13 @@ public abstract class Papel : Entity
     public bool Retirado { get; private set; }
 
     // Só a Pessoa, raiz do agregado, retira e reinclui um papel, depois de aplicar as regras de cada operação.
-    internal void Retirar() => Retirado = true;
+    internal void Retirar()
+    {
+        Retirado = true;
+    }
 
-    internal void Reincluir() => Retirado = false;
+    internal void Reincluir()
+    {
+        Retirado = false;
+    }
 }

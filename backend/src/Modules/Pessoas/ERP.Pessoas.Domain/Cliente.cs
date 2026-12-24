@@ -43,7 +43,7 @@ public sealed class Cliente : Papel
             ValidarVendedorResponsavel(dados.VendedorResponsavelId, dados.VendedorResponsavelApto),
         ];
 
-        Error[] erros = [.. verificacoes.OfType<Error>()];
+        Error[] erros = verificacoes.OfType<Error>().ToArray();
         if (erros.Length > 0)
         {
             return Result<Cliente>.Failure(erros);
@@ -73,13 +73,18 @@ public sealed class Cliente : Papel
     }
 
     // Restauração (RN-27): o vínculo com um vendedor que não exerce mais o papel é desfeito.
-    internal void DesfazerVinculoComVendedor() => VendedorResponsavelId = null;
+    internal void DesfazerVinculoComVendedor()
+    {
+        VendedorResponsavelId = null;
+    }
 
     // Sem indicação, o resultado da verificação é ignorado (CA-94); com indicação, só o vendedor apto é aceito.
-    private static Error? ValidarVendedorResponsavel(Guid? vendedorResponsavelId, bool apto) =>
-        vendedorResponsavelId is not null && !apto
+    private static Error? ValidarVendedorResponsavel(Guid? vendedorResponsavelId, bool apto)
+    {
+        return vendedorResponsavelId is not null && !apto
             ? new Error(
                 "Cliente.VendedorResponsavel.Inapto",
                 "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.")
             : null;
+    }
 }

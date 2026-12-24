@@ -66,7 +66,12 @@ public sealed class Endereco : Entity
         string? complemento = Normalizacao.Normalizar(dados.Complemento);
         string? bairro = Normalizacao.Normalizar(dados.Bairro);
         string? cidade = Normalizacao.Normalizar(dados.Cidade);
-        string? uf = Normalizacao.TirarEspacosDasPontas(dados.Uf)?.ToUpperInvariant();
+        string? uf = Normalizacao.TirarEspacosDasPontas(dados.Uf);
+        if (uf != null)
+        {
+            uf = uf.ToUpperInvariant();
+        }
+
         string? codigoIbge = Normalizacao.TirarEspacosDasPontas(dados.CodigoIbge);
         string? cepSemHifen = TirarHifenDoCep(cep);
 
@@ -95,7 +100,7 @@ public sealed class Endereco : Entity
             ValidarCodigoIbge(codigoIbge),
         ];
 
-        Error[] erros = [.. verificacoes.OfType<Error>()];
+        Error[] erros = verificacoes.OfType<Error>().ToArray();
         if (erros.Length > 0)
         {
             return Result<Endereco>.Failure(erros);
@@ -128,10 +133,12 @@ public sealed class Endereco : Entity
 
     // Campo obrigatório com tamanho máximo: não informado (null) é recusado antes do tamanho.
     private static Error? Obrigatorio(
-        string? valor, int maximo, string campo, string mensagemObrigatorio, string mensagemTamanhoMaximo) =>
-        valor is null
+        string? valor, int maximo, string campo, string mensagemObrigatorio, string mensagemTamanhoMaximo)
+    {
+        return valor is null
             ? new Error($"Endereco.{campo}.Obrigatorio", mensagemObrigatorio)
             : Verificacao.TamanhoMaximo(valor, maximo, $"Endereco.{campo}.TamanhoMaximo", mensagemTamanhoMaximo);
+    }
 
     // Aceita oito dígitos seguidos ou 00000-000; devolve os oito dígitos, ou null fora do formato.
     private static string? TirarHifenDoCep(string? cep)
@@ -142,28 +149,47 @@ public sealed class Endereco : Entity
         }
 
         string digitos = cep.Length == TamanhoCep + 1 && cep[5] == '-' ? cep.Remove(5, 1) : cep;
-        return digitos.Length == TamanhoCep && digitos.All(char.IsAsciiDigit) ? digitos : null;
+        return digitos.Length == TamanhoCep && Verificacao.ContemSoDigitos(digitos) ? digitos : null;
     }
 
-    private static Error? ValidarCep(string? cep, string? cepSemHifen) => (cep, cepSemHifen) switch
+    private static Error? ValidarCep(string? cep, string? cepSemHifen)
     {
-        (null, _) => new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório."),
-        (_, null) => new Error(
-            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000)."),
-        _ => null,
-    };
+        if (cep is null)
+        {
+            return new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório.");
+        }
 
-    private static Error? ValidarUf(string? uf) => uf switch
+        if (cepSemHifen is null)
+        {
+            return new Error(
+                "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).");
+        }
+
+        return null;
+    }
+
+    private static Error? ValidarUf(string? uf)
     {
-        null => new Error("Endereco.Uf.Obrigatorio", "A UF é obrigatória."),
-        _ when !_ufs.Contains(uf) => new Error("Endereco.Uf.Invalido", "A UF é inválida."),
-        _ => null,
-    };
+        if (uf is null)
+        {
+            return new Error("Endereco.Uf.Obrigatorio", "A UF é obrigatória.");
+        }
+
+        if (!_ufs.Contains(uf))
+        {
+            return new Error("Endereco.Uf.Invalido", "A UF é inválida.");
+        }
+
+        return null;
+    }
 
     // Opcional: não informado (null) é aceito.
-    private static Error? ValidarCodigoIbge(string? codigoIbge) =>
-        codigoIbge is not null && (codigoIbge.Length != TamanhoCodigoIbge || !codigoIbge.All(char.IsAsciiDigit))
+    private static Error? ValidarCodigoIbge(string? codigoIbge)
+    {
+        return codigoIbge is not null
+            && (codigoIbge.Length != TamanhoCodigoIbge || !Verificacao.ContemSoDigitos(codigoIbge))
             ? new Error(
                 "Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.")
             : null;
+    }
 }

@@ -37,6 +37,13 @@ public sealed class Vendedor : Entity
         string? codigo = Normalizacao.TirarEspacosDasPontas(dados.Codigo);
         string? nomeExibicao = Normalizacao.Normalizar(dados.NomeExibicao);
 
+        // Não informado (null) vale o padrão, ativo.
+        bool ativo = true;
+        if (dados.Ativo != null)
+        {
+            ativo = dados.Ativo.Value;
+        }
+
         Error?[] verificacoes =
         [
             Verificacao.TamanhoMaximo(
@@ -61,7 +68,7 @@ public sealed class Vendedor : Entity
             ValidarDataInativacao(dados.DataInativacao, dados.DataAdmissao, dataAtual),
         ];
 
-        Error[] erros = [.. verificacoes.OfType<Error>()];
+        Error[] erros = verificacoes.OfType<Error>().ToArray();
         if (erros.Length > 0)
         {
             return Result<Vendedor>.Failure(erros);
@@ -73,20 +80,30 @@ public sealed class Vendedor : Entity
             NomeExibicao = nomeExibicao,
             ComissaoPadrao = dados.ComissaoPadrao,
             MetaMensal = dados.MetaMensal,
-            Ativo = dados.Ativo ?? true,
+            Ativo = ativo,
             DataAdmissao = dados.DataAdmissao,
             DataInativacao = dados.DataInativacao,
         });
     }
 
-    // Primeiro a faixa, depois a ordem entre as datas; sem uma das datas (null), a comparação resulta em false.
-    private static Error? ValidarDataInativacao(DateOnly? inativacao, DateOnly? admissao, DateOnly dataAtual) =>
-        Verificacao.DataDoPapel(
+    // Primeiro a faixa, depois a ordem entre as datas, conferida só quando as duas foram informadas.
+    private static Error? ValidarDataInativacao(DateOnly? inativacao, DateOnly? admissao, DateOnly dataAtual)
+    {
+        Error? foraDaFaixa = Verificacao.DataDoPapel(
             inativacao, dataAtual,
             new Error(
                 "Vendedor.DataInativacao.ForaDoIntervalo",
-                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual."))
-        ?? (inativacao < admissao
-            ? new Error("Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.")
-            : null);
+                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual."));
+        if (foraDaFaixa != null)
+        {
+            return foraDaFaixa;
+        }
+
+        if (inativacao != null && admissao != null && inativacao < admissao)
+        {
+            return new Error("Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.");
+        }
+
+        return null;
+    }
 }
