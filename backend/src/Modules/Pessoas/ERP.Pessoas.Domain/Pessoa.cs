@@ -72,6 +72,9 @@ public sealed class Pessoa : Entity
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica).</summary>
     public Documento? Documento { get; private set; }
 
+    /// <summary>Situação da pessoa (RN-25); independente da situação do vendedor.</summary>
+    public SituacaoPessoa Situacao { get; private set; }
+
     /// <summary>Papel Cliente; null quando a pessoa não é cliente.</summary>
     public Cliente? Cliente { get; private set; }
 
@@ -200,6 +203,7 @@ public sealed class Pessoa : Entity
                 idEstrangeiro, 20,
                 "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
             erroDocumento,
+            ValidarSituacao(dados.Situacao),
         ];
 
         Error[] erros = [.. verificacoes.OfType<Error>()];
@@ -227,6 +231,7 @@ public sealed class Pessoa : Entity
             EmailNotaFiscal = emailNotaFiscal,
             IdEstrangeiro = idEstrangeiro,
             Documento = documento,
+            Situacao = dados.Situacao == 0 ? SituacaoPessoa.Ativa : dados.Situacao,
         });
     }
 
@@ -250,6 +255,7 @@ public sealed class Pessoa : Entity
         EmailNotaFiscal = dados.EmailNotaFiscal,
         IdEstrangeiro = dados.IdEstrangeiro,
         Documento = dados.Documento,
+        Situacao = dados.Situacao,
     };
 
     /// <summary>Altera os dados comuns com as mesmas regras do cadastro (RN-24) e substitui os dados; papéis, endereços e contatos são preservados; uma recusa não altera a pessoa.</summary>
@@ -420,6 +426,7 @@ public sealed class Pessoa : Entity
         EmailNotaFiscal = origem.EmailNotaFiscal;
         IdEstrangeiro = origem.IdEstrangeiro;
         Documento = origem.Documento;
+        Situacao = origem.Situacao;
     }
 
     // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.
@@ -479,6 +486,12 @@ public sealed class Pessoa : Entity
             "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
         _ => null,
     };
+
+    // Não informada (0) não é erro: vale o padrão, ativa (RN-25).
+    private static Error? ValidarSituacao(SituacaoPessoa situacao) =>
+        situacao != 0 && !Enum.IsDefined(situacao)
+            ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.")
+            : null;
 
     // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
     private static (Documento? Documento, Error? Erro) CriarDocumento(TipoPessoa tipo, string? texto)

@@ -49,4 +49,7 @@ public sealed record DadosComunsPessoa
 
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica), com ou sem máscara.</summary>
     public string? Documento { get; init; }
+
+    /// <summary>Situação da pessoa (RN-25); não informada (0) vale o padrão, ativa.</summary>
+    public SituacaoPessoa Situacao { get; init; }
 }

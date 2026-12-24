@@ -50,6 +50,9 @@ public sealed record DadosCadastroPessoa
     /// <summary>CPF (pessoa física) ou CNPJ (pessoa jurídica), com ou sem máscara.</summary>
     public string? Documento { get; init; }
 
+    /// <summary>Situação da pessoa (RN-25); não informada (0) vale o padrão, ativa.</summary>
+    public SituacaoPessoa Situacao { get; init; }
+
     /// <summary>Papel Cliente; não informado (null) quando a pessoa não é cliente.</summary>
     public DadosCliente? Cliente { get; init; }
 
