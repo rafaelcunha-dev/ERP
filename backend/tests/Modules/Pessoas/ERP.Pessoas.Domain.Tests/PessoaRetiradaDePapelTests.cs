@@ -220,6 +220,12 @@ public class PessoaRetiradaDePapelTests
             Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
         Assert.False(pessoa.Cliente!.Retirado);
         Assert.Equal(0.00m, pessoa.Cliente.LimiteCredito);
+        Assert.False(pessoa.Fornecedor!.Retirado);
+        Assert.Equal(0, pessoa.Fornecedor.PrazoEntregaDias);
+        Assert.False(pessoa.Transportadora!.Retirado);
+        Assert.Null(pessoa.Transportadora.ContatoResponsavel);
+        Assert.False(pessoa.Colaborador!.Retirado);
+        Assert.Null(pessoa.Colaborador.Cargo);
     }
 
     private static readonly DadosCliente _clienteGuardado = new() { LimiteCredito = 1500.00m, DescontoFixo = 5.00m };

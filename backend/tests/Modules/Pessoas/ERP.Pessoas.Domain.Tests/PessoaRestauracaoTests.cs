@@ -47,10 +47,16 @@ public class PessoaRestauracaoTests
 
     [Fact]
     [Trait("CA", "CA-300")]
-    public void Restauracao_de_pessoa_nao_excluida_e_recusada() =>
+    public void Restauracao_de_pessoa_nao_excluida_e_recusada()
+    {
+        Pessoa pessoa = ClienteDoVendedorB();
+
         AssertRecusado(
-            Cadastrar(DadosPessoaValidos.Criar()).Restaurar(vendedorResponsavelExercePapel: true),
+            pessoa.Restaurar(vendedorResponsavelExercePapel: false),
             "Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída.");
+        Assert.False(pessoa.Excluida);
+        Assert.Equal(_vendedorB, pessoa.Cliente!.VendedorResponsavelId);
+    }
 
     [Fact]
     [Trait("CA", "CA-362")]
