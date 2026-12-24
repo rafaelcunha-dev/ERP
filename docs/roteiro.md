@@ -23,11 +23,10 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 02 — Esqueleto da solução
-- **Etapa atual:** Etapa 03 — Domínio Pessoa com TDD (em andamento na branch
-  `etapa/03-dominio-pessoa`)
-- **Progresso geral:** 3 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** atividade 3.8 — Fechamento
+- **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural não iniciado
+- **Próxima atividade:** abertura do marco arquitetural — Multi-tenancy (ADR 0003)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-24
@@ -104,7 +103,7 @@ executada depois dela.
 - ✅ **Etapa 00 — Preparação do repositório** · Concluída · depende de: nenhuma
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
-- 🔵 **Etapa 03 — Domínio Pessoa com TDD** · Em andamento · depende de: Etapas 01 e 02
+- ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
@@ -293,7 +292,10 @@ na revisão da etapa, fica para a Etapa 04.
 
 ### Etapa 03 — Domínio Pessoa com TDD
 
-**Status:** 🔵 Em andamento desde 2026-12-22, na branch `etapa/03-dominio-pessoa`.
+**Status:** ✅ Concluída em 2026-12-24, com a integração da branch
+`etapa/03-dominio-pessoa` na `main`. Iniciada em 2026-12-22; atividades 3.1 a 3.8
+concluídas. As correções da revisão do diff e do `/code-review` anteriores ao merge foram
+aplicadas na própria branch.
 
 **Objetivo:** um modelo de domínio cujas invariantes são garantidas por testes unitários
 escritos antes do código (TDD, *Test-Driven Development*).
@@ -346,7 +348,12 @@ escritos antes do código (TDD, *Test-Driven Development*).
 - [x] **3.6** — Endereços e contatos (RN-21 a RN-23, INV-03) · Concluída em
   2026-12-24
 - [x] **3.7** — Ciclo de vida (RN-24 a RN-29) · Concluída em 2026-12-24
-- [ ] **3.8** — Fechamento
+- [x] **3.8** — Fechamento · Concluída em 2026-12-24
+  - Recusa sem efeito (CA-E03-02) verificada também no Fornecedor, na Transportadora, no
+    Colaborador e na restauração.
+  - Correções do `/code-review`: e-mail recusado com qualquer caractere de espaço (RN-07)
+    e listas de endereços e contatos protegidas contra alteração externa (INV-03).
+  - QUESTÃO-14 e QUESTÃO-15 dos requisitos registradas para a Etapa 06.
 
 O `ERP.Pessoas.Domain.Tests` passou da atividade 3.2 para a 3.3 em 2026-12-23: o executor
 MTP encerra com erro quando um projeto de teste não tem nenhum teste.
@@ -402,18 +409,21 @@ CA-23, CA-24, CA-273, CA-274, CA-291 e CA-309).
 Os critérios de aceitação técnicos da etapa (CA-E03-01 a CA-E03-03) são verificados nas
 atividades 3.2 a 3.7. O CA-E03-01 foi validado em 2026-12-23, na atividade 3.2: a
 violação descartável fez o teste de arquitetura falhar e foi removida antes do commit.
+Os CA-E03-02 e CA-E03-03 foram validados em 2026-12-24, na atividade 3.8: cada operação
+que altera a pessoa tem um teste de recusa sem efeito, e os 330 critérios marcados com
+`Trait` existem nos requisitos e cobrem os classificados como domínio.
 
 **Decisões pendentes:** a PENDÊNCIA-06 continua aberta para a parte do banco (Etapa 04).
 
 **Definition of Done** (aprovada em 2026-12-22):
 
-- [ ] INV-01, INV-02 e INV-03 cobertas por testes unitários.
-- [ ] Critérios classificados como domínio cobertos e marcados com `Trait` (CA-E03-03).
-- [ ] CA-E03-01 a CA-E03-03 validados, com a evidência registrada.
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] Parte de domínio da PENDÊNCIA-06 registrada no roteiro.
-- [ ] Revisão do diff e `/code-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] INV-01, INV-02 e INV-03 cobertas por testes unitários.
+- [x] Critérios classificados como domínio cobertos e marcados com `Trait` (CA-E03-03).
+- [x] CA-E03-01 a CA-E03-03 validados, com a evidência registrada.
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] Parte de domínio da PENDÊNCIA-06 registrada no roteiro.
+- [x] Revisão do diff e `/code-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -527,12 +537,23 @@ Etapa 01 e aos testes de isolamento entre empresas.
 - Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
 
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
-junto com o formato das respostas de erro.
+junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
+cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
+API.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
 a pessoa. Avaliar o mesmo para os demais campos com padrão (indicador de contribuinte e
 consumidor final).
+
+**Pontos da atividade 3.8** (`/code-review` da Etapa 03):
+
+- Alterar ou reincluir um papel substitui todos os dados dele pelos enviados, e um campo
+  não enviado volta ao padrão: por exemplo, o vendedor volta a ativo e o frete padrão do
+  fornecedor, a nenhum. O contrato exige os dados completos do papel, e, na reinclusão, a
+  Application carrega os dados guardados (RN-29).
+- Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
+  o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
 
 **Definition of Done:**
 
