@@ -252,6 +252,22 @@ public sealed class Pessoa : Entity
         Documento = dados.Documento,
     };
 
+    /// <summary>Altera os dados comuns com as mesmas regras do cadastro (RN-24) e substitui os dados; papéis, endereços e contatos são preservados; uma recusa não altera a pessoa.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
+    public Result Alterar(DadosComunsPessoa dados, DateOnly dataAtual)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual);
+        if (novosDados.IsFailure)
+        {
+            return Result.Failure([.. novosDados.Errors]);
+        }
+
+        CopiarDadosComunsDe(novosDados.Value);
+        return Result.Success();
+    }
+
     /// <summary>Inclui um endereço: valida os dados e aplica a marca de principal (RN-22); uma recusa não altera a pessoa.</summary>
     public Result<Endereco> IncluirEndereco(DadosEndereco dados)
     {
@@ -381,6 +397,29 @@ public sealed class Pessoa : Entity
         }
 
         endereco.Principal = true;
+    }
+
+    // Alteração (RN-24): os dados comuns já validados numa instância temporária são copiados, mantendo o Id, os papéis, os endereços e os contatos.
+    private void CopiarDadosComunsDe(Pessoa origem)
+    {
+        Tipo = origem.Tipo;
+        Nome = origem.Nome;
+        NomeFantasia = origem.NomeFantasia;
+        RgInscricaoEstadual = origem.RgInscricaoEstadual;
+        IsentoInscricaoEstadual = origem.IsentoInscricaoEstadual;
+        DataNascimentoFundacao = origem.DataNascimentoFundacao;
+        Email = origem.Email;
+        Celular = origem.Celular;
+        Telefone = origem.Telefone;
+        Observacoes = origem.Observacoes;
+        Responsavel = origem.Responsavel;
+        IndicadorContribuinte = origem.IndicadorContribuinte;
+        ConsumidorFinal = origem.ConsumidorFinal;
+        InscricaoMunicipal = origem.InscricaoMunicipal;
+        InscricaoSuframa = origem.InscricaoSuframa;
+        EmailNotaFiscal = origem.EmailNotaFiscal;
+        IdEstrangeiro = origem.IdEstrangeiro;
+        Documento = origem.Documento;
     }
 
     // Desmarcar (RN-22 · INV-03): o principal só deixa de ser principal quando outro é marcado no seu lugar.

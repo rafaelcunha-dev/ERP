@@ -12,4 +12,12 @@ internal static class DadosPessoaValidos
         Nome = "Maria Silva",
         Email = "maria@empresa.com",
     };
+
+    /// <summary>Alteração válida de base, com os mesmos dados comuns de <see cref="Criar"/>, ajustada em cada teste com <c>with</c>.</summary>
+    public static DadosComunsPessoa CriarComuns() => new()
+    {
+        Tipo = TipoPessoa.Fisica,
+        Nome = "Maria Silva",
+        Email = "maria@empresa.com",
+    };
 }

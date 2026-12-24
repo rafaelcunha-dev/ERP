@@ -14,6 +14,10 @@ internal static class CadastroPessoaTeste
         return resultado.Value;
     }
 
+    /// <summary>Altera os dados comuns com a data atual dos testes e exige sucesso.</summary>
+    public static void Alterar(Pessoa pessoa, DadosComunsPessoa dados) =>
+        Assert.True(pessoa.Alterar(dados, DadosPessoaValidos.Hoje).IsSuccess);
+
     /// <summary>Exige a recusa com um único erro, o informado.</summary>
     public static void AssertRecusado(DadosCadastroPessoa dados, string codigo, string mensagem)
     {
