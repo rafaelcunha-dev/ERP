@@ -365,6 +365,15 @@ public class PessoaListaDeContatosTests
         return (pessoa, a, b);
     }
 
+    [Fact]
+    public void Lista_de_contatos_nao_pode_ser_alterada_por_fora_da_pessoa()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { Contatos = [DadosContatoValidos.Criar()] });
+
+        Assert.Throws<NotSupportedException>(() => ((ICollection<Contato>)pessoa.Contatos).Clear());
+        Assert.Single(pessoa.Contatos);
+    }
+
     private static Pessoa ComContatoResponsavel(string contatoResponsavel) =>
         Cadastrar(DadosPessoaValidos.Criar() with
         {

@@ -363,6 +363,15 @@ public class PessoaEnderecosTests
             resultado.Errors);
     }
 
+    [Fact]
+    public void Lista_de_enderecos_nao_pode_ser_alterada_por_fora_da_pessoa()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { Enderecos = [DadosEnderecoValidos.Criar()] });
+
+        Assert.Throws<NotSupportedException>(() => ((ICollection<Endereco>)pessoa.Enderecos).Clear());
+        Assert.Single(pessoa.Enderecos);
+    }
+
     private static Result<Endereco> Incluir(DadosEndereco dados) =>
         Cadastrar(DadosPessoaValidos.Criar()).IncluirEndereco(dados);
 

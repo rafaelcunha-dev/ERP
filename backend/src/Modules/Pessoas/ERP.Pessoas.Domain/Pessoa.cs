@@ -101,10 +101,10 @@ public sealed class Pessoa : Entity
     public Colaborador? Colaborador { get; private set; }
 
     /// <summary>Endereços da pessoa, na ordem de inclusão; com endereços, exatamente um é o principal (INV-03).</summary>
-    public IReadOnlyList<Endereco> Enderecos => _enderecos;
+    public IReadOnlyList<Endereco> Enderecos => _enderecos.AsReadOnly();
 
     /// <summary>Contatos da pessoa, na ordem de inclusão; não há contato principal (RN-23).</summary>
-    public IReadOnlyList<Contato> Contatos => _contatos;
+    public IReadOnlyList<Contato> Contatos => _contatos.AsReadOnly();
 
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
