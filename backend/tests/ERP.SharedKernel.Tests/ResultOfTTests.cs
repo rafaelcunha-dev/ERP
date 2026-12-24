@@ -2,7 +2,7 @@ namespace ERP.SharedKernel.Tests;
 
 public class ResultOfTTests
 {
-    private static readonly Error _erro = new("Teste.Codigo", "Mensagem.");
+    private static readonly Error _erro = new Error("Teste.Codigo", "Mensagem.");
 
     [Fact]
     public void Success_tem_o_valor_e_nao_tem_erros()
@@ -24,14 +24,20 @@ public class ResultOfTTests
     }
 
     [Fact]
-    public void Value_de_uma_falha_lanca_InvalidOperationException() =>
+    public void Value_de_uma_falha_lanca_InvalidOperationException()
+    {
         Assert.Throws<InvalidOperationException>(() => Result<string>.Failure(_erro).Value);
+    }
 
     [Fact]
-    public void Failure_sem_erros_lanca_ArgumentException() =>
+    public void Failure_sem_erros_lanca_ArgumentException()
+    {
         Assert.Throws<ArgumentException>(() => Result<string>.Failure([]));
+    }
 
     [Fact]
-    public void Success_com_valor_nulo_lanca_ArgumentNullException() =>
+    public void Success_com_valor_nulo_lanca_ArgumentNullException()
+    {
         Assert.Throws<ArgumentNullException>(() => Result<string>.Success(null!));
+    }
 }
