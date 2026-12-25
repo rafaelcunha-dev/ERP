@@ -65,6 +65,47 @@ Cadastro de Pessoas, que não trata do controle de acesso ao ERP.
 - Esses projetos são plataforma, sobre a qual todos os módulos funcionam, e não um
   módulo de negócio.
 
+### 2. Identidade e resolução da empresa
+
+#### 2.1 Uma empresa por usuário
+
+Cada usuário pertence a uma única empresa. Quem trabalha para duas empresas tem um
+usuário em cada uma. Não há escolha de empresa no login nem troca de empresa durante o
+uso.
+
+#### 2.2 Empresa vinda só do token
+
+A empresa de cada requisição vem exclusivamente de um claim do JWT emitido pela própria
+API, e o token traz exatamente uma empresa. A implementação de `ITenantContext` que lê
+esse claim fica na Api (ADR 0002, seção 6). Nenhum dado enviado pelo cliente (body,
+header, query ou rota) escolhe ou altera a empresa.
+
+Respostas da API:
+
+- **401:** requisição sem token, com assinatura inválida ou com o token expirado.
+- **403:** token válido sem empresa, ou com uma empresa em formato inválido.
+- **404:** registro de outra empresa, com a mesma resposta de um registro inexistente,
+  para não revelar a existência de dados de outra empresa.
+
+#### 2.3 Verificação do vínculo na emissão do token
+
+O vínculo é verificado quando o token é emitido: o usuário está ativo, a empresa está
+ativa e o usuário pertence a ela. O token de acesso tem vida curta. O prazo, a renovação
+e um eventual bloqueio imediato são definidos na Etapa 05.
+
+#### 2.4 Empresa enviada pelo cliente
+
+Uma empresa enviada pelo cliente é ignorada por construção:
+
+- os contratos da API não têm campo de empresa, e o desserializador descarta as
+  propriedades desconhecidas;
+- a API nunca lê um header de empresa;
+- a gravação acontece sempre na empresa do token.
+
+Se os contratos devem recusar propriedades desconhecidas em geral é uma decisão sobre
+todos os contratos da API, e não sobre multi-tenancy; ela fica para a Etapa 06, com o
+formato das respostas de erro.
+
 ## Alternativas consideradas
 
 - **Banco por empresa.** É o isolamento mais forte, e o EF Core o suporta pela troca da
@@ -88,6 +129,21 @@ Cadastro de Pessoas, que não trata do controle de acesso ao ERP.
   cadastro de pessoas, que não trata desse assunto.
 - **Provedor de identidade externo.** Acrescentaria infraestrutura sem um problema
   concreto que a justifique e tiraria do projeto o aprendizado da autenticação.
+- **Usuário com várias empresas.** Atenderia, por exemplo, a quem presta serviço para
+  várias empresas, com a escolha da empresa no login e a troca por um novo token.
+  Rejeitado por não haver necessidade concreta: acrescentaria a tela de escolha, o
+  endpoint de troca, os testes da troca e mais superfície de ataque.
+- **Empresa pelo subdomínio.** Comum em sistemas SaaS, mas o host é escolhido pelo
+  cliente e teria de ser conferido com o token de qualquer forma; exigiria também DNS e
+  certificados por empresa.
+- **Header de empresa conferido com o vínculo.** Deixaria o cliente escolher a empresa,
+  o que contraria a regra de que a empresa vem só da identidade autenticada.
+- **Verificação do vínculo a cada requisição.** Tornaria imediato o efeito de um
+  bloqueio, ao custo de uma consulta ao banco ou ao cache em toda requisição. Só se
+  justifica se o bloqueio imediato se tornar um requisito.
+- **Rejeitar a empresa enviada pelo cliente, com 400.** Daria um erro explícito, mas
+  exigiria detectar o header e as propriedades desconhecidas; a segurança é a mesma,
+  porque o valor nunca é usado.
 
 ## Consequências
 
@@ -95,11 +151,17 @@ Cadastro de Pessoas, que não trata do controle de acesso ao ERP.
   - um banco e uma migration por módulo, para todas as empresas;
   - modelo suportado diretamente pelo EF Core, com filtros globais;
   - restrições do banco capazes de impedir referências entre empresas;
-  - identidade separada do cadastro de pessoas.
+  - identidade separada do cadastro de pessoas;
+  - a empresa de cada requisição tem uma única origem, assinada pela API;
+  - passar a permitir várias empresas por usuário custa pouco: o token continua com uma
+    única empresa, e só mudam o cadastro de identidade e a emissão do token.
 - **Trade-offs:**
   - a proteção depende do código e das restrições do banco, e não de uma separação
     física: as camadas definidas neste ADR são obrigatórias, e não opcionais;
   - a coluna `TenantId` se repete nas tabelas filhas e ocupa 16 bytes na primeira coluna
     dos índices;
   - todas as empresas compartilham o mesmo banco, com o mesmo backup e o mesmo limite de
-    tamanho.
+    tamanho;
+  - quem trabalha para duas empresas precisa de dois usuários;
+  - um usuário ou uma empresa bloqueados mantêm o acesso até o token expirar;
+  - um campo de empresa enviado pelo cliente não gera erro: é descartado sem aviso.
