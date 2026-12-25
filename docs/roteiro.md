@@ -24,9 +24,9 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 04 — Persistência com isolamento
+- **Próxima atividade:** 4.2 — Fundações do isolamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-25
@@ -105,7 +105,7 @@ executada depois dela.
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
-- ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
+- 🔵 **Etapa 04 — Persistência com isolamento** · Em andamento · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
@@ -493,39 +493,100 @@ verificação de documentos, sem `/code-review`, porque o marco não tem código
 
 ### Etapa 04 — Persistência com isolamento
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento. Iniciada em 2026-12-25, na branch
+`etapa/04-persistencia-isolamento`.
 
 **Objetivo:** persistir os dados do módulo no SQL Server, com o isolamento entre empresas
 aplicado tanto na leitura quanto na escrita.
 
 **Dependências:** Etapa 03 e marco arquitetural.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-25):
 
-- `PessoasDbContext` (schema `pessoas`) e mapeamento Fluent API.
-- Query filters nomeados: empresa e exclusão (conforme a PENDÊNCIA-04).
-- Interceptor de tenant e índices.
-- Busca sem acento (conforme a PENDÊNCIA-05).
-- Primeira migration.
-- Testes do interceptor e dos filtros, com os TESTE-07 a TESTE-10 do
-  [ADR 0003](adr/0003-multi-tenancy.md) (seção 4).
+- `ITenantOwned` e `ISoftDeletable` no `ERP.SharedKernel`.
+- `ERP.BuildingBlocks.Application`, com `ITenantContext`; o `PagedResult` entra na
+  Etapa 06, que o consome.
+- `ERP.BuildingBlocks.Infrastructure`, com o helper dos filtros nomeados (empresa e
+  exclusão) e o interceptor de gravação.
+- `PessoasDbContext` `internal sealed` (schema `pessoas`), com o mapeamento Fluent API do
+  agregado Pessoa.
+- Primeira migration, aplicada no SQL Server local.
+- Projeto `ERP.BuildingBlocks.Infrastructure.Tests` e testes de integração do módulo no
+  LocalDB.
+- TESTE-07 a TESTE-10 do [ADR 0003](adr/0003-multi-tenancy.md) (seção 4); o TESTE-08
+  substitui a varredura atual de `IgnoreQueryFilters()`.
 
-**Decisões pendentes:** mecanismos da PENDÊNCIA-04 e da PENDÊNCIA-05; parte de banco da
-PENDÊNCIA-06; PENDÊNCIA-15.
+**Decisões técnicas** (aprovadas em 2026-12-25):
 
-**Validações previstas:**
+- **Banco dos testes:** LocalDB, com um banco criado pelos testes a cada execução; cada
+  teste usa empresas novas, sem limpeza entre testes. Descartados: EF InMemory e SQLite
+  (não reproduzem o SQL Server), Testcontainers (sem Docker) e transação revertida por
+  teste.
+- **Papéis:** uma tabela por papel, com o próprio `Id`, FK composta
+  `(TenantId, PessoaId)` e índice único `(TenantId, PessoaId)` (1:0..1). É a parte de
+  banco da PENDÊNCIA-06.
+- **Busca e ordenação:** collation `Latin1_General_100_CI_AI` só nas colunas de nome e
+  nome fantasia; desempate pelo `Id`; paginação por offset. É o mecanismo da
+  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06.
+- **Exclusão:** filtro nomeado sobre a marca de excluída, sem interceptor de exclusão
+  lógica; a exclusão definitiva remove a pessoa com cascata nos papéis, endereços e
+  contatos; a referência ao vendedor responsável fica sem cascata e é limpa pela própria
+  operação, porque a FK composta não admite `SET NULL`; índices únicos filtrados por
+  pessoa não excluída. É o mecanismo da PENDÊNCIA-04.
+- **Conflito de edição (RNF-03):** `rowversion` na pessoa; qualquer alteração no
+  agregado atualiza a linha da pessoa. O envio da versão pela API fica para a Etapa 06.
+- **Código de vendedor (RN-18):** cópia da marca de exclusão da pessoa na tabela do
+  Vendedor, mantida pelo `PessoasDbContext`, com índice único filtrado. Descartada: view
+  indexada.
+- **Exceções controladas:** varredura com Roslyn para as chamadas e os seus argumentos,
+  e ArchUnitNET para ADO.NET e Dapper; `ExecuteUpdate` e `ExecuteDelete` proibidos fora
+  da lista permitida em qualquer entidade. Resolve a PENDÊNCIA-15.
+- **Chave clusterizada:** `Id` como chave primária não clusterizada; a pessoa é
+  clusterizada por `(TenantId, Id)` e as tabelas filhas por `(TenantId, PessoaId, Id)`.
 
-- Um `PessoasDbContext` internal funciona com o `dotnet ef` e com os testes de integração
-  (ADR 0002, seção 2).
-- Pacotes EF Core alinhados ao `dotnet-ef` 10.0.x.
-- Busca sem acento: a collation atual do servidor (`Latin1_General_CI_AS`) diferencia acentos.
-- Validações obrigatórias do ADR 0003 (seção 3.6), antes da primeira migration.
+**Atividades** (planejamento aprovado em 2026-12-25):
 
-**Definition of Done:**
+- [x] **4.1** — Planejamento no roteiro · Concluída em 2026-12-25
+- [ ] **4.2** — Fundações do isolamento: marcadores, BuildingBlocks, alinhamento dos
+  pacotes e banco dos testes
+- [ ] **4.3** — Validações obrigatórias do ADR 0003 (seção 3.6), TESTE-07 e TESTE-09
+- [ ] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15)
+- [ ] **4.5** — Mapeamento do Cadastro de Pessoas
+- [ ] **4.6** — Primeira migration e TESTE-10
+- [ ] **4.7** — Fechamento
 
-- [ ] Migration aplicada no SQL Server local e conferida.
-- [ ] Testes de integração verdes.
+Os critérios de aceitação técnicos da etapa (CA-E04-01 a CA-E04-13) são verificados nas
+atividades 4.2 a 4.6. Eles incluem as validações previstas no plano inicial: pacotes
+alinhados ao `dotnet-ef` (CA-E04-01), seção 3.6 do ADR 0003 antes da migration
+(CA-E04-02), collation da busca sem acento (CA-E04-07) e `PessoasDbContext` `internal`
+com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2).
+
+Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
+da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
+
+Os testes da Etapa 04 não marcam `Trait` de critérios dos requisitos: os CA-309,
+CA-312, CA-313, CA-365 e CA-370 a CA-372 continuam na Etapa 06, que os cobre por
+inteiro; a Etapa 04 garante a parte de banco de que eles dependem.
+
+**Fora da etapa:** o registro do `PessoasDbContext` no DI (depende do `ITenantContext`
+da Etapa 05), os repositórios e as consultas (Etapa 06) e a regra entre pessoas da RN-16
+sob operações simultâneas (Etapa 06).
+
+**Decisões pendentes:** nenhuma nova. A parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15
+foram decididas em 2026-12-25 e vão para "Resolvidas" no fechamento da etapa.
+
+**Definition of Done** (aprovada em 2026-12-25):
+
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [ ] Validações da seção 3.6 comprovadas antes da migration, com os desvios registrados.
 - [ ] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
+- [ ] CA-E04-01 a CA-E04-13 validados, com a evidência registrada.
+- [ ] Migration aplicada no SQL Server local e conferida.
+- [ ] PENDÊNCIA-06 e PENDÊNCIA-15 em "Resolvidas"; mecanismos das PENDÊNCIA-04 e
+  PENDÊNCIA-05 registrados.
+- [ ] Resultado do ponto do ADR 0002, seção 2, registrado.
+- [ ] Revisão do diff e `/code-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -592,6 +653,15 @@ consumidor final).
   Application carrega os dados guardados (RN-29).
 - Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
   o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
+
+**Pontos do planejamento da Etapa 04:**
+
+- O contrato de alteração leva a versão da pessoa (`rowversion`), e o conflito vira a
+  mensagem do RNF-03.
+- A exclusão definitiva limpa a referência dos clientes ao vendedor removido na mesma
+  gravação (CA-365 e CA-372).
+- A regra entre pessoas da RN-16 sob operações simultâneas (CA-450 e CA-451) pode usar a
+  versão da pessoa vendedora.
 
 **Definition of Done:**
 
