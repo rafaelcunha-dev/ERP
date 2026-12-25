@@ -23,6 +23,8 @@ Regras:
 
 ## 2. Organização
 
+### 2.1 Sessões
+
 - Uma sessão por atividade ou entrega. Uma atividade longa pode ocupar mais de uma
   sessão; uma sessão não reúne atividades diferentes.
 - Quando a sessão ficar longa (critério na seção 8), abrir uma sessão nova com o modelo
@@ -30,6 +32,9 @@ Regras:
 - Nome da sessão definido com `/rename`, no padrão `<contexto>-<item>-<descricao>`, em
   letras minúsculas e sem acentos. Exemplos: `etapa01-1.7-consultas`,
   `metodologia-entrega-c`.
+
+### 2.2 Rascunho de trabalho
+
 - O rascunho de trabalho fica num local durável, fora do repositório e fora de pastas
   temporárias, com uma pasta por atividade ou entrega.
 - Nas etapas, cada atividade tem um único rascunho, inclusive a de planejamento, em
@@ -40,9 +45,9 @@ Regras:
   cabeçalho: ele fica só no roteiro.
 
   ```markdown
-  # Atividade N.N — <nome curto>
+  # Etapa NN · Atividade N.N — <nome curto da atividade>
 
-  - **Roteiro:** `docs/roteiro.md`, seção 5, Etapa NN, atividade N.N
+  - **Roteiro:** `docs/roteiro.md`, seção 5
   - **Objetivo:** <uma linha, em linguagem simples, sem repetir o título>
   - **Anterior:** N.N — <nome curto>
   - **Próxima:** N.N — <nome curto>
@@ -56,18 +61,120 @@ Regras:
 - Na primeira atividade de uma etapa, o campo **Anterior** é "nenhuma (primeira
   atividade da Etapa NN)"; na última, o campo **Próxima** é "nenhuma (última atividade
   da Etapa NN)".
-- Depois do cabeçalho, o rascunho tem as seções Resumo, Decisões, Critérios de aceitação
-  e Histórico, nesta ordem, omitidas as que não se aplicarem:
-  - **Resumo:** no máximo cinco linhas, com a situação, o próximo passo e o que falta
-    decidir; substitui as seções de status, encerramento e próximo passo.
-  - **Decisões:** cada uma com título próprio e os itens Decisão, Como, Descartadas (com
-    o motivo, quando registrado), Custo e Origem, omitidos os que não existirem.
-  - **Critérios de aceitação:** cada um com título próprio e Dado, Quando e Então em
-    linhas separadas.
-  - **Histórico:** aprovações, correções, Git e encerramento, em ordem de data; o
-    conteúdo sem seção própria também fica aqui.
-- Uma reorganização do rascunho muda só a forma: nenhuma decisão, motivo ou critério é
-  resumido, removido ou alterado.
+- Depois do cabeçalho, as seções abaixo, nesta ordem, omitidas as que não se aplicarem.
+  O conteúdo que não couber em nenhuma é apontado ao desenvolvedor, com a proposta de
+  onde colocá-lo.
+  1. **Resumo:** até cinco linhas, com a situação, o que falta decidir e o próximo passo.
+  2. **Decisões.**
+  3. **Plano das atividades:** só no rascunho de planejamento.
+  4. **Critérios de aceitação.**
+  5. **Definition of Done:** só no rascunho de planejamento.
+  6. **Histórico:** aprovações, correções, verificações, Git e encerramento, em ordem de
+     acontecimento.
+- Cada decisão segue o modelo abaixo. Os itens sem conteúdo registrado são omitidos, e
+  nada é inventado.
+
+  ```markdown
+  ### D2 — Papéis no banco
+
+  **Decisão:** uma tabela por papel.
+
+  - **Motivo:** <por que foi escolhida>
+  - **Na prática:** <como vai funcionar; sublista se houver mais de um ponto>
+  - **Descartadas:** <cada opção recusada, com o motivo registrado>
+  - **Custo:** <desvantagem aceita>
+  - **Origem:** <requisito, pendência ou ADR>
+  ```
+
+- Cada critério de aceitação segue o modelo abaixo.
+
+  ```markdown
+  ### CA-E04-03 — Empresa lida a cada consulta
+
+  - **Dados** ...
+  - **Quando** ...
+  - **Então** ...
+  - **E** ...
+  ```
+
+- Listas curtas no lugar de parágrafos longos.
+- Status, encerramento e próximo passo não se repetem: a situação atual fica no Resumo,
+  e o registro do que aconteceu, no Histórico.
+- Uma proposta ainda não aprovada fica marcada como "proposta" e só vira decisão depois
+  da aprovação do desenvolvedor.
+- Uma reorganização do rascunho muda só a forma: nenhuma decisão, motivo, critério ou
+  registro é resumido, removido ou alterado. Antes dela, uma cópia de segurança do
+  rascunho fica na mesma pasta, comparada palavra a palavra com o resultado, e só é
+  apagada com autorização do desenvolvedor.
+
+### 2.3 Propostas
+
+- Cada proposta é escrita em `proposta-atual.md`, na pasta de rascunho da atividade,
+  fora do repositório, e segue o modelo abaixo.
+
+  ```markdown
+  # Etapa NN · Atividade N.N — Proposta: <assunto>
+
+  - **Roteiro:** `docs/roteiro.md`, seção 5 — <nome curto da atividade>
+  - **Objetivo:** <uma linha, em linguagem simples>
+  - **Situação:** <aguardando aprovação | em ajuste | aprovada em AAAA-MM-DD>
+  - **Arquivos afetados:**
+    - `<caminho>` (item N do plano)
+  - **Anterior:** <assunto da proposta anterior, ou "nenhuma (primeira proposta da atividade)">
+  - **Próxima:** <assunto da próxima proposta prevista, ou "nenhuma prevista">
+
+  Proposta de trabalho fora do repositório. Só vira decisão, no rascunho da atividade,
+  depois da aprovação.
+
+  ---
+
+  ## Resumo
+  <até três linhas: o que se recomenda e por quê>
+
+  ## Problema
+
+  ## Conceito
+  <explicação simples dos termos novos>
+
+  ## O que vai mudar
+  <trecho antes e depois, em bloco de código>
+
+  ## Decisões para você tomar
+
+  **Aceitar todas as recomendações:** `1A 2A`
+
+  ### 1. <pergunta simples>?
+
+  - **A — <opção> (recomendada)**
+    - Vantagem: <uma linha>
+    - Desvantagem: <uma linha>
+  - **B — <opção>**
+    - Vantagem: <uma linha>
+    - Desvantagem: <uma linha>
+
+  **Por que A:** <uma frase>
+
+  ---
+
+  ### 2. Posso aplicar?
+  ```
+
+- Nas decisões, a opção A é sempre a recomendada, e as opções ficam em lista, não em
+  tabela. A autorização para aplicar é sempre a última decisão, separada das outras.
+- Outros assuntos, como pendências de formato ou de rascunho, ficam fora da numeração da
+  proposta, com as letras X, Y e Z.
+- No terminal, só o caminho do arquivo, um resumo de até cinco linhas e as decisões com
+  os mesmos números e letras, cada uma só com a pergunta e a opção recomendada.
+- Criar a proposta não autoriza aplicá-la: a aplicação espera a aprovação.
+- Antes de sobrescrever `proposta-atual.md`, nesta ordem:
+  1. registrar no rascunho a decisão aprovada, com motivo, opções descartadas e custo;
+  2. copiar a proposta aprovada para `propostas-aprovadas\NN-<assunto>.md`, na pasta da
+     atividade, com a Situação "aprovada em AAAA-MM-DD" e as respostas do
+     desenvolvedor;
+  3. só então escrever a próxima proposta. Uma pergunta ainda sem resposta continua na
+     nova proposta.
+- A cópia em `propostas-aprovadas\` serve só para consulta e não é atualizada depois. Se
+  houver diferença, vale o rascunho.
 
 ## 3. Registro das aprovações
 
@@ -87,7 +194,7 @@ Vale para um item não iniciado. O pedido de abertura segue o modelo da seção 
 
 - Ler o roteiro: situação atual, ponto de retomada e o que ele indicar para o item.
 - Ler o rascunho de trabalho do item, quando existir.
-- Quando o rascunho ainda não existir, criá-lo com o nome e o cabeçalho da seção 2.
+- Quando o rascunho ainda não existir, criá-lo com o nome e o cabeçalho da seção 2.2.
 - Conferir a branch atual e o `git status`.
 - Confirmar com o desenvolvedor o objetivo da sessão.
 - Recomendar o modelo e o nível de esforço da sessão (seção 8).
