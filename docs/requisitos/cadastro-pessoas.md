@@ -5,7 +5,7 @@
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
 > funcionais; 1.9 — Consolidação e aprovação; 1.10 — Ajustes da revisão de código. \
-> **Última atualização:** 2026-12-24.
+> **Última atualização:** 2026-12-25.
 
 **Índice**
 
@@ -2350,9 +2350,10 @@ Melhorias identificadas durante o levantamento, que não impedem o escopo atual:
 
 ## 7. Questões em aberto
 
-**QUESTÃO-01 — Usuário em uma ou várias empresas** \
+**QUESTÃO-01 — Usuário em uma ou várias empresas** · Resolvida em 2026-12-25 \
 O usuário pertence a uma única empresa ou pode ter vínculo com várias? \
-*Onde decidir:* marco arquitetural — Multi-tenancy (ADR 0003).
+*Resposta:* a uma única empresa; quem trabalha para duas empresas tem um usuário em cada
+uma, e não há troca de empresa ([ADR 0003](../adr/0003-multi-tenancy.md), seção 2.1).
 
 **QUESTÃO-02 — Unicidade do CPF/CNPJ** · Resolvida em 2026-12-10 \
 O mesmo CPF ou CNPJ pode se repetir dentro da mesma empresa? \

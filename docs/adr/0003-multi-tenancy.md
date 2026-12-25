@@ -1,6 +1,6 @@
 # ADR 0003: Multi-tenancy
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-25
 
 ## Contexto
@@ -169,10 +169,10 @@ arquitetura. A varredura do teste deve resistir a variações de formatação.
 - **SQL bruto** (`FromSql`, `SqlQuery`, `ExecuteSql`, ADO.NET ou Dapper): cada uso
   permitido tem justificativa, um predicado explícito de empresa, sempre parametrizado,
   e um teste de integração que comprove o isolamento.
-- **`ExecuteUpdate` e `ExecuteDelete`:** não passam pelo change tracker nem, portanto,
-  pelo interceptor. Cada uso permitido tem um predicado explícito de empresa, nunca
-  altera o `TenantId` e tem um teste de integração. A exclusão lógica é feita pelo
-  `SaveChanges`.
+- **`ExecuteUpdate` e `ExecuteDelete`:** não passam pelo change tracker, e por isso não
+  contam com a proteção do interceptor (seção 3.6). Cada uso permitido tem um
+  predicado explícito de empresa, nunca altera o `TenantId` e tem um teste de
+  integração. A exclusão lógica é feita pelo `SaveChanges`.
 
 #### 3.6 Validações obrigatórias da Etapa 04
 
@@ -354,7 +354,8 @@ troca passar a existir, este teste é definido pelo ADR que a introduzir.
     tamanho;
   - quem trabalha para duas empresas precisa de dois usuários;
   - um usuário ou uma empresa bloqueados mantêm o acesso até o token expirar;
-  - um campo de empresa enviado pelo cliente não gera erro: é descartado sem aviso;
+  - enquanto os contratos aceitarem propriedades desconhecidas (seção 2.4), um campo de
+    empresa enviado pelo cliente não gera erro: é descartado sem aviso;
   - o `TenantId` só aparece pelo EF Core, o que dá menos visibilidade ao depurar;
   - a Etapa 04 depende de validar comportamentos não documentados antes da migration;
   - os usos permitidos de SQL bruto e de operações em lote repetem à mão a proteção de

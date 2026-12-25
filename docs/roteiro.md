@@ -24,9 +24,9 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
-- **Etapa atual:** Marco arquitetural — Multi-tenancy (ADR 0003), em andamento
-- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural em andamento
-- **Próxima atividade:** atividade M.6 do marco arquitetural — Fechamento
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 04 — Persistência com isolamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-25
@@ -104,7 +104,7 @@ executada depois dela.
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
-- 🔵 **Marco arquitetural — Multi-tenancy (ADR 0003)** · Em andamento · depende de: ADR 0002
+- ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
@@ -429,8 +429,9 @@ que altera a pessoa tem um teste de recusa sem efeito, e os 330 critérios marca
 
 ### Marco arquitetural — Multi-tenancy (ADR 0003)
 
-**Status:** 🔵 Em andamento, na branch `docs/adr-0003-multitenancy`. Iniciado em
-2026-12-25; atividades M.1 a M.5 concluídas.
+**Status:** ✅ Concluído em 2026-12-25, com a integração da branch
+`docs/adr-0003-multitenancy` na `main`. Iniciado em 2026-12-25; atividades M.1 a M.6
+concluídas.
 
 **Objetivo:** detalhar o modelo de isolamento entre empresas **antes** de qualquer
 persistência.
@@ -441,7 +442,7 @@ persistência.
 
 - `docs/adr/0003-multi-tenancy.md`, criado com o status *Proposta* na atividade M.2,
   completado a cada atividade e aceito na atividade M.6.
-- Os testes de isolamento entre empresas (TESTE-01 a TESTE-08) formalizados no ADR; a
+- Os testes de isolamento entre empresas (TESTE-01 a TESTE-10) formalizados no ADR; a
   [seção 6](#6-testes-de-isolamento-entre-empresas) passa a ser um link.
 - A QUESTÃO-01 dos requisitos resolvida.
 - A tabela de ADRs do `CLAUDE.md` atualizada.
@@ -467,23 +468,26 @@ persistência.
   usuário–empresa e TenantId enviado pelo cliente (TESTE-04) · Concluída em 2026-12-25
 - [x] **M.4** — Proteção na persistência: filtros, interceptor, índices, restrições do
   banco e exceções controladas · Concluída em 2026-12-25
-- [x] **M.5** — Testes de isolamento: TESTE-01 a TESTE-08 · Concluída em 2026-12-25
-- [ ] **M.6** — Fechamento: aceitação do ADR e atualização dos documentos
+- [x] **M.5** — Testes de isolamento: TESTE-01 a TESTE-08, com a inclusão do TESTE-09 e
+  do TESTE-10 · Concluída em 2026-12-25
+- [x] **M.6** — Fechamento: aceitação do ADR e atualização dos documentos · Concluída
+  em 2026-12-25
 
 Os critérios de aceitação técnicos do marco (CA-M-01 a CA-M-06) são verificados nas
 atividades M.2 a M.6. A revisão antes do merge é feita pelo diff e pelo procedimento de
 verificação de documentos, sem `/code-review`, porque o marco não tem código.
 
-**Decisões pendentes:** PENDÊNCIA-09.
+**Decisões pendentes:** nenhuma; a PENDÊNCIA-09 foi resolvida em 2026-12-25 (ver a
+[seção 7](#7-decisões-pendentes)).
 
 **Definition of Done** (aprovada em 2026-12-25):
 
-- [ ] ADR 0003 com o status *Aceita*.
-- [ ] CA-M-01 a CA-M-06 validados, com a evidência registrada.
-- [ ] PENDÊNCIA-09 em "Resolvidas" e QUESTÃO-01 resolvida nos requisitos.
-- [ ] Documentos conferidos conforme o procedimento de verificação de documentos.
-- [ ] Revisão do diff feita antes do merge.
-- [ ] Marco integrado à `main`.
+- [x] ADR 0003 com o status *Aceita*.
+- [x] CA-M-01 a CA-M-06 validados, com a evidência registrada.
+- [x] PENDÊNCIA-09 em "Resolvidas" e QUESTÃO-01 resolvida nos requisitos.
+- [x] Documentos conferidos conforme o procedimento de verificação de documentos.
+- [x] Revisão do diff feita antes do merge.
+- [x] Marco integrado à `main`.
 
 ---
 
@@ -503,9 +507,11 @@ aplicado tanto na leitura quanto na escrita.
 - Interceptor de tenant e índices.
 - Busca sem acento (conforme a PENDÊNCIA-05).
 - Primeira migration.
-- Testes do interceptor e dos filtros.
+- Testes do interceptor e dos filtros, com os TESTE-07 a TESTE-10 do
+  [ADR 0003](adr/0003-multi-tenancy.md) (seção 4).
 
-**Decisões pendentes:** mecanismos da PENDÊNCIA-04 e da PENDÊNCIA-05.
+**Decisões pendentes:** mecanismos da PENDÊNCIA-04 e da PENDÊNCIA-05; parte de banco da
+PENDÊNCIA-06; PENDÊNCIA-15.
 
 **Validações previstas:**
 
@@ -513,11 +519,13 @@ aplicado tanto na leitura quanto na escrita.
   (ADR 0002, seção 2).
 - Pacotes EF Core alinhados ao `dotnet-ef` 10.0.x.
 - Busca sem acento: a collation atual do servidor (`Latin1_General_CI_AS`) diferencia acentos.
+- Validações obrigatórias do ADR 0003 (seção 3.6), antes da primeira migration.
 
 **Definition of Done:**
 
 - [ ] Migration aplicada no SQL Server local e conferida.
 - [ ] Testes de integração verdes.
+- [ ] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
 
 ---
 
@@ -533,17 +541,16 @@ partir da identidade autenticada.
 **Entregáveis:**
 
 - Login com emissão de JWT (*JSON Web Token*) pela API.
-- Vínculo usuário–empresa.
-- Troca de empresa, **somente se** a QUESTÃO-01 dos requisitos confirmar que um usuário pode
-  ter vínculo com várias empresas.
+- Cadastro de empresas e usuários, com uma empresa por usuário (ADR 0003, seções 1.4 e
+  2).
 - Middleware e `ITenantContext`.
 
-**Decisões pendentes:** depende da QUESTÃO-01 dos requisitos, resolvida no marco arquitetural.
+**Decisões pendentes:** prazo do token de acesso, renovação e eventual bloqueio imediato
+(ADR 0003, seção 2.3).
 
 **Definition of Done:**
 
-- [ ] TESTE-01 e TESTE-07 passando (ver a [seção 6](#6-testes-de-isolamento-entre-empresas)).
-- [ ] TESTE-05 passando, se a troca de empresa fizer parte do escopo (QUESTÃO-01).
+- [ ] TESTE-01 passando, e TESTE-07 a TESTE-10 verdes (ADR 0003, seção 4).
 
 ---
 
@@ -569,7 +576,8 @@ Etapa 01 e aos testes de isolamento entre empresas.
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
 junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
 cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
-API.
+API; e a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
+com o formato das respostas de erro.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -587,8 +595,8 @@ consumidor final).
 
 **Definition of Done:**
 
-- [ ] TESTE-01 a TESTE-08 passando (o TESTE-05, se a troca de empresa fizer parte do escopo;
-  ver a QUESTÃO-01).
+- [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
+  seção 4).
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08).
 
 ---
@@ -667,59 +675,8 @@ Pessoas.
 
 ## 6. Testes de isolamento entre empresas
 
-Cenários previstos no plano inicial. Serão formalizados no ADR 0003; a partir daí, esta seção
-passa a ser um link.
-
-### TESTE-01 — Autenticação obrigatória
-
-- **Quando** a requisição não tem token, **então** a resposta é **401**.
-- **Quando** o token tem assinatura inválida ou está expirado, **então** a resposta é **401**.
-- **Quando** o token não tem empresa, **então** a resposta é **403**.
-
-### TESTE-02 — Acesso a uma pessoa de outra empresa
-
-- **Dado** uma pessoa cadastrada na empresa A
-- **Quando** a empresa B faz GET, PUT ou DELETE nessa pessoa pelo id
-- **Então** a resposta é **404**, e o registro continua intacto.
-
-### TESTE-03 — Listagem isolada
-
-- **Dado** pessoas cadastradas na empresa A
-- **Quando** a empresa B lista pessoas, com filtros, em todas as páginas
-- **Então** nenhum registro da empresa A aparece.
-
-### TESTE-04 — Empresa enviada pelo cliente
-
-- **Dado** um usuário autenticado
-- **Quando** a requisição traz o TenantId de outra empresa no body ou no header `X-Tenant-Id`
-- **Então** o cliente **nunca** determina a empresa usada pela aplicação.
-
-**Garantia obrigatória.** Se a requisição é **rejeitada** ou se o valor é **ignorado** (e a
-gravação ocorre na empresa do token) é uma decisão pendente do ADR 0003 (PENDÊNCIA-09).
-
-### TESTE-05 — Troca para uma empresa sem vínculo
-
-- **Quando** o usuário pede a troca para uma empresa com a qual não tem vínculo
-- **Então** a resposta é **403**.
-
-Aplicável somente se a troca de empresa existir, o que depende da QUESTÃO-01 dos requisitos.
-
-### TESTE-06 — Documento repetido
-
-- **Quando** o mesmo documento é cadastrado em empresas diferentes, **então** é aceito.
-- **Quando** o documento se repete na mesma empresa, **então** é rejeitado.
-
-Regra definida na RN-14 dos requisitos (QUESTÃO-02 resolvida em 2026-12-10).
-
-### TESTE-07 — Proteção na gravação
-
-- **Quando** há tentativa de alterar o TenantId ou de alterar uma entidade de outra empresa
-- **Então** o interceptor lança uma exceção.
-
-### TESTE-08 — Uso restrito de `IgnoreQueryFilters()`
-
-- **Então** um teste de arquitetura garante que não há `IgnoreQueryFilters()` fora da lista
-  permitida.
+Os testes de isolamento (TESTE-01 a TESTE-10), com a etapa de implementação de cada um,
+estão no [ADR 0003](adr/0003-multi-tenancy.md), seção 4.
 
 ---
 
@@ -748,17 +705,9 @@ registrada:
   `IgnoreQueryFilters(`. Não detecta variações de formatação (espaço antes do parêntese ou
   chamada quebrada em duas linhas), e a lista permitida compara os caminhos diferenciando
   maiúsculas de minúsculas.
-- **Resolução:** Etapa 04, junto com o TESTE-08, quando surgir o primeiro uso real.
+- **Resolução:** Etapa 04, junto com o TESTE-08, que passa a cobrir todas as exceções
+  controladas (ADR 0003, seção 4).
 - **Origem:** `/code-review` da Etapa 02, em 2026-12-22.
-
-### Marco arquitetural — Multi-tenancy
-
-**PENDÊNCIA-09 — Modelo detalhado de multi-tenancy**
-
-- **Descrição:** o modelo de isolamento entre empresas.
-- **Resolução:** marco arquitetural (ADR 0003).
-- **Inclui:** os insumos listados no marco; a decisão de rejeitar ou ignorar um TenantId enviado
-  pelo cliente (TESTE-04); e a QUESTÃO-01 dos requisitos (usuário com uma ou várias empresas).
 
 ### Etapas 06 e 08 — API e frontend
 
@@ -803,7 +752,8 @@ registrada:
 **PENDÊNCIA-13 — Row-Level Security do SQL Server**
 
 - **Descrição:** RLS (segurança por linha no banco) como defesa adicional.
-- **Resolução:** adiada; só com ADR próprio.
+- **Resolução:** adiada; só com ADR próprio, quando ocorrer um dos gatilhos de revisão do
+  [ADR 0003](adr/0003-multi-tenancy.md).
 
 ### Resolvidas
 
@@ -842,6 +792,11 @@ registrada:
   projetos. A precedência das regras de nome foi validada na atividade 2.3, com código
   descartável: a regra de constantes prevalece sobre a de campos privados, e o
   `.editorconfig` não precisou de regra adicional.
+- **PENDÊNCIA-09 — Modelo detalhado de multi-tenancy:** resolvida em 2026-12-25 pelo
+  [ADR 0003](adr/0003-multi-tenancy.md): banco compartilhado, com `TenantId` em todas as
+  tabelas com dono; uma empresa por usuário (QUESTÃO-01 dos requisitos); empresa vinda
+  só do token; empresa enviada pelo cliente ignorada por construção (TESTE-04); filtros
+  nomeados, interceptor, chaves compostas e exceções controladas por lista permitida.
 
 ---
 

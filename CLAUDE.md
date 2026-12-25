@@ -108,9 +108,9 @@ as seções e omitir as seções sem conteúdo.
 
 ## Documentação
 - Linguagem profissional e impessoal; o apoio de IA continua documentado.
-- Identificadores: Etapa NN, atividades N.M, DECISÃO-NN, PENDÊNCIA-NN, QUESTÃO-NN,
-  TESTE-NN; RF, RN, RNF, INV e CA (critério de aceitação) com a sigla explicada no
-  primeiro uso.
+- Identificadores: Etapa NN, atividades N.M (M.N nos marcos arquiteturais), DECISÃO-NN,
+  PENDÊNCIA-NN, QUESTÃO-NN, TESTE-NN; RF, RN, RNF, INV e CA (critério de aceitação) com
+  a sigla explicada no primeiro uso.
 - Formato: títulos claros, parágrafos curtos, listas e checklists em vez de tabelas
   extensas, status por extenso, emojis com moderação e índice em documentos longos.
 
@@ -123,7 +123,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 |---|---|
 | Como registrar decisões | 0001 |
 | Camadas, referências, visibilidade, CQRS, persistência, SharedKernel, módulos | 0002 |
-| Multi-tenancy | 0003 (pendente, antes da Etapa 04) |
+| Multi-tenancy: isolamento, identidade e resolução da empresa, persistência, testes | 0003 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
@@ -133,10 +133,11 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
   controllers usam só a Application (ADR 0002).
 - Sem MediatR e sem AutoMapper: handlers injetados diretamente, mapeamento manual.
 - Tipos `internal`, salvo quando consumidos por outro projeto.
-- O TenantId **nunca** vem do cliente (body, header, query), só do claim do token.
+- O TenantId **nunca** vem do cliente (body, header, query, rota), só do claim do token.
   DTOs não têm TenantId.
-- `IgnoreQueryFilters()`, SQL bruto e `ExecuteUpdate`/`ExecuteDelete` em entidades com
-  tenant exigem justificativa explícita e revisão.
+- `IgnoreQueryFilters()` só com os nomes dos filtros, nunca para o filtro de empresa. SQL
+  bruto e `ExecuteUpdate`/`ExecuteDelete` em entidades com tenant só na lista permitida,
+  com justificativa explícita, predicado de empresa e revisão (ADR 0003).
 
 ## Convenções de nomenclatura
 - Termos de **domínio e negócio em português**; termos **técnicos, padrões de projeto e
