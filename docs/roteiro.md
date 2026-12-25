@@ -24,12 +24,12 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
-- **Etapa atual:** nenhuma em andamento
-- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural não iniciado
-- **Próxima atividade:** abertura do marco arquitetural — Multi-tenancy (ADR 0003)
+- **Etapa atual:** Marco arquitetural — Multi-tenancy (ADR 0003), em andamento
+- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural em andamento
+- **Próxima atividade:** atividade M.2 do marco arquitetural — Modelo de isolamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-24
+- **Última atualização:** 2026-12-25
 
 ---
 
@@ -104,7 +104,7 @@ executada depois dela.
 - ✅ **Etapa 01 — Requisitos e critérios de aceitação** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
-- ⚪ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Não iniciado · depende de: ADR 0002
+- 🔵 **Marco arquitetural — Multi-tenancy (ADR 0003)** · Em andamento · depende de: ADR 0002
 - ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
@@ -429,14 +429,22 @@ que altera a pessoa tem um teste de recusa sem efeito, e os 330 critérios marca
 
 ### Marco arquitetural — Multi-tenancy (ADR 0003)
 
-**Status:** ⚪ Não iniciado.
+**Status:** 🔵 Em andamento, na branch `docs/adr-0003-multitenancy`. Iniciado em
+2026-12-25; atividade M.1 concluída.
 
 **Objetivo:** detalhar o modelo de isolamento entre empresas **antes** de qualquer
 persistência.
 
 **Dependências:** ADR 0002.
 
-**Entregáveis:** o ADR 0003.
+**Entregáveis** (detalhados em 2026-12-25):
+
+- `docs/adr/0003-multi-tenancy.md`, criado com o status *Proposta* na atividade M.2,
+  completado a cada atividade e aceito na atividade M.6.
+- Os testes de isolamento entre empresas (TESTE-01 a TESTE-08) formalizados no ADR; a
+  [seção 6](#6-testes-de-isolamento-entre-empresas) passa a ser um link.
+- A QUESTÃO-01 dos requisitos resolvida.
+- A tabela de ADRs do `CLAUDE.md` atualizada.
 
 **Insumos a formalizar** (proposta do plano inicial, PENDÊNCIA-09):
 
@@ -449,11 +457,32 @@ persistência.
 - Uso restrito de `IgnoreQueryFilters()`.
 - A seção 7 do ADR 0002.
 
+**Atividades** (planejamento aprovado em 2026-12-25):
+
+- [x] **M.1** — Planejamento no roteiro · Concluída em 2026-12-25
+- [ ] **M.2** — Modelo de isolamento: forma de separar os dados, identificador da
+  empresa, entidades com TenantId e local do cadastro da empresa
+- [ ] **M.3** — Identidade e resolução do tenant: QUESTÃO-01, origem do tenant, vínculo
+  usuário–empresa e TenantId enviado pelo cliente (TESTE-04)
+- [ ] **M.4** — Proteção na persistência: filtros, interceptor, índices, restrições do
+  banco e exceções controladas
+- [ ] **M.5** — Testes de isolamento: TESTE-01 a TESTE-08
+- [ ] **M.6** — Fechamento: aceitação do ADR e atualização dos documentos
+
+Os critérios de aceitação técnicos do marco (CA-M-01 a CA-M-06) são verificados nas
+atividades M.2 a M.6. A revisão antes do merge é feita pelo diff e pelo procedimento de
+verificação de documentos, sem `/code-review`, porque o marco não tem código.
+
 **Decisões pendentes:** PENDÊNCIA-09.
 
-**Definition of Done:**
+**Definition of Done** (aprovada em 2026-12-25):
 
-- [ ] ADR 0003 aceito.
+- [ ] ADR 0003 com o status *Aceita*.
+- [ ] CA-M-01 a CA-M-06 validados, com a evidência registrada.
+- [ ] PENDÊNCIA-09 em "Resolvidas" e QUESTÃO-01 resolvida nos requisitos.
+- [ ] Documentos conferidos conforme o procedimento de verificação de documentos.
+- [ ] Revisão do diff feita antes do merge.
+- [ ] Marco integrado à `main`.
 
 ---
 
