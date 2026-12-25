@@ -189,6 +189,85 @@ comprovado por um teste de integração antes da primeira migration ser aceita:
 Se um comportamento não se confirmar, a regra correspondente é revista antes da
 migration, e a revisão é registrada.
 
+### 4. Testes de isolamento
+
+Os testes abaixo são obrigatórios. Cada um é implementado na etapa indicada e continua
+sendo executado nas seguintes; uma etapa só é concluída com todos os testes já
+implementados passando.
+
+#### TESTE-01 — Autenticação obrigatória · Etapa 05
+
+- **Dado** um endpoint do módulo, **quando** a requisição não tem token, **então** a
+  resposta é 401.
+- **Dado** um endpoint do módulo, **quando** o token tem assinatura inválida ou está
+  expirado, **então** a resposta é 401.
+- **Dado** um token válido sem empresa, ou com uma empresa em formato inválido,
+  **quando** ele é usado num endpoint do módulo, **então** a resposta é 403.
+
+#### TESTE-02 — Acesso a um registro de outra empresa · Etapa 06
+
+- **Dada** uma pessoa da empresa A, excluída ou não, **quando** um usuário da empresa B
+  pede a consulta, a alteração, a exclusão, a restauração ou a exclusão definitiva dessa
+  pessoa pelo Id, **então** a resposta é 404, igual à de uma pessoa inexistente, e o
+  registro continua intacto.
+
+#### TESTE-03 — Listagem isolada · Etapa 06
+
+- **Dadas** pessoas nas empresas A e B, **quando** um usuário da empresa B lista as
+  pessoas, com e sem filtros, em todas as páginas, **então** nenhum registro da empresa A
+  aparece, e o total e o número de páginas consideram só a empresa B.
+
+#### TESTE-04 — Empresa enviada pelo cliente · Etapa 06
+
+- **Dado** um usuário da empresa A, **quando** ele cadastra uma pessoa enviando o
+  identificador da empresa B no body e no header `X-Tenant-Id`, **então** a pessoa é
+  gravada na empresa A, e a empresa B não a enxerga.
+- **Dada** uma pessoa da empresa A, **quando** um usuário da empresa A a altera enviando o
+  identificador da empresa B no body e no header `X-Tenant-Id`, **então** a pessoa
+  continua pertencendo à empresa A.
+
+#### TESTE-05 — Troca para uma empresa sem vínculo · Não se aplica
+
+Não há troca de empresa: cada usuário pertence a uma única empresa (seção 2.1). Se a
+troca passar a existir, este teste é definido pelo ADR que a introduzir.
+
+#### TESTE-06 — Documento repetido · Etapa 06
+
+- **Dado** um documento cadastrado na empresa A, **quando** o mesmo documento é
+  cadastrado na empresa B, **então** o cadastro é aceito.
+- **Dado** um documento cadastrado na empresa A, **quando** o mesmo documento é
+  cadastrado de novo na empresa A, **então** o cadastro é recusado.
+
+#### TESTE-07 — Proteção na gravação · Etapa 04
+
+- **Dada** uma entidade com dono incluída no contexto da empresa A, **quando** as
+  alterações são gravadas, **então** o `TenantId` gravado é o da empresa A.
+- **Dada** uma entidade da empresa A, **quando** o seu `TenantId` é alterado e as
+  alterações são gravadas, **então** o interceptor lança exceção e nada é gravado.
+- **Dada** uma entidade da empresa A rastreada no contexto da empresa B, **quando** ela
+  é alterada ou excluída e as alterações são gravadas, **então** o interceptor lança
+  exceção e nada é gravado.
+
+#### TESTE-08 — Exceções controladas · Etapa 04
+
+- **Dado** o código-fonte da solução, **quando** o teste de arquitetura é executado,
+  **então** ele falha se encontrar, fora da lista permitida, `IgnoreQueryFilters()`
+  sem argumentos, a desativação do filtro de empresa, SQL bruto ou `ExecuteUpdate` e
+  `ExecuteDelete` em entidades com dono, inclusive com variações de formatação.
+
+#### TESTE-09 — Operação sem empresa no contexto · Etapa 04
+
+- **Dado** um contexto sem empresa, **quando** uma consulta a entidades com dono é
+  executada, **então** ela lança exceção, sem consultar o banco.
+- **Dado** um contexto sem empresa, **quando** uma entidade com dono é gravada, **então**
+  o interceptor lança exceção, e nada é gravado.
+
+#### TESTE-10 — Referência a registro de outra empresa · Etapa 04
+
+- **Dada** uma pessoa da empresa A, **quando** um registro da empresa B é gravado no
+  banco referenciando essa pessoa, **então** o banco recusa a gravação pela chave
+  estrangeira composta.
+
 ## Alternativas consideradas
 
 - **Banco por empresa.** É o isolamento mais forte, e o EF Core o suporta pela troca da
@@ -264,7 +343,8 @@ migration, e a revisão é registrada.
   - o domínio continua sem conhecer a empresa, e os seus testes não dependem dela;
   - o mecanismo de isolamento é um só, compartilhado por todos os módulos;
   - registros excluídos podem ser restaurados sem desligar a proteção entre empresas;
-  - cada exceção às regras fica visível na lista permitida e no diff.
+  - cada exceção às regras fica visível na lista permitida e no diff;
+  - os testes de isolamento ficam junto das regras que eles comprovam.
 - **Trade-offs:**
   - a proteção depende do código e das restrições do banco, e não de uma separação
     física: as camadas definidas neste ADR são obrigatórias, e não opcionais;
