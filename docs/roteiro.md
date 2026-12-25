@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Marco arquitetural — Multi-tenancy (ADR 0003), em andamento
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural em andamento
-- **Próxima atividade:** atividade M.4 do marco arquitetural — Proteção na persistência
+- **Próxima atividade:** atividade M.5 do marco arquitetural — Testes de isolamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-25
@@ -430,7 +430,7 @@ que altera a pessoa tem um teste de recusa sem efeito, e os 330 critérios marca
 ### Marco arquitetural — Multi-tenancy (ADR 0003)
 
 **Status:** 🔵 Em andamento, na branch `docs/adr-0003-multitenancy`. Iniciado em
-2026-12-25; atividades M.1 a M.3 concluídas.
+2026-12-25; atividades M.1 a M.4 concluídas.
 
 **Objetivo:** detalhar o modelo de isolamento entre empresas **antes** de qualquer
 persistência.
@@ -465,8 +465,8 @@ persistência.
   2026-12-25
 - [x] **M.3** — Identidade e resolução do tenant: QUESTÃO-01, origem do tenant, vínculo
   usuário–empresa e TenantId enviado pelo cliente (TESTE-04) · Concluída em 2026-12-25
-- [ ] **M.4** — Proteção na persistência: filtros, interceptor, índices, restrições do
-  banco e exceções controladas
+- [x] **M.4** — Proteção na persistência: filtros, interceptor, índices, restrições do
+  banco e exceções controladas · Concluída em 2026-12-25
 - [ ] **M.5** — Testes de isolamento: TESTE-01 a TESTE-08
 - [ ] **M.6** — Fechamento: aceitação do ADR e atualização dos documentos
 

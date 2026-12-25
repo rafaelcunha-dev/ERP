@@ -106,6 +106,89 @@ Se os contratos devem recusar propriedades desconhecidas em geral é uma decisã
 todos os contratos da API, e não sobre multi-tenancy; ela fica para a Etapa 06, com o
 formato das respostas de erro.
 
+### 3. Proteção na persistência
+
+#### 3.1 Empresa fora do domínio
+
+As entidades com dono são marcadas com `ITenantOwned`, um marcador sem membros do
+`ERP.SharedKernel`. O `TenantId` delas é uma *shadow property*: existe no modelo do EF
+Core e no banco, mas não na classe. O domínio e a Application não leem nem atribuem a
+empresa, e nenhum código deles consegue trocá-la.
+
+Se a Etapa 04 mostrar que as chaves compostas não funcionam com a shadow property, o
+`TenantId` passa a ser uma propriedade com `private set`, preenchida só pelo
+interceptor, e o desvio é registrado.
+
+#### 3.2 Filtros de consulta
+
+- Toda entidade `ITenantOwned` recebe um filtro nomeado de empresa, aplicado por um
+  helper do `ERP.BuildingBlocks.Infrastructure`, e não configurado à mão em cada módulo.
+- O filtro lê a empresa de um membro da instância do DbContext, alimentado pelo
+  `ITenantContext`. Nunca usa um valor capturado na construção do modelo, que é montado
+  uma vez e compartilhado por todas as requisições.
+- Sem empresa no contexto, a leitura da empresa falha com exceção, em vez de produzir uma
+  consulta sem filtro ou com uma empresa vazia.
+- A exclusão lógica tem o seu próprio filtro nomeado. As operações que precisam enxergar
+  registros excluídos desligam só esse filtro, e o filtro de empresa continua ativo.
+
+#### 3.3 Interceptor de gravação
+
+Um único interceptor de `SaveChanges`, no `ERP.BuildingBlocks.Infrastructure`, trata
+toda entidade `ITenantOwned`:
+
+- **inclusão:** preenche o `TenantId` com a empresa do `ITenantContext`;
+- **alteração ou exclusão de um registro de outra empresa:** lança exceção;
+- **tentativa de mudar o `TenantId`:** lança exceção;
+- **sem empresa no contexto:** lança exceção, e nada é gravado.
+
+São exceções, e não recusas de negócio, porque indicam um erro de programação ou uma
+tentativa de ataque.
+
+#### 3.4 Restrições do banco
+
+- A chave primária de cada tabela continua sendo o `Id`.
+- A tabela raiz tem uma chave alternativa única `(TenantId, Id)`.
+- As tabelas filhas e as referências entre registros do mesmo módulo, como a do vendedor
+  responsável, usam chave estrangeira composta `(TenantId, <Id referenciado>)` para essa
+  chave alternativa. Assim, o banco recusa uma referência a um registro de outra
+  empresa.
+- Todo índice único começa por `TenantId`: as unicidades valem dentro de cada empresa.
+- Os índices de consulta também começam por `TenantId`.
+
+O detalhe de cada índice, a chave clusterizada e a ordenação dos `Guid` no SQL Server
+são definidos na Etapa 04.
+
+#### 3.5 Exceções controladas
+
+Os caminhos que escapam do filtro ou do interceptor são proibidos nas entidades
+`ITenantOwned`, salvo os usos de uma lista permitida verificada por teste de
+arquitetura. A varredura do teste deve resistir a variações de formatação.
+
+- **`IgnoreQueryFilters()`:** só a forma com nomes, e nunca para o filtro de empresa. A
+  forma sem argumentos, que desliga todos os filtros, é proibida.
+- **SQL bruto** (`FromSql`, `SqlQuery`, `ExecuteSql`, ADO.NET ou Dapper): cada uso
+  permitido tem justificativa, um predicado explícito de empresa, sempre parametrizado,
+  e um teste de integração que comprove o isolamento.
+- **`ExecuteUpdate` e `ExecuteDelete`:** não passam pelo change tracker nem, portanto,
+  pelo interceptor. Cada uso permitido tem um predicado explícito de empresa, nunca
+  altera o `TenantId` e tem um teste de integração. A exclusão lógica é feita pelo
+  `SaveChanges`.
+
+#### 3.6 Validações obrigatórias da Etapa 04
+
+Os comportamentos abaixo não são afirmados pela documentação do EF Core. Cada um é
+comprovado por um teste de integração antes da primeira migration ser aceita:
+
+- o filtro de empresa sobre a shadow property, com `EF.Property`;
+- a chave estrangeira composta que inclui a shadow property;
+- o preenchimento da shadow property pelo interceptor, numa entidade incluída;
+- a aplicação, ou não, dos filtros em `ExecuteUpdate`, `ExecuteDelete` e `FromSql`;
+- a ausência de filtros em `ExecuteSql`;
+- a ausência do interceptor de `SaveChanges` em `ExecuteUpdate` e `ExecuteDelete`.
+
+Se um comportamento não se confirmar, a regra correspondente é revista antes da
+migration, e a revisão é registrada.
+
 ## Alternativas consideradas
 
 - **Banco por empresa.** É o isolamento mais forte, e o EF Core o suporta pela troca da
@@ -144,6 +227,29 @@ formato das respostas de erro.
 - **Rejeitar a empresa enviada pelo cliente, com 400.** Daria um erro explícito, mas
   exigiria detectar o header e as propriedades desconhecidas; a segurança é a mesma,
   porque o valor nunca é usado.
+- **`TenantId` como propriedade pública do domínio, recebida na criação.** Mais visível e
+  simples para as chaves, mas faria o domínio receber a empresa e abriria espaço para
+  atribuições erradas. Fica como plano B, na forma restrita da seção 3.1.
+- **Filtro manual em cada repositório.** Explícito, mas um único esquecimento vaza dados,
+  que é justamente o que o filtro global evita.
+- **Um filtro único para empresa e exclusão lógica.** Era a única forma antes dos filtros
+  nomeados; enxergar os registros excluídos exigiria desligar também a proteção entre
+  empresas.
+- **Proteção da gravação em cada DbContext.** Funcionaria, mas repetiria a regra em cada
+  módulo; uma cópia esquecida ou divergente vazaria dados.
+- **Chave primária composta `(TenantId, Id)`.** Dispensaria a chave alternativa, mas
+  toda referência por Id, inclusive no domínio e nas rotas, passaria a carregar a
+  empresa.
+- **`IgnoreQueryFilters()` sem argumentos, com justificativa.** Com os filtros nomeados,
+  deixou de ser necessário e continua sendo a forma mais perigosa.
+- **`FromSql` livre, por ser composto pelo EF.** A aplicação do filtro nesse caso não é
+  documentada, e o SQL interno continuaria sem controle.
+- **Proibição total de `ExecuteUpdate` e `ExecuteDelete`.** Mais simples, mas impediria
+  operações em lote legítimas; a lista permitida mantém o controle.
+- **Row-Level Security do SQL Server desde a Etapa 04.** Protegeria até o SQL bruto, mas
+  exigiria definir a empresa em cada conexão do pool e manter políticas no banco, mais
+  um ponto de falha difícil de testar, para um caminho de acesso que as regras acima já
+  controlam.
 
 ## Consequências
 
@@ -154,7 +260,11 @@ formato das respostas de erro.
   - identidade separada do cadastro de pessoas;
   - a empresa de cada requisição tem uma única origem, assinada pela API;
   - passar a permitir várias empresas por usuário custa pouco: o token continua com uma
-    única empresa, e só mudam o cadastro de identidade e a emissão do token.
+    única empresa, e só mudam o cadastro de identidade e a emissão do token;
+  - o domínio continua sem conhecer a empresa, e os seus testes não dependem dela;
+  - o mecanismo de isolamento é um só, compartilhado por todos os módulos;
+  - registros excluídos podem ser restaurados sem desligar a proteção entre empresas;
+  - cada exceção às regras fica visível na lista permitida e no diff.
 - **Trade-offs:**
   - a proteção depende do código e das restrições do banco, e não de uma separação
     física: as camadas definidas neste ADR são obrigatórias, e não opcionais;
@@ -164,4 +274,14 @@ formato das respostas de erro.
     tamanho;
   - quem trabalha para duas empresas precisa de dois usuários;
   - um usuário ou uma empresa bloqueados mantêm o acesso até o token expirar;
-  - um campo de empresa enviado pelo cliente não gera erro: é descartado sem aviso.
+  - um campo de empresa enviado pelo cliente não gera erro: é descartado sem aviso;
+  - o `TenantId` só aparece pelo EF Core, o que dá menos visibilidade ao depurar;
+  - a Etapa 04 depende de validar comportamentos não documentados antes da migration;
+  - os usos permitidos de SQL bruto e de operações em lote repetem à mão a proteção de
+    empresa.
+- **Gatilhos de revisão (novo ADR):**
+  - uso recorrente de SQL bruto em entidades com dono → Row-Level Security;
+  - um segundo meio de acesso ao banco além da API, como relatórios ou integrações →
+    Row-Level Security;
+  - exigência externa de isolamento no próprio banco → Row-Level Security;
+  - necessidade real de um usuário em várias empresas → escolha e troca de empresa.
