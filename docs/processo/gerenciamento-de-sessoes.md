@@ -32,6 +32,42 @@ Regras:
   `metodologia-entrega-c`.
 - O rascunho de trabalho fica num local durável, fora do repositório e fora de pastas
   temporárias, com uma pasta por atividade ou entrega.
+- Nas etapas, cada atividade tem um único rascunho, inclusive a de planejamento, em
+  `etapaNN-atividade-N.N\rascunho-etapaNN-atividade-N.N.md`.
+- Todo rascunho de atividade começa com o cabeçalho abaixo. O nome curto é a parte do
+  nome da atividade no roteiro antes dos dois-pontos ou dos parênteses. O objetivo cabe
+  numa linha, em linguagem simples, sem repetir o título. O status não entra no
+  cabeçalho: ele fica só no roteiro.
+
+  ```markdown
+  # Atividade N.N — <nome curto>
+
+  - **Roteiro:** `docs/roteiro.md`, seção 5, Etapa NN, atividade N.N
+  - **Objetivo:** <uma linha, em linguagem simples, sem repetir o título>
+  - **Anterior:** N.N — <nome curto>
+  - **Próxima:** N.N — <nome curto>
+
+  Rascunho de trabalho fora do repositório. Registra as aprovações, o texto aprovado
+  ainda não aplicado, o status e o próximo passo.
+
+  ---
+  ```
+
+- Na primeira atividade de uma etapa, o campo **Anterior** é "nenhuma (primeira
+  atividade da Etapa NN)"; na última, o campo **Próxima** é "nenhuma (última atividade
+  da Etapa NN)".
+- Depois do cabeçalho, o rascunho tem as seções Resumo, Decisões, Critérios de aceitação
+  e Histórico, nesta ordem, omitidas as que não se aplicarem:
+  - **Resumo:** no máximo cinco linhas, com a situação, o próximo passo e o que falta
+    decidir; substitui as seções de status, encerramento e próximo passo.
+  - **Decisões:** cada uma com título próprio e os itens Decisão, Como, Descartadas (com
+    o motivo, quando registrado), Custo e Origem, omitidos os que não existirem.
+  - **Critérios de aceitação:** cada um com título próprio e Dado, Quando e Então em
+    linhas separadas.
+  - **Histórico:** aprovações, correções, Git e encerramento, em ordem de data; o
+    conteúdo sem seção própria também fica aqui.
+- Uma reorganização do rascunho muda só a forma: nenhuma decisão, motivo ou critério é
+  resumido, removido ou alterado.
 
 ## 3. Registro das aprovações
 
@@ -51,6 +87,7 @@ Vale para um item não iniciado. O pedido de abertura segue o modelo da seção 
 
 - Ler o roteiro: situação atual, ponto de retomada e o que ele indicar para o item.
 - Ler o rascunho de trabalho do item, quando existir.
+- Quando o rascunho ainda não existir, criá-lo com o nome e o cabeçalho da seção 2.
 - Conferir a branch atual e o `git status`.
 - Confirmar com o desenvolvedor o objetivo da sessão.
 - Recomendar o modelo e o nível de esforço da sessão (seção 8).
