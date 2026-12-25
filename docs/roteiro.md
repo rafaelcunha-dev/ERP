@@ -532,7 +532,9 @@ aplicado tanto na leitura quanto na escrita.
   lógica; a exclusão definitiva remove a pessoa com cascata nos papéis, endereços e
   contatos; a referência ao vendedor responsável fica sem cascata e é limpa pela própria
   operação, porque a FK composta não admite `SET NULL`; índices únicos filtrados por
-  pessoa não excluída. É o mecanismo da PENDÊNCIA-04.
+  pessoa não excluída. É o mecanismo da PENDÊNCIA-04, registrado no
+  [ADR 0004](adr/0004-exclusao-logica-sem-interceptor.md), que substitui em parte o
+  ADR 0002.
 - **Conflito de edição (RNF-03):** `rowversion` na pessoa; qualquer alteração no
   agregado atualiza a linha da pessoa. O envio da versão pela API fica para a Etapa 06.
 - **Código de vendedor (RN-18):** cópia da marca de exclusão da pessoa na tabela do
