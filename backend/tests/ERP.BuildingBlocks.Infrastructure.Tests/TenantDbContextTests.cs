@@ -4,7 +4,8 @@ namespace ERP.BuildingBlocks.Infrastructure.Tests;
 
 /// <summary>
 /// Fundação dos testes de integração: o banco é criado a partir do modelo, e o TenantDbContext marca a entidade mínima.
-/// Os comportamentos da seção 3.6 do ADR 0003, o TESTE-07 e o TESTE-09 ficam na atividade 4.3.
+/// Os comportamentos da seção 3.6 do ADR 0003, o TESTE-07, o TESTE-09 e os filtros de consulta ficam em
+/// ValidacoesDoEfCoreTests, ProtecaoNaGravacaoTests, OperacaoSemEmpresaTests e FiltrosDeConsultaTests.
 /// </summary>
 public class TenantDbContextTests(BancoDeTeste banco)
 {

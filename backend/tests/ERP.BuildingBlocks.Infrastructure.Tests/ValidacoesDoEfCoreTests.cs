@@ -15,9 +15,9 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task Filtro_de_empresa_sobre_a_shadow_property_restringe_a_consulta_a_empresa_do_contexto()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var registroA = await GravarAsync(empresaA, new RegistroDeTeste());
-        await GravarAsync(empresaB, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var registroA = await banco.GravarAsync(empresaA, new RegistroDeTeste());
+        await banco.GravarAsync(empresaB, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresaA);
 
@@ -29,7 +29,7 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     public async Task Chave_estrangeira_composta_com_a_shadow_property_aceita_filho_da_mesma_empresa()
     {
         var empresa = Guid.CreateVersion7();
-        var registro = await GravarAsync(empresa, new RegistroDeTeste());
+        var registro = await banco.GravarAsync(empresa, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresa);
         var chave = Assert.Single(contexto.Model.FindEntityType(typeof(RegistroFilhoDeTeste))!.GetForeignKeys());
@@ -43,8 +43,8 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task Chave_estrangeira_composta_com_a_shadow_property_recusa_filho_de_outra_empresa()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var registroA = await GravarAsync(empresaA, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var registroA = await banco.GravarAsync(empresaA, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresaB);
         contexto.Filhos.Add(new RegistroFilhoDeTeste { RegistroId = registroA.Id });
@@ -56,10 +56,10 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task ExecuteUpdate_aplica_os_filtros_de_empresa_e_de_exclusao()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var ativoA = await GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes" });
-        var excluidoA = await GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes", Excluida = true });
-        var ativoB = await GravarAsync(empresaB, new RegistroDeTeste { Nome = "antes" });
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var ativoA = await banco.GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes" });
+        var excluidoA = await banco.GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes", Excluida = true });
+        var ativoB = await banco.GravarAsync(empresaB, new RegistroDeTeste { Nome = "antes" });
 
         await using (var contexto = banco.CriarContexto(empresaA))
         {
@@ -74,10 +74,10 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task ExecuteDelete_aplica_os_filtros_de_empresa_e_de_exclusao()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var ativoA = await GravarAsync(empresaA, new RegistroDeTeste());
-        var excluidoA = await GravarAsync(empresaA, new RegistroDeTeste { Excluida = true });
-        var ativoB = await GravarAsync(empresaB, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var ativoA = await banco.GravarAsync(empresaA, new RegistroDeTeste());
+        var excluidoA = await banco.GravarAsync(empresaA, new RegistroDeTeste { Excluida = true });
+        var ativoB = await banco.GravarAsync(empresaB, new RegistroDeTeste());
 
         await using (var contexto = banco.CriarContexto(empresaA))
         {
@@ -92,10 +92,10 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task FromSql_aplica_os_filtros_de_empresa_e_de_exclusao()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var ativoA = await GravarAsync(empresaA, new RegistroDeTeste());
-        await GravarAsync(empresaA, new RegistroDeTeste { Excluida = true });
-        await GravarAsync(empresaB, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var ativoA = await banco.GravarAsync(empresaA, new RegistroDeTeste());
+        await banco.GravarAsync(empresaA, new RegistroDeTeste { Excluida = true });
+        await banco.GravarAsync(empresaB, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresaA);
         var ids = await contexto.Registros.FromSql($"SELECT * FROM [Registros]").Select(r => r.Id).ToListAsync(Cancelamento);
@@ -106,9 +106,9 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task ExecuteSql_nao_aplica_filtros()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        var registroA = await GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes" });
-        var registroB = await GravarAsync(empresaB, new RegistroDeTeste { Nome = "antes" });
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        var registroA = await banco.GravarAsync(empresaA, new RegistroDeTeste { Nome = "antes" });
+        var registroB = await banco.GravarAsync(empresaB, new RegistroDeTeste { Nome = "antes" });
 
         await using (var contexto = banco.CriarContexto(empresaA))
         {
@@ -123,8 +123,8 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task ExecuteUpdate_nao_passa_pelo_interceptor_de_gravacao()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        await GravarAsync(empresaA, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        await banco.GravarAsync(empresaA, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresaA);
         ArmarInterceptor(contexto, empresaB);
@@ -136,25 +136,14 @@ public class ValidacoesDoEfCoreTests(BancoDeTeste banco)
     [Fact]
     public async Task ExecuteDelete_nao_passa_pelo_interceptor_de_gravacao()
     {
-        var (empresaA, empresaB) = NovasEmpresas();
-        await GravarAsync(empresaA, new RegistroDeTeste());
+        var (empresaA, empresaB) = BancoDeTeste.NovasEmpresas();
+        await banco.GravarAsync(empresaA, new RegistroDeTeste());
 
         await using var contexto = banco.CriarContexto(empresaA);
         ArmarInterceptor(contexto, empresaB);
 
         Assert.Equal(1, await contexto.Registros.ExecuteDeleteAsync(Cancelamento));
         await Assert.ThrowsAsync<InvalidOperationException>(() => contexto.SaveChangesAsync(Cancelamento)); // A armadilha estava armada.
-    }
-
-    private static (Guid EmpresaA, Guid EmpresaB) NovasEmpresas() => (Guid.CreateVersion7(), Guid.CreateVersion7());
-
-    /// <summary>Grava pelo SaveChanges, com o interceptor preenchendo a empresa.</summary>
-    private async Task<RegistroDeTeste> GravarAsync(Guid empresa, RegistroDeTeste registro)
-    {
-        await using var contexto = banco.CriarContexto(empresa);
-        contexto.Registros.Add(registro);
-        await contexto.SaveChangesAsync(Cancelamento);
-        return registro;
     }
 
     /// <summary>Nome do registro na empresa informada, inclusive excluído; null se não existir.</summary>
