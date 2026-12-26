@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xUnit v3: o projeto de teste é um executável. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <!-- Provider SQL Server: os testes de integração rodam no LocalDB (D1 da Etapa 04). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- Projeto testado. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ERP.BuildingBlocks.Infrastructure\ERP.BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
