@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ERP.Api/ERP.Api.csproj" />
     <Project Path="src/ERP.BuildingBlocks.Application/ERP.BuildingBlocks.Application.csproj" />
+    <Project Path="src/ERP.BuildingBlocks.Infrastructure/ERP.BuildingBlocks.Infrastructure.csproj" />
     <Project Path="src/ERP.SharedKernel/ERP.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
