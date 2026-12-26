@@ -3,7 +3,7 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Pessoa física ou jurídica com a qual a empresa se relaciona; raiz do agregado.</summary>
-public sealed class Pessoa : Entity
+public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 {
     private const string Isento = "ISENTO";
     private static readonly DateOnly _dataMinima = new(1800, 1, 1);

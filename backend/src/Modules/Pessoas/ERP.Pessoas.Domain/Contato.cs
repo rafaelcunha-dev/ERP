@@ -3,7 +3,7 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Contato da pessoa (RN-23): alguém com quem a empresa conversa dentro dela, como o comprador ou o financeiro; entidade filha da Pessoa, sem contato principal.</summary>
-public sealed class Contato : Entity
+public sealed class Contato : Entity, ITenantOwned
 {
     private Contato(string nome)
     {
