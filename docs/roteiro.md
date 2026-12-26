@@ -26,10 +26,10 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.2 — Fundações do isolamento
+- **Próxima atividade:** 4.3 — Validações obrigatórias do ADR 0003
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-25
+- **Última atualização:** 2026-12-26
 
 ---
 
@@ -549,8 +549,13 @@ aplicado tanto na leitura quanto na escrita.
 **Atividades** (planejamento aprovado em 2026-12-25):
 
 - [x] **4.1** — Planejamento no roteiro · Concluída em 2026-12-25
-- [ ] **4.2** — Fundações do isolamento: marcadores, BuildingBlocks, alinhamento dos
-  pacotes e banco dos testes
+- [x] **4.2** — Fundações do isolamento: marcadores, BuildingBlocks, alinhamento dos
+  pacotes e banco dos testes · Concluída em 2026-12-26
+  - Classe base `TenantDbContext`, que aplica os filtros nomeados e registra o
+    interceptor; os DbContexts dos módulos herdam dela.
+  - Testes de arquitetura: BuildingBlocks fora da regra de visibilidade e proibidos de
+    depender dos módulos.
+  - ADR 0004 (exclusão lógica sem interceptor) aceito durante a atividade.
 - [ ] **4.3** — Validações obrigatórias do ADR 0003 (seção 3.6), TESTE-07 e TESTE-09
 - [ ] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15)
 - [ ] **4.5** — Mapeamento do Cadastro de Pessoas
@@ -561,7 +566,9 @@ Os critérios de aceitação técnicos da etapa (CA-E04-01 a CA-E04-13) são ver
 atividades 4.2 a 4.6. Eles incluem as validações previstas no plano inicial: pacotes
 alinhados ao `dotnet-ef` (CA-E04-01), seção 3.6 do ADR 0003 antes da migration
 (CA-E04-02), collation da busca sem acento (CA-E04-07) e `PessoasDbContext` `internal`
-com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2).
+com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2). O CA-E04-01 foi validado em
+2026-12-25, na atividade 4.2: o `dotnet-ef` do manifesto e os pacotes do EF Core estão
+na versão 10.0.16.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
@@ -606,7 +613,7 @@ partir da identidade autenticada.
 - Login com emissão de JWT (*JSON Web Token*) pela API.
 - Cadastro de empresas e usuários, com uma empresa por usuário (ADR 0003, seções 1.4 e
   2).
-- Middleware e `ITenantContext`.
+- Middleware e a implementação do `ITenantContext` (a interface é da atividade 4.2).
 
 **Decisões pendentes:** prazo do token de acesso, renovação e eventual bloqueio imediato
 (ADR 0003, seção 2.3).
@@ -664,6 +671,10 @@ consumidor final).
   gravação (CA-365 e CA-372).
 - A regra entre pessoas da RN-16 sob operações simultâneas (CA-450 e CA-451) pode usar a
   versão da pessoa vendedora.
+
+**Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
+`ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
+módulo consome.
 
 **Definition of Done:**
 
