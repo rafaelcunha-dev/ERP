@@ -14,6 +14,7 @@ internal static class Arquitetura
     public const string Domain = "ERP.*.Domain,*";
     public const string Application = "ERP.*.Application,*";
     public const string Infrastructure = "ERP.*.Infrastructure,*";
+    public const string BuildingBlocks = "ERP.BuildingBlocks.*,*";
 
     private static readonly string[] _camadasDeModulo = ["Domain", "Application", "Infrastructure", "Contracts"];
 

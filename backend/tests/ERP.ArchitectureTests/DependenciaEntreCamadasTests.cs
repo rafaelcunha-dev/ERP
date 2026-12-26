@@ -5,7 +5,8 @@ namespace ERP.ArchitectureTests;
 
 /// <summary>
 /// ADR 0002, seções 1, 5 e 6: o SharedKernel só depende de si mesmo e do .NET; o Domain e a Application
-/// não dependem das camadas externas nem dos frameworks; e a Infrastructure não depende do ASP.NET Core.
+/// não dependem das camadas externas nem dos frameworks; a Infrastructure não depende do ASP.NET Core; e os
+/// BuildingBlocks não dependem dos módulos. Os padrões de Application e Infrastructure incluem os BuildingBlocks.
 /// </summary>
 /// <remarks>Types(true) inclui os tipos de pacotes externos (EF Core, ASP.NET Core), que não são carregados.</remarks>
 public class DependenciaEntreCamadasTests
@@ -44,4 +45,15 @@ public class DependenciaEntreCamadasTests
         Types().That().ResideInAssemblyMatching(Arquitetura.Infrastructure)
             .Should().NotDependOnAny(Types(true).That().ResideInNamespaceOrBelow("Microsoft.AspNetCore"))
             .Check(Arquitetura.Solucao);
+
+    [Fact]
+    public void BuildingBlocks_nao_dependem_dos_modulos()
+    {
+        foreach (var modulo in Arquitetura.Modulos)
+        {
+            Types().That().ResideInAssemblyMatching(Arquitetura.BuildingBlocks)
+                .Should().NotDependOnAny(Types().That().ResideInNamespaceOrBelow($"ERP.{modulo}"))
+                .Check(Arquitetura.Solucao);
+        }
+    }
 }

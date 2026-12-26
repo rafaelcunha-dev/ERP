@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\ERP.BuildingBlocks.Infrastructure\ERP.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\ERP.Pessoas.Application\ERP.Pessoas.Application.csproj" />
   </ItemGroup>
 
