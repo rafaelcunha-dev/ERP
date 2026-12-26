@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.4 — Exceções controladas
+- **Próxima atividade:** 4.5 — Mapeamento do Cadastro de Pessoas
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-26
@@ -564,7 +564,15 @@ aplicado tanto na leitura quanto na escrita.
     interceptor. A garantia do ADR (exceção, nada gravado) vale nos dois casos.
   - TESTE-09: sem empresa, a consulta, o `ExecuteUpdate`, o `ExecuteDelete` e a gravação
     lançam exceção sem abrir conexão com o banco.
-- [ ] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15)
+- [x] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15) · Concluída em 2026-12-26
+  - Varredura sintática com o Roslyn sobre `backend/src`, no lugar da busca por texto:
+    `IgnoreQueryFilters` passa só com uma coleção que cita filtros diferentes do de
+    empresa; SQL bruto, `ExecuteUpdate` e `ExecuteDelete` só na lista permitida. A forma
+    sem argumentos e a que cita o filtro de empresa não são liberadas nem pela lista.
+  - ArchUnitNET: os tipos de produção não dependem de `System.Data`,
+    `Microsoft.Data.SqlClient` nem `Dapper` fora da lista permitida.
+  - Listas permitidas vazias; as variações de formatação e a lista permitida ficam
+    cobertas por testes permanentes com trechos de código.
 - [ ] **4.5** — Mapeamento do Cadastro de Pessoas
 - [ ] **4.6** — Primeira migration e TESTE-10
 - [ ] **4.7** — Fechamento
@@ -576,7 +584,10 @@ alinhados ao `dotnet-ef` (CA-E04-01), seção 3.6 do ADR 0003 antes da migration
 com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2). O CA-E04-01 foi validado em
 2026-12-25, na atividade 4.2: o `dotnet-ef` do manifesto e os pacotes do EF Core estão
 na versão 10.0.16. Os CA-E04-02 a CA-E04-04 foram validados em 2026-12-26, na atividade
-4.3, com testes de integração no projeto `ERP.BuildingBlocks.Infrastructure.Tests`.
+4.3, com testes de integração no projeto `ERP.BuildingBlocks.Infrastructure.Tests`. O
+CA-E04-13 foi revisto e validado em 2026-12-26, na atividade 4.4: as variações passaram a
+ser testes permanentes no `ERP.ArchitectureTests`, e só a regra de ADO.NET foi
+comprovada com código descartável.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
