@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.3 — Validações obrigatórias do ADR 0003
+- **Próxima atividade:** 4.4 — Exceções controladas
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-26
@@ -556,7 +556,14 @@ aplicado tanto na leitura quanto na escrita.
   - Testes de arquitetura: BuildingBlocks fora da regra de visibilidade e proibidos de
     depender dos módulos.
   - ADR 0004 (exclusão lógica sem interceptor) aceito durante a atividade.
-- [ ] **4.3** — Validações obrigatórias do ADR 0003 (seção 3.6), TESTE-07 e TESTE-09
+- [x] **4.3** — Validações obrigatórias do ADR 0003 (seção 3.6), TESTE-07 e TESTE-09 ·
+  Concluída em 2026-12-26
+  - Os seis comportamentos da seção 3.6 se confirmaram no LocalDB, sem regra revista.
+  - TESTE-07: na entidade raiz, o `TenantId` faz parte da chave alternativa, e o EF Core
+    recusa a troca antes do interceptor; nas entidades filhas, quem recusa é o
+    interceptor. A garantia do ADR (exceção, nada gravado) vale nos dois casos.
+  - TESTE-09: sem empresa, a consulta, o `ExecuteUpdate`, o `ExecuteDelete` e a gravação
+    lançam exceção sem abrir conexão com o banco.
 - [ ] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15)
 - [ ] **4.5** — Mapeamento do Cadastro de Pessoas
 - [ ] **4.6** — Primeira migration e TESTE-10
@@ -568,7 +575,8 @@ alinhados ao `dotnet-ef` (CA-E04-01), seção 3.6 do ADR 0003 antes da migration
 (CA-E04-02), collation da busca sem acento (CA-E04-07) e `PessoasDbContext` `internal`
 com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2). O CA-E04-01 foi validado em
 2026-12-25, na atividade 4.2: o `dotnet-ef` do manifesto e os pacotes do EF Core estão
-na versão 10.0.16.
+na versão 10.0.16. Os CA-E04-02 a CA-E04-04 foram validados em 2026-12-26, na atividade
+4.3, com testes de integração no projeto `ERP.BuildingBlocks.Infrastructure.Tests`.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
