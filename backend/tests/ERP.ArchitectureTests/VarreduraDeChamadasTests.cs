@@ -23,6 +23,10 @@ public class VarreduraDeChamadasTests
     [InlineData("q.ExecuteDelete();", "ExecuteDelete")]
     [InlineData("await q\n    .ExecuteDeleteAsync();", "ExecuteDeleteAsync")]
     [InlineData("Func<IQueryable<Registro>, int> f = EntityFrameworkQueryableExtensions.ExecuteDelete;", "ExecuteDelete")]
+    [InlineData("q.IgnoreQueryFilters([\"Tenant\"]);", "IgnoreQueryFilters")]
+    [InlineData("EntityFrameworkQueryableExtensions.IgnoreQueryFilters(q);", "IgnoreQueryFilters")]
+    [InlineData("IgnoreQueryFilters(q);", "IgnoreQueryFilters")]
+    [InlineData("migrationBuilder.Sql(\"UPDATE pessoas.Pessoas SET Nome = 'x'\");", "Sql")]
     public void Variacao_proibida_e_acusada(string trecho, string nome)
     {
         var proibida = Assert.Single(Varrer(trecho).Proibidas);
@@ -36,6 +40,8 @@ public class VarreduraDeChamadasTests
     [InlineData("q.IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter]);")]
     [InlineData("q\n    .IgnoreQueryFilters(\n        [TenantDbContext.SoftDeleteFilter]);")]
     [InlineData("q.IgnoreQueryFilters([SoftDeleteFilter]);")]
+    [InlineData("EntityFrameworkQueryableExtensions.IgnoreQueryFilters(q, [TenantDbContext.SoftDeleteFilter]);")]
+    [InlineData("Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters(q, [TenantDbContext.SoftDeleteFilter]);")]
     public void Mencao_ou_forma_permitida_nao_e_acusada(string trecho) =>
         Assert.Empty(Varrer(trecho).Proibidas);
 
@@ -65,10 +71,24 @@ public class VarreduraDeChamadasTests
     public void Lista_permitida_libera_IgnoreQueryFilters_com_variavel() =>
         Assert.Empty(Varrer("q.IgnoreQueryFilters(filtros);", new ExcecaoPermitida(Arquivo, "IgnoreQueryFilters", "Teste.")).Proibidas);
 
+    [Fact]
+    public void Lista_permitida_libera_Sql_com_entrada_justificada()
+    {
+        var resultado = Varrer("migrationBuilder.Sql(\"UPDATE pessoas.Pessoas SET Nome = 'x'\");", new ExcecaoPermitida(Arquivo, "Sql", "Teste."));
+
+        Assert.Empty(resultado.Proibidas);
+        Assert.Empty(resultado.SemUso);
+    }
+
     [Theory]
     [InlineData("q.IgnoreQueryFilters();")]
     [InlineData("q.IgnoreQueryFilters([TenantDbContext.TenantFilter]);")]
-    public void Lista_permitida_nao_libera_a_forma_sem_argumentos_nem_o_filtro_de_empresa(string trecho)
+    [InlineData("q.IgnoreQueryFilters([\"Tenant\"]);")]
+    [InlineData("q.IgnoreQueryFilters([\"SoftDelete\"]);")]
+    [InlineData("q.IgnoreQueryFilters([$\"{prefixo}\"]);")]
+    [InlineData("EntityFrameworkQueryableExtensions.IgnoreQueryFilters(q);")]
+    [InlineData("IgnoreQueryFilters(q);")]
+    public void Lista_permitida_nao_libera_a_forma_sem_argumentos_o_filtro_de_empresa_nem_texto(string trecho)
     {
         var resultado = Varrer(trecho, new ExcecaoPermitida(Arquivo, "IgnoreQueryFilters", "Teste."));
 

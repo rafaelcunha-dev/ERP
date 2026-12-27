@@ -32,6 +32,7 @@ internal static class VarreduraDeChamadas
         "ExecuteSql", "ExecuteSqlAsync", "ExecuteSqlRaw", "ExecuteSqlRawAsync",
         "ExecuteSqlInterpolated", "ExecuteSqlInterpolatedAsync",
         "ExecuteUpdate", "ExecuteUpdateAsync", "ExecuteDelete", "ExecuteDeleteAsync",
+        "Sql", // MigrationBuilder.Sql: SQL bruto numa migration (D6 da atividade 4.7).
     ];
 
     // Filtros que IgnoreQueryFilters pode desligar sem lista permitida: nunca o de empresa.
@@ -69,16 +70,44 @@ internal static class VarreduraDeChamadas
             return Acusar("SQL bruto ou operação em lote fora da lista permitida");
         }
 
-        return ArgumentosDaChamada(nome) switch
+        return ArgumentosDosFiltros(nome) switch
         {
             null => Acusar("usado fora de uma chamada (method group)"),
-            { Arguments: [] } => Acusar("sem argumentos, desliga todos os filtros", aceitaLista: false),
-            var lista when CitaFiltroDeEmpresa(lista) => Acusar("desliga o filtro de empresa", aceitaLista: false),
-            { Arguments: [{ Expression: CollectionExpressionSyntax { Elements: [_, ..] } colecao }] }
+            [] => Acusar("sem argumentos, desliga todos os filtros", aceitaLista: false),
+            var argumentos when argumentos.Any(CitaFiltroDeEmpresa) => Acusar("desliga o filtro de empresa", aceitaLista: false),
+            var argumentos when argumentos.Any(CitaTextoLiteral) =>
+                Acusar("cita um filtro por texto, que pode ser o de empresa", aceitaLista: false),
+            [{ Expression: CollectionExpressionSyntax { Elements: [_, ..] } colecao }]
                 when colecao.Elements.All(EhFiltroLiberado) => null,
             _ => Acusar("só com uma coleção dos filtros liberados, escritos no próprio código"),
         };
     }
+
+    // Argumentos que indicam os filtros. Na forma estática, EntityFrameworkQueryableExtensions.IgnoreQueryFilters(q, ...)
+    // ou a chamada sem receptor (using static), o primeiro argumento é a consulta e fica de fora (D4 da atividade 4.7).
+    private static List<ArgumentSyntax>? ArgumentosDosFiltros(SimpleNameSyntax nome)
+    {
+        if (ArgumentosDaChamada(nome) is not { } lista)
+        {
+            return null;
+        }
+
+        var formaEstatica = nome.Parent switch
+        {
+            MemberAccessExpressionSyntax acesso => NomeFinal(acesso.Expression) == "EntityFrameworkQueryableExtensions",
+            MemberBindingExpressionSyntax => false,
+            _ => true,
+        };
+        return [.. lista.Arguments.Skip(formaEstatica ? 1 : 0)];
+    }
+
+    private static string? NomeFinal(ExpressionSyntax expressao) => expressao switch
+    {
+        SimpleNameSyntax simples => simples.Identifier.ValueText,
+        MemberAccessExpressionSyntax acesso => acesso.Name.Identifier.ValueText,
+        AliasQualifiedNameSyntax alias => alias.Name.Identifier.ValueText,
+        _ => null,
+    };
 
     // Argumentos quando o nome é o método chamado: x.Metodo(...), x?.Metodo(...) ou Metodo(...).
     private static ArgumentListSyntax? ArgumentosDaChamada(SimpleNameSyntax nome)
@@ -94,8 +123,13 @@ internal static class VarreduraDeChamadas
             : null;
     }
 
-    private static bool CitaFiltroDeEmpresa(ArgumentListSyntax lista) =>
-        lista.DescendantNodes().OfType<SimpleNameSyntax>().Any(n => n.Identifier.ValueText == "TenantFilter");
+    private static bool CitaFiltroDeEmpresa(ArgumentSyntax argumento) =>
+        argumento.DescendantNodes().OfType<SimpleNameSyntax>().Any(n => n.Identifier.ValueText == "TenantFilter");
+
+    // Texto entre aspas ou interpolado: o valor pode ser o do filtro de empresa, e a varredura sintática não o resolve.
+    private static bool CitaTextoLiteral(ArgumentSyntax argumento) =>
+        argumento.DescendantNodesAndSelf()
+            .Any(n => n is LiteralExpressionSyntax { Token.Value: string } or InterpolatedStringExpressionSyntax);
 
     private static bool EhFiltroLiberado(CollectionElementSyntax elemento) =>
         elemento is ExpressionElementSyntax { Expression: var expressao }
