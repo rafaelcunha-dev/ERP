@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.3 — ADR 0005 (Identidade e autenticação)
+- **Próxima atividade:** 5.4 — Domínio da Identidade com TDD
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-27
@@ -727,7 +727,8 @@ atividade 5.3):
 
 - [x] **5.1** — Planejamento no roteiro · Concluída em 2026-12-27
 - [x] **5.2** — Requisitos da identidade · Concluída em 2026-12-27
-- [ ] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta*
+- [x] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta* ·
+  Concluída em 2026-12-27
 - [ ] **5.4** — Domínio da Identidade com TDD
 - [ ] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
   aceito antes dela
@@ -756,6 +757,14 @@ histórico das migrations no schema `pessoas`.
   por senha errada (CA-ID-53) é definida na atividade 5.6.
 - A validação do token na atividade 5.7 desliga a tolerância de relógio padrão do
   JwtBearer, para cumprir o prazo exato do token de acesso (CA-ID-63 e CA-ID-64).
+
+**Pontos da atividade 5.3:**
+
+- O [ADR 0005](adr/0005-identidade-e-autenticacao.md), com o status *Proposta*,
+  substitui em parte o ADR 0002, seção 1, só para a exceção do hash de senha; é aceito
+  antes da migration da atividade 5.5.
+- Os endpoints anônimos além do health check e do login (renovação e saída) são
+  definidos na atividade 5.6, com a forma de receber o token de renovação.
 
 **Definition of Done** (aprovada em 2026-12-27):
 
