@@ -24,5 +24,7 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         modelBuilder.ApplyConfiguration(new VendedorConfiguration());
         modelBuilder.ApplyConfiguration(new TransportadoraConfiguration());
         modelBuilder.ApplyConfiguration(new ColaboradorConfiguration());
+        modelBuilder.ApplyConfiguration(new EnderecoConfiguration());
+        modelBuilder.ApplyConfiguration(new ContatoConfiguration());
     }
 }
