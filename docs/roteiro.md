@@ -23,10 +23,10 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
-- **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
-- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.7 — Fechamento
+- **Última etapa concluída:** Etapa 04 — Persistência com isolamento
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 05 — Identidade e resolução de tenant
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-27
@@ -105,7 +105,7 @@ executada depois dela.
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
-- 🔵 **Etapa 04 — Persistência com isolamento** · Em andamento · depende de: Etapa 03 e marco
+- ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
@@ -493,8 +493,10 @@ verificação de documentos, sem `/code-review`, porque o marco não tem código
 
 ### Etapa 04 — Persistência com isolamento
 
-**Status:** 🔵 Em andamento. Iniciada em 2026-12-25, na branch
-`etapa/04-persistencia-isolamento`.
+**Status:** ✅ Concluída em 2026-12-27, com a integração da branch
+`etapa/04-persistencia-isolamento` na `main`. Iniciada em 2026-12-25; atividades 4.1 a
+4.7 concluídas. As correções do `/code-review` anteriores ao merge foram aplicadas na
+própria branch.
 
 **Objetivo:** persistir os dados do módulo no SQL Server, com o isolamento entre empresas
 aplicado tanto na leitura quanto na escrita.
@@ -597,7 +599,16 @@ aplicado tanto na leitura quanto na escrita.
   - Migrations geradas fora das regras de estilo e, por serem `public`, fora da regra de
     visibilidade, só para as classes que herdam de `Migration`.
   - TESTE-10: as oito FKs compostas recusam a referência a uma pessoa de outra empresa.
-- [ ] **4.7** — Fechamento
+- [x] **4.7** — Fechamento · Concluída em 2026-12-27
+  - Correções do `/code-review`: o EF Core não limpa mais, em silêncio, a referência ao
+    vendedor responsável de um cliente rastreado (`ClientNoAction`); o modelo é recusado
+    quando um tipo derivado tem um marcador de isolamento que a raiz não tem.
+  - Varredura das exceções controladas: o filtro citado por texto e a forma estática sem
+    filtros não são liberados nem pela lista permitida, e o `MigrationBuilder.Sql` passa a
+    ser vigiado.
+  - Segunda migration: collation `Latin1_General_100_CI_AS` no e-mail e no código de
+    vendedor, cuja unicidade sem diferença de caixa (RN-07 e RN-18) deixa de depender da
+    collation padrão do banco.
 
 Os critérios de aceitação técnicos da etapa (CA-E04-01 a CA-E04-13) são verificados nas
 atividades 4.2 a 4.6. Eles incluem as validações previstas no plano inicial: pacotes
@@ -616,7 +627,9 @@ que fez o teste falhar. Os CA-E04-11 e CA-E04-12 foram validados em 2026-12-27, 
 atividade 4.6: o `dotnet ef` gerou e aplicou a migration com o contexto `internal`, o
 schema aplicado conferiu com as decisões técnicas da etapa, e os testes de integração do
 módulo passaram a rodar sobre o banco criado pela migration, com testes que comprovam as
-migrations aplicadas e o histórico no schema do módulo.
+migrations aplicadas e o histórico no schema do módulo. Na atividade 4.7, as correções
+do `/code-review` acrescentaram testes aos CA-E04-09, CA-E04-10 e CA-E04-13, e cada teste
+novo foi comprovado falhando sem a correção.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
@@ -629,22 +642,22 @@ inteiro; a Etapa 04 garante a parte de banco de que eles dependem.
 da Etapa 05), os repositórios e as consultas (Etapa 06) e a regra entre pessoas da RN-16
 sob operações simultâneas (Etapa 06).
 
-**Decisões pendentes:** a parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15 foram decididas
-em 2026-12-25 e vão para "Resolvidas" no fechamento da etapa. A PENDÊNCIA-17, surgida na
-atividade 4.5, fica para a Etapa 06.
+**Decisões pendentes:** a parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15, decididas em
+2026-12-25, estão em "Resolvidas". A PENDÊNCIA-17, surgida na atividade 4.5, fica para a
+Etapa 06.
 
 **Definition of Done** (aprovada em 2026-12-25):
 
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] Validações da seção 3.6 comprovadas antes da migration, com os desvios registrados.
-- [ ] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
-- [ ] CA-E04-01 a CA-E04-13 validados, com a evidência registrada.
-- [ ] Migration aplicada no SQL Server local e conferida.
-- [ ] PENDÊNCIA-06 e PENDÊNCIA-15 em "Resolvidas"; mecanismos das PENDÊNCIA-04 e
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] Validações da seção 3.6 comprovadas antes da migration, com os desvios registrados.
+- [x] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
+- [x] CA-E04-01 a CA-E04-13 validados, com a evidência registrada.
+- [x] Migration aplicada no SQL Server local e conferida.
+- [x] PENDÊNCIA-06 e PENDÊNCIA-15 em "Resolvidas"; mecanismos das PENDÊNCIA-04 e
   PENDÊNCIA-05 registrados.
-- [ ] Resultado do ponto do ADR 0002, seção 2, registrado.
-- [ ] Revisão do diff e `/code-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] Resultado do ponto do ADR 0002, seção 2, registrado.
+- [x] Revisão do diff e `/code-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -831,24 +844,16 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapas 03 e 04 — Domínio e persistência
+### Etapas 06 e 08 — Persistência, API e frontend
 
-**PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
+**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
 
-- **Descrição:** como os papéis aparecem nas classes e nas tabelas.
-- **Resolução:** Etapas 03 e 04. A parte de domínio foi decidida em 2026-12-22 (ver
-  "Decisões de modelagem" da Etapa 03); falta a parte do banco, na Etapa 04.
-- **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
-
-**PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`**
-
-- **Descrição:** a varredura do teste de arquitetura procura o texto exato
-  `IgnoreQueryFilters(`. Não detecta variações de formatação (espaço antes do parêntese ou
-  chamada quebrada em duas linhas), e a lista permitida compara os caminhos diferenciando
-  maiúsculas de minúsculas.
-- **Resolução:** Etapa 04, junto com o TESTE-08, que passa a cobrir todas as exceções
-  controladas (ADR 0003, seção 4).
-- **Origem:** `/code-review` da Etapa 02, em 2026-12-22.
+- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
+  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
+  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
+- **Resolução:** antes da Etapa 06.
+- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
+- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
 
 **PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
 
@@ -863,17 +868,6 @@ registrada:
 - **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
   descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
   Server.
-
-### Etapas 06 e 08 — API e frontend
-
-**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
-
-- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
-  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
-  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
-- **Resolução:** antes da Etapa 06.
-- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
-- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
 
 ### Etapa 07 — Frontend
 
@@ -924,13 +918,18 @@ registrada:
 - **PENDÊNCIA-04 — Exclusão de pessoa:** resolvida em 2026-12-14 pelas RN-26 a RN-28 dos
   [requisitos](requisitos/cadastro-pessoas.md); a hipótese da exclusão lógica foi
   confirmada e complementada pela restauração e pela exclusão definitiva. O mecanismo
-  técnico continua na Etapa 04.
+  técnico está nas decisões técnicas da Etapa 04 (exclusão) e no
+  [ADR 0004](adr/0004-exclusao-logica-sem-interceptor.md): filtro nomeado sobre a marca de
+  excluída, sem interceptor de exclusão lógica, e exclusão definitiva com cascata nas
+  partes.
 - **PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento:** resolvida em
   2026-12-21 pelos RF-04 a RF-10 dos [requisitos](requisitos/cadastro-pessoas.md):
   filtros pelo RF-05 e pelo RF-07; busca sem acento pelo RF-06; ordenação pelo RF-09;
   paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
   escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
-  fica para a Etapa 06, e o mecanismo (offset ou outro) para a Etapa 04.
+  fica para a Etapa 06. O mecanismo está nas decisões técnicas da Etapa 04 (busca e
+  ordenação): collation sem acento no nome e no nome fantasia, desempate pelo `Id` e
+  paginação por offset.
 - **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura:** resolvida em 2026-12-21:
   ArchUnitNET para as regras de dependência e de visibilidade da seção 5 do
   [ADR 0002](adr/0002-monolito-modular.md), e código próprio para a varredura de
@@ -952,6 +951,16 @@ registrada:
   tabelas com dono; uma empresa por usuário (QUESTÃO-01 dos requisitos); empresa vinda
   só do token; empresa enviada pelo cliente ignorada por construção (TESTE-04); filtros
   nomeados, interceptor, chaves compostas e exceções controladas por lista permitida.
+- **PENDÊNCIA-06 — Representação dos papéis no domínio e no banco:** resolvida em
+  2026-12-25. A parte de domínio foi decidida em 2026-12-22 (ver "Decisões de modelagem"
+  da Etapa 03), e a parte do banco, nas decisões técnicas da Etapa 04 (papéis): uma tabela
+  por papel, com o próprio `Id`, FK composta `(TenantId, PessoaId)` e índice único
+  `(TenantId, PessoaId)` (1:0..1). A hipótese foi confirmada.
+- **PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`:** resolvida em
+  2026-12-25 nas decisões técnicas da Etapa 04 (exceções controladas) e implementada na
+  atividade 4.4: varredura sintática com o Roslyn, que resiste às variações de formatação,
+  com a lista permitida comparada sem diferenciar maiúsculas de minúsculas; o TESTE-08
+  passou a cobrir todas as exceções controladas (ADR 0003, seção 4).
 
 ---
 
