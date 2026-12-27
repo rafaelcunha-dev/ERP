@@ -17,6 +17,9 @@ public abstract class TenantDbContext(DbContextOptions options, ITenantContext t
     /// <summary>Shadow property da empresa nas entidades ITenantOwned (ADR 0003, seção 3.1).</summary>
     public const string TenantIdProperty = "TenantId";
 
+    // Marcadores que geram filtros de consulta.
+    private static readonly Type[] _isolationMarkers = [typeof(ITenantOwned), typeof(ISoftDeletable)];
+
     /// <summary>Empresa da operação atual, lida a cada consulta e a cada gravação. Sem empresa (null ou Guid.Empty), lança exceção.</summary>
     internal Guid CurrentTenantId =>
         tenantContext.TenantId is { } tenantId && tenantId != Guid.Empty
@@ -29,7 +32,23 @@ public abstract class TenantDbContext(DbContextOptions options, ITenantContext t
     protected sealed override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ConfigureModel(modelBuilder);
+        RejectMarkersBelowRoot(modelBuilder);
         ApplyIsolationFilters(modelBuilder);
+    }
+
+    // Os filtros só podem ser declarados na raiz da hierarquia e valem para ela inteira: um tipo derivado com um marcador
+    // que a raiz não tem ficaria sem filtro, sem nenhum aviso (D5 da atividade 4.7).
+    private static void RejectMarkersBelowRoot(ModelBuilder modelBuilder)
+    {
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes().Where(t => t.BaseType is not null))
+        {
+            var root = entityType.GetRootType().ClrType;
+            if (_isolationMarkers.Any(marker => marker.IsAssignableFrom(entityType.ClrType) && !marker.IsAssignableFrom(root)))
+            {
+                throw new InvalidOperationException(
+                    $"O tipo {entityType.ClrType.Name} tem um marcador de isolamento que a raiz da hierarquia, {root.Name}, não tem.");
+            }
+        }
     }
 
     protected sealed override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
