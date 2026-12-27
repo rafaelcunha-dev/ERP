@@ -20,5 +20,6 @@
   <Folder Name="/tests/Modules/" />
   <Folder Name="/tests/Modules/Pessoas/">
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Domain.Tests/ERP.Pessoas.Domain.Tests.csproj" />
+    <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Infrastructure.Tests/ERP.Pessoas.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
