@@ -23,6 +23,9 @@
     <Project Path="tests/ERP.SharedKernel.Tests/ERP.SharedKernel.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Identidade/">
+    <Project Path="tests/Modules/Identidade/ERP.Identidade.Domain.Tests/ERP.Identidade.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/Modules/Pessoas/">
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Domain.Tests/ERP.Pessoas.Domain.Tests.csproj" />
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Infrastructure.Tests/ERP.Pessoas.Infrastructure.Tests.csproj" />
