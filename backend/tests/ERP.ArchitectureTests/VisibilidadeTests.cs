@@ -12,6 +12,5 @@ public class VisibilidadeTests
         Types().That().ResideInAssemblyMatching(Arquitetura.Infrastructure).And().DoNotHaveName("DependencyInjection")
             .And().DoNotResideInAssemblyMatching(Arquitetura.BuildingBlocks)
             .Should().NotBePublic()
-            .WithoutRequiringPositiveResults() // Por enquanto, a Infrastructure só tem o registro de DI.
             .Check(Arquitetura.Solucao);
 }
