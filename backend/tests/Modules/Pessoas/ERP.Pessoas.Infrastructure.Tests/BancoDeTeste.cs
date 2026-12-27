@@ -9,8 +9,9 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace ERP.Pessoas.Infrastructure.Tests;
 
 /// <summary>
-/// Banco LocalDB dos testes de integração do Cadastro de Pessoas (D1 da Etapa 04): criado a partir do modelo do
-/// PessoasDbContext no início da execução e removido no fim. Cada teste usa empresas novas, sem limpeza entre testes.
+/// Banco LocalDB dos testes de integração do Cadastro de Pessoas (D1 da Etapa 04): criado pelas migrations do
+/// PessoasDbContext no início da execução e removido no fim (CA-E04-12). Cada teste usa empresas novas, sem limpeza
+/// entre testes.
 /// </summary>
 public sealed class BancoDeTeste : IAsyncLifetime
 {
@@ -20,7 +21,7 @@ public sealed class BancoDeTeste : IAsyncLifetime
     // Todo aviso do EF Core vira exceção: um aviso novo no modelo, na criação do banco ou numa consulta faz o teste falhar.
     private readonly DbContextOptions<PessoasDbContext> _options =
         new DbContextOptionsBuilder<PessoasDbContext>()
-            .UseSqlServer(ConnectionString)
+            .UseSqlServer(ConnectionString, PessoasDbContext.ConfigureSqlServer)
             .ConfigureWarnings(avisos => avisos.Default(WarningBehavior.Throw))
             .Options;
 
@@ -35,7 +36,7 @@ public sealed class BancoDeTeste : IAsyncLifetime
     {
         await using var contexto = CriarContexto(null);
         await contexto.Database.EnsureDeletedAsync(); // Resto de uma execução interrompida.
-        await contexto.Database.EnsureCreatedAsync();
+        await contexto.Database.MigrateAsync(); // Recusa um modelo com mudanças fora das migrations.
     }
 
     public async ValueTask DisposeAsync()
