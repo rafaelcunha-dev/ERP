@@ -14,6 +14,9 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
     /// <summary>Shadow property da versão da linha, usada como token de concorrência (RNF-03, D5).</summary>
     public const string RowVersionProperty = "RowVersion";
 
+    /// <summary>Shadow property da FK das entidades filhas para a pessoa, junto com o TenantId (D2 da Etapa 04).</summary>
+    public const string PessoaIdProperty = "PessoaId";
+
     public void Configure(EntityTypeBuilder<Pessoa> builder)
     {
         builder.ToTable("Pessoas");

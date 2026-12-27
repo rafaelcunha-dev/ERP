@@ -19,5 +19,10 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfiguration(new PessoaConfiguration());
+        modelBuilder.ApplyConfiguration(new ClienteConfiguration());
+        modelBuilder.ApplyConfiguration(new FornecedorConfiguration());
+        modelBuilder.ApplyConfiguration(new VendedorConfiguration());
+        modelBuilder.ApplyConfiguration(new TransportadoraConfiguration());
+        modelBuilder.ApplyConfiguration(new ColaboradorConfiguration());
     }
 }
