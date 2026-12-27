@@ -1,5 +1,8 @@
+using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Domain;
+using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.SharedKernel;
+using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
@@ -24,4 +27,19 @@ internal static class PessoasDeTeste
         Nome = nome,
         Email = $"{Guid.CreateVersion7():N}@teste.com",
     });
+
+    /// <summary>Carrega a pessoa com todas as partes, inclusive a excluída; o filtro de empresa continua (ADR 0003).</summary>
+    /// <remarks>AsSingleQuery: com duas coleções, o EF Core avisa sobre a consulta cartesiana, e o aviso vira exceção (D14).</remarks>
+    public static Task<Pessoa> CarregarAsync(PessoasDbContext contexto, Guid pessoaId) =>
+        contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .Include(p => p.Cliente)
+            .Include(p => p.Fornecedor)
+            .Include(p => p.Vendedor)
+            .Include(p => p.Transportadora)
+            .Include(p => p.Colaborador)
+            .Include(p => p.Enderecos)
+            .Include(p => p.Contatos)
+            .AsSingleQuery()
+            .SingleAsync(p => p.Id == pessoaId, TestContext.Current.CancellationToken);
 }

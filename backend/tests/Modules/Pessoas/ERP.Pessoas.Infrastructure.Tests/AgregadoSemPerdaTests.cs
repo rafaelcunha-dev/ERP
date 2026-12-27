@@ -1,5 +1,4 @@
 using System.Reflection;
-using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.SharedKernel;
@@ -34,7 +33,7 @@ public class AgregadoSemPerdaTests(BancoDeTeste banco)
         // As marcas são gravadas numa alteração, como na operação real; o original recebe as mesmas operações em memória.
         await using (PessoasDbContext alteracao = banco.CriarContexto(empresa))
         {
-            Pessoa carregada = await CarregarAsync(alteracao, original.Id);
+            Pessoa carregada = await PessoasDeTeste.CarregarAsync(alteracao, original.Id);
             RetirarTransportadoraEExcluir(carregada);
             await alteracao.SaveChangesAsync(Cancelamento);
         }
@@ -42,7 +41,7 @@ public class AgregadoSemPerdaTests(BancoDeTeste banco)
         RetirarTransportadoraEExcluir(original);
 
         await using PessoasDbContext leitura = banco.CriarContexto(empresa);
-        Pessoa lida = await CarregarAsync(leitura, original.Id);
+        Pessoa lida = await PessoasDeTeste.CarregarAsync(leitura, original.Id);
 
         AssertMesmosDados(original, lida);
         AssertMesmosDados(original.Cliente!, lida.Cliente!);
@@ -170,21 +169,6 @@ public class AgregadoSemPerdaTests(BancoDeTeste banco)
         Assert.True(pessoa.RetirarTransportadora().IsSuccess);
         Assert.True(pessoa.Excluir(possuiClientesVinculados: false).IsSuccess);
     }
-
-    // O filtro de exclusão é desligado para ler a pessoa excluída; o de empresa continua (ADR 0003).
-    // AsSingleQuery: com duas coleções, o EF Core avisa sobre a consulta cartesiana, e o aviso vira exceção (D14).
-    private static Task<Pessoa> CarregarAsync(PessoasDbContext contexto, Guid pessoaId) =>
-        contexto.Pessoas
-            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
-            .Include(p => p.Cliente)
-            .Include(p => p.Fornecedor)
-            .Include(p => p.Vendedor)
-            .Include(p => p.Transportadora)
-            .Include(p => p.Colaborador)
-            .Include(p => p.Enderecos)
-            .Include(p => p.Contatos)
-            .AsSingleQuery()
-            .SingleAsync(p => p.Id == pessoaId, Cancelamento);
 
     // A ordem das coleções não é gravada (nenhum requisito pede): as partes são comparadas pelo Id.
     private static void AssertMesmasPartes<TParte>(IReadOnlyList<TParte> esperadas, IReadOnlyList<TParte> lidas)
