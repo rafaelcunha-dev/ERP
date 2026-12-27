@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.6 — Primeira migration e TESTE-10
+- **Próxima atividade:** 4.7 — Fechamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-27
@@ -584,7 +584,19 @@ aplicado tanto na leitura quanto na escrita.
   - Regra de visibilidade da Infrastructure passou a exigir tipos encontrados.
   - A ordem do `Guid` versão 7 no SQL Server gerou a PENDÊNCIA-17, e a exclusão
     definitiva, um ponto para a Etapa 06.
-- [ ] **4.6** — Primeira migration e TESTE-10
+- [x] **4.6** — Primeira migration e TESTE-10 · Concluída em 2026-12-27
+  - Fábrica de design-time `internal` no `ERP.Pessoas.Infrastructure`, que também serve
+    de projeto de inicialização do `dotnet ef`; a connection string vai só no comando. O
+    `PessoasDbContext` continua `internal`, sem exceção ao ADR 0002, seção 2.
+  - Migration inicial aplicada no banco local `ERP` e conferida pelo catálogo do SQL
+    Server.
+  - Histórico das migrations no schema `pessoas`: o padrão do EF Core é o `dbo`, mesmo
+    com o schema padrão do contexto, e a opção entra em toda criação do contexto.
+  - Testes do módulo sobre o banco criado pela migration: uma mudança no modelo sem
+    migration faz os testes falharem.
+  - Migrations geradas fora das regras de estilo e, por serem `public`, fora da regra de
+    visibilidade, só para as classes que herdam de `Migration`.
+  - TESTE-10: as oito FKs compostas recusam a referência a uma pessoa de outra empresa.
 - [ ] **4.7** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E04-01 a CA-E04-13) são verificados nas
@@ -600,7 +612,11 @@ ser testes permanentes no `ERP.ArchitectureTests`, e só a regra de ADO.NET foi
 comprovada com código descartável. Os CA-E04-05 a CA-E04-10 foram validados em
 2026-12-27, na atividade 4.5, com testes de integração no projeto
 `ERP.Pessoas.Infrastructure.Tests`; cada um foi comprovado com uma alteração descartável
-que fez o teste falhar.
+que fez o teste falhar. Os CA-E04-11 e CA-E04-12 foram validados em 2026-12-27, na
+atividade 4.6: o `dotnet ef` gerou e aplicou a migration com o contexto `internal`, o
+schema aplicado conferiu com as decisões técnicas da etapa, e os testes de integração do
+módulo passaram a rodar sobre o banco criado pela migration, com testes que comprovam as
+migrations aplicadas e o histórico no schema do módulo.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
@@ -650,6 +666,10 @@ partir da identidade autenticada.
 
 **Decisões pendentes:** prazo do token de acesso, renovação e eventual bloqueio imediato
 (ADR 0003, seção 2.3).
+
+**Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
+Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
+histórico das migrations no schema `pessoas`.
 
 **Definition of Done:**
 
