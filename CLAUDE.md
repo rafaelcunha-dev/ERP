@@ -124,6 +124,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Como registrar decisões | 0001 |
 | Camadas, referências, visibilidade, CQRS, persistência, SharedKernel, módulos | 0002 |
 | Multi-tenancy: isolamento, identidade e resolução da empresa, persistência, testes | 0003 |
+| Exclusão lógica sem interceptor (substitui em parte o ADR 0002, seção 6) | 0004 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não

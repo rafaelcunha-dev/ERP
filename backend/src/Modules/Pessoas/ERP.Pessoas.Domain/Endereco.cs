@@ -3,7 +3,7 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Endereço da pessoa (RN-21): um local, como a matriz, uma filial ou o local de entrega; entidade filha da Pessoa.</summary>
-public sealed class Endereco : Entity
+public sealed class Endereco : Entity, ITenantOwned
 {
     private const int TamanhoCep = 8;
     private const int TamanhoCodigoIbge = 7;

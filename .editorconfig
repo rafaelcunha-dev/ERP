@@ -84,3 +84,8 @@ dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_underscore.style = underscore_camel
 dotnet_naming_rule.private_fields_underscore.severity = warning
+
+# Migrations geradas pelo dotnet ef (D3 da atividade 4.6): ficam como a ferramenta as produz,
+# sem as regras de estilo acima; a revisão de cada migration continua manual.
+[**/Persistence/Migrations/*.cs]
+generated_code = true

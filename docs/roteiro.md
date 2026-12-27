@@ -23,13 +23,13 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
+- **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** nenhuma em andamento
-- **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 04 — Persistência com isolamento
+- **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 05 — Identidade e resolução de tenant
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-25
+- **Última atualização:** 2026-12-27
 
 ---
 
@@ -105,7 +105,7 @@ executada depois dela.
 - ✅ **Etapa 02 — Esqueleto da solução** · Concluída · depende de: Etapa 00
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
-- ⚪ **Etapa 04 — Persistência com isolamento** · Não iniciada · depende de: Etapa 03 e marco
+- ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
@@ -493,39 +493,171 @@ verificação de documentos, sem `/code-review`, porque o marco não tem código
 
 ### Etapa 04 — Persistência com isolamento
 
-**Status:** ⚪ Não iniciada.
+**Status:** ✅ Concluída em 2026-12-27, com a integração da branch
+`etapa/04-persistencia-isolamento` na `main`. Iniciada em 2026-12-25; atividades 4.1 a
+4.7 concluídas. As correções do `/code-review` anteriores ao merge foram aplicadas na
+própria branch.
 
 **Objetivo:** persistir os dados do módulo no SQL Server, com o isolamento entre empresas
 aplicado tanto na leitura quanto na escrita.
 
 **Dependências:** Etapa 03 e marco arquitetural.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-25):
 
-- `PessoasDbContext` (schema `pessoas`) e mapeamento Fluent API.
-- Query filters nomeados: empresa e exclusão (conforme a PENDÊNCIA-04).
-- Interceptor de tenant e índices.
-- Busca sem acento (conforme a PENDÊNCIA-05).
-- Primeira migration.
-- Testes do interceptor e dos filtros, com os TESTE-07 a TESTE-10 do
-  [ADR 0003](adr/0003-multi-tenancy.md) (seção 4).
+- `ITenantOwned` e `ISoftDeletable` no `ERP.SharedKernel`.
+- `ERP.BuildingBlocks.Application`, com `ITenantContext`; o `PagedResult` entra na
+  Etapa 06, que o consome.
+- `ERP.BuildingBlocks.Infrastructure`, com o helper dos filtros nomeados (empresa e
+  exclusão) e o interceptor de gravação.
+- `PessoasDbContext` `internal sealed` (schema `pessoas`), com o mapeamento Fluent API do
+  agregado Pessoa.
+- Primeira migration, aplicada no SQL Server local.
+- Projeto `ERP.BuildingBlocks.Infrastructure.Tests` e testes de integração do módulo no
+  LocalDB.
+- TESTE-07 a TESTE-10 do [ADR 0003](adr/0003-multi-tenancy.md) (seção 4); o TESTE-08
+  substitui a varredura atual de `IgnoreQueryFilters()`.
 
-**Decisões pendentes:** mecanismos da PENDÊNCIA-04 e da PENDÊNCIA-05; parte de banco da
-PENDÊNCIA-06; PENDÊNCIA-15.
+**Decisões técnicas** (aprovadas em 2026-12-25):
 
-**Validações previstas:**
+- **Banco dos testes:** LocalDB, com um banco criado pelos testes a cada execução; cada
+  teste usa empresas novas, sem limpeza entre testes. Descartados: EF InMemory e SQLite
+  (não reproduzem o SQL Server), Testcontainers (sem Docker) e transação revertida por
+  teste.
+- **Papéis:** uma tabela por papel, com o próprio `Id`, FK composta
+  `(TenantId, PessoaId)` e índice único `(TenantId, PessoaId)` (1:0..1). É a parte de
+  banco da PENDÊNCIA-06.
+- **Busca e ordenação:** collation `Latin1_General_100_CI_AI` só nas colunas de nome e
+  nome fantasia; desempate pelo `Id`; paginação por offset. É o mecanismo da
+  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06.
+- **Exclusão:** filtro nomeado sobre a marca de excluída, sem interceptor de exclusão
+  lógica; a exclusão definitiva remove a pessoa com cascata nos papéis, endereços e
+  contatos; a referência ao vendedor responsável fica sem cascata e é limpa pela própria
+  operação, porque a FK composta não admite `SET NULL`; índices únicos filtrados por
+  pessoa não excluída. É o mecanismo da PENDÊNCIA-04, registrado no
+  [ADR 0004](adr/0004-exclusao-logica-sem-interceptor.md), que substitui em parte o
+  ADR 0002.
+- **Conflito de edição (RNF-03):** `rowversion` na pessoa; qualquer alteração no
+  agregado atualiza a linha da pessoa. O envio da versão pela API fica para a Etapa 06.
+- **Código de vendedor (RN-18):** cópia da marca de exclusão da pessoa na tabela do
+  Vendedor, mantida pelo `PessoasDbContext`, com índice único filtrado. Descartada: view
+  indexada.
+- **Exceções controladas:** varredura com Roslyn para as chamadas e os seus argumentos,
+  e ArchUnitNET para ADO.NET e Dapper; `ExecuteUpdate` e `ExecuteDelete` proibidos fora
+  da lista permitida em qualquer entidade. Resolve a PENDÊNCIA-15.
+- **Chave clusterizada:** `Id` como chave primária não clusterizada; a pessoa é
+  clusterizada por `(TenantId, Id)` e as tabelas filhas por `(TenantId, PessoaId, Id)`.
 
-- Um `PessoasDbContext` internal funciona com o `dotnet ef` e com os testes de integração
-  (ADR 0002, seção 2).
-- Pacotes EF Core alinhados ao `dotnet-ef` 10.0.x.
-- Busca sem acento: a collation atual do servidor (`Latin1_General_CI_AS`) diferencia acentos.
-- Validações obrigatórias do ADR 0003 (seção 3.6), antes da primeira migration.
+**Atividades** (planejamento aprovado em 2026-12-25):
 
-**Definition of Done:**
+- [x] **4.1** — Planejamento no roteiro · Concluída em 2026-12-25
+- [x] **4.2** — Fundações do isolamento: marcadores, BuildingBlocks, alinhamento dos
+  pacotes e banco dos testes · Concluída em 2026-12-26
+  - Classe base `TenantDbContext`, que aplica os filtros nomeados e registra o
+    interceptor; os DbContexts dos módulos herdam dela.
+  - Testes de arquitetura: BuildingBlocks fora da regra de visibilidade e proibidos de
+    depender dos módulos.
+  - ADR 0004 (exclusão lógica sem interceptor) aceito durante a atividade.
+- [x] **4.3** — Validações obrigatórias do ADR 0003 (seção 3.6), TESTE-07 e TESTE-09 ·
+  Concluída em 2026-12-26
+  - Os seis comportamentos da seção 3.6 se confirmaram no LocalDB, sem regra revista.
+  - TESTE-07: na entidade raiz, o `TenantId` faz parte da chave alternativa, e o EF Core
+    recusa a troca antes do interceptor; nas entidades filhas, quem recusa é o
+    interceptor. A garantia do ADR (exceção, nada gravado) vale nos dois casos.
+  - TESTE-09: sem empresa, a consulta, o `ExecuteUpdate`, o `ExecuteDelete` e a gravação
+    lançam exceção sem abrir conexão com o banco.
+- [x] **4.4** — Exceções controladas: TESTE-08 (PENDÊNCIA-15) · Concluída em 2026-12-26
+  - Varredura sintática com o Roslyn sobre `backend/src`, no lugar da busca por texto:
+    `IgnoreQueryFilters` passa só com uma coleção que cita filtros diferentes do de
+    empresa; SQL bruto, `ExecuteUpdate` e `ExecuteDelete` só na lista permitida. A forma
+    sem argumentos e a que cita o filtro de empresa não são liberadas nem pela lista.
+  - ArchUnitNET: os tipos de produção não dependem de `System.Data`,
+    `Microsoft.Data.SqlClient` nem `Dapper` fora da lista permitida.
+  - Listas permitidas vazias; as variações de formatação e a lista permitida ficam
+    cobertas por testes permanentes com trechos de código.
+- [x] **4.5** — Mapeamento do Cadastro de Pessoas · Concluída em 2026-12-27
+  - `PessoasDbContext` `internal sealed` no schema `pessoas`, com a pessoa, os cinco
+    papéis, o endereço e o contato; a alteração de qualquer parte muda a versão da pessoa,
+    e a marca de exclusão da pessoa é copiada para o Vendedor.
+  - `TenantDbContext` corrigido para não transformar em entidade um tipo mapeado como
+    coluna, como o documento.
+  - Projeto `ERP.Pessoas.Infrastructure.Tests`, com o banco LocalDB criado a partir do
+    modelo e todo aviso do EF Core tratado como erro.
+  - Regra de visibilidade da Infrastructure passou a exigir tipos encontrados.
+  - A ordem do `Guid` versão 7 no SQL Server gerou a PENDÊNCIA-17, e a exclusão
+    definitiva, um ponto para a Etapa 06.
+- [x] **4.6** — Primeira migration e TESTE-10 · Concluída em 2026-12-27
+  - Fábrica de design-time `internal` no `ERP.Pessoas.Infrastructure`, que também serve
+    de projeto de inicialização do `dotnet ef`; a connection string vai só no comando. O
+    `PessoasDbContext` continua `internal`, sem exceção ao ADR 0002, seção 2.
+  - Migration inicial aplicada no banco local `ERP` e conferida pelo catálogo do SQL
+    Server.
+  - Histórico das migrations no schema `pessoas`: o padrão do EF Core é o `dbo`, mesmo
+    com o schema padrão do contexto, e a opção entra em toda criação do contexto.
+  - Testes do módulo sobre o banco criado pela migration: uma mudança no modelo sem
+    migration faz os testes falharem.
+  - Migrations geradas fora das regras de estilo e, por serem `public`, fora da regra de
+    visibilidade, só para as classes que herdam de `Migration`.
+  - TESTE-10: as oito FKs compostas recusam a referência a uma pessoa de outra empresa.
+- [x] **4.7** — Fechamento · Concluída em 2026-12-27
+  - Correções do `/code-review`: o EF Core não limpa mais, em silêncio, a referência ao
+    vendedor responsável de um cliente rastreado (`ClientNoAction`); o modelo é recusado
+    quando um tipo derivado tem um marcador de isolamento que a raiz não tem.
+  - Varredura das exceções controladas: o filtro citado por texto e a forma estática sem
+    filtros não são liberados nem pela lista permitida, e o `MigrationBuilder.Sql` passa a
+    ser vigiado.
+  - Segunda migration: collation `Latin1_General_100_CI_AS` no e-mail e no código de
+    vendedor, cuja unicidade sem diferença de caixa (RN-07 e RN-18) deixa de depender da
+    collation padrão do banco.
 
-- [ ] Migration aplicada no SQL Server local e conferida.
-- [ ] Testes de integração verdes.
-- [ ] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
+Os critérios de aceitação técnicos da etapa (CA-E04-01 a CA-E04-13) são verificados nas
+atividades 4.2 a 4.6. Eles incluem as validações previstas no plano inicial: pacotes
+alinhados ao `dotnet-ef` (CA-E04-01), seção 3.6 do ADR 0003 antes da migration
+(CA-E04-02), collation da busca sem acento (CA-E04-07) e `PessoasDbContext` `internal`
+com o `dotnet ef` (CA-E04-11, ADR 0002, seção 2). O CA-E04-01 foi validado em
+2026-12-25, na atividade 4.2: o `dotnet-ef` do manifesto e os pacotes do EF Core estão
+na versão 10.0.16. Os CA-E04-02 a CA-E04-04 foram validados em 2026-12-26, na atividade
+4.3, com testes de integração no projeto `ERP.BuildingBlocks.Infrastructure.Tests`. O
+CA-E04-13 foi revisto e validado em 2026-12-26, na atividade 4.4: as variações passaram a
+ser testes permanentes no `ERP.ArchitectureTests`, e só a regra de ADO.NET foi
+comprovada com código descartável. Os CA-E04-05 a CA-E04-10 foram validados em
+2026-12-27, na atividade 4.5, com testes de integração no projeto
+`ERP.Pessoas.Infrastructure.Tests`; cada um foi comprovado com uma alteração descartável
+que fez o teste falhar. Os CA-E04-11 e CA-E04-12 foram validados em 2026-12-27, na
+atividade 4.6: o `dotnet ef` gerou e aplicou a migration com o contexto `internal`, o
+schema aplicado conferiu com as decisões técnicas da etapa, e os testes de integração do
+módulo passaram a rodar sobre o banco criado pela migration, com testes que comprovam as
+migrations aplicadas e o histórico no schema do módulo. Na atividade 4.7, as correções
+do `/code-review` acrescentaram testes aos CA-E04-09, CA-E04-10 e CA-E04-13, e cada teste
+novo foi comprovado falhando sem a correção.
+
+Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
+da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
+
+Os testes da Etapa 04 não marcam `Trait` de critérios dos requisitos: os CA-309,
+CA-312, CA-313, CA-365 e CA-370 a CA-372 continuam na Etapa 06, que os cobre por
+inteiro; a Etapa 04 garante a parte de banco de que eles dependem.
+
+**Fora da etapa:** o registro do `PessoasDbContext` no DI (depende do `ITenantContext`
+da Etapa 05), os repositórios e as consultas (Etapa 06) e a regra entre pessoas da RN-16
+sob operações simultâneas (Etapa 06).
+
+**Decisões pendentes:** a parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15, decididas em
+2026-12-25, estão em "Resolvidas". A PENDÊNCIA-17, surgida na atividade 4.5, fica para a
+Etapa 06.
+
+**Definition of Done** (aprovada em 2026-12-25):
+
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] Validações da seção 3.6 comprovadas antes da migration, com os desvios registrados.
+- [x] TESTE-07 a TESTE-10 passando (ADR 0003, seção 4).
+- [x] CA-E04-01 a CA-E04-13 validados, com a evidência registrada.
+- [x] Migration aplicada no SQL Server local e conferida.
+- [x] PENDÊNCIA-06 e PENDÊNCIA-15 em "Resolvidas"; mecanismos das PENDÊNCIA-04 e
+  PENDÊNCIA-05 registrados.
+- [x] Resultado do ponto do ADR 0002, seção 2, registrado.
+- [x] Revisão do diff e `/code-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -543,10 +675,14 @@ partir da identidade autenticada.
 - Login com emissão de JWT (*JSON Web Token*) pela API.
 - Cadastro de empresas e usuários, com uma empresa por usuário (ADR 0003, seções 1.4 e
   2).
-- Middleware e `ITenantContext`.
+- Middleware e a implementação do `ITenantContext` (a interface é da atividade 4.2).
 
 **Decisões pendentes:** prazo do token de acesso, renovação e eventual bloqueio imediato
 (ADR 0003, seção 2.3).
+
+**Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
+Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
+histórico das migrations no schema `pessoas`.
 
 **Definition of Done:**
 
@@ -576,8 +712,9 @@ Etapa 01 e aos testes de isolamento entre empresas.
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
 junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
 cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
-API; e a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
-com o formato das respostas de erro.
+API; a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
+com o formato das respostas de erro; e a PENDÊNCIA-17 (chave clusterizada com o `Guid`
+versão 7), junto com o teste de desempenho.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -592,6 +729,23 @@ consumidor final).
   Application carrega os dados guardados (RN-29).
 - Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
   o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
+
+**Pontos do planejamento da Etapa 04:**
+
+- O contrato de alteração leva a versão da pessoa (`rowversion`), e o conflito vira a
+  mensagem do RNF-03.
+- A exclusão definitiva limpa a referência dos clientes ao vendedor removido na mesma
+  gravação (CA-365 e CA-372).
+- A regra entre pessoas da RN-16 sob operações simultâneas (CA-450 e CA-451) pode usar a
+  versão da pessoa vendedora.
+
+**Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
+`ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
+módulo consome.
+
+**Ponto da atividade 4.5:** a exclusão definitiva precisa de uma operação do domínio que
+desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28);
+hoje o `AlterarCliente` recusa esses casos.
 
 **Definition of Done:**
 
@@ -690,26 +844,7 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapas 03 e 04 — Domínio e persistência
-
-**PENDÊNCIA-06 — Representação dos papéis no domínio e no banco**
-
-- **Descrição:** como os papéis aparecem nas classes e nas tabelas.
-- **Resolução:** Etapas 03 e 04. A parte de domínio foi decidida em 2026-12-22 (ver
-  "Decisões de modelagem" da Etapa 03); falta a parte do banco, na Etapa 04.
-- **Hipótese:** uma tabela por papel, com relação 1:0..1 com a pessoa.
-
-**PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`**
-
-- **Descrição:** a varredura do teste de arquitetura procura o texto exato
-  `IgnoreQueryFilters(`. Não detecta variações de formatação (espaço antes do parêntese ou
-  chamada quebrada em duas linhas), e a lista permitida compara os caminhos diferenciando
-  maiúsculas de minúsculas.
-- **Resolução:** Etapa 04, junto com o TESTE-08, que passa a cobrir todas as exceções
-  controladas (ADR 0003, seção 4).
-- **Origem:** `/code-review` da Etapa 02, em 2026-12-22.
-
-### Etapas 06 e 08 — API e frontend
+### Etapas 06 e 08 — Persistência, API e frontend
 
 **PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
 
@@ -719,6 +854,20 @@ registrada:
 - **Resolução:** antes da Etapa 06.
 - **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
 - **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
+
+**PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
+
+- **Descrição:** a pessoa é clusterizada por `(TenantId, Id)` e as tabelas filhas por
+  `(TenantId, PessoaId, Id)`. O `Guid` versão 7 cresce no tempo na ordem do .NET, mas o
+  SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
+  na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
+  nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
+- **Resolução:** Etapa 06, com o teste de desempenho (RNF-04 dos requisitos).
+- **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
+  trocar a chave clusterizada.
+- **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
+  descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
+  Server.
 
 ### Etapa 07 — Frontend
 
@@ -769,13 +918,18 @@ registrada:
 - **PENDÊNCIA-04 — Exclusão de pessoa:** resolvida em 2026-12-14 pelas RN-26 a RN-28 dos
   [requisitos](requisitos/cadastro-pessoas.md); a hipótese da exclusão lógica foi
   confirmada e complementada pela restauração e pela exclusão definitiva. O mecanismo
-  técnico continua na Etapa 04.
+  técnico está nas decisões técnicas da Etapa 04 (exclusão) e no
+  [ADR 0004](adr/0004-exclusao-logica-sem-interceptor.md): filtro nomeado sobre a marca de
+  excluída, sem interceptor de exclusão lógica, e exclusão definitiva com cascata nas
+  partes.
 - **PENDÊNCIA-05 — Filtros, ordenação, paginação e busca sem acento:** resolvida em
   2026-12-21 pelos RF-04 a RF-10 dos [requisitos](requisitos/cadastro-pessoas.md):
   filtros pelo RF-05 e pelo RF-07; busca sem acento pelo RF-06; ordenação pelo RF-09;
   paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
   escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
-  fica para a Etapa 06, e o mecanismo (offset ou outro) para a Etapa 04.
+  fica para a Etapa 06. O mecanismo está nas decisões técnicas da Etapa 04 (busca e
+  ordenação): collation sem acento no nome e no nome fantasia, desempate pelo `Id` e
+  paginação por offset.
 - **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura:** resolvida em 2026-12-21:
   ArchUnitNET para as regras de dependência e de visibilidade da seção 5 do
   [ADR 0002](adr/0002-monolito-modular.md), e código próprio para a varredura de
@@ -797,6 +951,16 @@ registrada:
   tabelas com dono; uma empresa por usuário (QUESTÃO-01 dos requisitos); empresa vinda
   só do token; empresa enviada pelo cliente ignorada por construção (TESTE-04); filtros
   nomeados, interceptor, chaves compostas e exceções controladas por lista permitida.
+- **PENDÊNCIA-06 — Representação dos papéis no domínio e no banco:** resolvida em
+  2026-12-25. A parte de domínio foi decidida em 2026-12-22 (ver "Decisões de modelagem"
+  da Etapa 03), e a parte do banco, nas decisões técnicas da Etapa 04 (papéis): uma tabela
+  por papel, com o próprio `Id`, FK composta `(TenantId, PessoaId)` e índice único
+  `(TenantId, PessoaId)` (1:0..1). A hipótese foi confirmada.
+- **PENDÊNCIA-15 — Robustez da varredura de `IgnoreQueryFilters()`:** resolvida em
+  2026-12-25 nas decisões técnicas da Etapa 04 (exceções controladas) e implementada na
+  atividade 4.4: varredura sintática com o Roslyn, que resiste às variações de formatação,
+  com a lista permitida comparada sem diferenciar maiúsculas de minúsculas; o TESTE-08
+  passou a cobrir todas as exceções controladas (ADR 0003, seção 4).
 
 ---
 

@@ -2,6 +2,7 @@ using System.Reflection;
 using Architecture = ArchUnitNET.Domain.Architecture;
 using ArchUnitNET.Loader;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ERP.ArchitectureTests;
 
@@ -14,6 +15,7 @@ internal static class Arquitetura
     public const string Domain = "ERP.*.Domain,*";
     public const string Application = "ERP.*.Application,*";
     public const string Infrastructure = "ERP.*.Infrastructure,*";
+    public const string BuildingBlocks = "ERP.BuildingBlocks.*,*";
 
     private static readonly string[] _camadasDeModulo = ["Domain", "Application", "Infrastructure", "Contracts"];
 
@@ -23,9 +25,12 @@ internal static class Arquitetura
     /// <summary>Assemblies de produção: os ERP.*.dll da pasta de saída, trazidos pela referência à Api, exceto o dos testes.</summary>
     public static IReadOnlyList<Assembly> Assemblies { get; } = CarregarAssemblies();
 
-    /// <summary>Assemblies de produção e o do <see cref="ControllerBase"/>, necessário para identificar os controllers.</summary>
+    /// <summary>
+    /// Assemblies de produção, o do <see cref="ControllerBase"/>, necessário para identificar os controllers, e o da
+    /// <see cref="Migration"/>, necessário para identificar as migrations geradas pelo dotnet ef.
+    /// </summary>
     public static Architecture Solucao { get; } = new ArchLoader()
-        .LoadAssemblies([.. Assemblies, typeof(ControllerBase).Assembly])
+        .LoadAssemblies([.. Assemblies, typeof(ControllerBase).Assembly, typeof(Migration).Assembly])
         .Build();
 
     /// <summary>Módulos, pelo segundo segmento do namespace dos tipos dos assemblies ERP.&lt;Modulo&gt;.&lt;Camada&gt;, exceto os projetos compartilhados.</summary>

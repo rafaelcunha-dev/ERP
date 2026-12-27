@@ -3,7 +3,7 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Domain;
 
 /// <summary>Base dos papéis da Pessoa (RN-15): a retirada é lógica e os dados do papel ficam guardados (RN-29).</summary>
-public abstract class Papel : Entity
+public abstract class Papel : Entity, ITenantOwned
 {
     /// <summary>Verdadeiro quando o papel foi retirado: a pessoa não o exerce, mas os dados continuam guardados (RN-29).</summary>
     public bool Retirado { get; private set; }
