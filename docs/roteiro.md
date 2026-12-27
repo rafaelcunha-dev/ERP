@@ -24,9 +24,9 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 05 — Identidade e resolução de tenant
+- **Próxima atividade:** 5.2 — Requisitos da identidade
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-27
@@ -106,7 +106,7 @@ executada depois dela.
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
-- ⚪ **Etapa 05 — Identidade e resolução de tenant** · Não iniciada · depende de: Etapa 04 e marco
+- 🔵 **Etapa 05 — Identidade e resolução de tenant** · Em andamento · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
@@ -663,30 +663,105 @@ Etapa 06.
 
 ### Etapa 05 — Identidade e resolução de tenant
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento. Iniciada em 2026-12-27; planejamento (atividade 5.1)
+aprovado em 2026-12-27.
 
 **Objetivo:** autenticar os usuários e resolver a empresa de cada requisição exclusivamente a
 partir da identidade autenticada.
 
 **Dependências:** Etapa 04 e marco arquitetural.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-27):
 
-- Login com emissão de JWT (*JSON Web Token*) pela API.
+- `requisitos/identidade.md`, com os requisitos de empresas, usuários, login, renovação
+  e saída.
+- ADR 0005 — Identidade e autenticação.
+- Módulo de plataforma `Identidade` (`ERP.Identidade.Domain`, `ERP.Identidade.Application`
+  e `ERP.Identidade.Infrastructure`), em `backend/src/Modules/Identidade/`, com o schema
+  `identidade` e a primeira migration do módulo.
+- Login, renovação e saída, com emissão de JWT (*JSON Web Token*) pela API.
 - Cadastro de empresas e usuários, com uma empresa por usuário (ADR 0003, seções 1.4 e
-  2).
-- Middleware e a implementação do `ITenantContext` (a interface é da atividade 4.2).
+  2), por comando de administração.
+- Autenticação na Api (middleware do JwtBearer) e a implementação do `ITenantContext` (a
+  interface é da atividade 4.2), com o registro do `PessoasDbContext` no DI.
 
-**Decisões pendentes:** prazo do token de acesso, renovação e eventual bloqueio imediato
-(ADR 0003, seção 2.3).
+**Decisões técnicas** (aprovadas em 2026-12-27; as arquiteturais passam ao ADR 0005 na
+atividade 5.3):
+
+- **Login sem empresa no contexto:** empresa e usuário são tabelas de plataforma, fora do
+  mecanismo de isolamento (sem `ITenantOwned`), e o identificador de login é único no
+  sistema. Descartados: CNPJ no login (a empresa viria do cliente) e a busca do login
+  desligando o filtro de empresa (proibida pelo ADR 0003, seção 3.5).
+- **Regras de negócio:** nos requisitos da identidade, com o procedimento de requisitos;
+  as permissões continuam fora (DECISÃO-03 dos requisitos do Cadastro de Pessoas).
+- **Projetos:** módulo de plataforma `Identidade`, com as três camadas dos módulos e o
+  `IdentidadeDbContext` sem herdar do `TenantDbContext`. Descartados: projeto único sem
+  camadas e identidade dentro da Api.
+- **Senha:** `PasswordHasher<T>` (PBKDF2 com HMAC-SHA512, 210.000 iterações) na
+  Infrastructure da Identidade, com exceção na regra de arquitetura só para o namespace
+  `Microsoft.AspNetCore.Identity` nesse projeto. Descartados: PBKDF2 com formato próprio,
+  Argon2id por pacote da comunidade e o ASP.NET Core Identity completo.
+- **Token:** emissão com o `JsonWebTokenHandler` na Infrastructure da Identidade, atrás
+  de uma porta da Application; validação com o JwtBearer na Api; HS256 com chave de pelo
+  menos 256 bits; política padrão que exige token em todo endpoint e política da empresa
+  (claim ausente ou inválido: 403). Descartados: assinatura assimétrica e emissão na Api.
+- **Chave de assinatura:** fora do repositório (user-secrets no desenvolvimento, variável
+  de ambiente nos demais ambientes e chave gerada nos testes); a Api não inicia sem ela.
+  Descartados: chave no `appsettings.Development.json` e cofre de segredos na nuvem.
+- **Prazo e renovação:** token de acesso de 15 minutos; token de renovação rotativo,
+  guardado como hash, válido por até 12 horas, que confere de novo o usuário e a empresa
+  a cada renovação; a saída revoga o token de renovação; sem bloqueio imediato.
+  Descartados: token longo sem renovação, renovação só na Etapa 07 e bloqueio imediato.
+- **Cadastro de empresas e usuários:** comando de administração na própria Api, sem
+  endpoint HTTP, até existirem permissões. Descartados: console separado, endpoint com
+  chave administrativa e seed.
+- **TESTE-01:** comprovado com um endpoint só de teste, sob a política padrão; estendido
+  aos endpoints de Pessoas na Etapa 06.
+- **Rastreabilidade:** os testes dos requisitos da identidade marcam `Trait` com o
+  prefixo de critério definido na atividade 5.2; os testes técnicos se apoiam nos
+  CA-E05, sem `Trait`.
+- **Comprovação:** todo teste novo é comprovado falhando com uma alteração descartável,
+  desfeita antes do commit.
+
+**Atividades** (planejamento aprovado em 2026-12-27):
+
+- [x] **5.1** — Planejamento no roteiro · Concluída em 2026-12-27
+- [ ] **5.2** — Requisitos da identidade
+- [ ] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta*
+- [ ] **5.4** — Domínio da Identidade com TDD
+- [ ] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
+  aceito antes dela
+- [ ] **5.6** — Login, renovação e saída
+- [ ] **5.7** — Autenticação na Api e `ITenantContext`
+- [ ] **5.8** — Comando de administração
+- [ ] **5.9** — Fechamento
+
+Os critérios de aceitação técnicos da etapa (CA-E05-01 a CA-E05-15) são verificados nas
+atividades 5.4 a 5.8.
+
+**Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
+(ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
+decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
+planejamento, fica para a Etapa 07.
 
 **Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
 Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
 histórico das migrations no schema `pessoas`.
 
-**Definition of Done:**
+**Definition of Done** (aprovada em 2026-12-27):
 
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 passando, e TESTE-07 a TESTE-10 verdes (ADR 0003, seção 4).
+- [ ] CA-E05-01 a CA-E05-15 validados, com a evidência registrada.
+- [ ] Requisitos da identidade aprovados; os critérios que não são de interface cobertos
+  por testes marcados com `Trait`.
+- [ ] ADR 0005 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
+- [ ] Migration da Identidade aplicada no SQL Server local e conferida.
+- [ ] README com a configuração da chave (user-secrets) e os comandos de administração.
+- [ ] Decisão pendente da Etapa 05 em "Resolvidas"; PENDÊNCIA-18 registrada para a
+  Etapa 07; extensão do TESTE-01 registrada nos pontos da Etapa 06.
+- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -747,6 +822,9 @@ módulo consome.
 desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28);
 hoje o `AlterarCliente` recusa esses casos.
 
+**Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
+Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
+
 **Definition of Done:**
 
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
@@ -771,7 +849,7 @@ hoje o `AlterarCliente` recusa esses casos.
 - Interceptor que anexa o token (e nunca a empresa).
 - Guards e layout.
 
-**Decisões pendentes:** PENDÊNCIA-10, PENDÊNCIA-11 e PENDÊNCIA-12.
+**Decisões pendentes:** PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18.
 
 **Definition of Done:**
 
@@ -886,6 +964,15 @@ registrada:
 
 - **Descrição:** confirmar que o Angular 22 continua sendo a versão ativa.
 - **Resolução:** Etapa 07.
+
+**PENDÊNCIA-18 — Guarda do token de renovação no frontend**
+
+- **Descrição:** a API emite um token de renovação rotativo, válido por até 12 horas
+  (decisões técnicas da Etapa 05). Falta definir como o frontend o guarda e como a API o
+  entrega, por exemplo em cookie `HttpOnly` ou só na memória da aplicação, considerando
+  os riscos de XSS e de CSRF.
+- **Resolução:** Etapa 07.
+- **Origem:** planejamento da Etapa 05, em 2026-12-27.
 
 ### Revisão da metodologia de trabalho
 
