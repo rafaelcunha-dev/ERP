@@ -1,6 +1,7 @@
 using ERP.BuildingBlocks.Application;
 using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Domain;
+using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Persistence;
@@ -17,5 +18,6 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfiguration(new PessoaConfiguration());
     }
 }

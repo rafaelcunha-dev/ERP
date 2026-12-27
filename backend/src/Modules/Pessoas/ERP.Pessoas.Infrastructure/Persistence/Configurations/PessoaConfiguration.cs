@@ -1,0 +1,60 @@
+using ERP.BuildingBlocks.Infrastructure;
+using ERP.Pessoas.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace ERP.Pessoas.Infrastructure.Persistence.Configurations;
+
+/// <summary>Tabela da pessoa: chaves (D8), busca sem acento (D3), versão de linha (D5) e unicidades sem as pessoas excluídas (D4) da Etapa 04.</summary>
+internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
+{
+    /// <summary>Busca e ordenação sem diferença de caixa e de acento, só no nome e no nome fantasia (D3).</summary>
+    public const string CollationSemAcento = "Latin1_General_100_CI_AI";
+
+    /// <summary>Shadow property da versão da linha, usada como token de concorrência (RNF-03, D5).</summary>
+    public const string RowVersionProperty = "RowVersion";
+
+    public void Configure(EntityTypeBuilder<Pessoa> builder)
+    {
+        builder.ToTable("Pessoas");
+
+        // D8: Id único e não clusterizado; a tabela é clusterizada na chave alternativa, alvo das FKs compostas.
+        builder.HasKey(p => p.Id).IsClustered(false);
+        builder.Property(p => p.Id).ValueGeneratedNever(); // O Id é gerado no domínio (Entity).
+        builder.Property<Guid>(TenantDbContext.TenantIdProperty);
+        builder.HasAlternateKey(TenantDbContext.TenantIdProperty, nameof(Pessoa.Id)).IsClustered();
+
+        builder.Property(p => p.Nome).HasMaxLength(150).UseCollation(CollationSemAcento);
+        builder.Property(p => p.NomeFantasia).HasMaxLength(150).UseCollation(CollationSemAcento);
+        builder.Property(p => p.RgInscricaoEstadual).HasMaxLength(25);
+        builder.Property(p => p.Email).HasMaxLength(80);
+        builder.Property(p => p.Celular).HasMaxLength(15);
+        builder.Property(p => p.Telefone).HasMaxLength(20);
+        builder.Property(p => p.Observacoes).HasMaxLength(2000);
+        builder.Property(p => p.Responsavel).HasMaxLength(80);
+        builder.Property(p => p.InscricaoMunicipal).HasMaxLength(30);
+        builder.Property(p => p.InscricaoSuframa).HasMaxLength(20);
+        builder.Property(p => p.EmailNotaFiscal).HasMaxLength(100);
+        builder.Property(p => p.IdEstrangeiro).HasMaxLength(20);
+
+        // Só os dígitos (RN-14): 11 do CPF ou 14 do CNPJ; a leitura reconstrói pelas fábricas do domínio.
+        builder.Property(p => p.Documento)
+            .HasConversion(
+                documento => documento!.Numero,
+                numero => numero.Length == 11 ? Documento.CriarCpf(numero).Value : Documento.CriarCnpj(numero).Value)
+            .HasMaxLength(14);
+
+        builder.Property<byte[]>(RowVersionProperty).IsRowVersion();
+
+        // D3: busca e ordenação pelo nome, com desempate pelo Id.
+        builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Nome), nameof(Pessoa.Id));
+
+        // D4: documento e e-mail únicos na empresa, sem as pessoas excluídas (RN-07 e RN-14).
+        builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Documento))
+            .IsUnique()
+            .HasFilter("[Documento] IS NOT NULL AND [Excluida] = 0");
+        builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Email))
+            .IsUnique()
+            .HasFilter("[Excluida] = 0");
+    }
+}
