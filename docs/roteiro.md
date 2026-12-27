@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.2 — Requisitos da identidade
+- **Próxima atividade:** 5.3 — ADR 0005 (Identidade e autenticação)
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-27
@@ -726,7 +726,7 @@ atividade 5.3):
 **Atividades** (planejamento aprovado em 2026-12-27):
 
 - [x] **5.1** — Planejamento no roteiro · Concluída em 2026-12-27
-- [ ] **5.2** — Requisitos da identidade
+- [x] **5.2** — Requisitos da identidade · Concluída em 2026-12-27
 - [ ] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta*
 - [ ] **5.4** — Domínio da Identidade com TDD
 - [ ] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
@@ -747,6 +747,15 @@ planejamento, fica para a Etapa 07.
 **Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
 Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
 histórico das migrations no schema `pessoas`.
+
+**Pontos da atividade 5.2:**
+
+- Os critérios dos [requisitos da identidade](requisitos/identidade.md) usam o prefixo
+  `CA-ID`, e os testes os marcam com `[Trait("CA", "CA-ID-NN")]`.
+- A forma de comprovar que a recusa por e-mail inexistente leva o mesmo tempo da recusa
+  por senha errada (CA-ID-53) é definida na atividade 5.6.
+- A validação do token na atividade 5.7 desliga a tolerância de relógio padrão do
+  JwtBearer, para cumprir o prazo exato do token de acesso (CA-ID-63 e CA-ID-64).
 
 **Definition of Done** (aprovada em 2026-12-27):
 
