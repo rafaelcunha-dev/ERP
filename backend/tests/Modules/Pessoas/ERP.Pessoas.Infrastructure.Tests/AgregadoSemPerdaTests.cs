@@ -10,22 +10,20 @@ namespace ERP.Pessoas.Infrastructure.Tests;
 /// <summary>Agregado Pessoa gravado e lido sem perda (CA-E04-06): dados comuns, papéis, endereços, contatos e marcas.</summary>
 public class AgregadoSemPerdaTests(BancoDeTeste banco)
 {
-    private static readonly DateOnly _hoje = new(2026, 12, 27);
-
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task A_pessoa_com_todas_as_partes_e_lida_igual_a_gravada()
     {
         Guid empresa = BancoDeTeste.NovaEmpresa();
-        Pessoa vendedora = Cadastrar(new DadosCadastroPessoa
+        Pessoa vendedora = PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
         {
             Tipo = TipoPessoa.Fisica,
             Nome = "Vendedora Responsável",
             Email = "vendedora@empresa.com",
             Vendedor = new DadosVendedor { Codigo = "V-001" },
         });
-        Pessoa original = Cadastrar(DadosCompletos(vendedora.Id));
+        Pessoa original = PessoasDeTeste.Cadastrar(DadosCompletos(vendedora.Id));
 
         await using (PessoasDbContext cadastro = banco.CriarContexto(empresa))
         {
@@ -166,13 +164,6 @@ public class AgregadoSemPerdaTests(BancoDeTeste banco)
             },
         ],
     };
-
-    private static Pessoa Cadastrar(DadosCadastroPessoa dados)
-    {
-        var resultado = Pessoa.Cadastrar(dados, _hoje);
-        Assert.True(resultado.IsSuccess, string.Join(" ", resultado.Errors.Select(erro => erro.Message)));
-        return resultado.Value;
-    }
 
     private static void RetirarTransportadoraEExcluir(Pessoa pessoa)
     {
