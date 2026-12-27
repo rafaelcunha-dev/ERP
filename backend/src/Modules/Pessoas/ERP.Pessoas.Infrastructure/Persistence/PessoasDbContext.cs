@@ -4,6 +4,8 @@ using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ERP.Pessoas.Infrastructure.Persistence;
 
@@ -12,6 +14,13 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
     : TenantDbContext(options, tenantContext)
 {
     public const string Schema = "pessoas";
+
+    /// <summary>
+    /// Opções do SQL Server que toda criação do contexto usa: o histórico das migrations fica no schema do módulo
+    /// (D6 da atividade 4.6), pois o padrão do EF é o dbo mesmo com o HasDefaultSchema.
+    /// </summary>
+    public static void ConfigureSqlServer(SqlServerDbContextOptionsBuilder sqlServer) =>
+        sqlServer.MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schema);
 
     /// <summary>Raiz do agregado: papéis, endereços e contatos são lidos e gravados pela Pessoa.</summary>
     public DbSet<Pessoa> Pessoas => Set<Pessoa>();

@@ -11,7 +11,7 @@ namespace ERP.Pessoas.Infrastructure.Persistence;
 internal sealed class PessoasDbContextFactory : IDesignTimeDbContextFactory<PessoasDbContext>
 {
     public PessoasDbContext CreateDbContext(string[] args) =>
-        new(new DbContextOptionsBuilder<PessoasDbContext>().UseSqlServer().Options, new SemEmpresa());
+        new(new DbContextOptionsBuilder<PessoasDbContext>().UseSqlServer(PessoasDbContext.ConfigureSqlServer).Options, new SemEmpresa());
 
     /// <summary>Sem empresa: a ferramenta não lê nem grava entidades com dono, e qualquer tentativa lança exceção (TESTE-09).</summary>
     private sealed class SemEmpresa : ITenantContext
