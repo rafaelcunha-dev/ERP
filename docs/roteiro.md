@@ -26,10 +26,10 @@
 - **Última etapa concluída:** Etapa 03 — Domínio Pessoa com TDD
 - **Etapa atual:** Etapa 04 — Persistência com isolamento (em andamento)
 - **Progresso geral:** 4 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 4.5 — Mapeamento do Cadastro de Pessoas
+- **Próxima atividade:** 4.6 — Primeira migration e TESTE-10
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-26
+- **Última atualização:** 2026-12-27
 
 ---
 
@@ -573,7 +573,17 @@ aplicado tanto na leitura quanto na escrita.
     `Microsoft.Data.SqlClient` nem `Dapper` fora da lista permitida.
   - Listas permitidas vazias; as variações de formatação e a lista permitida ficam
     cobertas por testes permanentes com trechos de código.
-- [ ] **4.5** — Mapeamento do Cadastro de Pessoas
+- [x] **4.5** — Mapeamento do Cadastro de Pessoas · Concluída em 2026-12-27
+  - `PessoasDbContext` `internal sealed` no schema `pessoas`, com a pessoa, os cinco
+    papéis, o endereço e o contato; a alteração de qualquer parte muda a versão da pessoa,
+    e a marca de exclusão da pessoa é copiada para o Vendedor.
+  - `TenantDbContext` corrigido para não transformar em entidade um tipo mapeado como
+    coluna, como o documento.
+  - Projeto `ERP.Pessoas.Infrastructure.Tests`, com o banco LocalDB criado a partir do
+    modelo e todo aviso do EF Core tratado como erro.
+  - Regra de visibilidade da Infrastructure passou a exigir tipos encontrados.
+  - A ordem do `Guid` versão 7 no SQL Server gerou a PENDÊNCIA-17, e a exclusão
+    definitiva, um ponto para a Etapa 06.
 - [ ] **4.6** — Primeira migration e TESTE-10
 - [ ] **4.7** — Fechamento
 
@@ -587,7 +597,10 @@ na versão 10.0.16. Os CA-E04-02 a CA-E04-04 foram validados em 2026-12-26, na a
 4.3, com testes de integração no projeto `ERP.BuildingBlocks.Infrastructure.Tests`. O
 CA-E04-13 foi revisto e validado em 2026-12-26, na atividade 4.4: as variações passaram a
 ser testes permanentes no `ERP.ArchitectureTests`, e só a regra de ADO.NET foi
-comprovada com código descartável.
+comprovada com código descartável. Os CA-E04-05 a CA-E04-10 foram validados em
+2026-12-27, na atividade 4.5, com testes de integração no projeto
+`ERP.Pessoas.Infrastructure.Tests`; cada um foi comprovado com uma alteração descartável
+que fez o teste falhar.
 
 Se um comportamento da seção 3.6 não se confirmar, a regra é revista e registrada antes
 da migration; a mudança de uma regra do ADR 0003 é feita por um novo ADR.
@@ -600,8 +613,9 @@ inteiro; a Etapa 04 garante a parte de banco de que eles dependem.
 da Etapa 05), os repositórios e as consultas (Etapa 06) e a regra entre pessoas da RN-16
 sob operações simultâneas (Etapa 06).
 
-**Decisões pendentes:** nenhuma nova. A parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15
-foram decididas em 2026-12-25 e vão para "Resolvidas" no fechamento da etapa.
+**Decisões pendentes:** a parte de banco da PENDÊNCIA-06 e a PENDÊNCIA-15 foram decididas
+em 2026-12-25 e vão para "Resolvidas" no fechamento da etapa. A PENDÊNCIA-17, surgida na
+atividade 4.5, fica para a Etapa 06.
 
 **Definition of Done** (aprovada em 2026-12-25):
 
@@ -665,8 +679,9 @@ Etapa 01 e aos testes de isolamento entre empresas.
 **Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
 junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
 cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
-API; e a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
-com o formato das respostas de erro.
+API; a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
+com o formato das respostas de erro; e a PENDÊNCIA-17 (chave clusterizada com o `Guid`
+versão 7), junto com o teste de desempenho.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -694,6 +709,10 @@ consumidor final).
 **Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
 `ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
 módulo consome.
+
+**Ponto da atividade 4.5:** a exclusão definitiva precisa de uma operação do domínio que
+desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28);
+hoje o `AlterarCliente` recusa esses casos.
 
 **Definition of Done:**
 
@@ -810,6 +829,20 @@ registrada:
 - **Resolução:** Etapa 04, junto com o TESTE-08, que passa a cobrir todas as exceções
   controladas (ADR 0003, seção 4).
 - **Origem:** `/code-review` da Etapa 02, em 2026-12-22.
+
+**PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
+
+- **Descrição:** a pessoa é clusterizada por `(TenantId, Id)` e as tabelas filhas por
+  `(TenantId, PessoaId, Id)`. O `Guid` versão 7 cresce no tempo na ordem do .NET, mas o
+  SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
+  na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
+  nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
+- **Resolução:** Etapa 06, com o teste de desempenho (RNF-04 dos requisitos).
+- **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
+  trocar a chave clusterizada.
+- **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
+  descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
+  Server.
 
 ### Etapas 06 e 08 — API e frontend
 
