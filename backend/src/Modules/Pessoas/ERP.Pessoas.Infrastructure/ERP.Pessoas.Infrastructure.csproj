@@ -6,6 +6,14 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
+  <!-- Só para o dotnet ef, que usa este projeto como projeto de inicialização (D1 da atividade 4.6): não segue para quem o referencia. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\ERP.BuildingBlocks.Infrastructure\ERP.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\ERP.Pessoas.Application\ERP.Pessoas.Application.csproj" />
