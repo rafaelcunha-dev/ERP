@@ -14,13 +14,20 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
 
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public async Task Sem_limpar_a_referencia_do_cliente_o_banco_recusa_e_nada_e_removido()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // Cliente rastreado: o EF Core não limpa a referência por conta própria (ClientNoAction).
+    public async Task Sem_limpar_a_referencia_do_cliente_o_banco_recusa_e_nada_e_removido(bool clienteRastreado)
     {
         (Guid empresa, Pessoa a, Pessoa b) = await GravarCenarioAsync();
 
         await using (PessoasDbContext remocao = banco.CriarContexto(empresa))
         {
+            if (clienteRastreado)
+            {
+                await PessoasDeTeste.CarregarAsync(remocao, a.Id);
+            }
+
             remocao.Pessoas.Remove(await CarregarParaRemoverAsync(remocao, b.Id));
 
             DbUpdateException erro = await Assert.ThrowsAsync<DbUpdateException>(() => remocao.SaveChangesAsync(Cancelamento));

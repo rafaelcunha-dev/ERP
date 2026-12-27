@@ -22,11 +22,12 @@ internal sealed class ClienteConfiguration : PapelConfiguration<Cliente>
         // CondicaoPagamentoId fica como coluna comum.
 
         // Vendedor responsável: outra pessoa (ou a própria) da mesma empresa; sem cascata, e a referência é limpa
-        // pela própria operação antes da exclusão definitiva do vendedor (D4; CA-E04-10).
+        // pela própria operação antes da exclusão definitiva do vendedor (D4; CA-E04-10). ClientNoAction: o EF Core
+        // não limpa a referência de um cliente rastreado, e quem recusa é o banco (o NoAction a limpava em silêncio).
         builder.HasOne<Pessoa>()
             .WithMany()
             .HasForeignKey(TenantDbContext.TenantIdProperty, nameof(Cliente.VendedorResponsavelId))
             .HasPrincipalKey(TenantDbContext.TenantIdProperty, nameof(Pessoa.Id))
-            .OnDelete(DeleteBehavior.NoAction);
+            .OnDelete(DeleteBehavior.ClientNoAction);
     }
 }
