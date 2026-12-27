@@ -280,7 +280,8 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(80)")
+                        .UseCollation("Latin1_General_100_CI_AS");
 
                     b.Property<string>("EmailNotaFiscal")
                         .HasMaxLength(100)
@@ -413,7 +414,8 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Codigo")
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .UseCollation("Latin1_General_100_CI_AS");
 
                     b.Property<decimal>("ComissaoPadrao")
                         .HasPrecision(5, 2)
@@ -474,7 +476,7 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId", "VendedorResponsavelId")
                         .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
                 });
 
             modelBuilder.Entity("ERP.Pessoas.Domain.Colaborador", b =>

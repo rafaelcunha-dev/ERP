@@ -1,5 +1,6 @@
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
+using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,25 @@ public class UnicidadesTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(codigo: Codigo));
 
         await AssertRecusadoAsync(empresa, NovaPessoa(codigo: "v-001"), IndiceCodigo);
+    }
+
+    // Catálogo do SQL Server, só leitura: a comparação sem caixa vem da collation da coluna, não da padrão do banco (D7 da atividade 4.7).
+    [Theory]
+    [InlineData("Pessoas", "Email")]
+    [InlineData("Vendedores", "Codigo")]
+    public async Task A_coluna_unica_tem_collation_propria_sem_diferenca_de_caixa(string tabela, string coluna)
+    {
+        await using PessoasDbContext contexto = banco.CriarContexto(null);
+
+        string collation = await contexto.Database
+            .SqlQuery<string>($"""
+                SELECT c.collation_name AS Value
+                FROM sys.columns c JOIN sys.tables t ON t.object_id = c.object_id
+                WHERE SCHEMA_NAME(t.schema_id) = {PessoasDbContext.Schema} AND t.name = {tabela} AND c.name = {coluna}
+                """)
+            .SingleAsync(Cancelamento);
+
+        Assert.Equal(PessoaConfiguration.CollationSemDiferencaDeCaixa, collation);
     }
 
     [Fact]

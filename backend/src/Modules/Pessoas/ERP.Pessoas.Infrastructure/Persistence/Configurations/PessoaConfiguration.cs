@@ -11,6 +11,9 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
     /// <summary>Busca e ordenação sem diferença de caixa e de acento, só no nome e no nome fantasia (D3).</summary>
     public const string CollationSemAcento = "Latin1_General_100_CI_AI";
 
+    /// <summary>Unicidade sem diferença de caixa, com acento, no e-mail e no código de vendedor, sem depender da collation padrão do banco (RN-07, RN-18; D7 da atividade 4.7).</summary>
+    public const string CollationSemDiferencaDeCaixa = "Latin1_General_100_CI_AS";
+
     /// <summary>Shadow property da versão da linha, usada como token de concorrência (RNF-03, D5).</summary>
     public const string RowVersionProperty = "RowVersion";
 
@@ -30,7 +33,7 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
         builder.Property(p => p.Nome).HasMaxLength(150).UseCollation(CollationSemAcento);
         builder.Property(p => p.NomeFantasia).HasMaxLength(150).UseCollation(CollationSemAcento);
         builder.Property(p => p.RgInscricaoEstadual).HasMaxLength(25);
-        builder.Property(p => p.Email).HasMaxLength(80);
+        builder.Property(p => p.Email).HasMaxLength(80).UseCollation(CollationSemDiferencaDeCaixa);
         builder.Property(p => p.Celular).HasMaxLength(15);
         builder.Property(p => p.Telefone).HasMaxLength(20);
         builder.Property(p => p.Observacoes).HasMaxLength(2000);

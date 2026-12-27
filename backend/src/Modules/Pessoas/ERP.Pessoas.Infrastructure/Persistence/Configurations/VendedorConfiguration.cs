@@ -18,13 +18,13 @@ internal sealed class VendedorConfiguration : PapelConfiguration<Vendedor>
 
     protected override void ConfigurePapel(EntityTypeBuilder<Vendedor> builder)
     {
-        builder.Property(v => v.Codigo).HasMaxLength(30);
+        builder.Property(v => v.Codigo).HasMaxLength(30).UseCollation(PessoaConfiguration.CollationSemDiferencaDeCaixa);
         builder.Property(v => v.NomeExibicao).HasMaxLength(120);
         builder.Property(v => v.ComissaoPadrao).HasPrecision(5, 2);
         builder.Property(v => v.MetaMensal).HasPrecision(15, 2);
         builder.Property<bool>(PessoaExcluidaProperty);
 
-        // Código único sem caixa (collation CI padrão), sem papéis retirados nem pessoas excluídas (RN-18).
+        // Código único sem caixa (collation da coluna, D7 da atividade 4.7), sem papéis retirados nem pessoas excluídas (RN-18).
         builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Vendedor.Codigo))
             .IsUnique()
             .HasFilter("[Codigo] IS NOT NULL AND [Retirado] = 0 AND [PessoaExcluida] = 0");
