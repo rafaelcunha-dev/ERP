@@ -31,4 +31,13 @@ public class TenantDbContextTests(BancoDeTeste banco)
             [TenantDbContext.SoftDeleteFilter, TenantDbContext.TenantFilter],
             entidade.GetDeclaredQueryFilters().Select(filtro => filtro.Key).Order());
     }
+
+    [Fact]
+    public void Tipo_mapeado_como_coluna_nao_vira_entidade()
+    {
+        using var contexto = banco.CriarContexto(Guid.CreateVersion7());
+
+        Assert.Null(contexto.Model.FindEntityType(typeof(CodigoDeTeste)));
+        Assert.NotNull(contexto.Model.FindEntityType(typeof(RegistroDeTeste))!.FindProperty(nameof(RegistroDeTeste.Codigo)));
+    }
 }

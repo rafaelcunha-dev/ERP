@@ -8,4 +8,6 @@ public sealed class RegistroDeTeste : Entity, ITenantOwned, ISoftDeletable
     public string Nome { get; set; } = string.Empty;
 
     public bool Excluida { get; set; }
+
+    public CodigoDeTeste? Codigo { get; set; }
 }

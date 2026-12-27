@@ -21,6 +21,7 @@ public sealed class ContextoDeTeste(DbContextOptions<ContextoDeTeste> options, G
             // O TenantId é declarado aqui porque a chave alternativa o usa antes de o TenantDbContext aplicar os filtros.
             registro.Property<Guid>(TenantIdProperty);
             registro.HasAlternateKey(TenantIdProperty, nameof(RegistroDeTeste.Id)); // Alvo da FK composta (ADR 0003, seção 3.4).
+            registro.Property(r => r.Codigo).HasConversion(c => c!.Valor, v => CodigoDeTeste.Criar(v));
         });
 
         modelBuilder.Entity<RegistroFilhoDeTeste>(filho =>

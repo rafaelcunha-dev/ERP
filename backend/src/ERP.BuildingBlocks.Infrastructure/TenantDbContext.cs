@@ -40,6 +40,13 @@ public abstract class TenantDbContext(DbContextOptions options, ITenantContext t
         foreach (var entityType in modelBuilder.Model.GetEntityTypes().Where(t => t.BaseType is null).ToList())
         {
             var clrType = entityType.ClrType;
+            if (!typeof(ITenantOwned).IsAssignableFrom(clrType) && !typeof(ISoftDeletable).IsAssignableFrom(clrType))
+            {
+                // Um tipo sem marca não é configurado aqui: Entity() o tornaria explícito, e um tipo que o módulo
+                // mapeou como coluna (por exemplo, com conversor) deixaria de ser descartado pelo EF Core.
+                continue;
+            }
+
             var entity = Expression.Parameter(clrType, "entity");
             var builder = modelBuilder.Entity(clrType);
 
