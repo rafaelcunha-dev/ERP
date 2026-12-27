@@ -1,3 +1,5 @@
+using ERP.Identidade.Application;
+using ERP.Identidade.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
 
@@ -7,6 +9,8 @@ builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 
 builder.Services
+    .AddIdentidadeApplication()
+    .AddIdentidadeInfrastructure()
     .AddPessoasApplication()
     .AddPessoasInfrastructure();
 
