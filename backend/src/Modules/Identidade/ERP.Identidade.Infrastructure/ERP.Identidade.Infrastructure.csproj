@@ -1,11 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Provider SQL Server: collation, índices únicos, coluna JSON e versão de linha do mapeamento (D3, D6 e D7 da atividade 5.5). -->
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <!-- Só para o dotnet ef, que usa este projeto como projeto de inicialização (D1 da atividade 4.6): não segue para quem o referencia. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ERP.Identidade.Application\ERP.Identidade.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Acesso aos tipos internal só para o projeto de teste do módulo (ADR 0002, seção 2). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="ERP.Identidade.Infrastructure.Tests" />
   </ItemGroup>
 
 </Project>

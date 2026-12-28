@@ -13,11 +13,11 @@ public sealed class Sessao : Entity
     // Hashes dos tokens já trocados nesta sessão: até 48 em 12 horas (D6); persistidos na 5.5.
     private readonly List<string> _hashesTrocados = [];
 
-    private Sessao(Guid usuarioId, string hashDoToken, DateTimeOffset agora)
+    private Sessao(Guid usuarioId, string hashDoTokenVigente, DateTimeOffset abertaEm)
     {
         UsuarioId = usuarioId;
-        AbertaEm = agora;
-        HashDoTokenVigente = hashDoToken;
+        AbertaEm = abertaEm;
+        HashDoTokenVigente = hashDoTokenVigente;
     }
 
     public Guid UsuarioId { get; }
