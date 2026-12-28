@@ -11,6 +11,12 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Core" />
   </ItemGroup>
 
+  <!-- Emissão do token de acesso e opções ligadas à configuração (ADR 0005, seção 4; D8 da atividade 5.6). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+  </ItemGroup>
+
   <!-- Só para o dotnet ef, que usa este projeto como projeto de inicialização (D1 da atividade 4.6): não segue para quem o referencia. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
