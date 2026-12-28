@@ -26,10 +26,11 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.4 — Domínio da Identidade com TDD
+- **Próxima atividade:** 5.5 — Persistência da Identidade e primeira migration do módulo,
+  com o ADR 0005 aceito antes dela
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-27
+- **Última atualização:** 2026-12-28
 
 ---
 
@@ -729,7 +730,7 @@ atividade 5.3):
 - [x] **5.2** — Requisitos da identidade · Concluída em 2026-12-27
 - [x] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta* ·
   Concluída em 2026-12-27
-- [ ] **5.4** — Domínio da Identidade com TDD
+- [x] **5.4** — Domínio da Identidade com TDD · Concluída em 2026-12-28
 - [ ] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
   aceito antes dela
 - [ ] **5.6** — Login, renovação e saída
@@ -738,7 +739,11 @@ atividade 5.3):
 - [ ] **5.9** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E05-01 a CA-E05-15) são verificados nas
-atividades 5.4 a 5.8.
+atividades 5.4 a 5.8. O CA-E05-01 foi validado em 2026-12-27, na atividade 5.4: os testes
+de arquitetura reconhecem o módulo `Identidade`, conferem a lista exata de módulos e
+aplicam a ele as regras de camadas, de visibilidade e de fronteira entre módulos; um tipo
+descartável do Cadastro de Pessoas que usava um tipo da Identidade fez o teste de
+fronteira falhar e foi removido antes do commit.
 
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
 (ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
@@ -765,6 +770,25 @@ histórico das migrations no schema `pessoas`.
   antes da migration da atividade 5.5.
 - Os endpoints anônimos além do health check e do login (renovação e saída) são
   definidos na atividade 5.6, com a forma de receber o token de renovação.
+
+**Pontos da atividade 5.4:**
+
+- O `ERP.Identidade.Domain` cobre os critérios de domínio dos
+  [requisitos da identidade](requisitos/identidade.md), com testes marcados com `Trait`;
+  os critérios com parte no domínio têm o fluxo completo verificado nas atividades 5.6 e
+  5.8.
+- A fronteira entre módulos impede o uso direto das regras do Cadastro de Pessoas, por
+  isso o domínio da Identidade tem cópias internas da normalização de textos e do formato
+  do e-mail; uma mudança nessas regras é feita nas duas cópias.
+- A senha digitada só existe validada (`Senha`); na atividade 5.6, a porta do hash da
+  Application recebe a `Senha`, e o usuário recebe só o hash.
+- A sessão guarda o hash do token de renovação vigente e, num campo interno, os hashes dos
+  já trocados (até 48 por sessão); a atividade 5.5 define o mapeamento desse campo e a
+  busca da sessão pelo hash vigente ou trocado. Um token nunca emitido não acha sessão e é
+  recusado pelo caso de uso, na atividade 5.6.
+- O CA-ID-34 é verificado no comando de cadastro de usuário (atividade 5.8), onde a
+  empresa é indicada pelo CNPJ; no domínio, a empresa nula é erro de programação. Também
+  na atividade 5.8, a redefinição de senha encerra cada sessão do usuário (CA-ID-104).
 
 **Definition of Done** (aprovada em 2026-12-27):
 
