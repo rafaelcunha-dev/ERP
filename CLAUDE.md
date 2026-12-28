@@ -149,6 +149,9 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Exemplos: `Pessoa`, `Cliente`, `Fornecedor`, `IPessoaRepository`, `PessoaRepository`,
   `CadastrarPessoaCommand`, `CadastrarPessoaHandler`, `ObterPessoaPorIdQuery`,
   `ObterPessoaPorIdHandler`, `CadastrarPessoaValidator`, `PessoasDbContext`.
+- Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
+  `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
+  `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).
 - Métodos que retornam Task/ValueTask terminam em `Async`, exceto actions de controller
   (o ASP.NET Core remove o sufixo do nome da action) e métodos de teste.
 - Formatação: `.editorconfig` (C#) e Prettier (frontend).
