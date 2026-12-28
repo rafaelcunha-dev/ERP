@@ -1,7 +1,7 @@
 namespace ERP.Identidade.Infrastructure.Seguranca;
 
 /// <summary>Opções do token de acesso, na seção <see cref="Secao"/> da configuração (D8 da atividade 5.6).</summary>
-/// <remarks>A chave fica fora do repositório (ADR 0005, seção 5); a recusa de chave ausente ou curta na inicialização é da atividade 5.7.</remarks>
+/// <remarks>A chave fica fora do repositório (ADR 0005, seção 5); a <see cref="ValidacaoDasOpcoesDoToken"/> recusa na inicialização a configuração ausente ou inválida.</remarks>
 internal sealed class OpcoesDoToken
 {
     public const string Secao = "Identidade:Token";

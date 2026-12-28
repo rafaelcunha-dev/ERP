@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace ERP.Identidade.Infrastructure;
 
@@ -31,7 +32,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IHashDeSenha, HashDeSenha>();
 
-        services.AddOptions<OpcoesDoToken>().BindConfiguration(OpcoesDoToken.Secao);
+        // D5 da atividade 5.7: a Api não inicia com a configuração do token ausente ou inválida.
+        services.AddOptions<OpcoesDoToken>().BindConfiguration(OpcoesDoToken.Secao).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<OpcoesDoToken>, ValidacaoDasOpcoesDoToken>();
         services.AddSingleton<IEmissorDeTokenDeAcesso, EmissorDeTokenDeAcesso>();
         services.AddSingleton<IGeradorDeTokenDeRenovacao, GeradorDeTokenDeRenovacao>();
 
