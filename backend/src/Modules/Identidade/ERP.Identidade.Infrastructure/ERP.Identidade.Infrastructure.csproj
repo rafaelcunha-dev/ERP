@@ -6,6 +6,11 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
+  <!-- Hash de senha com o PasswordHasher<T> (ADR 0005, seção 3; D4 da atividade 5.6). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
+  </ItemGroup>
+
   <!-- Só para o dotnet ef, que usa este projeto como projeto de inicialização (D1 da atividade 4.6): não segue para quem o referencia. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

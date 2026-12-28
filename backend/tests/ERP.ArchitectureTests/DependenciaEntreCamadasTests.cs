@@ -11,6 +11,8 @@ namespace ERP.ArchitectureTests;
 /// <remarks>Types(true) inclui os tipos de pacotes externos (EF Core, ASP.NET Core), que não são carregados.</remarks>
 public class DependenciaEntreCamadasTests
 {
+    private const string IdentidadeInfrastructure = "ERP.Identidade.Infrastructure,*";
+
     // NotDependOnAny em vez de OnlyDependOn: no ArchUnitNET 0.13.5, OnlyDependOn com ResideInAssemblyMatching não acusa a violação (verificado na atividade 3.2).
     [Fact]
     public void SharedKernel_so_depende_de_si_mesmo_e_do_System() =>
@@ -43,7 +45,16 @@ public class DependenciaEntreCamadasTests
     [Fact]
     public void Infrastructure_nao_depende_de_AspNetCore() =>
         Types().That().ResideInAssemblyMatching(Arquitetura.Infrastructure)
+            .And().DoNotResideInAssemblyMatching(IdentidadeInfrastructure)
             .Should().NotDependOnAny(Types(true).That().ResideInNamespaceOrBelow("Microsoft.AspNetCore"))
+            .Check(Arquitetura.Solucao);
+
+    // Exceção do ADR 0005, seção 3: só o namespace exato do PasswordHasher<T>, e só neste projeto (D6 da atividade 5.6).
+    [Fact]
+    public void Infrastructure_da_Identidade_so_usa_o_hash_de_senha_do_AspNetCore() =>
+        Types().That().ResideInAssemblyMatching(IdentidadeInfrastructure)
+            .Should().NotDependOnAny(Types(true).That().ResideInNamespaceOrBelow("Microsoft.AspNetCore")
+                .And().DoNotResideInNamespace("Microsoft.AspNetCore.Identity"))
             .Check(Arquitetura.Solucao);
 
     [Fact]
