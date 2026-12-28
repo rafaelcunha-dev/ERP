@@ -4,7 +4,9 @@ using ERP.Identidade.Application;
 using ERP.Identidade.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,15 @@ builder.Services
     .AddIdentidadeInfrastructure()
     .AddPessoasApplication()
     .AddPessoasInfrastructure();
+
+// D4 da atividade 5.7: o JwtBearer recebe os parâmetros registrados pela Identidade, sem ler a configuração do token.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<TokenValidationParameters>((opcoes, parametros) =>
+    {
+        opcoes.TokenValidationParameters = parametros;
+        opcoes.MapInboundClaims = false; // Os claims ficam com os nomes de ClaimsDoToken (sub e tenant_id).
+    });
 
 // RNF-ID-01: janela fixa por endereço de origem, sem fila; a recusa sai antes do controller, sem conferir e-mail nem senha.
 builder.Services.AddOptions<LimiteDeLogin>();
@@ -44,6 +55,10 @@ builder.Services.AddRateLimiter(limitador =>
 var app = builder.Build();
 
 app.UseHttpsRedirection();
+
+// Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código. Políticas no item 4.
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseRateLimiter();
 

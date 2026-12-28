@@ -16,7 +16,7 @@ public static class DependencyInjection
     /// <summary>Connection string única do sistema (ADR 0003; D14 da atividade 5.6).</summary>
     private const string ConnectionString = "Erp";
 
-    /// <summary>Persistência, relógio, hash de senha e tokens; a connection string e as opções do token vêm da configuração.</summary>
+    /// <summary>Persistência, relógio, hash de senha, tokens e parâmetros de validação do token; a connection string e as opções do token vêm da configuração.</summary>
     public static IServiceCollection AddIdentidadeInfrastructure(this IServiceCollection services)
     {
         services.AddDbContext<IdentidadeDbContext>((provedor, opcoes) => opcoes.UseSqlServer(
@@ -36,6 +36,10 @@ public static class DependencyInjection
         services.AddOptions<OpcoesDoToken>().BindConfiguration(OpcoesDoToken.Secao).ValidateOnStart();
         services.AddSingleton<IValidateOptions<OpcoesDoToken>, ValidacaoDasOpcoesDoToken>();
         services.AddSingleton<IEmissorDeTokenDeAcesso, EmissorDeTokenDeAcesso>();
+
+        // D4 da atividade 5.7: a Api entrega estes parâmetros ao JwtBearer; emissão e validação usam as mesmas opções.
+        services.AddSingleton(provedor =>
+            ParametrosDeValidacaoDoToken.Criar(provedor.GetRequiredService<IOptions<OpcoesDoToken>>().Value));
         services.AddSingleton<IGeradorDeTokenDeRenovacao, GeradorDeTokenDeRenovacao>();
 
         return services;

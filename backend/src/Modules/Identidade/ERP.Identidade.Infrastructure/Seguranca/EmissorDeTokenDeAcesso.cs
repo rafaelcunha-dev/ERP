@@ -24,9 +24,7 @@ internal sealed class EmissorDeTokenDeAcesso : IEmissorDeTokenDeAcesso
 
         _emissor = opcoes.Value.Emissor;
         _publico = opcoes.Value.Publico;
-        _credenciais = new SigningCredentials(
-            new SymmetricSecurityKey(Convert.FromBase64String(opcoes.Value.Chave)),
-            SecurityAlgorithms.HmacSha256);
+        _credenciais = new SigningCredentials(opcoes.Value.ChaveDeAssinatura(), SecurityAlgorithms.HmacSha256);
     }
 
     public TokenDeAcesso Emitir(Usuario usuario, DateTimeOffset agora)

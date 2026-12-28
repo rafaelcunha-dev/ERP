@@ -12,6 +12,12 @@
     <ProjectReference Include="..\Modules\Pessoas\ERP.Pessoas.Infrastructure\ERP.Pessoas.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- Validação do token pelo JwtBearer (ADR 0005, seção 4); o OpenIdConnect só alinha a família IdentityModel na 8.26.0 (D9 da atividade 5.7). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
+  </ItemGroup>
+
   <!-- Acesso aos tipos internal só para o projeto de teste da Api (ADR 0002, seção 2): a janela do limite de login. -->
   <ItemGroup>
     <InternalsVisibleTo Include="ERP.Api.Tests" />

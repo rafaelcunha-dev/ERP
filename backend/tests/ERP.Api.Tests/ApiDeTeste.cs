@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 [assembly: AssemblyFixture(typeof(ApiDeTeste))]
 
@@ -32,8 +34,14 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     private const string ConnectionString =
         @"Server=(localdb)\MSSQLLocalDB;Database=ERP_Api_Tests;Integrated Security=true;TrustServerCertificate=true";
 
-    /// <summary>Chave de teste, nova a cada execução: os testes não dependem dos user-secrets.</summary>
-    public string Chave { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+    public const string Emissor = "erp-api";
+    public const string Publico = "erp-api";
+
+    /// <summary>
+    /// Chave de teste, nova a cada execução: os testes não dependem dos user-secrets. Tem 512 bits, acima do mínimo de 256, para
+    /// que o teste do HS512 (CA-E05-11) use o mesmo segredo e seja recusado pelo algoritmo, e não pela assinatura.
+    /// </summary>
+    public string Chave { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
     /// <summary>Origem nova: cada teste tem a sua contagem no limite de login.</summary>
     public static string NovaOrigem() => new IPAddress(RandomNumberGenerator.GetBytes(16)).ToString();
@@ -66,6 +74,48 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         return (empresa, usuario);
     }
 
+    /// <summary>
+    /// Token assinado no teste, com horários relativos ao relógio real (D7 da atividade 5.7). Sem argumentos, tem o emissor, o
+    /// público, a chave, o algoritmo e o prazo do login; algoritmo null monta um token sem assinatura (alg none).
+    /// </summary>
+    public string MontarToken(
+        DateTimeOffset? emitidoEm = null,
+        TimeSpan? prazo = null,
+        string emissor = Emissor,
+        string publico = Publico,
+        string? algoritmo = SecurityAlgorithms.HmacSha256,
+        string? chave = null)
+    {
+        DateTimeOffset emissao = emitidoEm ?? DateTimeOffset.UtcNow;
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = emissor,
+            Audience = publico,
+            IssuedAt = emissao.UtcDateTime,
+            NotBefore = emissao.UtcDateTime,
+            Expires = (emissao + (prazo ?? TimeSpan.FromMinutes(15))).UtcDateTime,
+            Claims = new Dictionary<string, object>
+            {
+                [ClaimsDoToken.Usuario] = Guid.CreateVersion7().ToString(),
+                [ClaimsDoToken.Empresa] = Guid.CreateVersion7().ToString(),
+            },
+            SigningCredentials = algoritmo is null
+                ? null
+                : new SigningCredentials(new SymmetricSecurityKey(Convert.FromBase64String(chave ?? Chave)), algoritmo),
+        });
+    }
+
+    /// <summary>Altera uma entidade da Identidade direto no banco, por exemplo para bloquear o usuário depois do login.</summary>
+    public async Task AlterarAsync<T>(Guid id, Action<T> alteracao, CancellationToken cancellationToken = default)
+        where T : class
+    {
+        await using AsyncServiceScope escopo = Services.CreateAsyncScope();
+        DbContext contexto = Contexto(escopo);
+        T entidade = (await contexto.Set<T>().FindAsync([id], cancellationToken))!;
+        alteracao(entidade);
+        await contexto.SaveChangesAsync(cancellationToken);
+    }
+
     public async ValueTask InitializeAsync()
     {
         await using AsyncServiceScope escopo = Services.CreateAsyncScope();
@@ -87,14 +137,15 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Erp", ConnectionString);
-        builder.UseSetting("Identidade:Token:Emissor", "erp-api");
-        builder.UseSetting("Identidade:Token:Publico", "erp-api");
+        builder.UseSetting("Identidade:Token:Emissor", Emissor);
+        builder.UseSetting("Identidade:Token:Publico", Publico);
         builder.UseSetting("Identidade:Token:Chave", Chave);
 
         builder.ConfigureTestServices(services =>
         {
             services.Configure<LimiteDeLogin>(limite => limite.Janela = JanelaDoLimite);
             services.AddSingleton<IStartupFilter, OrigemDeTeste>();
+            services.AddControllers().AddApplicationPart(typeof(EndpointDeTeste).Assembly); // D8 da atividade 5.7.
         });
     }
 
