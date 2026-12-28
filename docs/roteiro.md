@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.6 — Login, renovação e saída
+- **Próxima atividade:** 5.7 — Autenticação na Api e `ITenantContext`
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-28
@@ -732,7 +732,7 @@ atividade 5.3):
 - [x] **5.4** — Domínio da Identidade com TDD · Concluída em 2026-12-28
 - [x] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
   aceito antes dela · Concluída em 2026-12-28
-- [ ] **5.6** — Login, renovação e saída
+- [x] **5.6** — Login, renovação e saída · Concluída em 2026-12-28
 - [ ] **5.7** — Autenticação na Api e `ITenantContext`
 - [ ] **5.8** — Comando de administração
 - [ ] **5.9** — Fechamento
@@ -748,13 +748,30 @@ criado pela migration e conferem no modelo e no catálogo do SQL Server o contex
 isolamento, o schema `identidade` (inclusive o histórico das migrations), as chaves, as
 FKs e os índices únicos; a migration foi aplicada e conferida no SQL Server local, com o
 ADR 0005 já aceito. A tabela dos tokens de renovação do CA-E05-05 é a
-`identidade.Sessoes`, que guarda o hash vigente e os já trocados.
+`identidade.Sessoes`, que guarda o hash vigente e os já trocados. Na atividade 5.6, em
+2026-12-28, foram validados:
+
+- **CA-E05-02:** a regra de arquitetura libera na Infrastructure da Identidade só o
+  namespace `Microsoft.AspNetCore.Identity`; tipos descartáveis fizeram as duas regras
+  falharem.
+- **CA-E05-04:** o login pelo DI real, sem `ITenantContext`, acha o usuário no banco de
+  teste e emite o token com a empresa dele.
+- **CA-E05-06:** as linhas lidas direto no banco não têm a senha nem o token de
+  renovação; dois usuários com a mesma senha têm hashes diferentes, com 210.000
+  iterações.
+- **CA-E05-07:** o token decodificado é HS256, traz o emissor, o público, o prazo de
+  15 minutos e exatamente os claims previstos.
+- **CA-E05-08:** a renovação troca o token, e o reúso do anterior é recusado e encerra a
+  sessão no banco.
+- **CA-E05-09, sem a parte "E":** com a empresa suspensa ou cancelada, ou o usuário
+  bloqueado, a renovação é recusada sem token.
+- **CA-E05-10:** depois da saída, a renovação é recusada, pela HTTP e no banco.
 
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
 (ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
 decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
-planejamento, fica para a Etapa 07. A PENDÊNCIA-19, surgida na atividade 5.5, fica em
-"Adiadas".
+planejamento, fica para a Etapa 07. As PENDÊNCIAS 19 e 20, surgidas nas atividades 5.5
+e 5.6, ficam em "Adiadas".
 
 **Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
 Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
@@ -764,8 +781,10 @@ histórico das migrations no schema `pessoas`.
 
 - Os critérios dos [requisitos da identidade](requisitos/identidade.md) usam o prefixo
   `CA-ID`, e os testes os marcam com `[Trait("CA", "CA-ID-NN")]`.
-- A forma de comprovar que a recusa por e-mail inexistente leva o mesmo tempo da recusa
-  por senha errada (CA-ID-53) é definida na atividade 5.6.
+- Na recusa por e-mail inexistente, a senha passa por uma conferência simulada, contra um
+  hash fictício com as mesmas iterações. O tempo igual ao da senha errada (CA-ID-53) é
+  comprovado pela chamada da conferência e pelas iterações do hash fictício, e não por
+  medição (atividade 5.6).
 - A validação do token na atividade 5.7 desliga a tolerância de relógio padrão do
   JwtBearer, para cumprir o prazo exato do token de acesso (CA-ID-63 e CA-ID-64).
 
@@ -774,8 +793,8 @@ histórico das migrations no schema `pessoas`.
 - O [ADR 0005](adr/0005-identidade-e-autenticacao.md) substitui em parte o ADR 0002,
   seção 1, só para a exceção do hash de senha; foi aceito em 2026-12-28, na atividade 5.5,
   antes da migration.
-- Os endpoints anônimos além do health check e do login (renovação e saída) são
-  definidos na atividade 5.6, com a forma de receber o token de renovação.
+- Os endpoints anônimos de login, renovação e saída ficam em `api/identidade`, com o
+  token de renovação no corpo JSON (atividade 5.6).
 
 **Pontos da atividade 5.4:**
 
@@ -786,12 +805,13 @@ histórico das migrations no schema `pessoas`.
 - A fronteira entre módulos impede o uso direto das regras do Cadastro de Pessoas, por
   isso o domínio da Identidade tem cópias internas da normalização de textos e do formato
   do e-mail; uma mudança nessas regras é feita nas duas cópias.
-- A senha digitada só existe validada (`Senha`); na atividade 5.6, a porta do hash da
-  Application recebe a `Senha`, e o usuário recebe só o hash.
+- A senha digitada só existe validada (`Senha`); desde a atividade 5.6, a porta do hash da
+  Application gera o hash a partir da `Senha` e confere o texto digitado como veio, e o
+  usuário recebe só o hash.
 - A sessão guarda o hash do token de renovação vigente e, num campo interno, os hashes dos
   já trocados (até 48 por sessão); a atividade 5.5 define o mapeamento desse campo e a
   busca da sessão pelo hash vigente ou trocado. Um token nunca emitido não acha sessão e é
-  recusado pelo caso de uso, na atividade 5.6.
+  recusado pelo caso de uso da renovação.
 - O CA-ID-34 é verificado no comando de cadastro de usuário (atividade 5.8), onde a
   empresa é indicada pelo CNPJ; no domínio, a empresa nula é erro de programação. Também
   na atividade 5.8, a redefinição de senha encerra cada sessão do usuário (CA-ID-104).
@@ -808,16 +828,40 @@ histórico das migrations no schema `pessoas`.
   garantia contra dois cadastros simultâneos.
 - Os hashes dos tokens já trocados ficam numa coluna JSON da sessão. A busca da sessão
   pelo hash vigente ou trocado examina só as sessões em vigor (não encerradas e com menos
-  de 12 horas); ela está provada num teste de integração e passa para o repositório da
-  atividade 5.6.
+  de 12 horas); ela fica no repositório da sessão desde a atividade 5.6.
 - A sessão tem versão de linha: de duas renovações simultâneas, só a primeira grava, e a
-  segunda recebe a exceção de concorrência do EF Core. A atividade 5.6 define o tratamento
-  dessa exceção.
-- Os repositórios e o registro do `IdentidadeDbContext` no DI entram na atividade que os
-  usa primeiro: 5.6 para o login e 5.8 para os cadastros.
+  segunda recebe a exceção de concorrência do EF Core. Desde a atividade 5.6, a unidade de
+  trabalho a troca por uma exceção da Application: a renovação que perde é recusada, e a
+  sessão continua; a saída busca a sessão de novo e a encerra.
+- O registro do `IdentidadeDbContext` no DI e os repositórios do login, da renovação e da
+  saída entraram na atividade 5.6; os dos cadastros entram na 5.8.
 - O construtor privado da sessão tem os parâmetros com os nomes das propriedades, para o
   EF Core reconstruí-la; o `EmpresaId` do usuário e o `UsuarioId` da sessão são mapeados
   pela configuração das FKs.
+
+**Pontos da atividade 5.6:**
+
+- O CA-ID-63, o CA-ID-64, o CA-ID-67, o CA-ID-80 e a parte "E" do CA-E05-09 dependem da
+  validação do token e são verificados na atividade 5.7.
+- A emissão usa o `Microsoft.IdentityModel.JsonWebTokens` 8.26.0, que depende do
+  `Microsoft.Bcl.Cryptography` 10.0.16, com a vulnerabilidade de negação de serviço
+  corrigida. O `JwtBearer` 10.0.16 depende do `OpenIdConnect` 8.19.2; a atividade 5.7
+  alinha a família IdentityModel na 8.26.0, por exemplo fixando o
+  `Microsoft.IdentityModel.Protocols.OpenIdConnect`.
+- Os endpoints da Identidade já são declarados anônimos; a atividade 5.7 declara o health
+  check anônimo quando ligar a política padrão.
+- Um hash de senha com parâmetros antigos é aceito no login sem ser refeito; refazê-lo
+  com os parâmetros atuais fica como evolução.
+- As recusas saem em `ProblemDetails`, com 400, 401, 403 ou 429 e a lista de erros com o
+  código e a mensagem. O formato antecipa a decisão de erros da Etapa 06 (QUESTÃO-12), e
+  os endpoints da Identidade seguem o que ela decidir.
+- O limite de login tem janela fixa de 1 minuto por endereço de origem, definida no
+  código; só os testes a reduzem.
+- A connection string é a `ConnectionStrings:Erp`, única do sistema, e o README descreve a
+  configuração local, com a chave do token nos user-secrets.
+- Os testes da Api chegam ao banco pelo `IUnitOfWork` convertido em `DbContext`; se a
+  unidade de trabalho deixar de ser o `IdentidadeDbContext`, eles precisam de outro
+  caminho.
 
 **Definition of Done** (aprovada em 2026-12-27):
 
@@ -921,6 +965,9 @@ Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de
 - Guards e layout.
 
 **Decisões pendentes:** PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18.
+
+**Ponto da atividade 5.6:** o token de renovação vai e volta no corpo JSON. A etapa decide
+onde o frontend o guarda, por exemplo só em memória, e reavalia o cookie `HttpOnly`.
 
 **Definition of Done:**
 
@@ -1071,6 +1118,14 @@ registrada:
   nos requisitos da identidade.
 - **Alternativas a avaliar:** exclusão em lote na lista permitida, com teste próprio, ou
   rotina de manutenção no banco.
+
+**PENDÊNCIA-20 — Origem das requisições atrás de proxy reverso**
+
+- **Descrição:** o limite de tentativas de login conta por endereço de origem
+  (RNF-ID-01). Atrás de um proxy reverso, o endereço visto pela API é o do proxy, e todas
+  as origens dividiriam a mesma contagem.
+- **Resolução:** adiada; antes da primeira publicação, com a configuração dos cabeçalhos
+  encaminhados e a lista de proxies confiáveis.
 - **Origem:** mapeamento da sessão, na atividade 5.5, em 2026-12-28.
 
 ### Resolvidas
