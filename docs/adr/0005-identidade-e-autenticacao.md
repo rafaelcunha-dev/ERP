@@ -1,6 +1,6 @@
 # ADR 0005: Identidade e autenticação
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-27
 - **Substitui em parte:** [ADR 0002](0002-monolito-modular.md), seção 1, só a proibição
   do ASP.NET Core na Infrastructure, para o namespace `Microsoft.AspNetCore.Identity` no
