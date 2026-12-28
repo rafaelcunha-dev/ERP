@@ -16,18 +16,18 @@ namespace ERP.Identidade.Infrastructure.Tests;
 /// </summary>
 public class LoginTests(BancoDeTeste banco)
 {
-    private const string Senha = "cavalo bateria grampo";
+    internal const string Senha = "cavalo bateria grampo";
 
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task O_login_sem_empresa_no_contexto_acha_o_usuario_e_emite_o_token_com_a_empresa_dele()
     {
-        await using ServiceProvider provedor = Servicos();
+        await using ServiceProvider provedor = Servicos(banco);
         (Empresa empresa, Usuario usuario) = await GravarAsync(provedor);
 
         await using AsyncServiceScope escopo = provedor.CreateAsyncScope();
-        Result<LoginAceito> resultado = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
+        Result<AcessoConcedido> resultado = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
             .ExecutarAsync(new FazerLoginCommand(usuario.Email, Senha), Cancelamento);
 
         Assert.True(resultado.IsSuccess);
@@ -36,8 +36,8 @@ public class LoginTests(BancoDeTeste banco)
         Assert.True(await contexto.Sessoes.AnyAsync(s => s.UsuarioId == usuario.Id, Cancelamento));
     }
 
-    // Sem ITenantContext registrado: a Identidade fica fora do isolamento (ADR 0005, seção 2).
-    private ServiceProvider Servicos()
+    // Sem ITenantContext registrado: a Identidade fica fora do isolamento (ADR 0005, seção 2). Usado também pelo RenovacaoESaidaTests.
+    internal static ServiceProvider Servicos(BancoDeTeste banco)
     {
         string connectionString;
         using (var contexto = banco.CriarContexto())
@@ -62,7 +62,7 @@ public class LoginTests(BancoDeTeste banco)
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
-    private static async Task<(Empresa, Usuario)> GravarAsync(IServiceProvider provedor)
+    internal static async Task<(Empresa, Usuario)> GravarAsync(IServiceProvider provedor)
     {
         Empresa empresa = Empresa.Cadastrar(BancoDeTeste.NovoCnpj(), "Empresa de Teste").Value;
         Usuario usuario = Usuario.Cadastrar(

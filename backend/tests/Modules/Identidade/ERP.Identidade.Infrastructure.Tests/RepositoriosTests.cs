@@ -30,6 +30,17 @@ public class RepositoriosTests(BancoDeTeste banco)
     }
 
     [Fact]
+    public async Task O_usuario_e_achado_pelo_id()
+    {
+        (_, Usuario usuario) = await GravarAsync();
+
+        await using var contexto = banco.CriarContexto();
+        Usuario? achado = await new UsuarioRepository(contexto).ObterPorIdAsync(usuario.Id, Cancelamento);
+
+        Assert.Equal(usuario.Email, achado?.Email);
+    }
+
+    [Fact]
     public async Task A_empresa_e_achada_pelo_id()
     {
         (Empresa empresa, _) = await GravarAsync();
@@ -54,6 +65,31 @@ public class RepositoriosTests(BancoDeTeste banco)
         await using var releitura = banco.CriarContexto();
 
         Assert.Equal("hash-do-token", (await releitura.Sessoes.SingleAsync(s => s.Id == sessao.Id, Cancelamento)).HashDoTokenVigente);
+    }
+
+    // D16: a unidade de trabalho troca a exceção do EF Core pela da Application, com a original dentro.
+    [Fact]
+    public async Task A_gravacao_de_uma_sessao_alterada_por_outro_contexto_lanca_o_conflito_da_Application()
+    {
+        (_, Usuario usuario) = await GravarAsync();
+        Sessao sessao = Sessao.Abrir(usuario, Guid.CreateVersion7().ToString("N"), DateTimeOffset.UtcNow);
+        await using (var contexto = banco.CriarContexto())
+        {
+            contexto.Add(sessao);
+            await contexto.SaveChangesAsync(Cancelamento);
+        }
+
+        await using var primeiro = banco.CriarContexto();
+        await using var segundo = banco.CriarContexto();
+        (await primeiro.Sessoes.SingleAsync(s => s.Id == sessao.Id, Cancelamento)).Encerrar();
+        (await segundo.Sessoes.SingleAsync(s => s.Id == sessao.Id, Cancelamento)).Encerrar();
+        await primeiro.SaveChangesAsync(Cancelamento);
+
+        ConflitoDeGravacaoException conflito = await Assert.ThrowsAsync<ConflitoDeGravacaoException>(
+            () => ((IUnitOfWork)segundo).SaveChangesAsync(Cancelamento));
+
+        Assert.IsType<DbUpdateConcurrencyException>(conflito.InnerException);
+        Assert.Empty(segundo.ChangeTracker.Entries());
     }
 
     private async Task<(Empresa, Usuario)> GravarAsync()

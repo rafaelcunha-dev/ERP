@@ -1,10 +1,27 @@
 using ERP.Identidade.Application;
 using ERP.Identidade.Domain;
+using ERP.Identidade.Infrastructure.Persistence.Configurations;
+using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Identidade.Infrastructure.Persistence.Repositories;
 
-/// <summary>Sessão no IdentidadeDbContext; a busca pelo hash do token de renovação chega com a renovação (D1, item 5).</summary>
+/// <summary>Sessão no IdentidadeDbContext, sem filtro de empresa (ADR 0005, seção 2).</summary>
 internal sealed class SessaoRepository(IdentidadeDbContext contexto) : ISessaoRepository
 {
+    // As 12 horas da RN-ID-11, as mesmas da Sessao.ExpiraEm, repetidas aqui porque a consulta roda no banco.
+    private static readonly TimeSpan _duracao = TimeSpan.FromHours(12);
+
     public void Adicionar(Sessao sessao) => contexto.Sessoes.Add(sessao);
+
+    // Consulta provada na atividade 5.5 (D6): só as sessões em vigor, pelo hash vigente ou por um dentro da coluna JSON dos trocados.
+    public Task<Sessao?> ObterEmVigorPeloHashAsync(string hash, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        DateTimeOffset abertasDepoisDe = agora - _duracao;
+        return contexto.Sessoes.SingleOrDefaultAsync(
+            s => !s.Encerrada
+                && s.AbertaEm > abertasDepoisDe
+                && (s.HashDoTokenVigente == hash
+                    || EF.Property<List<string>>(s, SessaoConfiguration.HashesTrocadosField).Contains(hash)),
+            cancellationToken);
+    }
 }

@@ -1,12 +1,12 @@
 using ERP.Identidade.Domain;
 using ERP.Identidade.Infrastructure.Persistence;
-using ERP.Identidade.Infrastructure.Persistence.Configurations;
+using ERP.Identidade.Infrastructure.Persistence.Repositories;
 using ERP.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Identidade.Infrastructure.Tests;
 
-/// <summary>Sessão no banco (D6 e D7 da atividade 5.5): hashes trocados na coluna JSON, busca só nas sessões em vigor e versão de linha contra duas renovações simultâneas.</summary>
+/// <summary>Sessão no banco (D6 e D7 da atividade 5.5): hashes trocados na coluna JSON, busca do SessaoRepository só nas sessões em vigor e versão de linha contra duas renovações simultâneas.</summary>
 public class SessoesTests(BancoDeTeste banco)
 {
     private static readonly DateTimeOffset _login = new(2026, 12, 28, 8, 0, 0, TimeSpan.FromHours(-3));
@@ -47,8 +47,8 @@ public class SessoesTests(BancoDeTeste banco)
 
         await using var contexto = banco.CriarContexto();
 
-        Assert.Equal(sessao.Id, (await EmVigorPeloHash(contexto, r2, agora).SingleAsync(Cancelamento)).Id);
-        Assert.Equal(sessao.Id, (await EmVigorPeloHash(contexto, r1, agora).SingleAsync(Cancelamento)).Id);
+        Assert.Equal(sessao.Id, (await EmVigorPeloHashAsync(contexto, r2, agora))?.Id);
+        Assert.Equal(sessao.Id, (await EmVigorPeloHashAsync(contexto, r1, agora))?.Id);
     }
 
     [Fact]
@@ -65,8 +65,21 @@ public class SessoesTests(BancoDeTeste banco)
 
         await using var consulta = banco.CriarContexto();
 
-        Assert.Empty(await EmVigorPeloHash(consulta, encerrada, _login).ToListAsync(Cancelamento));
-        Assert.Empty(await EmVigorPeloHash(consulta, vencida, _login).ToListAsync(Cancelamento));
+        Assert.Null(await EmVigorPeloHashAsync(consulta, encerrada, _login));
+        Assert.Null(await EmVigorPeloHashAsync(consulta, vencida, _login));
+    }
+
+    // RN-ID-11: a sessão das 8h00 vale até antes das 20h00 (CA-ID-65 e CA-ID-66 no banco).
+    [Fact]
+    public async Task A_busca_acha_a_sessao_ate_um_minuto_antes_das_12_horas_e_nao_nas_12_horas()
+    {
+        string hash = NovoHash();
+        Sessao sessao = await AbrirSessaoAsync(hash, _login);
+
+        await using var contexto = banco.CriarContexto();
+
+        Assert.Equal(sessao.Id, (await EmVigorPeloHashAsync(contexto, hash, _login.AddHours(12).AddMinutes(-1)))?.Id);
+        Assert.Null(await EmVigorPeloHashAsync(contexto, hash, _login.AddHours(12)));
     }
 
     [Fact]
@@ -86,17 +99,9 @@ public class SessoesTests(BancoDeTeste banco)
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => segundo.SaveChangesAsync(Cancelamento));
     }
 
-    // Consulta que a 5.6 vai usar (D6): só as sessões em vigor, pelo hash vigente ou por um já trocado.
-    // Escrita no teste até o repositório da 5.6 (D10); as 12 horas são as da RN-ID-11.
-    private static IQueryable<Sessao> EmVigorPeloHash(IdentidadeDbContext contexto, string hash, DateTimeOffset agora)
-    {
-        DateTimeOffset abertasDepoisDe = agora.AddHours(-12);
-        return contexto.Sessoes.Where(s =>
-            !s.Encerrada
-            && s.AbertaEm > abertasDepoisDe
-            && (s.HashDoTokenVigente == hash
-                || EF.Property<List<string>>(s, SessaoConfiguration.HashesTrocadosField).Contains(hash)));
-    }
+    // A consulta da 5.5 (D6) está no SessaoRepository desde a atividade 5.6.
+    private static Task<Sessao?> EmVigorPeloHashAsync(IdentidadeDbContext contexto, string hash, DateTimeOffset agora) =>
+        new SessaoRepository(contexto).ObterEmVigorPeloHashAsync(hash, agora, Cancelamento);
 
     private static string NovoHash() => Guid.CreateVersion7().ToString("N");
 

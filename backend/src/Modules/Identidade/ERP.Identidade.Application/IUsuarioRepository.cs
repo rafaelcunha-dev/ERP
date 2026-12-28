@@ -7,4 +7,7 @@ public interface IUsuarioRepository
 {
     /// <summary>Usuário com o e-mail já normalizado, sem diferença de maiúsculas e minúsculas (RN-ID-05); null se não existe.</summary>
     Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>Usuário pelo Id; null se não existe.</summary>
+    Task<Usuario?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken);
 }

@@ -26,7 +26,19 @@ internal sealed class IdentidadeDbContext(DbContextOptions<IdentidadeDbContext> 
 
     public DbSet<Sessao> Sessoes => Set<Sessao>();
 
-    Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);
+    /// <summary>Traduz o conflito do EF Core para o da Application (D16 da atividade 5.6) e descarta as alterações pendentes, para a releitura trazer os dados gravados (D17).</summary>
+    async Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException conflito)
+        {
+            ChangeTracker.Clear();
+            throw new ConflitoDeGravacaoException(conflito);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

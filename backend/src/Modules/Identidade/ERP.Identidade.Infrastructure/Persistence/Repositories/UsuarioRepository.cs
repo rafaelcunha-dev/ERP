@@ -10,4 +10,7 @@ internal sealed class UsuarioRepository(IdentidadeDbContext contexto) : IUsuario
     // A comparação é feita no banco, pela collation da coluna, sem diferença de caixa (RN-ID-05).
     public Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken cancellationToken) =>
         contexto.Usuarios.SingleOrDefaultAsync(u => u.Email == email, cancellationToken);
+
+    public Task<Usuario?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+        contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
 }

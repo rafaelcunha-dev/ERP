@@ -8,7 +8,8 @@ public sealed class Sessao : Entity
 {
     private static readonly TimeSpan _duracao = TimeSpan.FromHours(12);
 
-    private static readonly Error _encerrada = new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.");
+    /// <summary>Recusa da renovação (RN-ID-13): o mesmo erro para o token desconhecido, trocado, vencido ou de sessão encerrada.</summary>
+    public static readonly Error ErroEncerrada = new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.");
 
     // Hashes dos tokens já trocados nesta sessão: até 48 em 12 horas (D6); persistidos na 5.5.
     private readonly List<string> _hashesTrocados = [];
@@ -59,18 +60,18 @@ public sealed class Sessao : Entity
 
         if (Encerrada || agora >= ExpiraEm)
         {
-            return Result.Failure(_encerrada);
+            return Result.Failure(ErroEncerrada);
         }
 
         if (_hashesTrocados.Contains(hashApresentado))
         {
             Encerrar();
-            return Result.Failure(_encerrada);
+            return Result.Failure(ErroEncerrada);
         }
 
         if (hashApresentado != HashDoTokenVigente)
         {
-            return Result.Failure(_encerrada);
+            return Result.Failure(ErroEncerrada);
         }
 
         _hashesTrocados.Add(HashDoTokenVigente);

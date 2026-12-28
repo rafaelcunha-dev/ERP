@@ -5,7 +5,12 @@ namespace ERP.Identidade.Application.Tests.Dubles;
 /// <summary>Repositórios e unidade de trabalho em memória: o que é adicionado só fica gravado no SaveChangesAsync, como no EF Core.</summary>
 internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, ISessaoRepository, IUnitOfWork
 {
+    private static readonly TimeSpan _duracaoDaSessao = TimeSpan.FromHours(12);
+
     private readonly List<Sessao> _pendentes = [];
+
+    // Hashes que já foram vigentes em alguma gravação: os trocados de cada sessão, que o domínio guarda num campo interno.
+    private readonly Dictionary<Guid, HashSet<string>> _hashesGravados = [];
 
     public List<Usuario> Usuarios { get; } = [];
 
@@ -17,6 +22,9 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
 
     public int Gravacoes { get; private set; }
 
+    /// <summary>Quantas das próximas gravações lançam o conflito, sem gravar (D16 e D17).</summary>
+    public int ConflitosAntesDeGravar { get; set; }
+
     // Sem diferença de caixa, como a collation da coluna (D3 da atividade 5.5).
     public Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken cancellationToken)
     {
@@ -24,15 +32,37 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
         return Task.FromResult(Usuarios.SingleOrDefault(u => string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)));
     }
 
-    public Task<Empresa?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+    Task<Usuario?> IUsuarioRepository.ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Usuarios.SingleOrDefault(u => u.Id == id));
+
+    Task<Empresa?> IEmpresaRepository.ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Empresas.SingleOrDefault(e => e.Id == id));
 
     public void Adicionar(Sessao sessao) => _pendentes.Add(sessao);
 
+    // As mesmas regras do SessaoRepository: não encerrada, menos de 12 horas e hash vigente ou trocado.
+    public Task<Sessao?> ObterEmVigorPeloHashAsync(string hash, DateTimeOffset agora, CancellationToken cancellationToken) =>
+        Task.FromResult(Sessoes.SingleOrDefault(s =>
+            !s.Encerrada
+            && s.AbertaEm > agora - _duracaoDaSessao
+            && (s.HashDoTokenVigente == hash || _hashesGravados[s.Id].Contains(hash))));
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
+        if (ConflitosAntesDeGravar > 0)
+        {
+            ConflitosAntesDeGravar--;
+            throw new ConflitoDeGravacaoException(new InvalidOperationException("Conflito simulado."));
+        }
+
         Sessoes.AddRange(_pendentes);
         _pendentes.Clear();
+        foreach (Sessao sessao in Sessoes)
+        {
+            _hashesGravados.TryAdd(sessao.Id, []);
+            _hashesGravados[sessao.Id].Add(sessao.HashDoTokenVigente);
+        }
+
         Gravacoes++;
         return Task.CompletedTask;
     }
