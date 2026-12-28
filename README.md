@@ -47,6 +47,30 @@ dotnet --version
 dotnet ef --version
 ```
 
+## Configuração local
+
+A API lê três valores de configuração. Nenhum segredo fica no repositório.
+
+- **Connection string (`ConnectionStrings:Erp`):** no `appsettings.Development.json`, aponta para o banco `ERP` do
+  `.\SQLEXPRESS`, com autenticação integrada e sem senha. Para outro servidor, sobrescreva nos user-secrets:
+  `dotnet user-secrets set "ConnectionStrings:Erp" "<connection string>" --project backend/src/ERP.Api`.
+- **Emissor e público do token (`Identidade:Token:Emissor` e `Publico`):** no `appsettings.json`, não são segredos.
+- **Chave do token (`Identidade:Token:Chave`):** 256 bits aleatórios em Base64, só nos user-secrets:
+
+```powershell
+# Gera a chave (PowerShell) e a guarda nos user-secrets do projeto da API
+$chave = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set "Identidade:Token:Chave" $chave --project backend/src/ERP.Api
+```
+
+As tabelas da Identidade são criadas pela migration do `ERP.Identidade.Infrastructure`:
+
+```bash
+dotnet ef database update --project backend/src/Modules/Identidade/ERP.Identidade.Infrastructure --startup-project backend/src/Modules/Identidade/ERP.Identidade.Infrastructure --connection "<connection string>"
+```
+
+Os testes de integração usam o LocalDB (`(localdb)\MSSQLLocalDB`), com bancos criados e removidos a cada execução.
+
 ## Build, execução e testes
 
 Os comandos são executados a partir da raiz do repositório.

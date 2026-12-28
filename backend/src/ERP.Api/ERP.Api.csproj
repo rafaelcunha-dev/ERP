@@ -1,10 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- Chave do token nos user-secrets, fora do repositório (ADR 0005; README, "Configuração local"). -->
+  <PropertyGroup>
+    <UserSecretsId>b56501f5-dbed-4257-9974-2acb3261871f</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Modules\Identidade\ERP.Identidade.Application\ERP.Identidade.Application.csproj" />
     <ProjectReference Include="..\Modules\Identidade\ERP.Identidade.Infrastructure\ERP.Identidade.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Pessoas\ERP.Pessoas.Application\ERP.Pessoas.Application.csproj" />
     <ProjectReference Include="..\Modules\Pessoas\ERP.Pessoas.Infrastructure\ERP.Pessoas.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- Acesso aos tipos internal só para o projeto de teste da Api (ADR 0002, seção 2): a janela do limite de login. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="ERP.Api.Tests" />
   </ItemGroup>
 
 </Project>
