@@ -26,8 +26,7 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.5 — Persistência da Identidade e primeira migration do módulo,
-  com o ADR 0005 aceito antes dela
+- **Próxima atividade:** 5.6 — Login, renovação e saída
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-28
@@ -731,8 +730,8 @@ atividade 5.3):
 - [x] **5.3** — ADR 0005 (Identidade e autenticação), com o status *Proposta* ·
   Concluída em 2026-12-27
 - [x] **5.4** — Domínio da Identidade com TDD · Concluída em 2026-12-28
-- [ ] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
-  aceito antes dela
+- [x] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
+  aceito antes dela · Concluída em 2026-12-28
 - [ ] **5.6** — Login, renovação e saída
 - [ ] **5.7** — Autenticação na Api e `ITenantContext`
 - [ ] **5.8** — Comando de administração
@@ -743,12 +742,19 @@ atividades 5.4 a 5.8. O CA-E05-01 foi validado em 2026-12-27, na atividade 5.4: 
 de arquitetura reconhecem o módulo `Identidade`, conferem a lista exata de módulos e
 aplicam a ele as regras de camadas, de visibilidade e de fronteira entre módulos; um tipo
 descartável do Cadastro de Pessoas que usava um tipo da Identidade fez o teste de
-fronteira falhar e foi removido antes do commit.
+fronteira falhar e foi removido antes do commit. O CA-E05-03 e o CA-E05-05 foram validados
+em 2026-12-28, na atividade 5.5: os testes de integração da Identidade rodam sobre o banco
+criado pela migration e conferem no modelo e no catálogo do SQL Server o contexto fora do
+isolamento, o schema `identidade` (inclusive o histórico das migrations), as chaves, as
+FKs e os índices únicos; a migration foi aplicada e conferida no SQL Server local, com o
+ADR 0005 já aceito. A tabela dos tokens de renovação do CA-E05-05 é a
+`identidade.Sessoes`, que guarda o hash vigente e os já trocados.
 
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
 (ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
 decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
-planejamento, fica para a Etapa 07.
+planejamento, fica para a Etapa 07. A PENDÊNCIA-19, surgida na atividade 5.5, fica em
+"Adiadas".
 
 **Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
 Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
@@ -765,9 +771,9 @@ histórico das migrations no schema `pessoas`.
 
 **Pontos da atividade 5.3:**
 
-- O [ADR 0005](adr/0005-identidade-e-autenticacao.md), com o status *Proposta*,
-  substitui em parte o ADR 0002, seção 1, só para a exceção do hash de senha; é aceito
-  antes da migration da atividade 5.5.
+- O [ADR 0005](adr/0005-identidade-e-autenticacao.md) substitui em parte o ADR 0002,
+  seção 1, só para a exceção do hash de senha; foi aceito em 2026-12-28, na atividade 5.5,
+  antes da migration.
 - Os endpoints anônimos além do health check e do login (renovação e saída) são
   definidos na atividade 5.6, com a forma de receber o token de renovação.
 
@@ -790,6 +796,29 @@ histórico das migrations no schema `pessoas`.
   empresa é indicada pelo CNPJ; no domínio, a empresa nula é erro de programação. Também
   na atividade 5.8, a redefinição de senha encerra cada sessão do usuário (CA-ID-104).
 
+**Pontos da atividade 5.5:**
+
+- O `IdentidadeDbContext` herda direto do `DbContext`, no schema `identidade`, com o
+  histórico das migrations no mesmo schema; empresa, usuário e sessão têm o `Id` como
+  chave clusterizada, sem `TenantId`.
+- O CNPJ e o e-mail têm índice único no sistema, sem filtro, e o e-mail compara sem
+  diferença de maiúsculas pela collation da coluna, cópia da do Cadastro de Pessoas. A
+  atividade 5.8 consulta antes de gravar, para as mensagens dos critérios (CA-ID-09 a
+  CA-ID-11, CA-ID-31 a CA-ID-33 e CA-ID-35), e trata a recusa do índice como última
+  garantia contra dois cadastros simultâneos.
+- Os hashes dos tokens já trocados ficam numa coluna JSON da sessão. A busca da sessão
+  pelo hash vigente ou trocado examina só as sessões em vigor (não encerradas e com menos
+  de 12 horas); ela está provada num teste de integração e passa para o repositório da
+  atividade 5.6.
+- A sessão tem versão de linha: de duas renovações simultâneas, só a primeira grava, e a
+  segunda recebe a exceção de concorrência do EF Core. A atividade 5.6 define o tratamento
+  dessa exceção.
+- Os repositórios e o registro do `IdentidadeDbContext` no DI entram na atividade que os
+  usa primeiro: 5.6 para o login e 5.8 para os cadastros.
+- O construtor privado da sessão tem os parâmetros com os nomes das propriedades, para o
+  EF Core reconstruí-la; o `EmpresaId` do usuário e o `UsuarioId` da sessão são mapeados
+  pela configuração das FKs.
+
 **Definition of Done** (aprovada em 2026-12-27):
 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
@@ -797,8 +826,8 @@ histórico das migrations no schema `pessoas`.
 - [ ] CA-E05-01 a CA-E05-15 validados, com a evidência registrada.
 - [ ] Requisitos da identidade aprovados; os critérios que não são de interface cobertos
   por testes marcados com `Trait`.
-- [ ] ADR 0005 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
-- [ ] Migration da Identidade aplicada no SQL Server local e conferida.
+- [x] ADR 0005 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
+- [x] Migration da Identidade aplicada no SQL Server local e conferida.
 - [ ] README com a configuração da chave (user-secrets) e os comandos de administração.
 - [ ] Decisão pendente da Etapa 05 em "Resolvidas"; PENDÊNCIA-18 registrada para a
   Etapa 07; extensão do TESTE-01 registrada nos pontos da Etapa 06.
@@ -1032,6 +1061,17 @@ registrada:
 - **Descrição:** RLS (segurança por linha no banco) como defesa adicional.
 - **Resolução:** adiada; só com ADR próprio, quando ocorrer um dos gatilhos de revisão do
   [ADR 0003](adr/0003-multi-tenancy.md).
+
+**PENDÊNCIA-19 — Retenção das sessões da Identidade**
+
+- **Descrição:** cada login cria uma linha em `identidade.Sessoes`, e nada a apaga. A
+  renovação examina só as sessões em vigor, então o crescimento não a afeta, mas a tabela
+  cresce sem limite.
+- **Resolução:** adiada; antes da primeira publicação, com o prazo de retenção definido
+  nos requisitos da identidade.
+- **Alternativas a avaliar:** exclusão em lote na lista permitida, com teste próprio, ou
+  rotina de manutenção no banco.
+- **Origem:** mapeamento da sessão, na atividade 5.5, em 2026-12-28.
 
 ### Resolvidas
 
