@@ -1,0 +1,68 @@
+using ERP.Identidade.Application;
+using ERP.Identidade.Domain;
+using ERP.Identidade.Infrastructure.Persistence.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace ERP.Identidade.Infrastructure.Tests;
+
+/// <summary>Repositórios do login no banco de teste (proposta 4 da atividade 5.6): e-mail sem diferença de caixa pela collation (parte de banco do CA-ID-46), empresa pelo Id e sessão gravada pela unidade de trabalho. Testes técnicos, sem Trait.</summary>
+public class RepositoriosTests(BancoDeTeste banco)
+{
+    private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task O_usuario_e_achado_pelo_email_sem_diferenca_de_maiusculas()
+    {
+        (_, Usuario usuario) = await GravarAsync();
+
+        await using var contexto = banco.CriarContexto();
+        Usuario? achado = await new UsuarioRepository(contexto).ObterPorEmailAsync(usuario.Email.ToUpperInvariant(), Cancelamento);
+
+        Assert.Equal(usuario.Id, achado?.Id);
+    }
+
+    [Fact]
+    public async Task O_email_inexistente_nao_acha_usuario()
+    {
+        await using var contexto = banco.CriarContexto();
+
+        Assert.Null(await new UsuarioRepository(contexto).ObterPorEmailAsync(BancoDeTeste.NovoEmail(), Cancelamento));
+    }
+
+    [Fact]
+    public async Task A_empresa_e_achada_pelo_id()
+    {
+        (Empresa empresa, _) = await GravarAsync();
+
+        await using var contexto = banco.CriarContexto();
+        Empresa? achada = await new EmpresaRepository(contexto).ObterPorIdAsync(empresa.Id, Cancelamento);
+
+        Assert.Equal(empresa.RazaoSocial, achada?.RazaoSocial);
+    }
+
+    [Fact]
+    public async Task A_sessao_adicionada_e_gravada_pela_unidade_de_trabalho()
+    {
+        (_, Usuario usuario) = await GravarAsync();
+        Sessao sessao = Sessao.Abrir(usuario, "hash-do-token", DateTimeOffset.UtcNow);
+        await using (var contexto = banco.CriarContexto())
+        {
+            new SessaoRepository(contexto).Adicionar(sessao);
+            await ((IUnitOfWork)contexto).SaveChangesAsync(Cancelamento);
+        }
+
+        await using var releitura = banco.CriarContexto();
+
+        Assert.Equal("hash-do-token", (await releitura.Sessoes.SingleAsync(s => s.Id == sessao.Id, Cancelamento)).HashDoTokenVigente);
+    }
+
+    private async Task<(Empresa, Usuario)> GravarAsync()
+    {
+        Empresa empresa = Empresa.Cadastrar(BancoDeTeste.NovoCnpj(), "Empresa de Teste").Value;
+        Usuario usuario = Usuario.Cadastrar(empresa, "Usuário de Teste", BancoDeTeste.NovoEmail(), "hash-da-senha").Value;
+        await using var contexto = banco.CriarContexto();
+        contexto.AddRange(empresa, usuario);
+        await contexto.SaveChangesAsync(Cancelamento);
+        return (empresa, usuario);
+    }
+}

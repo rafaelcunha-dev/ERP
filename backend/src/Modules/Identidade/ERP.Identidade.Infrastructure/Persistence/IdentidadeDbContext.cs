@@ -1,3 +1,4 @@
+using ERP.Identidade.Application;
 using ERP.Identidade.Domain;
 using ERP.Identidade.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +8,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ERP.Identidade.Infrastructure.Persistence;
 
 /// <summary>DbContext da Identidade (schema identidade): empresas, usuários e sessões são tabelas de plataforma, fora do isolamento por empresa, por isso não herda do TenantDbContext (ADR 0005, seção 2).</summary>
-internal sealed class IdentidadeDbContext(DbContextOptions<IdentidadeDbContext> options) : DbContext(options)
+/// <remarks>É também a unidade de trabalho da Identidade: o SaveChangesAsync do DbContext cumpre o IUnitOfWork (ADR 0002, seção 4).</remarks>
+internal sealed class IdentidadeDbContext(DbContextOptions<IdentidadeDbContext> options) : DbContext(options), IUnitOfWork
 {
     public const string Schema = "identidade";
 
@@ -23,6 +25,8 @@ internal sealed class IdentidadeDbContext(DbContextOptions<IdentidadeDbContext> 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     public DbSet<Sessao> Sessoes => Set<Sessao>();
+
+    Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

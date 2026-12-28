@@ -37,6 +37,16 @@ public class HashDeSenhaTests(BancoDeTeste banco)
     public void O_hash_registra_as_iteracoes_configuradas() =>
         Assert.Equal(210_000u, IteracoesDo(_hash.Gerar(NovaSenha())));
 
+    // D13: a conferência simulada tem o custo de uma real porque o hash fictício tem as mesmas iterações (CA-ID-53).
+    [Fact]
+    public void A_conferencia_simulada_usa_um_hash_com_as_iteracoes_configuradas()
+    {
+        _hash.SimularConferencia(TextoDaSenha);
+
+        Assert.Equal(210_000u, IteracoesDo(_hash.HashFicticio));
+        Assert.False(_hash.Conferir(TextoDaSenha, _hash.HashFicticio));
+    }
+
     // CA-E05-06, parte da senha: lido direto da coluna, sem o EF Core montar o usuário.
     [Fact]
     public async Task No_banco_dois_usuarios_com_a_mesma_senha_tem_hashes_diferentes_sem_a_senha()

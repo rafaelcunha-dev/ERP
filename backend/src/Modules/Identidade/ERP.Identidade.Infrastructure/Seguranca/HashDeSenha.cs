@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using ERP.Identidade.Application;
 using ERP.Identidade.Domain;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +18,12 @@ internal sealed class HashDeSenha : IHashDeSenha
         IterationCount = Iteracoes,
     }));
 
+    /// <summary>Hash de uma senha aleatória, gerado uma vez com as mesmas iterações, só para a conferência simulada (D13 da atividade 5.6).</summary>
+    internal string HashFicticio { get; }
+
+    public HashDeSenha() =>
+        HashFicticio = _hasher.HashPassword(null!, Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+
     // O PasswordHasher<T> não usa o usuário; null! evita criar um só para a chamada.
     public string Gerar(Senha senha)
     {
@@ -30,5 +37,12 @@ internal sealed class HashDeSenha : IHashDeSenha
         ArgumentNullException.ThrowIfNull(senhaDigitada);
         ArgumentNullException.ThrowIfNull(hash);
         return _hasher.VerifyHashedPassword(null!, hash, senhaDigitada) != PasswordVerificationResult.Failed;
+    }
+
+    /// <remarks>O resultado é descartado: o que importa é o custo, igual ao de uma conferência real.</remarks>
+    public void SimularConferencia(string senhaDigitada)
+    {
+        ArgumentNullException.ThrowIfNull(senhaDigitada);
+        _ = _hasher.VerifyHashedPassword(null!, HashFicticio, senhaDigitada);
     }
 }

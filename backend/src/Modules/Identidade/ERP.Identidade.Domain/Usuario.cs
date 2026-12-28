@@ -68,6 +68,10 @@ public sealed class Usuario : Entity
             : Result<Usuario>.Success(new Usuario(empresa.Id, nomeNormalizado!, emailNormalizado!, hashDaSenha));
     }
 
+    /// <summary>Normaliza o e-mail como no cadastro (RN-ID-05), para a busca do login; null quando não informado.</summary>
+    /// <remarks>A diferença entre maiúsculas e minúsculas é ignorada pela collation da coluna, e não aqui (D3 da atividade 5.5).</remarks>
+    public static string? NormalizarEmail(string? email) => Normalizacao.Normalizar(email);
+
     /// <summary>Bloqueia o usuário ativo, em qualquer situação da empresa (RN-ID-16).</summary>
     public Result Bloquear()
     {
