@@ -5,7 +5,7 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Application.Cadastro;
 
 /// <summary>Cadastra uma pessoa com a data atual de Brasília e a devolve no modelo de resposta, com a versão nova (D16 da atividade 6.1).</summary>
-/// <remarks>Ainda sem as regras do banco: a unicidade e a verificação do vendedor responsável entram no passo 4 da D12.</remarks>
+/// <remarks>Ainda sem as regras do banco: as consultas de unicidade e do vendedor responsável entram no passo 4b da D12.</remarks>
 public sealed class CadastrarPessoaHandler(
     IPessoaRepository pessoaRepository,
     IUnitOfWork unitOfWork,
@@ -22,7 +22,8 @@ public sealed class CadastrarPessoaHandler(
             ? command.Dados
             : command.Dados with { Cliente = command.Dados.Cliente with { VendedorResponsavelApto = false } };
 
-        Result<Pessoa> cadastro = Pessoa.Cadastrar(dados, HorarioDeBrasilia.DataAtual(relogio));
+        Result<Pessoa> cadastro =
+            Pessoa.Cadastrar(dados, HorarioDeBrasilia.DataAtual(relogio), VerificacoesDoCadastro.SemValoresEmUso);
         if (cadastro.IsFailure)
         {
             return Result<PessoaDto>.Failure(cadastro.Errors);

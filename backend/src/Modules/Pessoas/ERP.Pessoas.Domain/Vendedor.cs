@@ -5,6 +5,10 @@ namespace ERP.Pessoas.Domain;
 /// <summary>Papel Vendedor (RN-18): quem representa a empresa comercialmente; entidade filha da Pessoa, com situação própria.</summary>
 public sealed class Vendedor : Papel
 {
+    private static readonly Error _codigoJaCadastrado = new(
+        "Vendedor.Codigo.JaCadastrado", "O código de vendedor já pertence a outro vendedor.",
+        field: nameof(DadosVendedor.Codigo));
+
     private Vendedor()
     {
     }
@@ -30,7 +34,8 @@ public sealed class Vendedor : Papel
 
     /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    internal static Result<Vendedor> Criar(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18); ignorado sem código.</param>
+    internal static Result<Vendedor> Criar(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
@@ -39,9 +44,8 @@ public sealed class Vendedor : Papel
 
         Error?[] verificacoes =
         [
-            Verificacao.TamanhoMaximo(
-                codigo, 30, nameof(DadosVendedor.Codigo),
-                "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres."),
+            // A unicidade é a última regra do código, só para o código informado e válido.
+            ValidarCodigo(codigo) ?? (codigo is not null && codigoEmUso ? _codigoJaCadastrado : null),
             Verificacao.TamanhoMaximo(
                 nomeExibicao, 120, nameof(DadosVendedor.NomeExibicao),
                 "Vendedor.NomeExibicao.TamanhoMaximo", "O nome de exibição tem no máximo 120 caracteres."),
@@ -102,6 +106,20 @@ public sealed class Vendedor : Papel
         DataAdmissao = origem.DataAdmissao;
         DataInativacao = origem.DataInativacao;
     }
+
+    /// <summary>O código sem os espaços das pontas, se informado e válido pelas regras anteriores à unicidade.</summary>
+    internal static string? CodigoParaVerificar(DadosVendedor dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        string? codigo = Normalizacao.TirarEspacosDasPontas(dados.Codigo);
+        return ValidarCodigo(codigo) is null ? codigo : null;
+    }
+
+    private static Error? ValidarCodigo(string? codigo) =>
+        Verificacao.TamanhoMaximo(
+            codigo, 30, nameof(DadosVendedor.Codigo),
+            "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres.");
 
     // Primeiro a faixa, depois a ordem entre as datas; sem uma das datas (null), a comparação resulta em false.
     private static Error? ValidarDataInativacao(DateOnly? inativacao, DateOnly? admissao, DateOnly dataAtual) =>

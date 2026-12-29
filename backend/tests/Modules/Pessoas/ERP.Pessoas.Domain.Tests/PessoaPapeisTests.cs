@@ -45,7 +45,7 @@ public class PessoaPapeisTests
                 Transportadora = new DadosTransportadora { ContatoResponsavel = new string('a', 101) },
                 Colaborador = new DadosColaborador { Cargo = new string('a', 151) },
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [

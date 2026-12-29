@@ -148,7 +148,7 @@ public class PessoaClienteTests
                     VendedorResponsavelId = _vendedorId,
                 },
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [

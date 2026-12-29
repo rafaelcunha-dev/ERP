@@ -149,7 +149,7 @@ public class PessoaContatoTests
     {
         Result<Pessoa> resultado = Pessoa.Cadastrar(
             DadosPessoaValidos.Criar() with { Email = null, Documento = "123" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [

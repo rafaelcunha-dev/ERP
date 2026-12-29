@@ -222,7 +222,7 @@ public class PessoaDadosGeraisFiscaisTests
                 IdEstrangeiro = new string('A', 21),
                 Documento = "123",
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [

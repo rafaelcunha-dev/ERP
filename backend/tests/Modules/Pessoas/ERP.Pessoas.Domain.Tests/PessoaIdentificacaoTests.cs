@@ -277,7 +277,7 @@ public class PessoaIdentificacaoTests
     {
         Result<Pessoa> resultado = Pessoa.Cadastrar(
             DadosPessoaValidos.Criar() with { Tipo = 0, Nome = "Jo" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [

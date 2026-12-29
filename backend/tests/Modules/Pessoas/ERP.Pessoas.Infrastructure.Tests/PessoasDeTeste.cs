@@ -15,7 +15,7 @@ internal static class PessoasDeTeste
     /// <summary>Cadastra com a data atual dos testes e exige sucesso, com os erros na mensagem.</summary>
     public static Pessoa Cadastrar(DadosCadastroPessoa dados)
     {
-        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, Hoje);
+        Result<Pessoa> resultado = Pessoa.Cadastrar(dados, Hoje, VerificacoesDoCadastro.SemValoresEmUso);
         Assert.True(resultado.IsSuccess, string.Join(" ", resultado.Errors.Select(erro => erro.Message)));
         return resultado.Value;
     }

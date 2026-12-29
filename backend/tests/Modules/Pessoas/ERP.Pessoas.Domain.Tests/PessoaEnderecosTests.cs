@@ -380,7 +380,7 @@ public class PessoaEnderecosTests
                     DadosContatoValidos.Criar() with { Email = "carlos@" },
                 ],
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [
