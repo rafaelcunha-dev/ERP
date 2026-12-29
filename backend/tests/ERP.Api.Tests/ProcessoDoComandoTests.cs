@@ -1,21 +1,18 @@
-using System.Diagnostics;
 using System.Security.Cryptography;
 using ERP.Identidade.Application;
 using ERP.Identidade.Domain;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Execucao = ERP.Api.Tests.ProcessoDaApi.Execucao;
 
 namespace ERP.Api.Tests;
 
 /// <summary>
-/// Comando de administração pela Api como processo real (CA-E05-14 e CA-E05-15; D11 e D12 da atividade 5.8): `dotnet ERP.Api.dll`
-/// a partir da saída deste projeto, no ambiente Production (sem os user-secrets da máquina), sobre o banco de teste da ApiDeTeste.
-/// O servidor não iniciado é comprovado pelo processo que termina sozinho: app.Run() só termina se for parado.
+/// Comando de administração pela Api como processo real (CA-E05-14 e CA-E05-15; D11 e D12 da atividade 5.8), pelo `ProcessoDaApi`,
+/// sobre o banco de teste da ApiDeTeste.
 /// </summary>
 public class ProcessoDoComandoTests(ApiDeTeste api)
 {
-    private static readonly TimeSpan _prazo = TimeSpan.FromSeconds(60);
-
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
 
     // CA-E05-14.
@@ -75,49 +72,18 @@ public class ProcessoDoComandoTests(ApiDeTeste api)
         AssertSemServidor(execucao);
     }
 
-    /// <summary>Executa a Api com os argumentos; chave null deixa a configuração sem a chave do token.</summary>
-    private async Task<Execucao> ExecutarAsync(string? chave, params string[] argumentos)
-    {
-        var inicio = new ProcessStartInfo("dotnet")
-        {
-            WorkingDirectory = AppContext.BaseDirectory,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        inicio.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "ERP.Api.dll"));
-        foreach (string argumento in argumentos)
-        {
-            inicio.ArgumentList.Add(argumento);
-        }
-
-        inicio.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
-        inicio.Environment["DOTNET_ENVIRONMENT"] = "Production";
-        inicio.Environment["ConnectionStrings__Erp"] = api.Services.GetRequiredService<IConfiguration>().GetConnectionString("Erp");
-        inicio.Environment["Identidade__Token__Emissor"] = ApiDeTeste.Emissor;
-        inicio.Environment["Identidade__Token__Publico"] = ApiDeTeste.Publico;
-        inicio.Environment["Identidade__Token__Chave"] = chave; // null remove a variável herdada, se houver.
-
-        using Process processo = Process.Start(inicio)!;
-        processo.StandardInput.Close();
-        Task<string> saida = processo.StandardOutput.ReadToEndAsync(Cancelamento);
-        Task<string> erros = processo.StandardError.ReadToEndAsync(Cancelamento);
-
-        using var limite = CancellationTokenSource.CreateLinkedTokenSource(Cancelamento);
-        limite.CancelAfter(_prazo);
-        try
-        {
-            await processo.WaitForExitAsync(limite.Token);
-        }
-        catch (OperationCanceledException) when (!Cancelamento.IsCancellationRequested)
-        {
-            processo.Kill(entireProcessTree: true);
-            Assert.Fail($"O processo não terminou em {_prazo.TotalSeconds} segundos: o servidor HTTP pode ter sido iniciado.");
-        }
-
-        return new Execucao(processo.ExitCode, await saida, await erros);
-    }
+    /// <summary>Executa a Api com os argumentos sobre o banco de teste; chave null deixa a configuração sem a chave do token.</summary>
+    private Task<Execucao> ExecutarAsync(string? chave, params string[] argumentos) =>
+        ProcessoDaApi.ExecutarAsync(
+            new Dictionary<string, string?>
+            {
+                ["ConnectionStrings__Erp"] = api.Services.GetRequiredService<IConfiguration>().GetConnectionString("Erp"),
+                ["Identidade__Token__Emissor"] = ApiDeTeste.Emissor,
+                ["Identidade__Token__Publico"] = ApiDeTeste.Publico,
+                ["Identidade__Token__Chave"] = chave, // null remove a variável herdada, se houver.
+            },
+            argumentos,
+            Cancelamento);
 
     private static void AssertSemServidor(Execucao execucao)
     {
@@ -134,6 +100,4 @@ public class ProcessoDoComandoTests(ApiDeTeste api)
     }
 
     private static string NovoCnpj() => RandomNumberGenerator.GetString("0123456789", 14);
-
-    private sealed record Execucao(int Codigo, string Saida, string Erros);
 }
