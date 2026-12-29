@@ -154,7 +154,7 @@ internal static class ComandosDeAdministracao
         }
 
         await using AsyncServiceScope escopo = servicos.CreateAsyncScope();
-        Resposta resposta = await comando.Executar(escopo.ServiceProvider, valores, senha, cancellationToken);
+        Resposta resposta = await comando.ExecutarAsync(escopo.ServiceProvider, valores, senha, cancellationToken);
         if (resposta.Resultado.IsFailure)
         {
             foreach (Error erro in resposta.Resultado.Errors)
@@ -216,7 +216,7 @@ internal static class ComandosDeAdministracao
         IServiceProvider servicos, IReadOnlyDictionary<string, string> valores, string? senha, CancellationToken cancellationToken);
 
     /// <summary>Um comando: nome, argumentos aceitos, se pede a senha no terminal e o caso de uso que executa.</summary>
-    private sealed record Comando(string Nome, string[] Argumentos, bool PedeSenha, Execucao Executar)
+    private sealed record Comando(string Nome, string[] Argumentos, bool PedeSenha, Execucao ExecutarAsync)
     {
         public string Uso =>
             $"{Nome} {string.Join(' ', Argumentos.Select(argumento => $"{argumento} <{argumento[2..]}>"))}"
