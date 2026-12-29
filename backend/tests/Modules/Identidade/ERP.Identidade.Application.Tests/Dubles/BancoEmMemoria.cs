@@ -11,6 +11,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
 
     private readonly List<Empresa> _empresasPendentes = [];
 
+    private readonly List<Usuario> _usuariosPendentes = [];
+
     // Hashes que já foram vigentes em alguma gravação: os trocados de cada sessão, que o domínio guarda num campo interno.
     private readonly Dictionary<Guid, HashSet<string>> _hashesGravados = [];
 
@@ -39,6 +41,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
     Task<Usuario?> IUsuarioRepository.ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Usuarios.SingleOrDefault(u => u.Id == id));
 
+    public void Adicionar(Usuario usuario) => _usuariosPendentes.Add(usuario);
+
     Task<Empresa?> IEmpresaRepository.ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Empresas.SingleOrDefault(e => e.Id == id));
 
@@ -60,6 +64,11 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
             && s.AbertaEm > agora - _duracaoDaSessao
             && (s.HashDoTokenVigente == hash || _hashesGravados[s.Id].Contains(hash))));
 
+    // As mesmas regras do SessaoRepository: do usuário, não encerrada e com menos de 12 horas.
+    public Task<IReadOnlyList<Sessao>> ListarEmVigorDoUsuarioAsync(Guid usuarioId, DateTimeOffset agora, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Sessao>>(
+            [.. Sessoes.Where(s => s.UsuarioId == usuarioId && !s.Encerrada && s.AbertaEm > agora - _duracaoDaSessao)]);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         if (ConflitosAntesDeGravar > 0)
@@ -70,6 +79,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
 
         Empresas.AddRange(_empresasPendentes);
         _empresasPendentes.Clear();
+        Usuarios.AddRange(_usuariosPendentes);
+        _usuariosPendentes.Clear();
         Sessoes.AddRange(_pendentes);
         _pendentes.Clear();
         foreach (Sessao sessao in Sessoes)

@@ -24,4 +24,14 @@ internal sealed class SessaoRepository(IdentidadeDbContext contexto) : ISessaoRe
                     || EF.Property<List<string>>(s, SessaoConfiguration.HashesTrocadosField).Contains(hash)),
             cancellationToken);
     }
+
+    // D8 da atividade 5.8: as sessões que a redefinição de senha encerra; rastreadas, para o Encerrar ser gravado.
+    public async Task<IReadOnlyList<Sessao>> ListarEmVigorDoUsuarioAsync(
+        Guid usuarioId, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        DateTimeOffset abertasDepoisDe = agora - _duracao;
+        return await contexto.Sessoes
+            .Where(s => s.UsuarioId == usuarioId && !s.Encerrada && s.AbertaEm > abertasDepoisDe)
+            .ToListAsync(cancellationToken);
+    }
 }

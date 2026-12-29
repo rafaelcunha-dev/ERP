@@ -3,15 +3,18 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ERP.Identidade.Application;
+using ERP.Identidade.Application.Usuarios;
 using ERP.Identidade.Domain;
+using ERP.SharedKernel;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ERP.Api.Tests;
 
 /// <summary>
 /// Validação do token pela Api, no endpoint só de teste (D4, D7 e D8 da atividade 5.7; ADR 0005, seção 4): recusa estrita
-/// (CA-E05-11), prazo exato sem tolerância (CA-ID-63 e CA-ID-64) e sem bloqueio imediato (CA-ID-67, CA-ID-80 e a parte "E" do
-/// CA-E05-09). Os critérios técnicos (CA-E05) não têm Trait.
+/// (CA-E05-11), prazo exato sem tolerância (CA-ID-63 e CA-ID-64) e sem bloqueio imediato (CA-ID-67, CA-ID-80, CA-ID-105 e a parte
+/// "E" do CA-E05-09). Os critérios técnicos (CA-E05) não têm Trait.
 /// </summary>
 public class ValidacaoDoTokenTests(ApiDeTeste api)
 {
@@ -123,6 +126,24 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
         using HttpResponseMessage saida = await _cliente.PostAsJsonAsync(
             "/api/identidade/saida", new { tokenDeRenovacao = acesso.TokenDeRenovacao }, Cancelamento);
         Assert.Equal(HttpStatusCode.NoContent, saida.StatusCode);
+
+        using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+    }
+
+    // D7 da atividade 5.8: a redefinição pelo handler do DI real da Api, que também comprova o registro dele.
+    [Fact]
+    [Trait("CA", "CA-ID-105")]
+    public async Task Depois_da_redefinicao_de_senha_o_token_ja_emitido_continua_aceito()
+    {
+        (_, Usuario usuario, AcessoConcedido acesso) = await EntrarComUsuarioNovoAsync();
+        await using (AsyncServiceScope escopo = api.Services.CreateAsyncScope())
+        {
+            Result redefinicao = await escopo.ServiceProvider.GetRequiredService<RedefinirSenhaHandler>()
+                .ExecutarAsync(new RedefinirSenhaCommand(usuario.Email, "ponte azul janela verde"), Cancelamento);
+            Assert.True(redefinicao.IsSuccess);
+        }
 
         using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
 

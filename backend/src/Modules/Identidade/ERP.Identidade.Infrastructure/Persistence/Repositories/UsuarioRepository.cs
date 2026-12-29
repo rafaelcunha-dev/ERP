@@ -13,4 +13,6 @@ internal sealed class UsuarioRepository(IdentidadeDbContext contexto) : IUsuario
 
     public Task<Usuario?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         contexto.Usuarios.SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+
+    public void Adicionar(Usuario usuario) => contexto.Usuarios.Add(usuario);
 }

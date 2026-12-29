@@ -10,4 +10,7 @@ public interface IUsuarioRepository
 
     /// <summary>Usuário pelo Id; null se não existe.</summary>
     Task<Usuario?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Inclui o usuário; ele só é gravado no SaveChangesAsync da unidade de trabalho (D7 da atividade 5.8).</summary>
+    void Adicionar(Usuario usuario);
 }

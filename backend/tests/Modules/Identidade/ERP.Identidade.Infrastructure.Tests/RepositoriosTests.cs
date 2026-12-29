@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Identidade.Infrastructure.Tests;
 
-/// <summary>Repositórios no banco de teste (proposta 4 da atividade 5.6 e D5 da atividade 5.8): e-mail sem diferença de caixa pela collation (parte de banco do CA-ID-46), empresa pelo Id e pelo CNPJ, e empresa e sessão gravadas pela unidade de trabalho. Testes técnicos, sem Trait.</summary>
+/// <summary>Repositórios no banco de teste (proposta 4 da atividade 5.6 e D5, D7 e D8 da atividade 5.8): e-mail sem diferença de caixa pela collation (parte de banco do CA-ID-46), empresa pelo Id e pelo CNPJ, sessões em vigor do usuário, e empresa, usuário e sessão gravados pela unidade de trabalho. Testes técnicos, sem Trait.</summary>
 public class RepositoriosTests(BancoDeTeste banco)
 {
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
@@ -38,6 +38,47 @@ public class RepositoriosTests(BancoDeTeste banco)
         Usuario? achado = await new UsuarioRepository(contexto).ObterPorIdAsync(usuario.Id, Cancelamento);
 
         Assert.Equal(usuario.Email, achado?.Email);
+    }
+
+    [Fact]
+    public async Task O_usuario_adicionado_e_gravado_pela_unidade_de_trabalho()
+    {
+        (Empresa empresa, _) = await GravarAsync();
+        Usuario usuario = Usuario.Cadastrar(empresa, "Usuário Novo", BancoDeTeste.NovoEmail(), "hash-da-senha").Value;
+        await using (var contexto = banco.CriarContexto())
+        {
+            new UsuarioRepository(contexto).Adicionar(usuario);
+            await ((IUnitOfWork)contexto).SaveChangesAsync(Cancelamento);
+        }
+
+        await using var releitura = banco.CriarContexto();
+
+        Assert.Equal(empresa.Id, (await releitura.Usuarios.SingleAsync(u => u.Id == usuario.Id, Cancelamento)).EmpresaId);
+    }
+
+    // D8: só as sessões que ainda renovam; a de 12 horas exatas já venceu (RN-ID-11).
+    [Fact]
+    public async Task As_sessoes_em_vigor_do_usuario_nao_incluem_as_encerradas_as_vencidas_nem_as_de_outro_usuario()
+    {
+        (Empresa empresa, Usuario usuario) = await GravarAsync();
+        Usuario outro = Usuario.Cadastrar(empresa, "Outro Usuário", BancoDeTeste.NovoEmail(), "hash-da-senha").Value;
+        DateTimeOffset agora = DateTimeOffset.UtcNow;
+        Sessao emVigor = Sessao.Abrir(usuario, NovoHash(), agora.AddHours(-11));
+        Sessao vencida = Sessao.Abrir(usuario, NovoHash(), agora.AddHours(-12));
+        Sessao encerrada = Sessao.Abrir(usuario, NovoHash(), agora);
+        encerrada.Encerrar();
+        Sessao deOutro = Sessao.Abrir(outro, NovoHash(), agora);
+        await using (var contexto = banco.CriarContexto())
+        {
+            contexto.AddRange(outro, emVigor, vencida, encerrada, deOutro);
+            await contexto.SaveChangesAsync(Cancelamento);
+        }
+
+        await using var leitura = banco.CriarContexto();
+        IReadOnlyList<Sessao> sessoes =
+            await new SessaoRepository(leitura).ListarEmVigorDoUsuarioAsync(usuario.Id, agora, Cancelamento);
+
+        Assert.Equal(emVigor.Id, Assert.Single(sessoes).Id);
     }
 
     [Fact]
@@ -136,4 +177,6 @@ public class RepositoriosTests(BancoDeTeste banco)
         await contexto.SaveChangesAsync(Cancelamento);
         return (empresa, usuario);
     }
+
+    private static string NovoHash() => Guid.CreateVersion7().ToString("N");
 }
