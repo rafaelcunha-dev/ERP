@@ -69,6 +69,19 @@ public class PessoaEnderecoPrincipalTests
         AssertPrincipal(pessoa, pessoa.Enderecos[1]);
     }
 
+    [Fact]
+    [Trait("CA", "CA-509")]
+    public void Cadastro_com_o_primeiro_e_o_ultimo_marcados_tem_o_ultimo_como_principal()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with
+        {
+            Enderecos = [Dados("A", principal: true), Dados("B", principal: false), Dados("C", principal: true)],
+        });
+
+        Assert.Equal(["A", "B", "C"], pessoa.Enderecos.Select(e => e.NomeLocal));
+        AssertPrincipal(pessoa, pessoa.Enderecos[2]);
+    }
+
     // Troca (RN-22 · INV-03).
 
     [Fact]

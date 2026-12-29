@@ -240,6 +240,36 @@ public class PessoaEnderecosTests
             DadosEnderecoValidos.Criar() with { Cep = "٠١٠٠١٠٠٠" },
             "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).", "Cep");
 
+    // Busca por CEP (RF-03): feita pelo frontend (D1 da atividade 6.1); o cadastro não depende dela.
+
+    [Fact]
+    [Trait("CA", "CA-212")]
+    public void Cadastro_com_cep_que_a_busca_nao_encontra_e_aceito_com_o_cep_sem_hifen()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with
+        {
+            Enderecos = [DadosEnderecoValidos.Criar() with { Cep = "99999-999" }],
+        });
+
+        Assert.Equal("99999999", Assert.Single(pessoa.Enderecos).Cep);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-214")]
+    public void Cadastro_com_endereco_preenchido_a_mao_sem_codigo_ibge_e_aceito()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with
+        {
+            Enderecos = [DadosEnderecoValidos.Criar() with { CodigoIbge = null }],
+        });
+
+        Endereco endereco = Assert.Single(pessoa.Enderecos);
+        Assert.Equal("01001000", endereco.Cep);
+        Assert.Equal("Praça da Sé", endereco.Logradouro);
+        Assert.Equal("São Paulo", endereco.Cidade);
+        Assert.Null(endereco.CodigoIbge);
+    }
+
     // UF (RN-21): uma das 27 unidades federativas, guardada em maiúsculas.
 
     [Theory]
