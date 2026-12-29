@@ -126,6 +126,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Multi-tenancy: isolamento, identidade e resolução da empresa, persistência, testes | 0003 |
 | Exclusão lógica sem interceptor (substitui em parte o ADR 0002, seção 6) | 0004 |
 | Identidade e autenticação (substitui em parte o ADR 0002, seção 1) | 0005 |
+| Formato das recusas da API: `ProblemDetails`, tipo e campo do erro | 0006 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não

@@ -1131,8 +1131,8 @@ na atividade 6.4):
 - [ ] **6.9** — Desempenho e PENDÊNCIA-17
 - [ ] **6.10** — Fechamento
 
-Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-17) são verificados nas
-atividades 6.4 a 6.9.
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-18) são verificados nas
+atividades 6.4 a 6.9. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4.
 
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
@@ -1177,12 +1177,17 @@ a Application a usa na exclusão definitiva, na atividade 6.6.
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
 
+**Ponto da atividade 6.4:** o [ADR 0006](adr/0006-formato-das-recusas-da-api.md)
+registra o formato das recusas da API, com o tipo e o campo do erro no
+`ERP.SharedKernel` e a conversão única na `ERP.Api`, usada também pela Identidade; foi
+aceito em 2026-12-29, antes do código.
+
 **Definition of Done** (aprovada em 2026-12-29):
 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] CA-E06-01 a CA-E06-17 validados, com a evidência registrada.
+- [ ] CA-E06-01 a CA-E06-18 validados, com a evidência registrada.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
