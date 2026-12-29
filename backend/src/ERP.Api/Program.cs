@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using ERP.Api.Identidade;
+using ERP.BuildingBlocks.Application;
 using ERP.Identidade.Application;
 using ERP.Identidade.Infrastructure;
 using ERP.Pessoas.Application;
@@ -13,6 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
+
+// D13 da atividade 5.7: a empresa dos módulos vem só do token da requisição (ADR 0003, seção 2.2).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantContext, TenantContextDoToken>();
 
 builder.Services
     .AddIdentidadeApplication()

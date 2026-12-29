@@ -95,10 +95,6 @@ public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
         Assert.Null(desafio.Parameter);
     }
 
-    private async Task<HttpResponseMessage> UsarAsync(string token)
-    {
-        using HttpRequestMessage requisicao = new(HttpMethod.Get, $"/{EndpointDeTeste.Rota}");
-        requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return await _cliente.SendAsync(requisicao, Cancelamento);
-    }
+    private Task<HttpResponseMessage> UsarAsync(string token) =>
+        ApiDeTeste.GetComTokenAsync(_cliente, $"/{EndpointDeTeste.Rota}", token, Cancelamento);
 }

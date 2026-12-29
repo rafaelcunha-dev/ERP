@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -130,12 +129,8 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
-    private async Task<HttpResponseMessage> UsarAsync(string token)
-    {
-        using HttpRequestMessage requisicao = new(HttpMethod.Get, $"/{EndpointDeTeste.Rota}");
-        requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return await _cliente.SendAsync(requisicao, Cancelamento);
-    }
+    private Task<HttpResponseMessage> UsarAsync(string token) =>
+        ApiDeTeste.GetComTokenAsync(_cliente, $"/{EndpointDeTeste.Rota}", token, Cancelamento);
 
     private async Task<(Empresa Empresa, Usuario Usuario, AcessoConcedido Acesso)> EntrarComUsuarioNovoAsync()
     {

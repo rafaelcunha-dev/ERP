@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using ERP.Api.Identidade;
 using ERP.Api.Tests;
@@ -116,6 +117,17 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         T entidade = (await contexto.Set<T>().FindAsync([id], cancellationToken))!;
         alteracao(entidade);
         await contexto.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>GET com o token no cabeçalho Authorization (D15 da atividade 5.7).</summary>
+    public static async Task<HttpResponseMessage> GetComTokenAsync(
+        HttpClient cliente, string rota, string token, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(cliente);
+
+        using HttpRequestMessage requisicao = new(HttpMethod.Get, rota);
+        requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await cliente.SendAsync(requisicao, cancellationToken);
     }
 
     public async ValueTask InitializeAsync()
