@@ -12,7 +12,7 @@ namespace ERP.Api;
 /// </summary>
 internal static class RespostasDeErro
 {
-    /// <summary>Corpo ausente, JSON malformado ou que não é um objeto (ADR 0006, seção 4).</summary>
+    /// <summary>Corpo ausente, sem o tipo JSON, JSON malformado ou que não é um objeto (ADR 0006, seção 4).</summary>
     internal static Error CorpoInvalido { get; } =
         new("Requisicao.CorpoInvalido", "O corpo da requisição está ausente ou não é um JSON válido.");
 
@@ -55,8 +55,9 @@ internal static class RespostasDeErro
         Extensions = { ["erros"] = erros.Select(e => new ErroDaResposta(e.Code, e.Message, Campo(e.Field))).ToArray() },
     };
 
-    // Sem exceção: corpo ausente (chave vazia). Exceção do leitor (JsonReaderException, interna) ou caminho na raiz: JSON
-    // malformado ou que não é um objeto. Nos demais, o caminho do valor recusado: $.enderecos[1].numero → enderecos[1].numero.
+    // Sem JsonException: corpo ausente ou sem o tipo JSON (chave vazia). Exceção do leitor (JsonReaderException, interna) ou
+    // caminho na raiz: JSON malformado ou que não é um objeto. Nos demais, o caminho do valor recusado: $.enderecos[1].numero →
+    // enderecos[1].numero.
     private static Error ErroDoCorpo(JsonException? excecao) =>
         excecao is null || excecao.InnerException is JsonException || excecao.Path is null or "$"
             ? CorpoInvalido

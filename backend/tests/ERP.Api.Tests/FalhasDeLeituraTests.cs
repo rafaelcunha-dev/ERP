@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -30,6 +31,26 @@ public class FalhasDeLeituraTests(ApiDeTeste api)
         JsonElement erro = await ErroUnicoAsync(resposta);
         Assert.Equal("Requisicao.CorpoInvalido", erro.GetProperty("codigo").GetString());
         Assert.Equal("O corpo da requisição está ausente ou não é um JSON válido.", erro.GetProperty("mensagem").GetString());
+        Assert.False(erro.TryGetProperty("campo", out _));
+    }
+
+    [Theory]
+    [InlineData("text/plain", """{"nome": "Ana"}""")]
+    [InlineData("application/xml", "<pessoa />")]
+    [InlineData(null, """{"nome": "Ana"}""")]
+    [InlineData(null, "")]
+    public async Task O_corpo_sem_o_tipo_JSON_responde_400_sem_campo(string? tipo, string corpo)
+    {
+        using ByteArrayContent conteudo = new(Encoding.UTF8.GetBytes(corpo));
+        if (tipo is not null)
+        {
+            conteudo.Headers.ContentType = new MediaTypeHeaderValue(tipo);
+        }
+
+        using HttpResponseMessage resposta = await _cliente.PostAsync(RotaDaLeitura, conteudo, Cancelamento);
+
+        JsonElement erro = await ErroUnicoAsync(resposta);
+        Assert.Equal("Requisicao.CorpoInvalido", erro.GetProperty("codigo").GetString());
         Assert.False(erro.TryGetProperty("campo", out _));
     }
 

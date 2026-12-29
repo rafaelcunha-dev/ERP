@@ -8,6 +8,7 @@ using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -23,7 +24,12 @@ if (modoComando)
 
 // ADR 0006, seção 4: as falhas de leitura saem no formato único. Sem as mensagens do System.Text.Json no ModelState, a exceção
 // fica guardada e separa o JSON malformado do valor de tipo errado; a mensagem não chega ao cliente, que recebe a da Api.
-builder.Services.AddControllers()
+builder.Services.AddControllers(opcoes =>
+    {
+        // O corpo sem o tipo JSON fica no ModelState e sai como CorpoInvalido, em vez do 415 do ASP.NET Core. O Single para a Api
+        // na partida se uma versão nova deixar de registrar o filtro.
+        opcoes.Filters.Remove(opcoes.Filters.OfType<UnsupportedContentTypeFilter>().Single());
+    })
     .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false)
     .ConfigureApiBehaviorOptions(opcoes => opcoes.InvalidModelStateResponseFactory = RespostasDeErro.LeituraRecusada);
 builder.Services.AddHealthChecks();
