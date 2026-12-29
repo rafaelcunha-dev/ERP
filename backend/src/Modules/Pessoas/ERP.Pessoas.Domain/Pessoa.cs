@@ -182,11 +182,7 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             Verificacao.TamanhoMaximo(
                 nomeFantasia, 150,
                 "Pessoa.NomeFantasia.TamanhoMaximo", "O nome fantasia ou apelido tem no máximo 150 caracteres."),
-            dados.IsentoInscricaoEstadual
-                ? null
-                : Verificacao.TamanhoMaximo(
-                    rgInscricaoEstadual, 25,
-                    "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres."),
+            dados.IsentoInscricaoEstadual ? null : ValidarRgInscricaoEstadual(rgInscricaoEstadual),
             ValidarDataNascimentoFundacao(dados.DataNascimentoFundacao, dataAtual),
             ValidarEmail(email),
             Verificacao.TamanhoMaximo(
@@ -791,6 +787,16 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         { Length: > 150 } => new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres."),
         _ => null,
     };
+
+    // "ISENTO" só vale pela marca de isenção (RN-05; QUESTÃO-15); o texto já vem normalizado pela RN-02.
+    private static Error? ValidarRgInscricaoEstadual(string? rgInscricaoEstadual) =>
+        string.Equals(rgInscricaoEstadual, Isento, StringComparison.OrdinalIgnoreCase)
+            ? new Error(
+                "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
+                "A isenção deve ser indicada pela caixa de isenção.")
+            : Verificacao.TamanhoMaximo(
+                rgInscricaoEstadual, 25,
+                "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres.");
 
     // Data não informada (null) não entra nas comparações: ambas resultam em false.
     private static Error? ValidarDataNascimentoFundacao(DateOnly? data, DateOnly dataAtual) =>

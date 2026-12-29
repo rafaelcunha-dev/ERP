@@ -178,6 +178,24 @@ public class PessoaIdentificacaoTests
         Assert.Equal("ISENTO", pessoa.RgInscricaoEstadual);
     }
 
+    [Theory]
+    [Trait("CA", "CA-511")]
+    [InlineData("ISENTO")]
+    [InlineData("isento")]
+    [InlineData(" Isento ")]
+    public void Isento_digitado_com_a_isencao_desmarcada_e_recusado(string valor) =>
+        AssertRecusado(
+            DadosPessoaValidos.Criar() with { RgInscricaoEstadual = valor },
+            "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
+            "A isenção deve ser indicada pela caixa de isenção.");
+
+    [Fact]
+    [Trait("CA", "CA-513")]
+    public void Texto_que_contem_isento_com_outros_caracteres_e_aceito() =>
+        Assert.Equal(
+            "ISENTO IE",
+            Cadastrar(DadosPessoaValidos.Criar() with { RgInscricaoEstadual = "ISENTO IE" }).RgInscricaoEstadual);
+
     // Data de nascimento ou fundação (RN-06).
 
     [Fact]

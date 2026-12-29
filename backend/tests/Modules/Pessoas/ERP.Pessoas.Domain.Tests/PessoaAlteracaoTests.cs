@@ -82,4 +82,23 @@ public class PessoaAlteracaoTests
         Assert.False(pessoa.IsentoInscricaoEstadual);
         Assert.Null(pessoa.RgInscricaoEstadual);
     }
+
+    [Fact]
+    [Trait("CA", "CA-512")]
+    public void Alteracao_do_rg_para_isento_com_a_isencao_desmarcada_e_recusada()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { RgInscricaoEstadual = "12.345.678-9" });
+
+        Result resultado = pessoa.Alterar(
+            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza", RgInscricaoEstadual = "ISENTO" },
+            DadosPessoaValidos.Hoje);
+
+        AssertRecusado(
+            resultado,
+            "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
+            "A isenção deve ser indicada pela caixa de isenção.");
+        Assert.False(pessoa.IsentoInscricaoEstadual);
+        Assert.Equal("12.345.678-9", pessoa.RgInscricaoEstadual);
+        Assert.Equal("Maria Silva", pessoa.Nome);
+    }
 }
