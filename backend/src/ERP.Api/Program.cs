@@ -21,7 +21,11 @@ if (modoComando)
     builder.Logging.AddFilter(category: null, LogLevel.Warning);
 }
 
-builder.Services.AddControllers();
+// ADR 0006, seção 4: as falhas de leitura saem no formato único. Sem as mensagens do System.Text.Json no ModelState, a exceção
+// fica guardada e separa o JSON malformado do valor de tipo errado; a mensagem não chega ao cliente, que recebe a da Api.
+builder.Services.AddControllers()
+    .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false)
+    .ConfigureApiBehaviorOptions(opcoes => opcoes.InvalidModelStateResponseFactory = RespostasDeErro.LeituraRecusada);
 builder.Services.AddHealthChecks();
 
 // D13 da atividade 5.7: a empresa dos módulos vem só do token da requisição (ADR 0003, seção 2.2).
