@@ -96,4 +96,28 @@ public class ErrorTests
     public void ForItem_com_posicao_negativa_lanca_ArgumentOutOfRangeException() =>
         Assert.Throws<ArgumentOutOfRangeException>(
             () => new Error("Teste.Codigo", "Mensagem.").ForItem("Enderecos", -1));
+
+    [Fact]
+    public void ForProperty_poe_o_campo_dentro_do_objeto_e_mantem_o_resto()
+    {
+        Error erro = new Error("Teste.Codigo", "Mensagem.", ErrorType.Validation, "LimiteCredito")
+            .ForProperty("Cliente");
+
+        Assert.Equal(
+            new Error("Teste.Codigo", "Mensagem.", ErrorType.Validation, "Cliente.LimiteCredito"),
+            erro);
+    }
+
+    [Fact]
+    public void ForProperty_sem_campo_usa_o_nome_do_objeto() =>
+        Assert.Equal(
+            "Documento",
+            new Error("Teste.Codigo", "Mensagem.").ForProperty("Documento").Field);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void ForProperty_com_nome_vazio_lanca_ArgumentException(string property) =>
+        Assert.ThrowsAny<ArgumentException>(
+            () => new Error("Teste.Codigo", "Mensagem.", ErrorType.Validation, "LimiteCredito").ForProperty(property));
 }

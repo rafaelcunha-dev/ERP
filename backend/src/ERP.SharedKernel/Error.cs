@@ -55,4 +55,16 @@ public sealed record Error
 
         return new Error(Code, Message, Type, Field is null ? item : $"{item}.{Field}");
     }
+
+    /// <summary>
+    /// O mesmo erro, dentro do objeto <paramref name="property"/>: o campo <c>LimiteCredito</c>
+    /// passa a <c>Cliente.LimiteCredito</c>; sem campo, o caminho é o do objeto.
+    /// </summary>
+    /// <exception cref="ArgumentException">Nome do objeto vazio.</exception>
+    public Error ForProperty(string property)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(property);
+
+        return new Error(Code, Message, Type, Field is null ? property : $"{property}.{Field}");
+    }
 }
