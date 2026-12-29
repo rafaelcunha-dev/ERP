@@ -1002,11 +1002,13 @@ Etapa 01 e aos testes de isolamento entre empresas.
 - Respostas às QUESTÕES 12, 14 e 15 nos [requisitos](requisitos/cadastro-pessoas.md),
   com os critérios novos.
 - ADR 0006 — Formato das recusas da API.
+- ADR 0007 — Armazenamento da foto da pessoa.
 - Ajustes do domínio: a recusa do texto "ISENTO" com a isenção desmarcada e a operação que
   desfaz o vínculo guardado de clientes na exclusão definitiva.
 - Casos de uso na `ERP.Pessoas.Application`: cadastro e edição (conforme a PENDÊNCIA-01),
   consulta por id, listagem com paginação e filtros (conforme a PENDÊNCIA-05), exclusão,
-  restauração e exclusão definitiva (conforme a PENDÊNCIA-04).
+  restauração e exclusão definitiva (conforme a PENDÊNCIA-04), e o envio, a leitura e a
+  remoção da foto (conforme a PENDÊNCIA-23).
 - Repositório e consultas na `ERP.Pessoas.Infrastructure`, e o `PagedResult<T>` no
   `ERP.BuildingBlocks.Application`.
 - Endpoints em `api/pessoas`, com as recusas em `ProblemDetails` (formato padrão de erro
@@ -1126,22 +1128,23 @@ na atividade 6.4):
 - [ ] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
 - [ ] **6.5** — Alteração
 - [ ] **6.6** — Exclusão, restauração e exclusão definitiva
-- [ ] **6.7** — Listagem
-- [ ] **6.8** — OpenAPI
-- [ ] **6.9** — Desempenho e PENDÊNCIA-17
-- [ ] **6.10** — Fechamento
+- [ ] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29
+- [ ] **6.8** — Listagem
+- [ ] **6.9** — OpenAPI
+- [ ] **6.10** — Desempenho e PENDÊNCIA-17
+- [ ] **6.11** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-18) são verificados nas
-atividades 6.4 a 6.9. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4.
+atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4.
 
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
 [requisitos](requisitos/cadastro-pessoas.md) na atividade 6.2, em 2026-12-29. A
 PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
-PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.9, pela
-medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, é decidida na própria
-etapa.
+PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.10, pela
+medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, foi decidida em
+2026-12-29 e está em "Resolvidas"; o código entra na atividade 6.7.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -1192,7 +1195,8 @@ aceito em 2026-12-29, antes do código.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
-- [ ] ADR 0006 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
+- [ ] ADRs 0006 e 0007 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
+  atualizada.
 - [ ] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
   "Resolvidas".
 - [ ] PENDÊNCIA-16 em "Resolvidas" e o limite técnico da PENDÊNCIA-05 registrado.
@@ -1303,25 +1307,13 @@ registrada:
   SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
   na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
   nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
-- **Resolução:** Etapa 06, na atividade 6.9, pela medição do teste de desempenho (RNF-04
+- **Resolução:** Etapa 06, na atividade 6.10, pela medição do teste de desempenho (RNF-04
   dos requisitos; decisões técnicas da Etapa 06, "Chave clusterizada").
 - **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
   trocar a chave clusterizada.
 - **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
   descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
   Server.
-
-**PENDÊNCIA-23 — Foto da pessoa**
-
-- **Descrição:** a RN-08 dos requisitos (foto opcional, PNG, JPEG ou WEBP, até 2 MB, com
-  o formato verificado pelo conteúdo) foi encaminhada à Etapa 06 na atividade 3.4, mas o
-  planejamento da etapa não a incluiu: a foto não existe no domínio, no banco nem no
-  contrato. Faltam o local de armazenamento, a forma de envio pela API e a etapa da
-  verificação do conteúdo.
-- **Resolução:** Etapa 06, numa proposta própria, que também define em que atividade o
-  código entra.
-- **Critérios afetados:** CA-34 a CA-36 e CA-464 a CA-466.
-- **Origem:** classificação dos critérios da atividade 6.4, em 2026-12-29.
 
 ### Etapa 07 — Frontend
 
@@ -1481,6 +1473,15 @@ registrada:
   indisponível, coberta na Etapa 06. A hipótese foi confirmada. Alternativa descartada: um
   endpoint da API que repassa a consulta. Custo aceito: o serviço precisa aceitar CORS e
   não ter chave secreta, e trocar de serviço muda o frontend.
+- **PENDÊNCIA-23 — Foto da pessoa:** resolvida em 2026-12-29 pelo
+  [ADR 0007](adr/0007-armazenamento-da-foto-da-pessoa.md): a foto fica no banco do
+  módulo, numa tabela própria; é enviada, lida e removida por rotas próprias, com o corpo
+  binário, fora do JSON do cadastro; e o formato e o tamanho são verificados no domínio,
+  pela assinatura do arquivo. O código entra na atividade 6.7, incluída na Etapa 06, e os
+  CA-34 a CA-36 e CA-464 a CA-466 são cobertos nela. Alternativas descartadas: disco ou
+  serviço de armazenamento, coluna na tabela da pessoa, Base64 no JSON e o código ainda na
+  atividade 6.4. Custo aceito: o banco cresce com as fotos, e o cadastro com foto faz duas
+  requisições.
 
 ---
 
