@@ -55,9 +55,7 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
         {
             Pessoa cliente = await PessoasDeTeste.CarregarAsync(remocao, a.Id);
 
-            // O domínio ainda não tem operação pública para desfazer o vínculo guardado de um cliente excluído
-            // (RN-28; ponto da Etapa 06). Como o teste é do banco, a coluna é limpa diretamente.
-            remocao.Entry(cliente.Cliente!).Property(c => c.VendedorResponsavelId).CurrentValue = null;
+            Assert.True(cliente.DesfazerVinculoGuardadoComVendedor(b.Id).IsSuccess);
             remocao.Pessoas.Remove(await CarregarParaRemoverAsync(remocao, b.Id));
             await remocao.SaveChangesAsync(Cancelamento);
         }
