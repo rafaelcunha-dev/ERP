@@ -186,6 +186,20 @@ public class ComandosDeAdministracaoTests(ApiDeTeste api)
         Assert.DoesNotContain(SenhaNova, terminal.TudoQueApareceu, StringComparison.Ordinal);
     }
 
+    // D7 da atividade 5.9: a configuração pela linha de comando (chave=valor, /chave e --chave) abre o servidor; um primeiro
+    // argumento sem hífen, sem barra e sem "=" é comando, também com erro de digitação no grupo (D12 da atividade 5.8).
+    [Theory]
+    [InlineData(false, "urls=http://localhost:5000")]
+    [InlineData(false, "/urls=http://localhost:5000")]
+    [InlineData(false, "/urls", "http://localhost:5000")]
+    [InlineData(false, "--urls=http://localhost:5000")]
+    [InlineData(false, "--urls", "http://localhost:5000")]
+    [InlineData(false)]
+    [InlineData(true, "identidade", "cadastrar-empresa")]
+    [InlineData(true, "identidad", "cadastrar-empresa")]
+    public void O_modo_comando_nao_confunde_a_configuracao_da_linha_de_comando(bool comando, params string[] argumentos) =>
+        Assert.Equal(comando, ComandosDeAdministracao.Reconhece(argumentos));
+
     [Theory]
     [InlineData("identidade")]
     [InlineData("identidade", "inexistente")]

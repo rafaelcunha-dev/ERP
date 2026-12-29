@@ -67,14 +67,15 @@ internal static class ComandosDeAdministracao
     ];
 
     /// <summary>
-    /// Modo comando quando o primeiro argumento não começa com hífen (D12): os argumentos do servidor e do WebApplicationFactory
-    /// começam com hífen, e um erro de digitação no grupo é recusado como comando desconhecido, em vez de abrir o servidor.
+    /// Modo comando quando o primeiro argumento não começa com hífen nem com barra e não tem "=" (D12; D7 da atividade 5.9): essas
+    /// são as formas da configuração pela linha de comando (--chave, /chave e chave=valor), usadas pelo servidor e pelo
+    /// WebApplicationFactory, e um erro de digitação no grupo é recusado como comando desconhecido, em vez de abrir o servidor.
     /// </summary>
     public static bool Reconhece(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        return args.Length > 0 && !args[0].StartsWith('-');
+        return args is [[not ('-' or '/'), ..] primeiro, ..] && !primeiro.Contains('=', StringComparison.Ordinal);
     }
 
     /// <summary>Executa o comando e devolve o código de saída: Sucesso, Recusa ou Erro.</summary>
