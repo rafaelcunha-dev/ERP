@@ -24,9 +24,9 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 06 — Casos de uso e API de Pessoas
+- **Próxima atividade:** 6.2 — Requisitos: QUESTÕES 12, 14 e 15
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-29
@@ -107,7 +107,7 @@ executada depois dela.
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
-- ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
+- 🔵 **Etapa 06 — Casos de uso e API de Pessoas** · Em andamento · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
@@ -887,8 +887,9 @@ que guardam o histórico das migrations no schema `pessoas`.
 - Um hash de senha com parâmetros antigos é aceito no login sem ser refeito; refazê-lo
   com os parâmetros atuais fica como evolução.
 - As recusas saem em `ProblemDetails`, com 400, 401, 403 ou 429 e a lista de erros com o
-  código e a mensagem. O formato antecipa a decisão de erros da Etapa 06 (QUESTÃO-12), e
-  os endpoints da Identidade seguem o que ela decidir.
+  código e a mensagem. Desde a atividade 6.1, o formato é o das decisões técnicas da
+  Etapa 06 ("Formato das recusas"), e os erros da Identidade continuam sem a indicação do
+  campo.
 - O limite de login tem janela fixa de 1 minuto por endereço de origem, definida no
   código; só os testes a reduzem.
 - A connection string é a `ConnectionStrings:Erp`, única do sistema, e o README descreve a
@@ -912,8 +913,8 @@ que guardam o histórico das migrations no schema `pessoas`.
   `Guid.Empty`. Um endpoint que precise de token sem empresa terá de declarar uma política
   própria.
 - As recusas 401 e 403 das políticas saem sem corpo, e o `WWW-Authenticate` do 401 não
-  traz o motivo da recusa. Elas seguem a decisão de erros da Etapa 06 (QUESTÃO-12), como
-  os endpoints da Identidade.
+  traz o motivo da recusa. Desde a atividade 6.1, continuam sem corpo (decisões técnicas
+  da Etapa 06, "Formato das recusas").
 - O `ITenantContext` da Api lê a empresa da requisição atual a cada uso, com a mesma
   regra da política padrão; fora de uma requisição, como no comando de administração da
   atividade 5.8, não há empresa.
@@ -988,29 +989,157 @@ que guardam o histórico das migrations no schema `pessoas`.
 
 ### Etapa 06 — Casos de uso e API de Pessoas
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento. Iniciada em 2026-12-29; planejamento (atividade 6.1)
+aprovado em 2026-12-29.
 
 **Objetivo:** expor pela API os casos de uso do módulo, atendendo aos critérios de aceitação da
 Etapa 01 e aos testes de isolamento entre empresas.
 
 **Dependências:** Etapas 04 e 05.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-29):
 
-- Cadastro e edição (conforme a PENDÊNCIA-01).
-- Consulta por id.
-- Listagem com paginação e filtros (conforme a PENDÊNCIA-05).
-- Exclusão (conforme a PENDÊNCIA-04).
-- Erros em `ProblemDetails` (formato padrão de erro HTTP).
-- Testes de integração.
-- Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
+- Respostas às QUESTÕES 12, 14 e 15 nos [requisitos](requisitos/cadastro-pessoas.md),
+  com os critérios novos.
+- ADR 0006 — Formato das recusas da API.
+- Ajustes do domínio: a recusa do texto "ISENTO" com a isenção desmarcada e a operação que
+  desfaz o vínculo guardado de clientes na exclusão definitiva.
+- Casos de uso na `ERP.Pessoas.Application`: cadastro e edição (conforme a PENDÊNCIA-01),
+  consulta por id, listagem com paginação e filtros (conforme a PENDÊNCIA-05), exclusão,
+  restauração e exclusão definitiva (conforme a PENDÊNCIA-04).
+- Repositório e consultas na `ERP.Pessoas.Infrastructure`, e o `PagedResult<T>` no
+  `ERP.BuildingBlocks.Application`.
+- Endpoints em `api/pessoas`, com as recusas em `ProblemDetails` (formato padrão de erro
+  HTTP), e o documento OpenAPI só em desenvolvimento.
+- Projeto `ERP.Pessoas.Application.Tests` e testes de integração na Infrastructure e na
+  Api.
+- Executor do teste de desempenho, fora do `dotnet test`, executado ao fim da etapa
+  (RNF-04 dos requisitos).
 
-**Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
-junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
-cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
-API; a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
-com o formato das respostas de erro; e a PENDÊNCIA-17 (chave clusterizada com o `Guid`
-versão 7), junto com o teste de desempenho.
+**Decisões técnicas** (aprovadas em 2026-12-29; o formato das recusas passa ao ADR 0006
+na atividade 6.4):
+
+- **Consultas externas (PENDÊNCIA-16):** a consulta de CNPJ (RF-02) e a busca por CEP
+  (RF-03) são chamadas pelo frontend, na Etapa 08; a Etapa 06 cobre só a gravação do
+  endereço com CEP não encontrado ou com a busca indisponível. Descartado: endpoint da API
+  que repassa a consulta.
+- **Várias recusas (QUESTÃO-12):** a recusa traz todos os motivos apurados na operação, um
+  por campo, na ordem dos campos do contrato; a Application junta as recusas do domínio
+  com as que dependem do banco (unicidade e vendedor responsável). Descartados: só o
+  primeiro motivo e a verificação por etapas, parando na primeira recusa.
+- **Formato das recusas:** o `ProblemDetails` da Identidade (`title` com a primeira
+  mensagem e a extensão `erros` com `codigo` e `mensagem`), com o campo opcional `campo`
+  (caminho no contrato, como `enderecos[1].cep`); 400 para as recusas de regra, inclusive
+  a unicidade, 404 para a pessoa não encontrada e 409 para o conflito de edição (RNF-03);
+  as falhas de leitura do JSON saem no mesmo formato; as recusas 401 e 403 das políticas
+  continuam sem corpo. Descartados: `ValidationProblemDetails`, 422 para as regras de
+  negócio e `ProblemDetails` no 401 e no 403.
+- **Propriedades desconhecidas (ADR 0003, seção 2.4):** continuam descartadas, e a omissão
+  de um campo obrigatório é recusada pelo próprio contrato. Descartado: recusar com 400,
+  que exigiria um ADR que substituísse em parte o ADR 0003.
+- **Alteração:** uma requisição com o estado completo da pessoa, que a Application compara
+  com a guardada: endereço ou contato com `id` é alterado, sem `id` é incluído, e o que não
+  veio é removido; papel que não veio é retirado, e papel retirado que voltou é reincluído;
+  um `id` de endereço ou contato que não é da pessoa é recusado. O cadastro usa o mesmo
+  contrato, sem `id` nem `versao`. Descartados: endpoints separados por parte e
+  `JSON Patch`.
+- **Endereço principal (QUESTÃO-14):** com mais de um marcado, vale o último, pela troca
+  da RN-22, no cadastro e na alteração. Descartado: recusar.
+- **Presença dos campos:** na alteração, todos os campos precisam estar presentes; no
+  cadastro, a ausência vale "não informado"; o `null` continua valendo "não informado" nas
+  regras. Descartados: todos obrigatórios também no cadastro e o campo ausente na
+  alteração mantendo o valor guardado.
+- **Versão da pessoa:** `versao` no corpo, como texto (a `rowversion` em Base64),
+  devolvida na consulta e obrigatória na alteração; versão diferente da guardada gera 409
+  com a mensagem do RNF-03; a exclusão, a restauração e a exclusão definitiva não recebem
+  versão. Descartados: os cabeçalhos `ETag` e `If-Match`.
+- **Texto "ISENTO" (QUESTÃO-15):** com a isenção desmarcada, é recusado no cadastro e na
+  alteração, depois da normalização da RN-02 e sem diferença entre maiúsculas e
+  minúsculas, com o erro no campo do RG ou inscrição estadual. Descartados: aceitar como
+  valor comum e marcar a isenção automaticamente.
+- **Rotas:** `POST /api/pessoas` (201 com `Location`), `GET /api/pessoas/{id}`,
+  `PUT /api/pessoas/{id}`, `DELETE /api/pessoas/{id}` (204),
+  `POST /api/pessoas/{id}/restauracao` (200, com a lista `avisos`, que leva o aviso da
+  RN-27) e `POST /api/pessoas/{id}/exclusao-definitiva` (204); a API não recebe
+  confirmação. Descartados: todas as operações do ciclo de vida como ações nomeadas com
+  `POST` e o `DELETE` com `?definitiva=true`.
+- **Aviso da exclusão definitiva:** `GET /api/pessoas/{id}/exclusao-definitiva` responde
+  só se há clientes com vínculo guardado com a pessoa, com as mesmas recusas da exclusão
+  definitiva; a execução verifica tudo de novo (RNF-03). Descartados: um campo a mais na
+  consulta da pessoa e a confirmação em duas chamadas.
+- **OpenAPI:** gerador oficial (`Microsoft.AspNetCore.OpenApi`), com o documento publicado
+  só em desenvolvimento e sem tela, descrevendo o token e o formato das recusas; a geração
+  do cliente a partir do documento é decisão da Etapa 08. Sem ADR: é fácil de reverter e
+  não afeta outros módulos (ADR 0001). Descartados: a tela Scalar, o Swashbuckle e a API
+  sem OpenAPI.
+- **Listagem:** parâmetros `pagina` (padrão 1), `situacao` (`Todas`, o padrão, `Ativas`,
+  `Bloqueadas` ou `Excluidas`), `papel` (ausente vale "Todos os papéis") e `busca`; um
+  valor fora das opções ou uma página menor que 1 é recusado com 400; a página além da
+  última devolve a última, com o número dela em `pagina` (RF-08); sem resultados, `itens`
+  vazio, `pagina` 1 e `totalPaginas` 0; ordenação fixa (RF-09); `PagedResult<T>` no
+  `ERP.BuildingBlocks.Application` ([ADR 0002](adr/0002-monolito-modular.md)).
+  Descartados: a regra da página aplicada pela interface e o 404 para a página fora do
+  intervalo.
+- **Tamanho da página:** fixo em 10 na Application, sem parâmetro, e por isso sem limite
+  técnico (PENDÊNCIA-05). Descartado: parâmetro `tamanho`, com máximo de 100.
+- **Dados da listagem:** brutos: documento sem máscara, com o tipo; celular e telefone
+  separados; e-mail; a situação guardada e `excluida` em campo próprio, também na
+  consulta; a formatação fica para a Etapa 08. Descartados: dados formatados e a situação
+  "Excluída" no próprio campo `situacao`.
+- **Respostas:** a consulta, o cadastro e a alteração devolvem a pessoa no formato do
+  contrato de alteração, com `id`, `versao`, `excluida` e `papeisRetirados` (dados
+  guardados dos papéis retirados, para a reinclusão da RN-29); a pessoa excluída é
+  devolvida pela consulta só para leitura (RF-10). Descartados: só `id` e `versao` no
+  cadastro e na alteração, e respostas sem corpo.
+- **Testes:** por camada ([ADR 0002](adr/0002-monolito-modular.md), seção 4):
+  `ERP.Pessoas.Application.Tests`, novo, com fakes, para os handlers;
+  `ERP.Pessoas.Infrastructure.Tests`, no LocalDB, para as consultas e a exclusão
+  definitiva; `ERP.Api.Tests` para as rotas, os contratos, as recusas, o OpenAPI, os
+  testes de isolamento e as operações simultâneas do RNF-03. Descartados: tudo pela API e
+  os handlers sobre o LocalDB, sem fakes.
+- **TESTE-01:** estendido aos endpoints de Pessoas pela descoberta das rotas de
+  `api/pessoas` na tabela de rotas da Api. Descartada: lista fixa de rotas no teste.
+- **Rastreabilidade:** como nas Etapas 03 e 05: os critérios são classificados no início
+  de cada atividade, os testes dos requisitos marcam `[Trait("CA", "CA-NN")]`, e o
+  fechamento confere que os critérios classificados para a etapa têm `Trait` e existem nos
+  requisitos; os de interface ficam para a Etapa 08; os testes técnicos se apoiam nos
+  CA-E06, sem `Trait`. Descartado: teste automatizado que lê os requisitos.
+- **Desempenho (RNF-04):** executor próprio, fora do `dotnet test` e compilado pelo build;
+  gera a base de referência num banco dedicado do SQL Server Express local, criado pela
+  migration, com a carga em massa fora de `backend/src` e o tamanho conferido contra o
+  limite de 10 GB do Express; chama a API em memória e calcula o p95 com no mínimo 100
+  medições por operação; o resultado é registrado neste roteiro. Descartados: o
+  BenchmarkDotNet e as ferramentas de carga (k6 e NBomber).
+- **Chave clusterizada (PENDÊNCIA-17):** decidida pela medição: a base é gerada com a
+  chave atual, e a chave só é trocada se um limite do RNF-04 não for atendido ou se a
+  fragmentação dos índices clusterizados comprometer a medição; nesse caso, as
+  alternativas voltam numa proposta própria, dentro da etapa. Descartados: gerar já o `Id`
+  na ordem do SQL Server e trocar já a chave clusterizada.
+- **Comprovação:** todo teste novo é comprovado falhando com uma alteração descartável,
+  desfeita antes do commit.
+
+**Atividades** (planejamento aprovado em 2026-12-29):
+
+- [x] **6.1** — Planejamento no roteiro · Concluída em 2026-12-29
+- [ ] **6.2** — Requisitos: QUESTÕES 12, 14 e 15
+- [ ] **6.3** — Ajustes do domínio com TDD
+- [ ] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
+- [ ] **6.5** — Alteração
+- [ ] **6.6** — Exclusão, restauração e exclusão definitiva
+- [ ] **6.7** — Listagem
+- [ ] **6.8** — OpenAPI
+- [ ] **6.9** — Desempenho e PENDÊNCIA-17
+- [ ] **6.10** — Fechamento
+
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-17) são verificados nas
+atividades 6.4 a 6.9.
+
+**Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
+desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
+técnicas); as respostas às questões são registradas nos requisitos na atividade 6.2. A
+PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
+PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.9, pela
+medição.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -1046,11 +1175,22 @@ hoje o `AlterarCliente` recusa esses casos.
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
 
-**Definition of Done:**
+**Definition of Done** (aprovada em 2026-12-29):
 
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08).
+- [ ] CA-E06-01 a CA-E06-17 validados, com a evidência registrada.
+- [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
+  classificados para a etapa têm `Trait` e existem nos requisitos.
+- [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
+- [ ] ADR 0006 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
+- [ ] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
+  "Resolvidas".
+- [ ] PENDÊNCIA-16 em "Resolvidas" e o limite técnico da PENDÊNCIA-05 registrado.
+- [ ] README com a versão do pacote do OpenAPI e o comando do executor de desempenho.
+- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -1146,16 +1286,7 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapas 06 e 08 — Persistência, API e frontend
-
-**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
-
-- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
-  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
-  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
-- **Resolução:** antes da Etapa 06.
-- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
-- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
+### Etapa 06 — Casos de uso e API
 
 **PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
 
@@ -1164,7 +1295,8 @@ registrada:
   SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
   na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
   nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
-- **Resolução:** Etapa 06, com o teste de desempenho (RNF-04 dos requisitos).
+- **Resolução:** Etapa 06, na atividade 6.9, pela medição do teste de desempenho (RNF-04
+  dos requisitos; decisões técnicas da Etapa 06, "Chave clusterizada").
 - **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
   trocar a chave clusterizada.
 - **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
@@ -1278,8 +1410,9 @@ registrada:
   2026-12-21 pelos RF-04 a RF-10 dos [requisitos](requisitos/cadastro-pessoas.md):
   filtros pelo RF-05 e pelo RF-07; busca sem acento pelo RF-06; ordenação pelo RF-09;
   paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
-  escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
-  fica para a Etapa 06. O mecanismo está nas decisões técnicas da Etapa 04 (busca e
+  escolhe o tamanho, não há tamanho máximo no requisito. Também não há limite técnico na
+  API, porque o tamanho não é parâmetro (decisões técnicas da Etapa 06, "Tamanho da
+  página", em 2026-12-29). O mecanismo está nas decisões técnicas da Etapa 04 (busca e
   ordenação): collation sem acento no nome e no nome fantasia, desempate pelo `Id` e
   paginação por offset.
 - **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura:** resolvida em 2026-12-21:
@@ -1321,6 +1454,13 @@ registrada:
   renovação; sem bloqueio imediato, e o token de acesso já emitido vale até expirar. As
   regras para o usuário estão nos [requisitos da identidade](requisitos/identidade.md)
   (RN-ID-11 a RN-ID-13, RF-ID-02 e RF-ID-03).
+- **PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03):** resolvida em
+  2026-12-29 nas decisões técnicas da Etapa 06 ("Consultas externas"): a consulta de CNPJ
+  e a busca por CEP são chamadas pelo frontend, e os critérios do RF-02 e do RF-03 ficam
+  na Etapa 08, exceto a gravação do endereço com CEP não encontrado ou com a busca
+  indisponível, coberta na Etapa 06. A hipótese foi confirmada. Alternativa descartada: um
+  endpoint da API que repassa a consulta. Custo aceito: o serviço precisa aceitar CORS e
+  não ter chave secreta, e trocar de serviço muda o frontend.
 
 ---
 
