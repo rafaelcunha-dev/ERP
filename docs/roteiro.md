@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.2 — Requisitos: QUESTÕES 12, 14 e 15
+- **Próxima atividade:** 6.3 — Ajustes do domínio com TDD
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-29
@@ -1121,7 +1121,7 @@ na atividade 6.4):
 **Atividades** (planejamento aprovado em 2026-12-29):
 
 - [x] **6.1** — Planejamento no roteiro · Concluída em 2026-12-29
-- [ ] **6.2** — Requisitos: QUESTÕES 12, 14 e 15
+- [x] **6.2** — Requisitos: QUESTÕES 12, 14 e 15 · Concluída em 2026-12-29
 - [ ] **6.3** — Ajustes do domínio com TDD
 - [ ] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
 - [ ] **6.5** — Alteração
@@ -1136,7 +1136,8 @@ atividades 6.4 a 6.9.
 
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
-técnicas); as respostas às questões são registradas nos requisitos na atividade 6.2. A
+técnicas); as respostas às questões foram registradas nos
+[requisitos](requisitos/cadastro-pessoas.md) na atividade 6.2, em 2026-12-29. A
 PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
 PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.9, pela
 medição.
