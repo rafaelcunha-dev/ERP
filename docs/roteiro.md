@@ -23,10 +23,10 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 04 — Persistência com isolamento
-- **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
-- **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.9 — Fechamento
+- **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 06 — Casos de uso e API de Pessoas
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-29
@@ -106,7 +106,7 @@ executada depois dela.
 - ✅ **Etapa 03 — Domínio Pessoa com TDD** · Concluída · depende de: Etapas 01 e 02
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
-- 🔵 **Etapa 05 — Identidade e resolução de tenant** · Em andamento · depende de: Etapa 04 e marco
+- ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
 - ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
@@ -663,8 +663,10 @@ Etapa 06.
 
 ### Etapa 05 — Identidade e resolução de tenant
 
-**Status:** 🔵 Em andamento. Iniciada em 2026-12-27; planejamento (atividade 5.1)
-aprovado em 2026-12-27.
+**Status:** ✅ Concluída em 2026-12-29, com a integração da branch
+`etapa/05-identidade-tenant` na `main`. Iniciada em 2026-12-27; atividades 5.1 a 5.9
+concluídas. As correções do `/code-review` anteriores ao merge foram aplicadas na própria
+branch.
 
 **Objetivo:** autenticar os usuários e resolver a empresa de cada requisição exclusivamente a
 partir da identidade autenticada.
@@ -735,7 +737,7 @@ atividade 5.3):
 - [x] **5.6** — Login, renovação e saída · Concluída em 2026-12-28
 - [x] **5.7** — Autenticação na Api e `ITenantContext` · Concluída em 2026-12-28
 - [x] **5.8** — Comando de administração · Concluída em 2026-12-29
-- [ ] **5.9** — Fechamento
+- [x] **5.9** — Fechamento · Concluída em 2026-12-29
 
 Os critérios de aceitação técnicos da etapa (CA-E05-01 a CA-E05-15) são verificados nas
 atividades 5.4 a 5.8. O CA-E05-01 foi validado em 2026-12-27, na atividade 5.4: os testes
@@ -791,11 +793,16 @@ Na atividade 5.8, em 2026-12-29, foram validados:
   o argumento obrigatório ausente encerram o processo com código diferente de 0 e o
   motivo na saída, sem gravar nada e sem iniciar o servidor HTTP.
 
+Na atividade 5.9, em 2026-12-29, o teste do CA-E05-12 passou a executar a Api como
+processo, e as correções do `/code-review` acrescentaram testes à renovação e à saída
+(CA-E05-08 e CA-E05-10) e ao reconhecimento do modo comando; cada teste novo foi
+comprovado falhando sem a correção.
+
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
-(ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
-decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
-planejamento, fica para a Etapa 07. As PENDÊNCIAS 19 e 20, surgidas nas atividades 5.5
-e 5.6, ficam em "Adiadas".
+(ADR 0003, seção 2.3), decididos em 2026-12-27, estão em "Resolvidas". A PENDÊNCIA-18,
+surgida no planejamento, fica para a Etapa 07. As PENDÊNCIAS 19 e 20, surgidas nas
+atividades 5.5 e 5.6, e as PENDÊNCIAS 21 e 22, surgidas no `/code-review` da atividade
+5.9, ficam em "Adiadas".
 
 **Ponto da atividade 4.6:** desde a atividade 5.7, o registro do `PessoasDbContext` no DI
 usa as opções do SQL Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`),
@@ -833,7 +840,8 @@ que guardam o histórico das migrations no schema `pessoas`.
   Application gera o hash a partir da `Senha` e confere o texto digitado como veio, e o
   usuário recebe só o hash.
 - A sessão guarda o hash do token de renovação vigente e, num campo interno, os hashes dos
-  já trocados (até 48 por sessão); a atividade 5.5 define o mapeamento desse campo e a
+  já trocados (48 numa sessão renovada a cada 15 minutos por 12 horas; nada limita esse
+  número, ver a PENDÊNCIA-22); a atividade 5.5 define o mapeamento desse campo e a
   busca da sessão pelo hash vigente ou trocado. Um token nunca emitido não acha sessão e é
   recusado pelo caso de uso da renovação.
 - O CA-ID-34 foi verificado no caso de uso do cadastro de usuário (atividade 5.8), onde a
@@ -857,7 +865,9 @@ que guardam o histórico das migrations no schema `pessoas`.
 - A sessão tem versão de linha: de duas renovações simultâneas, só a primeira grava, e a
   segunda recebe a exceção de concorrência do EF Core. Desde a atividade 5.6, a unidade de
   trabalho a troca por uma exceção da Application: a renovação que perde é recusada, e a
-  sessão continua; a saída busca a sessão de novo e a encerra.
+  sessão continua; a saída busca a sessão de novo e a encerra. Desde a atividade 5.9, o
+  reúso de um token já trocado e a saída leem a sessão de novo depois de um conflito e a
+  encerram, em até 3 gravações; depois disso, o conflito sobe como erro inesperado.
 - O registro do `IdentidadeDbContext` no DI e os repositórios do login, da renovação e da
   saída entraram na atividade 5.6; os dos cadastros entraram na 5.8.
 - O construtor privado da sessão tem os parâmetros com os nomes das propriedades, para o
@@ -921,9 +931,11 @@ que guardam o histórico das migrations no schema `pessoas`.
   usuário: cadastrar, bloquear, desbloquear e redefinir a senha) ficam na Application da
   Identidade, reutilizáveis por uma API futura. O cadastro de usuário verifica por etapas
   e para na primeira recusa: empresa, senha, dados do usuário e unicidade do e-mail.
-- A Api entra no modo comando quando o primeiro argumento não começa com hífen
-  (`identidade <comando>`). Nesse modo, os argumentos não entram na configuração, os logs
-  ficam a partir de Warning, e o servidor HTTP não é iniciado.
+- A Api entra no modo comando quando o primeiro argumento não começa com hífen nem com
+  barra e não tem `=` (`identidade <comando>`); desde a atividade 5.9, as formas
+  `chave=valor` e `/chave` da configuração pela linha de comando abrem o servidor. Nesse
+  modo, os argumentos não entram na configuração, os logs ficam a partir de Warning, e o
+  servidor HTTP não é iniciado.
 - O comando confere a mesma configuração do servidor, inclusive a chave do token, como
   pede o ADR 0005, seção 5.
 - Códigos de saída: 0 para o comando aceito, 1 para a recusa por argumento ou por regra e
@@ -936,24 +948,41 @@ que guardam o histórico das migrations no schema `pessoas`.
   simultânea à redefinição de senha saem como erro inesperado; cada caso de uso grava uma
   vez só, e nada fica pela metade.
 - Os testes de processo executam o `ERP.Api.dll` da saída do projeto de teste, no
-  ambiente Production, com a configuração por variáveis de ambiente.
+  ambiente Production, com a configuração por variáveis de ambiente; desde a atividade
+  5.9, pelo auxiliar `ProcessoDaApi`, usado também pelo teste do CA-E05-12.
 - Uma execução completa dos testes teve uma falha não identificada, que não se repetiu
-  nas execuções seguintes; a atividade 5.9 observa se ela volta.
+  nas execuções seguintes; na atividade 5.9, ela voltou, foi identificada no teste do
+  CA-E05-12 e corrigida (ver os pontos da 5.9).
+
+**Pontos da atividade 5.9:**
+
+- O teste do CA-E05-12 executa a Api como processo, no ambiente Production. Pelo
+  `WebApplicationFactory`, a Api que falha no `app.Run()` libera o container enquanto a
+  fábrica o lê, e, sob carga, o teste recebia `ObjectDisposedException` em vez da
+  exceção da configuração (7 falhas em 30 execuções; depois da correção, nenhuma em 30).
+- O `/security-review` da etapa não teve achados. Do `/code-review`, foram corrigidos na
+  branch o encerramento perdido num conflito de gravação (reúso e saída), o modo comando
+  com a configuração pela linha de comando e um nome sem `Async`; o login simultâneo à
+  redefinição de senha e as renovações sem limite viraram as PENDÊNCIAS 21 e 22; três
+  achados de baixo impacto foram descartados, com o motivo registrado.
+- Os testes de conflitos seguidos usam um interceptor de gravação do EF Core, registrado
+  só no teste pelo `ConfigureDbContext`. O dublê em memória da Application não descarta
+  as alterações num conflito e não serve para esses casos.
 
 **Definition of Done** (aprovada em 2026-12-27):
 
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] TESTE-01 passando, e TESTE-07 a TESTE-10 verdes (ADR 0003, seção 4).
-- [ ] CA-E05-01 a CA-E05-15 validados, com a evidência registrada.
-- [ ] Requisitos da identidade aprovados; os critérios que não são de interface cobertos
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] TESTE-01 passando, e TESTE-07 a TESTE-10 verdes (ADR 0003, seção 4).
+- [x] CA-E05-01 a CA-E05-15 validados, com a evidência registrada.
+- [x] Requisitos da identidade aprovados; os critérios que não são de interface cobertos
   por testes marcados com `Trait`.
 - [x] ADR 0005 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
 - [x] Migration da Identidade aplicada no SQL Server local e conferida.
 - [x] README com a configuração da chave (user-secrets) e os comandos de administração.
-- [ ] Decisão pendente da Etapa 05 em "Resolvidas"; PENDÊNCIA-18 registrada para a
+- [x] Decisão pendente da Etapa 05 em "Resolvidas"; PENDÊNCIA-18 registrada para a
   Etapa 07; extensão do TESTE-01 registrada nos pontos da Etapa 06.
-- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -1205,6 +1234,28 @@ registrada:
   encaminhados e a lista de proxies confiáveis.
 - **Origem:** mapeamento da sessão, na atividade 5.5, em 2026-12-28.
 
+**PENDÊNCIA-21 — Sessão criada durante a redefinição de senha**
+
+- **Descrição:** um login que conferiu a senha anterior antes da gravação da redefinição
+  grava a sessão depois dela; a renovação não confere a troca de senha, e a sessão vale
+  até 12 horas (RN-ID-17).
+- **Resolução:** adiada; antes da primeira publicação, com o critério correspondente nos
+  requisitos da identidade.
+- **Alternativas a avaliar:** data da última troca de senha no usuário, conferida na
+  renovação contra a criação da sessão; carimbo de segurança do usuário copiado na
+  sessão.
+- **Origem:** `/code-review` do fechamento da Etapa 05, em 2026-12-29.
+
+**PENDÊNCIA-22 — Limite das renovações**
+
+- **Descrição:** a renovação e a saída não têm limitador, e a lista de hashes trocados da
+  sessão cresce sem limite; a busca pelo hash examina a lista de todas as sessões em
+  vigor.
+- **Resolução:** adiada; antes da primeira publicação, junto com a PENDÊNCIA-19.
+- **Alternativas a avaliar:** limitador nos endpoints de renovação e de saída; intervalo
+  mínimo entre renovações no domínio; teto da lista, com a sessão encerrada ao atingi-lo.
+- **Origem:** `/code-review` do fechamento da Etapa 05, em 2026-12-29.
+
 ### Resolvidas
 
 - **PENDÊNCIA-02 — Cadastro único de pessoa com papéis:** resolvida em 2026-12-08 pela
@@ -1262,6 +1313,14 @@ registrada:
   atividade 4.4: varredura sintática com o Roslyn, que resiste às variações de formatação,
   com a lista permitida comparada sem diferenciar maiúsculas de minúsculas; o TESTE-08
   passou a cobrir todas as exceções controladas (ADR 0003, seção 4).
+- **Prazo do token de acesso, renovação e bloqueio imediato (ADR 0003, seção 2.3):**
+  resolvida em 2026-12-27 nas decisões técnicas da Etapa 05 ("Prazo e renovação") e no
+  [ADR 0005](adr/0005-identidade-e-autenticacao.md), seção 6: token de acesso de 15
+  minutos; token de renovação rotativo, guardado como hash, válido por até 12 horas, que
+  confere de novo o usuário e a empresa a cada renovação; a saída revoga o token de
+  renovação; sem bloqueio imediato, e o token de acesso já emitido vale até expirar. As
+  regras para o usuário estão nos [requisitos da identidade](requisitos/identidade.md)
+  (RN-ID-11 a RN-ID-13, RF-ID-02 e RF-ID-03).
 
 ---
 
