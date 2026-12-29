@@ -9,6 +9,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
 
     private readonly List<Sessao> _pendentes = [];
 
+    private readonly List<Empresa> _empresasPendentes = [];
+
     // Hashes que já foram vigentes em alguma gravação: os trocados de cada sessão, que o domínio guarda num campo interno.
     private readonly Dictionary<Guid, HashSet<string>> _hashesGravados = [];
 
@@ -19,6 +21,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
     public List<Sessao> Sessoes { get; } = [];
 
     public List<string> EmailsProcurados { get; } = [];
+
+    public List<string> CnpjsProcurados { get; } = [];
 
     public int Gravacoes { get; private set; }
 
@@ -38,6 +42,15 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
     Task<Empresa?> IEmpresaRepository.ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Empresas.SingleOrDefault(e => e.Id == id));
 
+    // Qualquer situação, como o EmpresaRepository (CA-ID-10).
+    public Task<Empresa?> ObterPorCnpjAsync(Cnpj cnpj, CancellationToken cancellationToken)
+    {
+        CnpjsProcurados.Add(cnpj.Numero);
+        return Task.FromResult(Empresas.SingleOrDefault(e => e.Cnpj == cnpj));
+    }
+
+    public void Adicionar(Empresa empresa) => _empresasPendentes.Add(empresa);
+
     public void Adicionar(Sessao sessao) => _pendentes.Add(sessao);
 
     // As mesmas regras do SessaoRepository: não encerrada, menos de 12 horas e hash vigente ou trocado.
@@ -55,6 +68,8 @@ internal sealed class BancoEmMemoria : IUsuarioRepository, IEmpresaRepository, I
             throw new ConflitoDeGravacaoException(new InvalidOperationException("Conflito simulado."));
         }
 
+        Empresas.AddRange(_empresasPendentes);
+        _empresasPendentes.Clear();
         Sessoes.AddRange(_pendentes);
         _pendentes.Clear();
         foreach (Sessao sessao in Sessoes)

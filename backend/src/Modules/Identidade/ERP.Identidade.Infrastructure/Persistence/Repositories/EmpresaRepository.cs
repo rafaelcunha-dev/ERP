@@ -9,4 +9,10 @@ internal sealed class EmpresaRepository(IdentidadeDbContext contexto) : IEmpresa
 {
     public Task<Empresa?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         contexto.Empresas.SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+    // A conversão do CNPJ (EmpresaConfiguration) compara só os dígitos, pelo índice único.
+    public Task<Empresa?> ObterPorCnpjAsync(Cnpj cnpj, CancellationToken cancellationToken) =>
+        contexto.Empresas.SingleOrDefaultAsync(e => e.Cnpj == cnpj, cancellationToken);
+
+    public void Adicionar(Empresa empresa) => contexto.Empresas.Add(empresa);
 }

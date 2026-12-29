@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Identidade.Infrastructure.Tests;
 
-/// <summary>Repositórios do login no banco de teste (proposta 4 da atividade 5.6): e-mail sem diferença de caixa pela collation (parte de banco do CA-ID-46), empresa pelo Id e sessão gravada pela unidade de trabalho. Testes técnicos, sem Trait.</summary>
+/// <summary>Repositórios no banco de teste (proposta 4 da atividade 5.6 e D5 da atividade 5.8): e-mail sem diferença de caixa pela collation (parte de banco do CA-ID-46), empresa pelo Id e pelo CNPJ, e empresa e sessão gravadas pela unidade de trabalho. Testes técnicos, sem Trait.</summary>
 public class RepositoriosTests(BancoDeTeste banco)
 {
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
@@ -49,6 +49,41 @@ public class RepositoriosTests(BancoDeTeste banco)
         Empresa? achada = await new EmpresaRepository(contexto).ObterPorIdAsync(empresa.Id, Cancelamento);
 
         Assert.Equal(empresa.RazaoSocial, achada?.RazaoSocial);
+    }
+
+    [Fact]
+    public async Task A_empresa_e_achada_pelo_cnpj()
+    {
+        (Empresa empresa, _) = await GravarAsync();
+
+        await using var contexto = banco.CriarContexto();
+        Empresa? achada = await new EmpresaRepository(contexto).ObterPorCnpjAsync(empresa.Cnpj, Cancelamento);
+
+        Assert.Equal(empresa.Id, achada?.Id);
+    }
+
+    [Fact]
+    public async Task O_cnpj_nao_cadastrado_nao_acha_empresa()
+    {
+        Cnpj cnpj = Cnpj.Criar(BancoDeTeste.NovoCnpj()).Value;
+        await using var contexto = banco.CriarContexto();
+
+        Assert.Null(await new EmpresaRepository(contexto).ObterPorCnpjAsync(cnpj, Cancelamento));
+    }
+
+    [Fact]
+    public async Task A_empresa_adicionada_e_gravada_pela_unidade_de_trabalho()
+    {
+        Empresa empresa = Empresa.Cadastrar(BancoDeTeste.NovoCnpj(), "Empresa de Teste").Value;
+        await using (var contexto = banco.CriarContexto())
+        {
+            new EmpresaRepository(contexto).Adicionar(empresa);
+            await ((IUnitOfWork)contexto).SaveChangesAsync(Cancelamento);
+        }
+
+        await using var releitura = banco.CriarContexto();
+
+        Assert.Equal(empresa.Cnpj, (await releitura.Empresas.SingleAsync(e => e.Id == empresa.Id, Cancelamento)).Cnpj);
     }
 
     [Fact]

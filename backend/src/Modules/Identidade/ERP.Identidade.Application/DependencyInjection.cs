@@ -1,3 +1,4 @@
+using ERP.Identidade.Application.Empresas;
 using ERP.Identidade.Application.Login;
 using ERP.Identidade.Application.Renovacao;
 using ERP.Identidade.Application.Saida;
@@ -14,6 +15,12 @@ public static class DependencyInjection
         services.AddScoped<FazerLoginHandler>();
         services.AddScoped<RenovarSessaoHandler>();
         services.AddScoped<SairHandler>();
+
+        // D5 da atividade 5.8: casos de uso dos comandos de administração da empresa.
+        services.AddScoped<CadastrarEmpresaHandler>();
+        services.AddScoped<SuspenderEmpresaHandler>();
+        services.AddScoped<ReativarEmpresaHandler>();
+        services.AddScoped<CancelarEmpresaHandler>();
 
         return services;
     }
