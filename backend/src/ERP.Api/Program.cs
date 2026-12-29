@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using ERP.Api;
 using ERP.Api.Identidade;
 using ERP.BuildingBlocks.Application;
 using ERP.Identidade.Application;
@@ -69,7 +70,7 @@ builder.Services.AddRateLimiter(limitador =>
         HttpResponse resposta = rejeicao.HttpContext.Response;
         resposta.StatusCode = StatusCodes.Status429TooManyRequests;
         await resposta.WriteAsJsonAsync(
-            RespostasDeErro.Problema(StatusCodes.Status429TooManyRequests, [RespostasDeErro.LimiteDeTentativas]),
+            RespostasDeErro.Problema(StatusCodes.Status429TooManyRequests, [LimiteDeLogin.ErroExcedido]),
             options: null,
             contentType: "application/problem+json",
             cancellationToken);

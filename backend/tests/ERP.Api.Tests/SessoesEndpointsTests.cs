@@ -43,6 +43,7 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         Assert.Equal(
             ["Login.Email.Obrigatorio", "Login.Senha.Obrigatoria"],
             problema.GetProperty("erros").EnumerateArray().Select(e => e.GetProperty("codigo").GetString()));
+        Assert.All(problema.GetProperty("erros").EnumerateArray(), e => Assert.False(e.TryGetProperty("campo", out _)));
     }
 
     [Fact]
