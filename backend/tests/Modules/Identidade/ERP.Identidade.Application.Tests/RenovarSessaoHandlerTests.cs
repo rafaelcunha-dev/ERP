@@ -143,7 +143,9 @@ public class RenovarSessaoHandlerTests
 
         Result<AcessoConcedido> resultado = await RenovarAsync(r1);
 
-        Assert.Equal(mensagem, Assert.Single(resultado.Errors).Message);
+        Error erro = Assert.Single(resultado.Errors);
+        Assert.Equal(mensagem, erro.Message);
+        Assert.Equal(ErrorType.Forbidden, erro.Type);
         Assert.Equal(emitidos, _emissor.Emitidos.Count);
         Assert.Equal(gravacoes, _banco.Gravacoes);
         Assert.Equal(_gerador.CalcularHash(r1), Assert.Single(_banco.Sessoes).HashDoTokenVigente);
@@ -194,6 +196,10 @@ public class RenovarSessaoHandlerTests
         return token;
     }
 
-    private static void AssertSessaoEncerrada(Result<AcessoConcedido> resultado) =>
-        Assert.Equal(SessaoEncerrada, Assert.Single(resultado.Errors).Message);
+    private static void AssertSessaoEncerrada(Result<AcessoConcedido> resultado)
+    {
+        Error erro = Assert.Single(resultado.Errors);
+        Assert.Equal(SessaoEncerrada, erro.Message);
+        Assert.Equal(ErrorType.Unauthorized, erro.Type);
+    }
 }

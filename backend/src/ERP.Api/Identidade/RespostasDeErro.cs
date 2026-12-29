@@ -1,11 +1,9 @@
-using ERP.Identidade.Application;
-using ERP.Identidade.Domain;
 using ERP.SharedKernel;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ERP.Api.Identidade;
 
-/// <summary>Recusa do Result em ProblemDetails (D20 da atividade 5.6): o código HTTP vem do primeiro erro, e a lista traz todos.</summary>
+/// <summary>Recusa do Result em ProblemDetails: o código HTTP vem do tipo do primeiro erro (ADR 0006, seção 2), e a lista traz todos.</summary>
 internal static class RespostasDeErro
 {
     public static readonly Error LimiteDeTentativas =
@@ -26,24 +24,12 @@ internal static class RespostasDeErro
         Extensions = { ["erros"] = erros.Select(e => new { codigo = e.Code, mensagem = e.Message }).ToArray() },
     };
 
-    // Um erro sem código HTTP é erro de programação: a exceção vira 500.
-    private static int Status(Error erro)
+    // NotFound e Conflict entram com o primeiro endpoint que os devolve; até lá, a exceção vira 500.
+    private static int Status(Error erro) => erro.Type switch
     {
-        if (erro == ErrosDeAcesso.EmailObrigatorio || erro == ErrosDeAcesso.SenhaObrigatoria)
-        {
-            return StatusCodes.Status400BadRequest;
-        }
-
-        if (erro == ErrosDeAcesso.CredenciaisInvalidas || erro == Sessao.ErroEncerrada)
-        {
-            return StatusCodes.Status401Unauthorized;
-        }
-
-        if (erro == ErrosDeAcesso.EmpresaSuspensa || erro == ErrosDeAcesso.EmpresaCancelada || erro == ErrosDeAcesso.UsuarioBloqueado)
-        {
-            return StatusCodes.Status403Forbidden;
-        }
-
-        throw new InvalidOperationException($"O erro {erro.Code} não tem código HTTP definido.");
-    }
+        ErrorType.Validation => StatusCodes.Status400BadRequest,
+        ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+        ErrorType.Forbidden => StatusCodes.Status403Forbidden,
+        _ => throw new InvalidOperationException($"O tipo {erro.Type} do erro {erro.Code} ainda não tem código HTTP definido."),
+    };
 }

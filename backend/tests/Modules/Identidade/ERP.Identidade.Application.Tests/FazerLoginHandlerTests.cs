@@ -107,7 +107,7 @@ public class FazerLoginHandlerTests
 
         Result<AcessoConcedido> resultado = await Entrar(Email, senha);
 
-        Assert.Equal(CredenciaisInvalidas, Assert.Single(resultado.Errors).Message);
+        AssertRecusado(resultado, CredenciaisInvalidas, ErrorType.Unauthorized);
         AssertNadaEmitidoNemGravado();
     }
 
@@ -145,7 +145,7 @@ public class FazerLoginHandlerTests
 
         Result<AcessoConcedido> resultado = await Entrar(Email, "cavalo bateria grampa");
 
-        Assert.Equal(CredenciaisInvalidas, Assert.Single(resultado.Errors).Message);
+        AssertRecusado(resultado, CredenciaisInvalidas, ErrorType.Unauthorized);
         AssertNadaEmitidoNemGravado();
     }
 
@@ -165,7 +165,7 @@ public class FazerLoginHandlerTests
 
         Result<AcessoConcedido> resultado = await Entrar(Email, Senha);
 
-        Assert.Equal(mensagem, Assert.Single(resultado.Errors).Message);
+        AssertRecusado(resultado, mensagem, ErrorType.Forbidden);
         AssertNadaEmitidoNemGravado();
     }
 
@@ -185,6 +185,13 @@ public class FazerLoginHandlerTests
     private Task<Result<AcessoConcedido>> Entrar(string? email, string? senha) =>
         new FazerLoginHandler(_banco, _banco, _banco, _banco, _hash, _emissor, _gerador, new RelogioDeTeste(_agora))
             .ExecutarAsync(new FazerLoginCommand(email, senha), Cancelamento);
+
+    private static void AssertRecusado(Result<AcessoConcedido> resultado, string mensagem, ErrorType tipo)
+    {
+        Error erro = Assert.Single(resultado.Errors);
+        Assert.Equal(mensagem, erro.Message);
+        Assert.Equal(tipo, erro.Type);
+    }
 
     private void AssertNadaEmitidoNemGravado()
     {
