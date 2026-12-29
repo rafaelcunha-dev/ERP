@@ -36,11 +36,12 @@ public sealed class RenovarSessaoHandler(
             return Result<AcessoConcedido>.Failure(Sessao.ErroEncerrada);
         }
 
-        // Token já trocado: o Renovar encerra a sessão, e o encerramento é gravado mesmo com a recusa (RN-ID-12).
+        // Token já trocado: o Renovar encerra a sessão, e o encerramento é gravado mesmo com a recusa, também depois de um
+        // conflito com outra renovação (RN-ID-12; D6 da atividade 5.9).
         if (hash != sessao.HashDoTokenVigente)
         {
             Result reuso = sessao.Renovar(hash, gerador.Gerar().Hash, agora);
-            await GravarIgnorandoConflitoAsync(cancellationToken);
+            await EncerramentoDaSessao.GravarAsync(sessaoRepository, unitOfWork, hash, agora, cancellationToken);
             return Result<AcessoConcedido>.Failure(reuso.Errors);
         }
 
@@ -76,17 +77,5 @@ public sealed class RenovarSessaoHandler(
         TokenDeAcesso acesso = emissor.Emitir(usuario, agora);
         return Result<AcessoConcedido>.Success(
             new AcessoConcedido(acesso.Valor, acesso.ExpiraEm, renovacao.Valor, usuario.Nome, empresa.RazaoSocial));
-    }
-
-    // No reúso, um conflito quer dizer que outra operação mudou a sessão antes; a recusa é a mesma.
-    private async Task GravarIgnorandoConflitoAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-        catch (ConflitoDeGravacaoException)
-        {
-        }
     }
 }

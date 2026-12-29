@@ -1,4 +1,3 @@
-using ERP.Identidade.Domain;
 using ERP.SharedKernel;
 
 namespace ERP.Identidade.Application.Saida;
@@ -20,29 +19,11 @@ public sealed class SairHandler(
             return Result.Success();
         }
 
+        // Num conflito com uma renovação, o hash passa a ser um dos trocados, e a sessão é lida de novo e encerrada mesmo
+        // assim (D17 da atividade 5.6; D6 da atividade 5.9).
         string hash = gerador.CalcularHash(command.TokenDeRenovacao);
-        try
-        {
-            await EncerrarAsync(hash, cancellationToken);
-        }
-        catch (ConflitoDeGravacaoException)
-        {
-            // Uma renovação gravou antes: o hash agora é um dos trocados, e a sessão é encerrada mesmo assim, uma vez (D17).
-            await EncerrarAsync(hash, cancellationToken);
-        }
+        await EncerramentoDaSessao.EncerrarAsync(sessaoRepository, unitOfWork, hash, relogio.GetUtcNow(), cancellationToken);
 
         return Result.Success();
-    }
-
-    private async Task EncerrarAsync(string hash, CancellationToken cancellationToken)
-    {
-        Sessao? sessao = await sessaoRepository.ObterEmVigorPeloHashAsync(hash, relogio.GetUtcNow(), cancellationToken);
-        if (sessao is null)
-        {
-            return;
-        }
-
-        sessao.Encerrar();
-        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

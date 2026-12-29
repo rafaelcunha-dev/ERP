@@ -37,7 +37,8 @@ public class LoginTests(BancoDeTeste banco)
     }
 
     // Sem ITenantContext registrado: a Identidade fica fora do isolamento (ADR 0005, seção 2). Usado também pelo RenovacaoESaidaTests.
-    internal static ServiceProvider Servicos(BancoDeTeste banco)
+    /// <param name="ajustar">Registro extra depois do da Identidade, como um interceptor de teste (D6 da atividade 5.9).</param>
+    internal static ServiceProvider Servicos(BancoDeTeste banco, Action<IServiceCollection>? ajustar = null)
     {
         string connectionString;
         using (var contexto = banco.CriarContexto())
@@ -55,11 +56,13 @@ public class LoginTests(BancoDeTeste banco)
             })
             .Build();
 
-        return new ServiceCollection()
+        IServiceCollection servicos = new ServiceCollection()
             .AddSingleton(configuracao)
             .AddIdentidadeApplication()
-            .AddIdentidadeInfrastructure()
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+            .AddIdentidadeInfrastructure();
+        ajustar?.Invoke(servicos);
+
+        return servicos.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     internal static async Task<(Empresa, Usuario)> GravarAsync(IServiceProvider provedor)
