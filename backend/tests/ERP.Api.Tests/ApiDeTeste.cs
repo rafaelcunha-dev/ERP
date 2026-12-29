@@ -76,7 +76,8 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>
     /// Token assinado no teste, com horários relativos ao relógio real (D7 da atividade 5.7). Sem argumentos, tem o emissor, o
-    /// público, a chave, o algoritmo e o prazo do login; algoritmo null monta um token sem assinatura (alg none).
+    /// público, a chave, o algoritmo e o prazo do login, com um usuário e uma empresa novos; algoritmo null monta um token sem
+    /// assinatura (alg none), e claims substitui o usuário e a empresa (D11: sem empresa, formato inválido, Guid.Empty ou duas).
     /// </summary>
     public string MontarToken(
         DateTimeOffset? emitidoEm = null,
@@ -84,7 +85,8 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         string emissor = Emissor,
         string publico = Publico,
         string? algoritmo = SecurityAlgorithms.HmacSha256,
-        string? chave = null)
+        string? chave = null,
+        IDictionary<string, object>? claims = null)
     {
         DateTimeOffset emissao = emitidoEm ?? DateTimeOffset.UtcNow;
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
@@ -94,7 +96,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
             IssuedAt = emissao.UtcDateTime,
             NotBefore = emissao.UtcDateTime,
             Expires = (emissao + (prazo ?? TimeSpan.FromMinutes(15))).UtcDateTime,
-            Claims = new Dictionary<string, object>
+            Claims = claims ?? new Dictionary<string, object>
             {
                 [ClaimsDoToken.Usuario] = Guid.CreateVersion7().ToString(),
                 [ClaimsDoToken.Empresa] = Guid.CreateVersion7().ToString(),

@@ -1,15 +1,13 @@
 using ERP.Identidade.Application;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ERP.Api.Tests;
 
 /// <summary>
-/// Endpoint só de teste (D8 da atividade 5.7), incluído na Api pela ApiDeTeste: passa pelo pipeline real, exige token e devolve o
-/// usuário (sub) da identidade da requisição. Os itens 4 e 5 da atividade o ampliam.
+/// Endpoint só de teste (D8 da atividade 5.7), incluído na Api pela ApiDeTeste: passa pelo pipeline real e, sem atributo de
+/// autorização, fica sob a política padrão (D10), que exige token e empresa. Devolve o usuário (sub) da identidade; o item 5 o amplia.
 /// </summary>
 [ApiController]
-[Authorize]
 [Route(Rota)]
 public sealed class EndpointDeTeste : ControllerBase
 {

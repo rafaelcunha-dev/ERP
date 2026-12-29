@@ -5,6 +5,7 @@ using ERP.Identidade.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -26,7 +27,17 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     {
         opcoes.TokenValidationParameters = parametros;
         opcoes.MapInboundClaims = false; // Os claims ficam com os nomes de ClaimsDoToken (sub e tenant_id).
+        opcoes.IncludeErrorDetails = false; // D12: a recusa não revela o motivo no WWW-Authenticate.
     });
+
+// D10 da atividade 5.7: todo endpoint exige token e empresa válida, salvo os declarados anônimos (ADR 0005, seção 4).
+AuthorizationPolicy tokenComEmpresa = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+    .RequireAuthenticatedUser()
+    .RequireAssertion(contexto => EmpresaDoToken.Ler(contexto.User) is not null)
+    .Build();
+builder.Services.AddAuthorizationBuilder()
+    .SetDefaultPolicy(tokenComEmpresa)
+    .SetFallbackPolicy(tokenComEmpresa);
 
 // RNF-ID-01: janela fixa por endereço de origem, sem fila; a recusa sai antes do controller, sem conferir e-mail nem senha.
 builder.Services.AddOptions<LimiteDeLogin>();
@@ -56,13 +67,13 @@ var app = builder.Build();
 
 app.UseHttpsRedirection();
 
-// Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código. Políticas no item 4.
+// Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código.
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseRateLimiter();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous(); // Sem token: monitoramento (ponto da 5.6).
 
 app.Run();
