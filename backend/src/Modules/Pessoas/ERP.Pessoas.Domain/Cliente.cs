@@ -72,7 +72,7 @@ public sealed class Cliente : Papel
         VendedorResponsavelId = origem.VendedorResponsavelId;
     }
 
-    // Restauração (RN-27): o vínculo com um vendedor que não exerce mais o papel é desfeito.
+    // Restauração (RN-27) e exclusão definitiva do vendedor (RN-28): o vínculo com um vendedor que não exerce mais o papel é desfeito.
     internal void DesfazerVinculoComVendedor() => VendedorResponsavelId = null;
 
     // Sem indicação, o resultado da verificação é ignorado (CA-94); com indicação, só o vendedor apto é aceito.

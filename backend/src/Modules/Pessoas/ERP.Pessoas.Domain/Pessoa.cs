@@ -309,6 +309,27 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ? Result.Success()
             : Result.Failure(new Error("Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes."));
 
+    /// <summary>Na exclusão definitiva da pessoa vendedora (RN-28), desfaz o vínculo guardado deste cliente com ela: só para a pessoa excluída ou com o papel Cliente retirado; o vínculo em uso impede a exclusão da vendedora (RN-16); uma recusa não altera a pessoa.</summary>
+    /// <param name="vendedorId">Id da pessoa vendedora que será excluída definitivamente.</param>
+    public Result DesfazerVinculoGuardadoComVendedor(Guid vendedorId)
+    {
+        if (Cliente?.VendedorResponsavelId != vendedorId)
+        {
+            return Result.Failure(new Error(
+                "Cliente.VinculoGuardado.NaoEncontrado", "O cliente não tem vínculo guardado com o vendedor."));
+        }
+
+        if (!Excluida && !Cliente.Retirado)
+        {
+            return Result.Failure(new Error(
+                "Cliente.VinculoGuardado.EmUso",
+                "O vínculo com o vendedor só é desfeito com o cliente excluído ou com o papel Cliente retirado."));
+        }
+
+        Cliente.DesfazerVinculoComVendedor();
+        return Result.Success();
+    }
+
     /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel.</summary>
     /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
     public Result Restaurar(bool vendedorResponsavelExercePapel)
