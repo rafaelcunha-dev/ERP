@@ -1,6 +1,5 @@
 using ERP.Pessoas.Application.Consulta;
 using ERP.Pessoas.Application.Tests.Dubles;
-using ERP.Pessoas.Domain;
 using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Application.Tests;
@@ -15,7 +14,7 @@ public class ObterPessoaPorIdHandlerTests
     [Fact]
     public async Task A_pessoa_encontrada_e_devolvida_como_a_porta_a_entregou()
     {
-        PessoaDto pessoa = Pessoa(Guid.CreateVersion7());
+        PessoaDto pessoa = PessoaDtoDeTeste.Minima(Guid.CreateVersion7());
         _consultas.Pessoas.Add(pessoa);
 
         Result<PessoaDto> resultado = await ConsultarAsync(pessoa.Id);
@@ -29,7 +28,7 @@ public class ObterPessoaPorIdHandlerTests
     [Trait("CA", "CA-426")]
     public async Task A_pessoa_que_nao_existe_e_recusada_como_nao_encontrada()
     {
-        _consultas.Pessoas.Add(Pessoa(Guid.CreateVersion7()));
+        _consultas.Pessoas.Add(PessoaDtoDeTeste.Minima(Guid.CreateVersion7()));
 
         Result<PessoaDto> resultado = await ConsultarAsync(Guid.CreateVersion7());
 
@@ -40,21 +39,4 @@ public class ObterPessoaPorIdHandlerTests
 
     private Task<Result<PessoaDto>> ConsultarAsync(Guid id) =>
         new ObterPessoaPorIdHandler(_consultas).ExecutarAsync(new ObterPessoaPorIdQuery(id), Cancelamento);
-
-    // Pessoa mínima: o handler não lê os dados, só a devolve.
-    private static PessoaDto Pessoa(Guid id) => new()
-    {
-        Id = id,
-        Versao = "AAAAAAAAB9E=",
-        Excluida = false,
-        Tipo = TipoPessoa.Fisica,
-        Nome = "Ana Souza",
-        Email = "ana@empresa.com",
-        IndicadorContribuinte = IndicadorContribuinte.NaoContribuinte,
-        ConsumidorFinal = true,
-        Situacao = SituacaoPessoa.Ativa,
-        Enderecos = [],
-        Contatos = [],
-        PapeisRetirados = new PapeisDto(),
-    };
 }
