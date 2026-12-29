@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.3 — Ajustes do domínio com TDD
+- **Próxima atividade:** 6.4 — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-29
@@ -1122,7 +1122,7 @@ na atividade 6.4):
 
 - [x] **6.1** — Planejamento no roteiro · Concluída em 2026-12-29
 - [x] **6.2** — Requisitos: QUESTÕES 12, 14 e 15 · Concluída em 2026-12-29
-- [ ] **6.3** — Ajustes do domínio com TDD
+- [x] **6.3** — Ajustes do domínio com TDD · Concluída em 2026-12-29
 - [ ] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
 - [ ] **6.5** — Alteração
 - [ ] **6.6** — Exclusão, restauração e exclusão definitiva
@@ -1170,8 +1170,9 @@ consumidor final).
 módulo consome.
 
 **Ponto da atividade 4.5:** a exclusão definitiva precisa de uma operação do domínio que
-desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28);
-hoje o `AlterarCliente` recusa esses casos.
+desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28).
+Desde a atividade 6.3, a operação existe (`Pessoa.DesfazerVinculoGuardadoComVendedor`), e
+a Application a usa na exclusão definitiva, na atividade 6.6.
 
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
