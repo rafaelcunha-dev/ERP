@@ -6,6 +6,11 @@
     <Project Path="src/ERP.SharedKernel/ERP.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identidade/">
+    <Project Path="src/Modules/Identidade/ERP.Identidade.Application/ERP.Identidade.Application.csproj" />
+    <Project Path="src/Modules/Identidade/ERP.Identidade.Domain/ERP.Identidade.Domain.csproj" />
+    <Project Path="src/Modules/Identidade/ERP.Identidade.Infrastructure/ERP.Identidade.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Pessoas/">
     <Project Path="src/Modules/Pessoas/ERP.Pessoas.Application/ERP.Pessoas.Application.csproj" />
     <Project Path="src/Modules/Pessoas/ERP.Pessoas.Domain/ERP.Pessoas.Domain.csproj" />
@@ -18,6 +23,11 @@
     <Project Path="tests/ERP.SharedKernel.Tests/ERP.SharedKernel.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Identidade/">
+    <Project Path="tests/Modules/Identidade/ERP.Identidade.Application.Tests/ERP.Identidade.Application.Tests.csproj" />
+    <Project Path="tests/Modules/Identidade/ERP.Identidade.Domain.Tests/ERP.Identidade.Domain.Tests.csproj" />
+    <Project Path="tests/Modules/Identidade/ERP.Identidade.Infrastructure.Tests/ERP.Identidade.Infrastructure.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/Modules/Pessoas/">
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Domain.Tests/ERP.Pessoas.Domain.Tests.csproj" />
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Infrastructure.Tests/ERP.Pessoas.Infrastructure.Tests.csproj" />

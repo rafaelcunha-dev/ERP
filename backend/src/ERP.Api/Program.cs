@@ -1,20 +1,98 @@
+using System.Threading.RateLimiting;
+using ERP.Api.Identidade;
+using ERP.BuildingBlocks.Application;
+using ERP.Identidade.Application;
+using ERP.Identidade.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
-var builder = WebApplication.CreateBuilder(args);
+// D9 da atividade 5.1 e D12 da atividade 5.8: com um comando nos argumentos, a Api executa o caso de uso e encerra, sem o
+// servidor HTTP (RF-ID-04). Os argumentos do comando não entram na configuração, e os logs ficam a partir de Warning, para a
+// saída mostrar só o resultado.
+bool modoComando = ComandosDeAdministracao.Reconhece(args);
+var builder = WebApplication.CreateBuilder(modoComando ? [] : args);
+if (modoComando)
+{
+    builder.Logging.AddFilter(category: null, LogLevel.Warning);
+}
 
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 
+// D13 da atividade 5.7: a empresa dos módulos vem só do token da requisição (ADR 0003, seção 2.2).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantContext, TenantContextDoToken>();
+
 builder.Services
+    .AddIdentidadeApplication()
+    .AddIdentidadeInfrastructure()
     .AddPessoasApplication()
     .AddPessoasInfrastructure();
 
+// D4 da atividade 5.7: o JwtBearer recebe os parâmetros registrados pela Identidade, sem ler a configuração do token.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<TokenValidationParameters>((opcoes, parametros) =>
+    {
+        opcoes.TokenValidationParameters = parametros;
+        opcoes.MapInboundClaims = false; // Os claims ficam com os nomes de ClaimsDoToken (sub e tenant_id).
+        opcoes.IncludeErrorDetails = false; // D12: a recusa não revela o motivo no WWW-Authenticate.
+    });
+
+// D10 da atividade 5.7: todo endpoint exige token e empresa válida, salvo os declarados anônimos (ADR 0005, seção 4).
+AuthorizationPolicy tokenComEmpresa = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+    .RequireAuthenticatedUser()
+    .RequireAssertion(contexto => EmpresaDoToken.Ler(contexto.User) is not null)
+    .Build();
+builder.Services.AddAuthorizationBuilder()
+    .SetDefaultPolicy(tokenComEmpresa)
+    .SetFallbackPolicy(tokenComEmpresa);
+
+// RNF-ID-01: janela fixa por endereço de origem, sem fila; a recusa sai antes do controller, sem conferir e-mail nem senha.
+builder.Services.AddOptions<LimiteDeLogin>();
+builder.Services.AddRateLimiter(limitador =>
+{
+    limitador.AddPolicy(LimiteDeLogin.Politica, contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecida",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = LimiteDeLogin.Tentativas,
+            Window = contexto.RequestServices.GetRequiredService<IOptions<LimiteDeLogin>>().Value.Janela,
+            QueueLimit = 0,
+        }));
+    limitador.OnRejected = async (rejeicao, cancellationToken) =>
+    {
+        HttpResponse resposta = rejeicao.HttpContext.Response;
+        resposta.StatusCode = StatusCodes.Status429TooManyRequests;
+        await resposta.WriteAsJsonAsync(
+            RespostasDeErro.Problema(StatusCodes.Status429TooManyRequests, [RespostasDeErro.LimiteDeTentativas]),
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken);
+    };
+});
+
 var app = builder.Build();
+
+if (modoComando)
+{
+    return await ComandosDeAdministracao.ExecutarAsync(app.Services, args, new TerminalDoConsole(), CancellationToken.None);
+}
 
 app.UseHttpsRedirection();
 
+// Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código.
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseRateLimiter();
+
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous(); // Sem token: monitoramento (ponto da 5.6).
 
 app.Run();
+return 0;

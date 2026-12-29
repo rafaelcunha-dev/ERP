@@ -125,6 +125,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Camadas, referências, visibilidade, CQRS, persistência, SharedKernel, módulos | 0002 |
 | Multi-tenancy: isolamento, identidade e resolução da empresa, persistência, testes | 0003 |
 | Exclusão lógica sem interceptor (substitui em parte o ADR 0002, seção 6) | 0004 |
+| Identidade e autenticação (substitui em parte o ADR 0002, seção 1) | 0005 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
@@ -148,6 +149,9 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Exemplos: `Pessoa`, `Cliente`, `Fornecedor`, `IPessoaRepository`, `PessoaRepository`,
   `CadastrarPessoaCommand`, `CadastrarPessoaHandler`, `ObterPessoaPorIdQuery`,
   `ObterPessoaPorIdHandler`, `CadastrarPessoaValidator`, `PessoasDbContext`.
+- Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
+  `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
+  `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).
 - Métodos que retornam Task/ValueTask terminam em `Async`, exceto actions de controller
   (o ASP.NET Core remove o sufixo do nome da action) e métodos de teste.
 - Formatação: `.editorconfig` (C#) e Prettier (frontend).

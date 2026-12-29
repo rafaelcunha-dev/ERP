@@ -4,7 +4,6 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace ERP.ArchitectureTests;
 
 /// <summary>ADR 0002, seção 5: um módulo não depende de outro, exceto pelo projeto *.Contracts.</summary>
-/// <remarks>Com um único módulo, não há pares a verificar.</remarks>
 public class FronteiraEntreModulosTests
 {
     [Fact]

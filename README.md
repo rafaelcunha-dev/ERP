@@ -47,6 +47,30 @@ dotnet --version
 dotnet ef --version
 ```
 
+## Configuração local
+
+A API lê três valores de configuração. Nenhum segredo fica no repositório.
+
+- **Connection string (`ConnectionStrings:Erp`):** no `appsettings.Development.json`, aponta para o banco `ERP` do
+  `.\SQLEXPRESS`, com autenticação integrada e sem senha. Para outro servidor, sobrescreva nos user-secrets:
+  `dotnet user-secrets set "ConnectionStrings:Erp" "<connection string>" --project backend/src/ERP.Api`.
+- **Emissor e público do token (`Identidade:Token:Emissor` e `Publico`):** no `appsettings.json`, não são segredos.
+- **Chave do token (`Identidade:Token:Chave`):** 256 bits aleatórios em Base64, só nos user-secrets:
+
+```powershell
+# Gera a chave (PowerShell) e a guarda nos user-secrets do projeto da API
+$chave = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set "Identidade:Token:Chave" $chave --project backend/src/ERP.Api
+```
+
+As tabelas da Identidade são criadas pela migration do `ERP.Identidade.Infrastructure`:
+
+```bash
+dotnet ef database update --project backend/src/Modules/Identidade/ERP.Identidade.Infrastructure --startup-project backend/src/Modules/Identidade/ERP.Identidade.Infrastructure --connection "<connection string>"
+```
+
+Os testes de integração usam o LocalDB (`(localdb)\MSSQLLocalDB`), com bancos criados e removidos a cada execução.
+
 ## Build, execução e testes
 
 Os comandos são executados a partir da raiz do repositório.
@@ -61,6 +85,36 @@ dotnet test --solution backend/ERP.slnx
 # Inicia a API; o endereço aparece no console e o health check responde em /health
 dotnet run --project backend/src/ERP.Api
 ```
+
+## Comandos de administração
+
+Empresas e usuários são mantidos por comandos executados pela própria API, sem servidor HTTP, enquanto não houver
+permissões. A API executa o comando e encerra. A configuração exigida é a mesma do servidor, inclusive a chave do
+token (ver "Configuração local").
+
+```bash
+dotnet run --project backend/src/ERP.Api -- identidade <comando> [argumentos]
+```
+
+| Comando | Argumentos |
+|---|---|
+| `cadastrar-empresa` | `--cnpj <CNPJ> --razao-social <razão social>` |
+| `suspender-empresa`, `reativar-empresa`, `cancelar-empresa` | `--cnpj <CNPJ>` |
+| `cadastrar-usuario` | `--cnpj <CNPJ da empresa> --nome <nome> --email <e-mail>` |
+| `bloquear-usuario`, `desbloquear-usuario`, `redefinir-senha` | `--email <e-mail>` |
+
+```bash
+# Exemplos
+dotnet run --project backend/src/ERP.Api -- identidade cadastrar-empresa --cnpj 12.345.678/0001-95 --razao-social "Empresa Exemplo Ltda"
+dotnet run --project backend/src/ERP.Api -- identidade cadastrar-usuario --cnpj 12345678000195 --nome "Ana Souza" --email ana@empresa.com
+```
+
+- Os valores também podem ser informados como `--cnpj=<CNPJ>`.
+- **Senha:** no cadastro de usuário e na redefinição, ela é pedida no terminal, sem aparecer na tela, e repetida para
+  confirmação. Ela nunca é aceita como argumento, e a entrada redirecionada (arquivo ou pipe) é recusada.
+- **Saída:** o resultado sai na saída padrão, e as recusas, na saída de erro, sem repetir o valor dos argumentos.
+- **Códigos de saída:** `0` quando o comando é aceito; `1` quando é recusado por um argumento ou por uma regra; `2`
+  quando a configuração é inválida ou ocorre um erro inesperado. Nos códigos 1 e 2, nada é gravado.
 
 ## Convenções
 

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xUnit v3: o projeto de teste é um executável. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- Projeto testado: só os tipos públicos (handlers e portas), com dublês e sem banco (ADR 0002, seção 4). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\Modules\Identidade\ERP.Identidade.Application\ERP.Identidade.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
