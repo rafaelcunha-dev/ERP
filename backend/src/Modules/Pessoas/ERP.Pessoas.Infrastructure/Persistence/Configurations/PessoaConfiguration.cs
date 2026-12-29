@@ -20,6 +20,10 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
     /// <summary>Shadow property da FK das entidades filhas para a pessoa, junto com o TenantId (D2 da Etapa 04).</summary>
     public const string PessoaIdProperty = "PessoaId";
 
+    /// <summary>Documento guardado, a partir dos dígitos: 11 do CPF ou 14 do CNPJ (RN-14); usado na leitura e nas consultas.</summary>
+    public static Documento DocumentoDoNumero(string numero) =>
+        numero.Length == 11 ? Documento.CriarCpf(numero).Value : Documento.CriarCnpj(numero).Value;
+
     public void Configure(EntityTypeBuilder<Pessoa> builder)
     {
         builder.ToTable("Pessoas");
@@ -45,9 +49,7 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
 
         // Só os dígitos (RN-14): 11 do CPF ou 14 do CNPJ; a leitura reconstrói pelas fábricas do domínio.
         builder.Property(p => p.Documento)
-            .HasConversion(
-                documento => documento!.Numero,
-                numero => numero.Length == 11 ? Documento.CriarCpf(numero).Value : Documento.CriarCnpj(numero).Value)
+            .HasConversion(documento => documento!.Numero, numero => DocumentoDoNumero(numero))
             .HasMaxLength(14);
 
         builder.Property<byte[]>(RowVersionProperty).IsRowVersion();
