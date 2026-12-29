@@ -27,10 +27,10 @@ public class FazerLoginHandlerTests
     {
         (Empresa empresa, Usuario usuario) = Cadastrar();
 
-        Result<AcessoConcedido> resultado = await Entrar(Email, Senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(Email, Senha);
 
         Assert.True(resultado.IsSuccess);
-        Assert.Equal(new AcessoConcedido("A1", _agora.AddMinutes(15), "R1", usuario.Nome, empresa.RazaoSocial), resultado.Value);
+        Assert.Equal(new AcessoConcedidoDto("A1", _agora.AddMinutes(15), "R1", usuario.Nome, empresa.RazaoSocial), resultado.Value);
         Assert.Equal((usuario, _agora), Assert.Single(_emissor.Emitidos));
         Sessao sessao = Assert.Single(_banco.Sessoes);
         Assert.Equal(usuario.Id, sessao.UsuarioId);
@@ -45,7 +45,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar();
 
-        Result<AcessoConcedido> resultado = await Entrar(" Ana@Empresa.com ", Senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(" Ana@Empresa.com ", Senha);
 
         Assert.True(resultado.IsSuccess);
         Assert.Equal("Ana@Empresa.com", Assert.Single(_banco.EmailsProcurados));
@@ -60,7 +60,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar();
 
-        Result<AcessoConcedido> resultado = await Entrar(email, Senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(email, Senha);
 
         Assert.Equal("O e-mail é obrigatório.", Assert.Single(resultado.Errors).Message);
         Assert.Empty(_banco.EmailsProcurados);
@@ -76,7 +76,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar();
 
-        Result<AcessoConcedido> resultado = await Entrar(Email, senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(Email, senha);
 
         Assert.Equal("A senha é obrigatória.", Assert.Single(resultado.Errors).Message);
         Assert.Empty(_banco.EmailsProcurados);
@@ -88,7 +88,7 @@ public class FazerLoginHandlerTests
     [Trait("CA", "CA-ID-48")]
     public async Task Sem_email_e_sem_senha_os_dois_erros_saem_juntos()
     {
-        Result<AcessoConcedido> resultado = await Entrar(null, null);
+        Result<AcessoConcedidoDto> resultado = await Entrar(null, null);
 
         Assert.Equal(["O e-mail é obrigatório.", "A senha é obrigatória."], resultado.Errors.Select(e => e.Message));
         AssertNadaEmitidoNemGravado();
@@ -105,7 +105,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar();
 
-        Result<AcessoConcedido> resultado = await Entrar(Email, senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(Email, senha);
 
         AssertRecusado(resultado, CredenciaisInvalidas, ErrorType.Unauthorized);
         AssertNadaEmitidoNemGravado();
@@ -118,7 +118,7 @@ public class FazerLoginHandlerTests
         Cadastrar();
         Error senhaErrada = Assert.Single((await Entrar(Email, "cavalo bateria grampa")).Errors);
 
-        Result<AcessoConcedido> resultado = await Entrar("outro@empresa.com", Senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar("outro@empresa.com", Senha);
 
         Assert.Equal(senhaErrada, Assert.Single(resultado.Errors));
         AssertNadaEmitidoNemGravado();
@@ -143,7 +143,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar(empresaSuspensa: true, usuarioBloqueado: true);
 
-        Result<AcessoConcedido> resultado = await Entrar(Email, "cavalo bateria grampa");
+        Result<AcessoConcedidoDto> resultado = await Entrar(Email, "cavalo bateria grampa");
 
         AssertRecusado(resultado, CredenciaisInvalidas, ErrorType.Unauthorized);
         AssertNadaEmitidoNemGravado();
@@ -163,7 +163,7 @@ public class FazerLoginHandlerTests
     {
         Cadastrar(empresaSuspensa, empresaCancelada, usuarioBloqueado);
 
-        Result<AcessoConcedido> resultado = await Entrar(Email, Senha);
+        Result<AcessoConcedidoDto> resultado = await Entrar(Email, Senha);
 
         AssertRecusado(resultado, mensagem, ErrorType.Forbidden);
         AssertNadaEmitidoNemGravado();
@@ -182,11 +182,11 @@ public class FazerLoginHandlerTests
         return (empresa, usuario);
     }
 
-    private Task<Result<AcessoConcedido>> Entrar(string? email, string? senha) =>
+    private Task<Result<AcessoConcedidoDto>> Entrar(string? email, string? senha) =>
         new FazerLoginHandler(_banco, _banco, _banco, _banco, _hash, _emissor, _gerador, new RelogioDeTeste(_agora))
             .ExecutarAsync(new FazerLoginCommand(email, senha), Cancelamento);
 
-    private static void AssertRecusado(Result<AcessoConcedido> resultado, string mensagem, ErrorType tipo)
+    private static void AssertRecusado(Result<AcessoConcedidoDto> resultado, string mensagem, ErrorType tipo)
     {
         Error erro = Assert.Single(resultado.Errors);
         Assert.Equal(mensagem, erro.Message);

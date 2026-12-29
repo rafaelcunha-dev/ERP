@@ -91,7 +91,7 @@ public class EmpresaDaRequisicaoTests(ApiDeTeste api)
         using HttpResponseMessage resposta = await _cliente.PostAsJsonAsync(
             "/api/identidade/login", new { email = usuario.Email, senha = ApiDeTeste.Senha }, Cancelamento);
         resposta.EnsureSuccessStatusCode();
-        AcessoConcedido acesso = (await resposta.Content.ReadFromJsonAsync<AcessoConcedido>(JsonSerializerOptions.Web, Cancelamento))!;
+        AcessoConcedidoDto acesso = (await resposta.Content.ReadFromJsonAsync<AcessoConcedidoDto>(JsonSerializerOptions.Web, Cancelamento))!;
         return (empresa, acesso.TokenDeAcesso);
     }
 }

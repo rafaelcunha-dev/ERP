@@ -118,11 +118,11 @@ public class RedefinirSenhaHandlerTests
         new RedefinirSenhaHandler(_banco, _banco, _banco, _hash, _relogio)
             .ExecutarAsync(new RedefinirSenhaCommand(email, senha), Cancelamento);
 
-    private Task<Result<AcessoConcedido>> EntrarAsync(string email, string senha) =>
+    private Task<Result<AcessoConcedidoDto>> EntrarAsync(string email, string senha) =>
         new FazerLoginHandler(_banco, _banco, _banco, _banco, _hash, _emissor, _gerador, _relogio)
             .ExecutarAsync(new FazerLoginCommand(email, senha), Cancelamento);
 
-    private Task<Result<AcessoConcedido>> RenovarAsync(string token) =>
+    private Task<Result<AcessoConcedidoDto>> RenovarAsync(string token) =>
         new RenovarSessaoHandler(_banco, _banco, _banco, _banco, _emissor, _gerador, _relogio)
             .ExecutarAsync(new RenovarSessaoCommand(token), Cancelamento);
 

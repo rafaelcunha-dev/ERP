@@ -39,10 +39,10 @@ public class RenovarSessaoHandlerTests
         string r1 = await EntrarAsync();
         _relogio.Agora = _login.AddMinutes(15);
 
-        Result<AcessoConcedido> resultado = await RenovarAsync(r1);
+        Result<AcessoConcedidoDto> resultado = await RenovarAsync(r1);
 
         Assert.True(resultado.IsSuccess);
-        Assert.Equal(new AcessoConcedido("A2", _relogio.Agora.AddMinutes(15), "R2", _usuario.Nome, _empresa.RazaoSocial), resultado.Value);
+        Assert.Equal(new AcessoConcedidoDto("A2", _relogio.Agora.AddMinutes(15), "R2", _usuario.Nome, _empresa.RazaoSocial), resultado.Value);
         Assert.Equal((_usuario, _relogio.Agora), _emissor.Emitidos[^1]);
         Assert.Equal(_gerador.CalcularHash("R2"), Assert.Single(_banco.Sessoes).HashDoTokenVigente);
     }
@@ -141,7 +141,7 @@ public class RenovarSessaoHandlerTests
         int emitidos = _emissor.Emitidos.Count;
         int gravacoes = _banco.Gravacoes;
 
-        Result<AcessoConcedido> resultado = await RenovarAsync(r1);
+        Result<AcessoConcedidoDto> resultado = await RenovarAsync(r1);
 
         Error erro = Assert.Single(resultado.Errors);
         Assert.Equal(mensagem, erro.Message);
@@ -180,7 +180,7 @@ public class RenovarSessaoHandlerTests
         (await new FazerLoginHandler(_banco, _banco, _banco, _banco, _hash, _emissor, _gerador, _relogio)
             .ExecutarAsync(new FazerLoginCommand(Email, Senha), Cancelamento)).Value.TokenDeRenovacao;
 
-    private Task<Result<AcessoConcedido>> RenovarAsync(string? token) =>
+    private Task<Result<AcessoConcedidoDto>> RenovarAsync(string? token) =>
         new RenovarSessaoHandler(_banco, _banco, _banco, _banco, _emissor, _gerador, _relogio)
             .ExecutarAsync(new RenovarSessaoCommand(token), Cancelamento);
 
@@ -196,7 +196,7 @@ public class RenovarSessaoHandlerTests
         return token;
     }
 
-    private static void AssertSessaoEncerrada(Result<AcessoConcedido> resultado)
+    private static void AssertSessaoEncerrada(Result<AcessoConcedidoDto> resultado)
     {
         Error erro = Assert.Single(resultado.Errors);
         Assert.Equal(SessaoEncerrada, erro.Message);

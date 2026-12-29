@@ -15,7 +15,7 @@ public sealed class FazerLoginHandler(
     IGeradorDeTokenDeRenovacao gerador,
     TimeProvider relogio)
 {
-    public async Task<Result<AcessoConcedido>> ExecutarAsync(FazerLoginCommand command, CancellationToken cancellationToken)
+    public async Task<Result<AcessoConcedidoDto>> ExecutarAsync(FazerLoginCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
 
@@ -33,20 +33,20 @@ public sealed class FazerLoginHandler(
         ];
         if (obrigatorios.Length > 0)
         {
-            return Result<AcessoConcedido>.Failure(obrigatorios);
+            return Result<AcessoConcedidoDto>.Failure(obrigatorios);
         }
 
         Usuario? usuario = await usuarioRepository.ObterPorEmailAsync(email!, cancellationToken);
         if (usuario is null)
         {
             hashDeSenha.SimularConferencia(senha!); // CA-ID-53 (D13).
-            return Result<AcessoConcedido>.Failure(ErrosDeAcesso.CredenciaisInvalidas);
+            return Result<AcessoConcedidoDto>.Failure(ErrosDeAcesso.CredenciaisInvalidas);
         }
 
         // Antes das situações: com a senha errada, elas não são reveladas (CA-ID-54).
         if (!hashDeSenha.Conferir(senha!, usuario.HashDaSenha))
         {
-            return Result<AcessoConcedido>.Failure(ErrosDeAcesso.CredenciaisInvalidas);
+            return Result<AcessoConcedidoDto>.Failure(ErrosDeAcesso.CredenciaisInvalidas);
         }
 
         // A FK garante a empresa do usuário (RN-ID-06 · INV-ID-01).
@@ -55,7 +55,7 @@ public sealed class FazerLoginHandler(
 
         if (ErrosDeAcesso.Impedimento(empresa, usuario) is { } impedimento)
         {
-            return Result<AcessoConcedido>.Failure(impedimento);
+            return Result<AcessoConcedidoDto>.Failure(impedimento);
         }
 
         DateTimeOffset agora = relogio.GetUtcNow();
@@ -64,7 +64,7 @@ public sealed class FazerLoginHandler(
         sessaoRepository.Adicionar(Sessao.Abrir(usuario, renovacao.Hash, agora));
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<AcessoConcedido>.Success(
-            new AcessoConcedido(acesso.Valor, acesso.ExpiraEm, renovacao.Valor, usuario.Nome, empresa.RazaoSocial));
+        return Result<AcessoConcedidoDto>.Success(
+            new AcessoConcedidoDto(acesso.Valor, acesso.ExpiraEm, renovacao.Valor, usuario.Nome, empresa.RazaoSocial));
     }
 }

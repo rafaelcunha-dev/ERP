@@ -115,7 +115,7 @@ public class SairHandlerTests
         (await new FazerLoginHandler(_banco, _banco, _banco, _banco, new HashDeSenhaDeTeste(), _emissor, _gerador, _relogio)
             .ExecutarAsync(new FazerLoginCommand(Email, Senha), Cancelamento)).Value.TokenDeRenovacao;
 
-    private Task<Result<AcessoConcedido>> RenovarAsync(string token) =>
+    private Task<Result<AcessoConcedidoDto>> RenovarAsync(string token) =>
         new RenovarSessaoHandler(_banco, _banco, _banco, _banco, _emissor, _gerador, _relogio)
             .ExecutarAsync(new RenovarSessaoCommand(token), Cancelamento);
 

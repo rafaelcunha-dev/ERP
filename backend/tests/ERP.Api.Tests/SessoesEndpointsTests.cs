@@ -26,7 +26,7 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         using HttpResponseMessage resposta = await EntrarAsync(usuario.Email, ApiDeTeste.Senha);
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
-        AcessoConcedido acesso = await LerAcessoAsync(resposta);
+        AcessoConcedidoDto acesso = await LerAcessoAsync(resposta);
         Assert.Equal(empresa.Id.ToString(), new JsonWebToken(acesso.TokenDeAcesso).GetClaim(ClaimsDoToken.Empresa).Value);
         Assert.False(string.IsNullOrEmpty(acesso.TokenDeRenovacao));
         Assert.True(acesso.TokenDeAcessoExpiraEm > DateTimeOffset.UtcNow);
@@ -129,8 +129,8 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         return (await LerAcessoAsync(resposta)).TokenDeRenovacao;
     }
 
-    private static async Task<AcessoConcedido> LerAcessoAsync(HttpResponseMessage resposta) =>
-        (await resposta.Content.ReadFromJsonAsync<AcessoConcedido>(JsonSerializerOptions.Web, Cancelamento))!;
+    private static async Task<AcessoConcedidoDto> LerAcessoAsync(HttpResponseMessage resposta) =>
+        (await resposta.Content.ReadFromJsonAsync<AcessoConcedidoDto>(JsonSerializerOptions.Web, Cancelamento))!;
 
     private static async Task<JsonElement> LerProblemaAsync(HttpResponseMessage resposta, HttpStatusCode status)
     {

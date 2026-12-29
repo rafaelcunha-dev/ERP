@@ -39,6 +39,6 @@ public sealed class SessoesController(
         return NoContent();
     }
 
-    private IActionResult Resposta(Result<AcessoConcedido> resultado) =>
+    private IActionResult Resposta(Result<AcessoConcedidoDto> resultado) =>
         resultado.IsSuccess ? Ok(resultado.Value) : RespostasDeErro.Recusa(resultado.Errors);
 }
