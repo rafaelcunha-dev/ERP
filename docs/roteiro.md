@@ -26,10 +26,10 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.8 — Comando de administração
+- **Próxima atividade:** 5.9 — Fechamento
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-28
+- **Última atualização:** 2026-12-29
 
 ---
 
@@ -734,7 +734,7 @@ atividade 5.3):
   aceito antes dela · Concluída em 2026-12-28
 - [x] **5.6** — Login, renovação e saída · Concluída em 2026-12-28
 - [x] **5.7** — Autenticação na Api e `ITenantContext` · Concluída em 2026-12-28
-- [ ] **5.8** — Comando de administração
+- [x] **5.8** — Comando de administração · Concluída em 2026-12-29
 - [ ] **5.9** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E05-01 a CA-E05-15) são verificados nas
@@ -783,6 +783,14 @@ Na atividade 5.7, em 2026-12-28, foram validados:
   empresa, com empresa em formato inválido, com `Guid.Empty` ou com duas empresas
   recebe 403.
 
+Na atividade 5.8, em 2026-12-29, foram validados:
+
+- **CA-E05-14:** o cadastro de empresa executado pela Api, como processo, grava a empresa,
+  exibe o identificador dela e encerra com código 0, sem iniciar o servidor HTTP.
+- **CA-E05-15:** o comando desconhecido, o argumento desconhecido, o argumento sem valor e
+  o argumento obrigatório ausente encerram o processo com código diferente de 0 e o
+  motivo na saída, sem gravar nada e sem iniciar o servidor HTTP.
+
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
 (ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
 decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
@@ -828,9 +836,9 @@ que guardam o histórico das migrations no schema `pessoas`.
   já trocados (até 48 por sessão); a atividade 5.5 define o mapeamento desse campo e a
   busca da sessão pelo hash vigente ou trocado. Um token nunca emitido não acha sessão e é
   recusado pelo caso de uso da renovação.
-- O CA-ID-34 é verificado no comando de cadastro de usuário (atividade 5.8), onde a
-  empresa é indicada pelo CNPJ; no domínio, a empresa nula é erro de programação. Também
-  na atividade 5.8, a redefinição de senha encerra cada sessão do usuário (CA-ID-104).
+- O CA-ID-34 foi verificado no caso de uso do cadastro de usuário (atividade 5.8), onde a
+  empresa é indicada pelo CNPJ; no domínio, a empresa nula é erro de programação. Desde a
+  atividade 5.8, a redefinição de senha encerra cada sessão do usuário (CA-ID-104).
 
 **Pontos da atividade 5.5:**
 
@@ -838,10 +846,11 @@ que guardam o histórico das migrations no schema `pessoas`.
   histórico das migrations no mesmo schema; empresa, usuário e sessão têm o `Id` como
   chave clusterizada, sem `TenantId`.
 - O CNPJ e o e-mail têm índice único no sistema, sem filtro, e o e-mail compara sem
-  diferença de maiúsculas pela collation da coluna, cópia da do Cadastro de Pessoas. A
-  atividade 5.8 consulta antes de gravar, para as mensagens dos critérios (CA-ID-09 a
-  CA-ID-11, CA-ID-31 a CA-ID-33 e CA-ID-35), e trata a recusa do índice como última
-  garantia contra dois cadastros simultâneos.
+  diferença de maiúsculas pela collation da coluna, cópia da do Cadastro de Pessoas.
+  Desde a atividade 5.8, os cadastros consultam antes de gravar, para as mensagens dos
+  critérios (CA-ID-09 a CA-ID-11, CA-ID-31 a CA-ID-33 e CA-ID-35); o índice é a última
+  garantia contra dois cadastros simultâneos, e a recusa dele, sem tradução própria, sai
+  como erro inesperado do comando.
 - Os hashes dos tokens já trocados ficam numa coluna JSON da sessão. A busca da sessão
   pelo hash vigente ou trocado examina só as sessões em vigor (não encerradas e com menos
   de 12 horas); ela fica no repositório da sessão desde a atividade 5.6.
@@ -850,7 +859,7 @@ que guardam o histórico das migrations no schema `pessoas`.
   trabalho a troca por uma exceção da Application: a renovação que perde é recusada, e a
   sessão continua; a saída busca a sessão de novo e a encerra.
 - O registro do `IdentidadeDbContext` no DI e os repositórios do login, da renovação e da
-  saída entraram na atividade 5.6; os dos cadastros entram na 5.8.
+  saída entraram na atividade 5.6; os dos cadastros entraram na 5.8.
 - O construtor privado da sessão tem os parâmetros com os nomes das propriedades, para o
   EF Core reconstruí-la; o `EmpresaId` do usuário e o `UsuarioId` da sessão são mapeados
   pela configuração das FKs.
@@ -906,6 +915,31 @@ que guardam o histórico das migrations no schema `pessoas`.
   projetos que usam o EF Core sem a Api resolvem a 7.7.1, trazida pelo
   `Microsoft.Data.SqlClient` 6.1.8, sem vulnerabilidade conhecida.
 
+**Pontos da atividade 5.8:**
+
+- Os casos de uso dos cadastros (empresa: cadastrar, suspender, reativar e cancelar;
+  usuário: cadastrar, bloquear, desbloquear e redefinir a senha) ficam na Application da
+  Identidade, reutilizáveis por uma API futura. O cadastro de usuário verifica por etapas
+  e para na primeira recusa: empresa, senha, dados do usuário e unicidade do e-mail.
+- A Api entra no modo comando quando o primeiro argumento não começa com hífen
+  (`identidade <comando>`). Nesse modo, os argumentos não entram na configuração, os logs
+  ficam a partir de Warning, e o servidor HTTP não é iniciado.
+- O comando confere a mesma configuração do servidor, inclusive a chave do token, como
+  pede o ADR 0005, seção 5.
+- Códigos de saída: 0 para o comando aceito, 1 para a recusa por argumento ou por regra e
+  2 para a configuração inválida ou o erro inesperado. As mensagens mostram o nome do
+  argumento, nunca o valor.
+- A senha só é lida num terminal interativo, sem eco; com a entrada redirecionada, o
+  comando é recusado. No CA-ID-86, a ausência da senha na saída é comprovada por teste, e
+  a ausência de eco no terminal real foi conferida manualmente em 2026-12-29.
+- A recusa do índice único numa corrida e o conflito de gravação de uma renovação
+  simultânea à redefinição de senha saem como erro inesperado; cada caso de uso grava uma
+  vez só, e nada fica pela metade.
+- Os testes de processo executam o `ERP.Api.dll` da saída do projeto de teste, no
+  ambiente Production, com a configuração por variáveis de ambiente.
+- Uma execução completa dos testes teve uma falha não identificada, que não se repetiu
+  nas execuções seguintes; a atividade 5.9 observa se ela volta.
+
 **Definition of Done** (aprovada em 2026-12-27):
 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
@@ -915,7 +949,7 @@ que guardam o histórico das migrations no schema `pessoas`.
   por testes marcados com `Trait`.
 - [x] ADR 0005 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md` atualizada.
 - [x] Migration da Identidade aplicada no SQL Server local e conferida.
-- [ ] README com a configuração da chave (user-secrets) e os comandos de administração.
+- [x] README com a configuração da chave (user-secrets) e os comandos de administração.
 - [ ] Decisão pendente da Etapa 05 em "Resolvidas"; PENDÊNCIA-18 registrada para a
   Etapa 07; extensão do TESTE-01 registrada nos pontos da Etapa 06.
 - [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
