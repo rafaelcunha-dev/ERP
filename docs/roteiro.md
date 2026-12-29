@@ -1140,7 +1140,8 @@ técnicas); as respostas às questões foram registradas nos
 [requisitos](requisitos/cadastro-pessoas.md) na atividade 6.2, em 2026-12-29. A
 PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
 PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.9, pela
-medição.
+medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, é decidida na própria
+etapa.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -1309,6 +1310,18 @@ registrada:
 - **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
   descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
   Server.
+
+**PENDÊNCIA-23 — Foto da pessoa**
+
+- **Descrição:** a RN-08 dos requisitos (foto opcional, PNG, JPEG ou WEBP, até 2 MB, com
+  o formato verificado pelo conteúdo) foi encaminhada à Etapa 06 na atividade 3.4, mas o
+  planejamento da etapa não a incluiu: a foto não existe no domínio, no banco nem no
+  contrato. Faltam o local de armazenamento, a forma de envio pela API e a etapa da
+  verificação do conteúdo.
+- **Resolução:** Etapa 06, numa proposta própria, que também define em que atividade o
+  código entra.
+- **Critérios afetados:** CA-34 a CA-36 e CA-464 a CA-466.
+- **Origem:** classificação dos critérios da atividade 6.4, em 2026-12-29.
 
 ### Etapa 07 — Frontend
 
