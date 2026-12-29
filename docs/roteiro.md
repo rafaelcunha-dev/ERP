@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 04 — Persistência com isolamento
 - **Etapa atual:** Etapa 05 — Identidade e resolução de tenant (em andamento)
 - **Progresso geral:** 5 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 5.7 — Autenticação na Api e `ITenantContext`
+- **Próxima atividade:** 5.8 — Comando de administração
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-28
@@ -733,7 +733,7 @@ atividade 5.3):
 - [x] **5.5** — Persistência da Identidade e primeira migration do módulo, com o ADR 0005
   aceito antes dela · Concluída em 2026-12-28
 - [x] **5.6** — Login, renovação e saída · Concluída em 2026-12-28
-- [ ] **5.7** — Autenticação na Api e `ITenantContext`
+- [x] **5.7** — Autenticação na Api e `ITenantContext` · Concluída em 2026-12-28
 - [ ] **5.8** — Comando de administração
 - [ ] **5.9** — Fechamento
 
@@ -767,15 +767,31 @@ ADR 0005 já aceito. A tabela dos tokens de renovação do CA-E05-05 é a
   bloqueado, a renovação é recusada sem token.
 - **CA-E05-10:** depois da saída, a renovação é recusada, pela HTTP e no banco.
 
+Na atividade 5.7, em 2026-12-28, foram validados:
+
+- **CA-E05-09, parte "E":** depois do bloqueio do usuário ou da suspensão da empresa, o
+  token de acesso já emitido continua aceito.
+- **CA-E05-11:** tokens sem assinatura, assinados com HS512, com outro emissor, com outro
+  público ou assinados com outra chave recebem 401.
+- **CA-E05-12:** sem a chave, ou com uma chave de menos de 256 bits, a Api não inicia, e a
+  mensagem dá o nome da configuração sem mostrar o valor.
+- **CA-E05-13:** com tokens de usuários de duas empresas, cada requisição recebe a sua
+  empresa no `ITenantContext`, e o `PessoasDbContext` da mesma requisição filtra por ela,
+  com o histórico das migrations no schema `pessoas`.
+- **TESTE-01:** no endpoint só de teste, sob a política padrão, a requisição sem token,
+  com assinatura inválida ou com o token vencido recebe 401, e o token válido sem
+  empresa, com empresa em formato inválido, com `Guid.Empty` ou com duas empresas
+  recebe 403.
+
 **Decisões pendentes:** o prazo do token de acesso, a renovação e o bloqueio imediato
 (ADR 0003, seção 2.3) foram decididos em 2026-12-27 (ver "Prazo e renovação" nas
 decisões técnicas) e vão para "Resolvidas" no fechamento. A PENDÊNCIA-18, surgida no
 planejamento, fica para a Etapa 07. As PENDÊNCIAS 19 e 20, surgidas nas atividades 5.5
 e 5.6, ficam em "Adiadas".
 
-**Ponto da atividade 4.6:** o registro do `PessoasDbContext` no DI usa as opções do SQL
-Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`), que guardam o
-histórico das migrations no schema `pessoas`.
+**Ponto da atividade 4.6:** desde a atividade 5.7, o registro do `PessoasDbContext` no DI
+usa as opções do SQL Server do próprio contexto (`PessoasDbContext.ConfigureSqlServer`),
+que guardam o histórico das migrations no schema `pessoas`.
 
 **Pontos da atividade 5.2:**
 
@@ -785,7 +801,7 @@ histórico das migrations no schema `pessoas`.
   hash fictício com as mesmas iterações. O tempo igual ao da senha errada (CA-ID-53) é
   comprovado pela chamada da conferência e pelas iterações do hash fictício, e não por
   medição (atividade 5.6).
-- A validação do token na atividade 5.7 desliga a tolerância de relógio padrão do
+- Desde a atividade 5.7, a validação do token não tem a tolerância de relógio padrão do
   JwtBearer, para cumprir o prazo exato do token de acesso (CA-ID-63 e CA-ID-64).
 
 **Pontos da atividade 5.3:**
@@ -841,15 +857,14 @@ histórico das migrations no schema `pessoas`.
 
 **Pontos da atividade 5.6:**
 
-- O CA-ID-63, o CA-ID-64, o CA-ID-67, o CA-ID-80 e a parte "E" do CA-E05-09 dependem da
-  validação do token e são verificados na atividade 5.7.
+- O CA-ID-63, o CA-ID-64, o CA-ID-67, o CA-ID-80 e a parte "E" do CA-E05-09 dependiam da
+  validação do token e foram verificados na atividade 5.7.
 - A emissão usa o `Microsoft.IdentityModel.JsonWebTokens` 8.26.0, que depende do
   `Microsoft.Bcl.Cryptography` 10.0.16, com a vulnerabilidade de negação de serviço
-  corrigida. O `JwtBearer` 10.0.16 depende do `OpenIdConnect` 8.19.2; a atividade 5.7
-  alinha a família IdentityModel na 8.26.0, por exemplo fixando o
-  `Microsoft.IdentityModel.Protocols.OpenIdConnect`.
-- Os endpoints da Identidade já são declarados anônimos; a atividade 5.7 declara o health
-  check anônimo quando ligar a política padrão.
+  corrigida. O `JwtBearer` 10.0.16 depende do `OpenIdConnect` 8.19.2; desde a atividade
+  5.7, a Api fixa o `Microsoft.IdentityModel.Protocols.OpenIdConnect` na 8.26.0.
+- Os endpoints da Identidade e o health check são declarados anônimos; desde a atividade
+  5.7, os demais exigem token pela política padrão.
 - Um hash de senha com parâmetros antigos é aceito no login sem ser refeito; refazê-lo
   com os parâmetros atuais fica como evolução.
 - As recusas saem em `ProblemDetails`, com 400, 401, 403 ou 429 e a lista de erros com o
@@ -862,6 +877,34 @@ histórico das migrations no schema `pessoas`.
 - Os testes da Api chegam ao banco pelo `IUnitOfWork` convertido em `DbContext`; se a
   unidade de trabalho deixar de ser o `IdentidadeDbContext`, eles precisam de outro
   caminho.
+
+**Pontos da atividade 5.7:**
+
+- A Infrastructure da Identidade é a única dona da configuração do token: confere o
+  emissor, o público e a chave na inicialização e registra no DI os parâmetros de
+  validação, montados das mesmas opções da emissão. A Api entrega esses parâmetros ao
+  JwtBearer, sem ler a configuração do token.
+- A validação aceita só o HS256 e confere o prazo sem tolerância, com o relógio do
+  sistema: o IdentityModel 8.26.0 não expõe o `TimeProvider` nos parâmetros de validação.
+  A emissão continua com o `TimeProvider` do DI, e os testes de prazo usam tokens montados
+  no teste, com horários relativos ao relógio real.
+- A política padrão da Api, para os endpoints sem atributo e para o `[Authorize]` sem
+  nome, exige o token e exatamente um claim `tenant_id` com um `Guid` diferente de
+  `Guid.Empty`. Um endpoint que precise de token sem empresa terá de declarar uma política
+  própria.
+- As recusas 401 e 403 das políticas saem sem corpo, e o `WWW-Authenticate` do 401 não
+  traz o motivo da recusa. Elas seguem a decisão de erros da Etapa 06 (QUESTÃO-12), como
+  os endpoints da Identidade.
+- O `ITenantContext` da Api lê a empresa da requisição atual a cada uso, com a mesma
+  regra da política padrão; fora de uma requisição, como no comando de administração da
+  atividade 5.8, não há empresa.
+- O endpoint só de teste fica no projeto de testes da Api, incluído pela `ApiDeTeste`. Os
+  testes chegam ao `PessoasDbContext` pelo nome do tipo, como `DbContext`, sem
+  `InternalsVisibleTo`; um renome do tipo quebra esses testes. A chave de teste tem 512
+  bits, para que o teste do HS512 use o mesmo segredo.
+- A família IdentityModel está na 8.26.0 na Api e nos projetos que a referenciam. Os
+  projetos que usam o EF Core sem a Api resolvem a 7.7.1, trazida pelo
+  `Microsoft.Data.SqlClient` 6.1.8, sem vulnerabilidade conhecida.
 
 **Definition of Done** (aprovada em 2026-12-27):
 
