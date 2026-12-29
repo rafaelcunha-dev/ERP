@@ -150,6 +150,10 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Exemplos: `Pessoa`, `Cliente`, `Fornecedor`, `IPessoaRepository`, `PessoaRepository`,
   `CadastrarPessoaCommand`, `CadastrarPessoaHandler`, `ObterPessoaPorIdQuery`,
   `ObterPessoaPorIdHandler`, `CadastrarPessoaValidator`, `PessoasDbContext`.
+- Sufixos dos casos de uso: a entrada termina em `Command` (altera o estado) ou `Query`
+  (só lê), e o executor, em `Handler`. Os dados que o handler devolve, e os tipos dentro
+  deles, terminam em `Dto` (`PessoaDto`, `EnderecoDto`). Um retorno sem tipo próprio,
+  como o id, usa o tipo direto (`Result<Guid>`).
 - Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
   `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
   `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).
