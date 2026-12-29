@@ -10,7 +10,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-var builder = WebApplication.CreateBuilder(args);
+// D9 da atividade 5.1 e D12 da atividade 5.8: com um comando nos argumentos, a Api executa o caso de uso e encerra, sem o
+// servidor HTTP (RF-ID-04). Os argumentos do comando não entram na configuração, e os logs ficam a partir de Warning, para a
+// saída mostrar só o resultado.
+bool modoComando = ComandosDeAdministracao.Reconhece(args);
+var builder = WebApplication.CreateBuilder(modoComando ? [] : args);
+if (modoComando)
+{
+    builder.Logging.AddFilter(category: null, LogLevel.Warning);
+}
 
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
@@ -70,6 +78,11 @@ builder.Services.AddRateLimiter(limitador =>
 
 var app = builder.Build();
 
+if (modoComando)
+{
+    return await ComandosDeAdministracao.ExecutarAsync(app.Services, args, new TerminalDoConsole(), CancellationToken.None);
+}
+
 app.UseHttpsRedirection();
 
 // Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código.
@@ -82,3 +95,4 @@ app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous(); // Sem token: monitoramento (ponto da 5.6).
 
 app.Run();
+return 0;

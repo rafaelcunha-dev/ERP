@@ -86,6 +86,36 @@ dotnet test --solution backend/ERP.slnx
 dotnet run --project backend/src/ERP.Api
 ```
 
+## Comandos de administração
+
+Empresas e usuários são mantidos por comandos executados pela própria API, sem servidor HTTP, enquanto não houver
+permissões. A API executa o comando e encerra. A configuração exigida é a mesma do servidor, inclusive a chave do
+token (ver "Configuração local").
+
+```bash
+dotnet run --project backend/src/ERP.Api -- identidade <comando> [argumentos]
+```
+
+| Comando | Argumentos |
+|---|---|
+| `cadastrar-empresa` | `--cnpj <CNPJ> --razao-social <razão social>` |
+| `suspender-empresa`, `reativar-empresa`, `cancelar-empresa` | `--cnpj <CNPJ>` |
+| `cadastrar-usuario` | `--cnpj <CNPJ da empresa> --nome <nome> --email <e-mail>` |
+| `bloquear-usuario`, `desbloquear-usuario`, `redefinir-senha` | `--email <e-mail>` |
+
+```bash
+# Exemplos
+dotnet run --project backend/src/ERP.Api -- identidade cadastrar-empresa --cnpj 12.345.678/0001-95 --razao-social "Empresa Exemplo Ltda"
+dotnet run --project backend/src/ERP.Api -- identidade cadastrar-usuario --cnpj 12345678000195 --nome "Ana Souza" --email ana@empresa.com
+```
+
+- Os valores também podem ser informados como `--cnpj=<CNPJ>`.
+- **Senha:** no cadastro de usuário e na redefinição, ela é pedida no terminal, sem aparecer na tela, e repetida para
+  confirmação. Ela nunca é aceita como argumento, e a entrada redirecionada (arquivo ou pipe) é recusada.
+- **Saída:** o resultado sai na saída padrão, e as recusas, na saída de erro, sem repetir o valor dos argumentos.
+- **Códigos de saída:** `0` quando o comando é aceito; `1` quando é recusado por um argumento ou por uma regra; `2`
+  quando a configuração é inválida ou ocorre um erro inesperado. Nos códigos 1 e 2, nada é gravado.
+
 ## Convenções
 
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), por exemplo `feat(pessoas): adiciona value object Cpf`.
