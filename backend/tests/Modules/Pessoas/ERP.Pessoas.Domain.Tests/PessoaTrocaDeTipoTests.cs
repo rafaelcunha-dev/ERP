@@ -33,7 +33,7 @@ public class PessoaTrocaDeTipoTests
 
         Result resultado = pessoa.Alterar(_paraJuridica with { Documento = "12..345.678/0001-90" }, DadosPessoaValidos.Hoje);
 
-        AssertRecusado(resultado, "Documento.TamanhoMaximo", "O CNPJ tem no máximo 18 caracteres.");
+        AssertRecusado(resultado, "Documento.TamanhoMaximo", "O CNPJ tem no máximo 18 caracteres.", "Documento");
         Assert.Equal(TipoPessoa.Fisica, pessoa.Tipo);
     }
 
@@ -66,7 +66,7 @@ public class PessoaTrocaDeTipoTests
 
         Result resultado = pessoa.Alterar(_paraJuridica with { Documento = "123.456.789-09" }, DadosPessoaValidos.Hoje);
 
-        AssertRecusado(resultado, "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.");
+        AssertRecusado(resultado, "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.", "Documento");
         Assert.Equal(TipoPessoa.Fisica, pessoa.Tipo);
     }
 
@@ -91,7 +91,7 @@ public class PessoaTrocaDeTipoTests
 
         Result resultado = pessoa.Alterar(_paraFisica with { Documento = "12.345.678/0001-90" }, DadosPessoaValidos.Hoje);
 
-        AssertRecusado(resultado, "Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos.");
+        AssertRecusado(resultado, "Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos.", "Documento");
         Assert.Equal(TipoPessoa.Juridica, pessoa.Tipo);
     }
 

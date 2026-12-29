@@ -50,7 +50,7 @@ public class PessoaVendedorTests
     public void Codigo_com_31_caracteres_e_recusado() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { Codigo = new string('V', 31) }),
-            "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres.");
+            "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres.", "Vendedor.Codigo");
 
     [Fact]
     [Trait("CA", "CA-124")]
@@ -83,7 +83,7 @@ public class PessoaVendedorTests
     public void Nome_de_exibicao_com_121_caracteres_e_recusado() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { NomeExibicao = new string('a', 121) }),
-            "Vendedor.NomeExibicao.TamanhoMaximo", "O nome de exibição tem no máximo 120 caracteres.");
+            "Vendedor.NomeExibicao.TamanhoMaximo", "O nome de exibição tem no máximo 120 caracteres.", "Vendedor.NomeExibicao");
 
     // Comissão padrão (RN-18).
 
@@ -101,10 +101,10 @@ public class PessoaVendedorTests
     {
         AssertRecusado(
             ComVendedor(new DadosVendedor { ComissaoPadrao = -0.01m }),
-            "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.");
+            "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.", "Vendedor.ComissaoPadrao");
         AssertRecusado(
             ComVendedor(new DadosVendedor { ComissaoPadrao = 100.01m }),
-            "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.");
+            "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.", "Vendedor.ComissaoPadrao");
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class PessoaVendedorTests
     public void Comissao_com_mais_de_2_casas_decimais_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { ComissaoPadrao = 5.555m }),
-            "Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.");
+            "Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.", "Vendedor.ComissaoPadrao");
 
     // Meta mensal (RN-18).
 
@@ -126,7 +126,7 @@ public class PessoaVendedorTests
     public void Meta_mensal_negativa_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { MetaMensal = -0.01m }),
-            "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.", "Vendedor.MetaMensal");
 
     [Fact]
     [Trait("CA", "CA-121")]
@@ -140,14 +140,14 @@ public class PessoaVendedorTests
     public void Meta_mensal_acima_do_maximo_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { MetaMensal = 10_000_000_000_000.00m }),
-            "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.", "Vendedor.MetaMensal");
 
     [Fact]
     [Trait("CA", "CA-126")]
     public void Meta_mensal_com_mais_de_2_casas_decimais_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { MetaMensal = 1000.555m }),
-            "Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.");
+            "Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.", "Vendedor.MetaMensal");
 
     // Datas (RN-18): de 01/01/1900 a 31/12 do ano seguinte ao atual (Hoje = 23/12/2026, então até 31/12/2027).
 
@@ -171,14 +171,15 @@ public class PessoaVendedorTests
     public void Inativacao_anterior_a_admissao_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { DataAdmissao = new DateOnly(2026, 3, 1), DataInativacao = new DateOnly(2026, 2, 28) }),
-            "Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.");
+            "Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.", "Vendedor.DataInativacao");
 
     [Fact]
     public void Inativacao_fora_da_faixa_e_anterior_a_admissao_recebe_so_o_erro_da_faixa() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor { DataAdmissao = new DateOnly(2026, 3, 1), DataInativacao = new DateOnly(1899, 12, 31) }),
             "Vendedor.DataInativacao.ForaDoIntervalo",
-            "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.");
+            "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+            "Vendedor.DataInativacao");
 
     [Theory]
     [Trait("CA", "CA-482")]
@@ -200,7 +201,8 @@ public class PessoaVendedorTests
         AssertRecusado(
             ComVendedor(new DadosVendedor { DataAdmissao = new DateOnly(ano, mes, dia) }),
             "Vendedor.DataAdmissao.ForaDoIntervalo",
-            "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.");
+            "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+            "Vendedor.DataAdmissao");
 
     [Theory]
     [Trait("CA", "CA-486")]
@@ -222,7 +224,8 @@ public class PessoaVendedorTests
         AssertRecusado(
             ComVendedor(new DadosVendedor { DataInativacao = new DateOnly(ano, mes, dia) }),
             "Vendedor.DataInativacao.ForaDoIntervalo",
-            "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.");
+            "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+            "Vendedor.DataInativacao");
 
     // Situação (RN-18): a marcação "vendedor ativo" define a situação; a data de inativação é só registro.
 

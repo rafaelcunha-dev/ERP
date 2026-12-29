@@ -124,16 +124,19 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
 
         // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
+        // O campo de cada erro passa a ser o caminho nos dados do cadastro: o papel (Cliente.LimiteCredito) ou a posição na lista (Enderecos[1].Cep).
         Error[] erros =
         [
             .. comuns.Errors,
-            .. cliente?.Errors ?? [],
-            .. fornecedor?.Errors ?? [],
-            .. vendedor?.Errors ?? [],
-            .. transportadora?.Errors ?? [],
-            .. colaborador?.Errors ?? [],
-            .. enderecos.SelectMany(endereco => endereco.Errors),
-            .. contatos.SelectMany(contato => contato.Errors),
+            .. cliente?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Cliente))) ?? [],
+            .. fornecedor?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Fornecedor))) ?? [],
+            .. vendedor?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Vendedor))) ?? [],
+            .. transportadora?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Transportadora))) ?? [],
+            .. colaborador?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Colaborador))) ?? [],
+            .. enderecos.SelectMany((endereco, i) =>
+                endereco.Errors.Select(erro => erro.ForItem(nameof(DadosCadastroPessoa.Enderecos), i))),
+            .. contatos.SelectMany((contato, i) =>
+                contato.Errors.Select(erro => erro.ForItem(nameof(DadosCadastroPessoa.Contatos), i))),
         ];
         if (erros.Length > 0)
         {
@@ -180,33 +183,33 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ValidarTipo(dados.Tipo),
             ValidarNome(nome),
             Verificacao.TamanhoMaximo(
-                nomeFantasia, 150,
+                nomeFantasia, 150, nameof(DadosComunsPessoa.NomeFantasia),
                 "Pessoa.NomeFantasia.TamanhoMaximo", "O nome fantasia ou apelido tem no máximo 150 caracteres."),
             dados.IsentoInscricaoEstadual ? null : ValidarRgInscricaoEstadual(rgInscricaoEstadual),
             ValidarDataNascimentoFundacao(dados.DataNascimentoFundacao, dataAtual),
             ValidarEmail(email),
             Verificacao.TamanhoMaximo(
-                celular, 15,
+                celular, 15, nameof(DadosComunsPessoa.Celular),
                 "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres."),
             Verificacao.TamanhoMaximo(
-                telefone, 20,
+                telefone, 20, nameof(DadosComunsPessoa.Telefone),
                 "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres."),
             Verificacao.TamanhoMaximo(
-                dados.Observacoes, 2000,
+                dados.Observacoes, 2000, nameof(DadosComunsPessoa.Observacoes),
                 "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres."),
             Verificacao.TamanhoMaximo(
-                responsavel, 80,
+                responsavel, 80, nameof(DadosComunsPessoa.Responsavel),
                 "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres."),
             ValidarIndicadorContribuinte(dados.IndicadorContribuinte),
             Verificacao.TamanhoMaximo(
-                inscricaoMunicipal, 30,
+                inscricaoMunicipal, 30, nameof(DadosComunsPessoa.InscricaoMunicipal),
                 "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres."),
             Verificacao.TamanhoMaximo(
-                inscricaoSuframa, 20,
+                inscricaoSuframa, 20, nameof(DadosComunsPessoa.InscricaoSuframa),
                 "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres."),
             ValidarEmailNotaFiscal(emailNotaFiscal),
             Verificacao.TamanhoMaximo(
-                idEstrangeiro, 20,
+                idEstrangeiro, 20, nameof(DadosComunsPessoa.IdEstrangeiro),
                 "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
             erroDocumento,
             ValidarSituacao(dados.Situacao),
@@ -783,10 +786,13 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         !endereco.Principal || marcadoComoPrincipal
             ? null
             : _enderecos.Count == 1
-                ? new Error("Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.")
+                ? new Error(
+                    "Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.",
+                    field: nameof(DadosEndereco.Principal))
                 : new Error(
                     "Endereco.Principal.DefinirOutro",
-                    "Para retirar a marca de principal, defina outro endereço como principal.");
+                    "Para retirar a marca de principal, defina outro endereço como principal.",
+                    field: nameof(DadosEndereco.Principal));
 
     private static Error JaExercido(string papel, string descricao) =>
         new($"{papel}.JaExercido", $"A pessoa já é {descricao}.");
@@ -796,16 +802,26 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 
     private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
     {
-        _ when tipo == 0 => new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório."),
-        _ when !Enum.IsDefined(tipo) => new Error("Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido."),
+        _ when tipo == 0 => new Error(
+            "Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.",
+            field: nameof(DadosComunsPessoa.Tipo)),
+        _ when !Enum.IsDefined(tipo) => new Error(
+            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.",
+            field: nameof(DadosComunsPessoa.Tipo)),
         _ => null,
     };
 
     private static Error? ValidarNome(string? nome) => nome switch
     {
-        null => new Error("Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório."),
-        { Length: < 3 } => new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres."),
-        { Length: > 150 } => new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres."),
+        null => new Error(
+            "Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório.",
+            field: nameof(DadosComunsPessoa.Nome)),
+        { Length: < 3 } => new Error(
+            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.",
+            field: nameof(DadosComunsPessoa.Nome)),
+        { Length: > 150 } => new Error(
+            "Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres.",
+            field: nameof(DadosComunsPessoa.Nome)),
         _ => null,
     };
 
@@ -814,9 +830,10 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         string.Equals(rgInscricaoEstadual, Isento, StringComparison.OrdinalIgnoreCase)
             ? new Error(
                 "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
-                "A isenção deve ser indicada pela caixa de isenção.")
+                "A isenção deve ser indicada pela caixa de isenção.",
+                field: nameof(DadosComunsPessoa.RgInscricaoEstadual))
             : Verificacao.TamanhoMaximo(
-                rgInscricaoEstadual, 25,
+                rgInscricaoEstadual, 25, nameof(DadosComunsPessoa.RgInscricaoEstadual),
                 "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres.");
 
     // Data não informada (null) não entra nas comparações: ambas resultam em false.
@@ -824,38 +841,49 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         data < _dataMinima || data > dataAtual
             ? new Error(
                 "Pessoa.DataNascimentoFundacao.ForaDoIntervalo",
-                "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.")
+                "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.",
+                field: nameof(DadosComunsPessoa.DataNascimentoFundacao))
             : null;
 
     private static Error? ValidarEmail(string? email) => email switch
     {
-        null => new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório."),
-        { Length: > 80 } => new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres."),
+        null => new Error(
+            "Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.",
+            field: nameof(DadosComunsPessoa.Email)),
+        { Length: > 80 } => new Error(
+            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.",
+            field: nameof(DadosComunsPessoa.Email)),
         { } texto when !FormatoEmail.EhValido(texto) =>
-            new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido."),
+            new Error(
+                "Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido.",
+                field: nameof(DadosComunsPessoa.Email)),
         _ => null,
     };
 
     // Não informado (0) não é erro: vale o padrão, não contribuinte (RN-10).
     private static Error? ValidarIndicadorContribuinte(IndicadorContribuinte indicador) =>
         indicador != 0 && !Enum.IsDefined(indicador)
-            ? new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.")
+            ? new Error(
+                "Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.",
+                field: nameof(DadosComunsPessoa.IndicadorContribuinte))
             : null;
 
     private static Error? ValidarEmailNotaFiscal(string? email) => email switch
     {
         null => null,
         { Length: > 100 } => new Error(
-            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres."),
+            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres.",
+            field: nameof(DadosComunsPessoa.EmailNotaFiscal)),
         { } texto when !FormatoEmail.EhValido(texto) => new Error(
-            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
+            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido.",
+            field: nameof(DadosComunsPessoa.EmailNotaFiscal)),
         _ => null,
     };
 
     // Não informada (0) não é erro: vale o padrão, ativa (RN-25).
     private static Error? ValidarSituacao(SituacaoPessoa situacao) =>
         situacao != 0 && !Enum.IsDefined(situacao)
-            ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.")
+            ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.", field: nameof(DadosComunsPessoa.Situacao))
             : null;
 
     // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
@@ -870,6 +898,9 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ? Documento.CriarCpf(texto!)
             : Documento.CriarCnpj(texto!);
 
-        return resultado.IsSuccess ? (resultado.Value, null) : (null, resultado.Errors[0]);
+        // O documento não sabe em que dado chegou: o campo é acrescentado aqui.
+        return resultado.IsSuccess
+            ? (resultado.Value, null)
+            : (null, resultado.Errors[0].ForProperty(nameof(DadosComunsPessoa.Documento)));
     }
 }

@@ -28,17 +28,22 @@ public sealed class Colaborador : Papel
         Error?[] verificacoes =
         [
             Verificacao.TamanhoMaximo(
-                cargo, 150,
+                cargo, 150, nameof(DadosColaborador.Cargo),
                 "Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
             Verificacao.Valor(
                 dados.Salario, Verificacao.ValorMaximoEmReais,
-                new Error("Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Colaborador.Salario.CasasDecimais", "O salário tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99.",
+                    field: nameof(DadosColaborador.Salario)),
+                new Error(
+                    "Colaborador.Salario.CasasDecimais", "O salário tem no máximo 2 casas decimais.",
+                    field: nameof(DadosColaborador.Salario))),
             Verificacao.DataDoPapel(
                 dados.DataAdmissao, dataAtual,
                 new Error(
                     "Colaborador.DataAdmissao.ForaDoIntervalo",
-                    "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.")),
+                    "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+                    field: nameof(DadosColaborador.DataAdmissao))),
         ];
 
         Error[] erros = [.. verificacoes.OfType<Error>()];

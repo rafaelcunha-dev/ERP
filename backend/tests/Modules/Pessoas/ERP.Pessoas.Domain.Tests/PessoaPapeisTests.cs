@@ -49,11 +49,11 @@ public class PessoaPapeisTests
 
         Assert.Equal(
             [
-                new Error("Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias."),
-                new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00."),
-                new Error("Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres."),
-                new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
+                new Error("Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.", field: "Cliente.LimiteCredito"),
+                new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.", field: "Fornecedor.PrazoEntregaDias"),
+                new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.", field: "Vendedor.ComissaoPadrao"),
+                new Error("Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres.", field: "Transportadora.ContatoResponsavel"),
+                new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres.", field: "Colaborador.Cargo"),
             ],
             resultado.Errors);
     }

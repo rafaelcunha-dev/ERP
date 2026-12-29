@@ -34,12 +34,19 @@ public sealed class Cliente : Papel
                 dados.LimiteCredito, Verificacao.ValorMaximoEmReais,
                 new Error(
                     "Cliente.LimiteCredito.ForaDoIntervalo",
-                    "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Cliente.LimiteCredito.CasasDecimais", "O limite de crédito tem no máximo 2 casas decimais.")),
+                    "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.",
+                    field: nameof(DadosCliente.LimiteCredito)),
+                new Error(
+                    "Cliente.LimiteCredito.CasasDecimais", "O limite de crédito tem no máximo 2 casas decimais.",
+                    field: nameof(DadosCliente.LimiteCredito))),
             Verificacao.Valor(
                 dados.DescontoFixo, 100m,
-                new Error("Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00."),
-                new Error("Cliente.DescontoFixo.CasasDecimais", "O desconto fixo tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.",
+                    field: nameof(DadosCliente.DescontoFixo)),
+                new Error(
+                    "Cliente.DescontoFixo.CasasDecimais", "O desconto fixo tem no máximo 2 casas decimais.",
+                    field: nameof(DadosCliente.DescontoFixo))),
             ValidarVendedorResponsavel(dados.VendedorResponsavelId, dados.VendedorResponsavelApto),
         ];
 
@@ -80,6 +87,7 @@ public sealed class Cliente : Papel
         vendedorResponsavelId is not null && !apto
             ? new Error(
                 "Cliente.VendedorResponsavel.Inapto",
-                "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.")
+                "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.",
+                field: nameof(DadosCliente.VendedorResponsavelId))
             : null;
 }

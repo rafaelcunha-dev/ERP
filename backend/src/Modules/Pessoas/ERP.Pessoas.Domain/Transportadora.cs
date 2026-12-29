@@ -26,10 +26,10 @@ public sealed class Transportadora : Papel
         Error?[] verificacoes =
         [
             Verificacao.TamanhoMaximo(
-                contatoResponsavel, 100,
+                contatoResponsavel, 100, nameof(DadosTransportadora.ContatoResponsavel),
                 "Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres."),
             Verificacao.TamanhoMaximo(
-                siteRastreio, 150,
+                siteRastreio, 150, nameof(DadosTransportadora.SiteRastreio),
                 "Transportadora.SiteRastreio.TamanhoMaximo", "O site de rastreio tem no máximo 150 caracteres."),
         ];
 

@@ -22,14 +22,14 @@ public class PessoaIdentificacaoTests
     public void Tipo_nao_informado_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Tipo = 0 },
-            "Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.");
+            "Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.", "Tipo");
 
     [Fact]
     [Trait("CA", "CA-03")]
     public void Tipo_fora_do_enum_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Tipo = (TipoPessoa)99 },
-            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.");
+            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.", "Tipo");
 
     // Nome ou razão social (RN-02 · INV-02).
 
@@ -46,14 +46,14 @@ public class PessoaIdentificacaoTests
     public void Nome_nao_informado_ou_so_com_espacos_e_recusado(string? nome) =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Nome = nome },
-            "Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório.");
+            "Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório.", "Nome");
 
     [Fact]
     [Trait("CA", "CA-06")]
     public void Nome_com_2_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Nome = "Jo" },
-            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.");
+            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", "Nome");
 
     [Fact]
     [Trait("CA", "CA-07")]
@@ -65,7 +65,7 @@ public class PessoaIdentificacaoTests
     public void Nome_com_151_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Nome = _texto151 },
-            "Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres.");
+            "Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres.", "Nome");
 
     [Fact]
     [Trait("CA", "CA-09")]
@@ -79,7 +79,7 @@ public class PessoaIdentificacaoTests
     public void Tamanho_minimo_do_nome_e_contado_depois_da_normalizacao() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Nome = "   Jo   " },
-            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.");
+            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", "Nome");
 
     [Fact]
     [Trait("CA", "CA-11")]
@@ -122,7 +122,8 @@ public class PessoaIdentificacaoTests
         AssertRecusado(
             DadosPessoaValidos.Criar() with { NomeFantasia = _texto151 },
             "Pessoa.NomeFantasia.TamanhoMaximo",
-            "O nome fantasia ou apelido tem no máximo 150 caracteres.");
+            "O nome fantasia ou apelido tem no máximo 150 caracteres.",
+            "NomeFantasia");
 
     // RG ou inscrição estadual (RN-04).
 
@@ -155,7 +156,8 @@ public class PessoaIdentificacaoTests
         AssertRecusado(
             DadosPessoaValidos.Criar() with { RgInscricaoEstadual = new string('1', 26) },
             "Pessoa.RgInscricaoEstadual.TamanhoMaximo",
-            "O RG ou inscrição estadual tem no máximo 25 caracteres.");
+            "O RG ou inscrição estadual tem no máximo 25 caracteres.",
+            "RgInscricaoEstadual");
 
     // Isenção de inscrição estadual (RN-05).
 
@@ -187,7 +189,8 @@ public class PessoaIdentificacaoTests
         AssertRecusado(
             DadosPessoaValidos.Criar() with { RgInscricaoEstadual = valor },
             "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
-            "A isenção deve ser indicada pela caixa de isenção.");
+            "A isenção deve ser indicada pela caixa de isenção.",
+            "RgInscricaoEstadual");
 
     [Fact]
     [Trait("CA", "CA-513")]
@@ -225,7 +228,8 @@ public class PessoaIdentificacaoTests
         AssertRecusado(
             DadosPessoaValidos.Criar() with { DataNascimentoFundacao = new DateOnly(ano, mes, dia) },
             "Pessoa.DataNascimentoFundacao.ForaDoIntervalo",
-            "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.");
+            "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.",
+            "DataNascimentoFundacao");
 
     // Documento conforme o tipo (RN-14, encaminhado pela atividade 3.3).
 
@@ -258,13 +262,13 @@ public class PessoaIdentificacaoTests
     public void Pessoa_juridica_com_cpf_e_recusada_pela_regra_do_cnpj() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Tipo = TipoPessoa.Juridica, Documento = "529.982.247-25" },
-            "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.");
+            "Documento.QuantidadeDeDigitos", "O CNPJ deve ter 14 dígitos.", "Documento");
 
     [Fact]
     public void Com_tipo_invalido_o_documento_nao_e_verificado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Tipo = (TipoPessoa)99, Documento = "123" },
-            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.");
+            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.", "Tipo");
 
     // Regras gerais do cadastro.
 
@@ -277,8 +281,8 @@ public class PessoaIdentificacaoTests
 
         Assert.Equal(
             [
-                new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório."),
-                new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres."),
+                new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.", field: "Tipo"),
+                new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", field: "Nome"),
             ],
             resultado.Errors);
     }

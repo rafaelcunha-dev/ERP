@@ -52,7 +52,7 @@ public class PessoaSituacaoTests
     public void Cadastro_com_situacao_fora_do_enum_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Situacao = (SituacaoPessoa)99 },
-            "Pessoa.Situacao.Invalida", "A situação é inválida.");
+            "Pessoa.Situacao.Invalida", "A situação é inválida.", "Situacao");
 
     [Fact]
     [Trait("CA", "CA-285")]
@@ -96,7 +96,7 @@ public class PessoaSituacaoTests
         Result resultado = pessoa.Alterar(
             DadosPessoaValidos.CriarComuns() with { Situacao = (SituacaoPessoa)99 }, DadosPessoaValidos.Hoje);
 
-        AssertRecusado(resultado, "Pessoa.Situacao.Invalida", "A situação é inválida.");
+        AssertRecusado(resultado, "Pessoa.Situacao.Invalida", "A situação é inválida.", "Situacao");
         Assert.Equal(SituacaoPessoa.Ativa, pessoa.Situacao);
     }
 

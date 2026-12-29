@@ -27,7 +27,7 @@ public class PessoaAlteracaoTests
         Result resultado = pessoa.Alterar(
             DadosPessoaValidos.CriarComuns() with { Nome = "Al" }, DadosPessoaValidos.Hoje);
 
-        AssertRecusado(resultado, "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.");
+        AssertRecusado(resultado, "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", "Nome");
         Assert.Equal("Maria Silva", pessoa.Nome);
     }
 
@@ -96,7 +96,8 @@ public class PessoaAlteracaoTests
         AssertRecusado(
             resultado,
             "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
-            "A isenção deve ser indicada pela caixa de isenção.");
+            "A isenção deve ser indicada pela caixa de isenção.",
+            "RgInscricaoEstadual");
         Assert.False(pessoa.IsentoInscricaoEstadual);
         Assert.Equal("12.345.678-9", pessoa.RgInscricaoEstadual);
         Assert.Equal("Maria Silva", pessoa.Nome);

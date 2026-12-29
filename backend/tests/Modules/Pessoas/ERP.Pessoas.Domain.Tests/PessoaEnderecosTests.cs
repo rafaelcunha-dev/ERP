@@ -54,7 +54,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_nome_do_local_e_recusado(string? nomeLocal) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { NomeLocal = nomeLocal },
-            "Endereco.NomeLocal.Obrigatorio", "O nome do local é obrigatório.");
+            "Endereco.NomeLocal.Obrigatorio", "O nome do local é obrigatório.", "NomeLocal");
 
     [Theory]
     [Trait("CA", "CA-155")]
@@ -63,7 +63,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_cep_e_recusado(string? cep) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Cep = cep },
-            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.");
+            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", "Cep");
 
     [Theory]
     [Trait("CA", "CA-156")]
@@ -72,7 +72,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_logradouro_e_recusado(string? logradouro) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Logradouro = logradouro },
-            "Endereco.Logradouro.Obrigatorio", "O logradouro é obrigatório.");
+            "Endereco.Logradouro.Obrigatorio", "O logradouro é obrigatório.", "Logradouro");
 
     [Theory]
     [Trait("CA", "CA-157")]
@@ -81,7 +81,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_numero_e_recusado(string? numero) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Numero = numero },
-            "Endereco.Numero.Obrigatorio", "O número é obrigatório.");
+            "Endereco.Numero.Obrigatorio", "O número é obrigatório.", "Numero");
 
     [Theory]
     [Trait("CA", "CA-158")]
@@ -91,7 +91,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_bairro_ou_so_com_espacos_e_recusado(string? bairro) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Bairro = bairro },
-            "Endereco.Bairro.Obrigatorio", "O bairro é obrigatório.");
+            "Endereco.Bairro.Obrigatorio", "O bairro é obrigatório.", "Bairro");
 
     [Theory]
     [Trait("CA", "CA-159")]
@@ -100,7 +100,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_cidade_e_recusado(string? cidade) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Cidade = cidade },
-            "Endereco.Cidade.Obrigatorio", "A cidade é obrigatória.");
+            "Endereco.Cidade.Obrigatorio", "A cidade é obrigatória.", "Cidade");
 
     [Theory]
     [Trait("CA", "CA-160")]
@@ -109,7 +109,7 @@ public class PessoaEnderecosTests
     public void Endereco_sem_uf_e_recusado(string? uf) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Uf = uf },
-            "Endereco.Uf.Obrigatorio", "A UF é obrigatória.");
+            "Endereco.Uf.Obrigatorio", "A UF é obrigatória.", "Uf");
 
     // Normalização (RN-02 aplicada na RN-21).
 
@@ -145,7 +145,7 @@ public class PessoaEnderecosTests
     public void Nome_do_local_com_61_caracteres_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { NomeLocal = Texto(61) },
-            "Endereco.NomeLocal.TamanhoMaximo", "O nome do local tem no máximo 60 caracteres.");
+            "Endereco.NomeLocal.TamanhoMaximo", "O nome do local tem no máximo 60 caracteres.", "NomeLocal");
 
     [Fact]
     [Trait("CA", "CA-166")]
@@ -157,7 +157,7 @@ public class PessoaEnderecosTests
     public void Logradouro_com_151_caracteres_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Logradouro = Texto(151) },
-            "Endereco.Logradouro.TamanhoMaximo", "O logradouro tem no máximo 150 caracteres.");
+            "Endereco.Logradouro.TamanhoMaximo", "O logradouro tem no máximo 150 caracteres.", "Logradouro");
 
     [Fact]
     [Trait("CA", "CA-168")]
@@ -169,7 +169,7 @@ public class PessoaEnderecosTests
     public void Numero_com_21_caracteres_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Numero = Texto(21) },
-            "Endereco.Numero.TamanhoMaximo", "O número tem no máximo 20 caracteres.");
+            "Endereco.Numero.TamanhoMaximo", "O número tem no máximo 20 caracteres.", "Numero");
 
     [Fact]
     [Trait("CA", "CA-170")]
@@ -181,7 +181,7 @@ public class PessoaEnderecosTests
     public void Complemento_com_151_caracteres_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Complemento = Texto(151) },
-            "Endereco.Complemento.TamanhoMaximo", "O complemento tem no máximo 150 caracteres.");
+            "Endereco.Complemento.TamanhoMaximo", "O complemento tem no máximo 150 caracteres.", "Complemento");
 
     [Fact]
     [Trait("CA", "CA-172")]
@@ -193,7 +193,7 @@ public class PessoaEnderecosTests
     public void Bairro_com_101_caracteres_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Bairro = Texto(101) },
-            "Endereco.Bairro.TamanhoMaximo", "O bairro tem no máximo 100 caracteres.");
+            "Endereco.Bairro.TamanhoMaximo", "O bairro tem no máximo 100 caracteres.", "Bairro");
 
     [Fact]
     [Trait("CA", "CA-174")]
@@ -205,7 +205,7 @@ public class PessoaEnderecosTests
     public void Cidade_com_101_caracteres_e_recusada() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Cidade = Texto(101) },
-            "Endereco.Cidade.TamanhoMaximo", "A cidade tem no máximo 100 caracteres.");
+            "Endereco.Cidade.TamanhoMaximo", "A cidade tem no máximo 100 caracteres.", "Cidade");
 
     // CEP (RN-21): oito dígitos seguidos ou 00000-000, guardado sem o hífen.
 
@@ -232,13 +232,13 @@ public class PessoaEnderecosTests
     public void Cep_fora_do_formato_e_recusado(string cep) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Cep = cep },
-            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).");
+            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).", "Cep");
 
     [Fact]
     public void Cep_com_digitos_de_outro_alfabeto_e_recusado() =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Cep = "٠١٠٠١٠٠٠" },
-            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).");
+            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).", "Cep");
 
     // UF (RN-21): uma das 27 unidades federativas, guardada em maiúsculas.
 
@@ -260,7 +260,7 @@ public class PessoaEnderecosTests
     public void Uf_que_nao_e_unidade_federativa_e_recusada(string uf) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { Uf = uf },
-            "Endereco.Uf.Invalido", "A UF é inválida.");
+            "Endereco.Uf.Invalido", "A UF é inválida.", "Uf");
 
     [Fact]
     public void As_27_unidades_federativas_sao_aceitas()
@@ -291,7 +291,7 @@ public class PessoaEnderecosTests
     public void Codigo_ibge_fora_do_formato_e_recusado(string codigo) =>
         AssertEnderecoRecusado(
             DadosEnderecoValidos.Criar() with { CodigoIbge = codigo },
-            "Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.");
+            "Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.", "CodigoIbge");
 
     [Fact]
     [Trait("CA", "CA-192")]
@@ -313,15 +313,15 @@ public class PessoaEnderecosTests
 
         Assert.Equal(
             [
-                new Error("Endereco.NomeLocal.Obrigatorio", "O nome do local é obrigatório."),
-                new Error("Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000)."),
-                new Error("Endereco.Logradouro.Obrigatorio", "O logradouro é obrigatório."),
-                new Error("Endereco.Numero.Obrigatorio", "O número é obrigatório."),
-                new Error("Endereco.Complemento.TamanhoMaximo", "O complemento tem no máximo 150 caracteres."),
-                new Error("Endereco.Bairro.Obrigatorio", "O bairro é obrigatório."),
-                new Error("Endereco.Cidade.Obrigatorio", "A cidade é obrigatória."),
-                new Error("Endereco.Uf.Invalido", "A UF é inválida."),
-                new Error("Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos."),
+                new Error("Endereco.NomeLocal.Obrigatorio", "O nome do local é obrigatório.", field: "NomeLocal"),
+                new Error("Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).", field: "Cep"),
+                new Error("Endereco.Logradouro.Obrigatorio", "O logradouro é obrigatório.", field: "Logradouro"),
+                new Error("Endereco.Numero.Obrigatorio", "O número é obrigatório.", field: "Numero"),
+                new Error("Endereco.Complemento.TamanhoMaximo", "O complemento tem no máximo 150 caracteres.", field: "Complemento"),
+                new Error("Endereco.Bairro.Obrigatorio", "O bairro é obrigatório.", field: "Bairro"),
+                new Error("Endereco.Cidade.Obrigatorio", "A cidade é obrigatória.", field: "Cidade"),
+                new Error("Endereco.Uf.Invalido", "A UF é inválida.", field: "Uf"),
+                new Error("Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.", field: "CodigoIbge"),
             ],
             resultado.Errors);
     }
@@ -330,7 +330,7 @@ public class PessoaEnderecosTests
     public void Cadastro_com_endereco_invalido_e_recusado_com_o_mesmo_erro_da_inclusao() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Enderecos = [DadosEnderecoValidos.Criar() with { Cep = null }] },
-            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.");
+            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", "Enderecos[0].Cep");
 
     [Fact]
     public void Erros_dos_enderecos_e_dos_contatos_vem_depois_dos_papeis_e_na_ordem_das_listas()
@@ -354,11 +354,11 @@ public class PessoaEnderecosTests
 
         Assert.Equal(
             [
-                new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres."),
-                new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório."),
-                new Error("Endereco.Uf.Invalido", "A UF é inválida."),
-                new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório."),
-                new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido."),
+                new Error("Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres.", field: "Colaborador.Cargo"),
+                new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", field: "Enderecos[0].Cep"),
+                new Error("Endereco.Uf.Invalido", "A UF é inválida.", field: "Enderecos[1].Uf"),
+                new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.", field: "Contatos[0].Nome"),
+                new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.", field: "Contatos[1].Email"),
             ],
             resultado.Errors);
     }
@@ -383,8 +383,8 @@ public class PessoaEnderecosTests
         return resultado.Value;
     }
 
-    private static void AssertEnderecoRecusado(DadosEndereco dados, string codigo, string mensagem) =>
-        AssertRecusado(Incluir(dados), codigo, mensagem);
+    private static void AssertEnderecoRecusado(DadosEndereco dados, string codigo, string mensagem, string? campo) =>
+        AssertRecusado(Incluir(dados), codigo, mensagem, campo);
 
     private static string Texto(int tamanho) => new('a', tamanho);
 }

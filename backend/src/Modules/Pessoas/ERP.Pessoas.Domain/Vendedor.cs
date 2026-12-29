@@ -40,24 +40,33 @@ public sealed class Vendedor : Papel
         Error?[] verificacoes =
         [
             Verificacao.TamanhoMaximo(
-                codigo, 30,
+                codigo, 30, nameof(DadosVendedor.Codigo),
                 "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres."),
             Verificacao.TamanhoMaximo(
-                nomeExibicao, 120,
+                nomeExibicao, 120, nameof(DadosVendedor.NomeExibicao),
                 "Vendedor.NomeExibicao.TamanhoMaximo", "O nome de exibição tem no máximo 120 caracteres."),
             Verificacao.Valor(
                 dados.ComissaoPadrao, 100m,
-                new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00."),
-                new Error("Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.",
+                    field: nameof(DadosVendedor.ComissaoPadrao)),
+                new Error(
+                    "Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.",
+                    field: nameof(DadosVendedor.ComissaoPadrao))),
             Verificacao.Valor(
                 dados.MetaMensal, Verificacao.ValorMaximoEmReais,
-                new Error("Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.",
+                    field: nameof(DadosVendedor.MetaMensal)),
+                new Error(
+                    "Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.",
+                    field: nameof(DadosVendedor.MetaMensal))),
             Verificacao.DataDoPapel(
                 dados.DataAdmissao, dataAtual,
                 new Error(
                     "Vendedor.DataAdmissao.ForaDoIntervalo",
-                    "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.")),
+                    "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+                    field: nameof(DadosVendedor.DataAdmissao))),
             ValidarDataInativacao(dados.DataInativacao, dados.DataAdmissao, dataAtual),
         ];
 
@@ -100,8 +109,11 @@ public sealed class Vendedor : Papel
             inativacao, dataAtual,
             new Error(
                 "Vendedor.DataInativacao.ForaDoIntervalo",
-                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual."))
+                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+                field: nameof(DadosVendedor.DataInativacao)))
         ?? (inativacao < admissao
-            ? new Error("Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.")
+            ? new Error(
+                "Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.",
+                field: nameof(DadosVendedor.DataInativacao))
             : null);
 }

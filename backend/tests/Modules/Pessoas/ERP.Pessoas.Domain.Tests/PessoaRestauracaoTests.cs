@@ -53,7 +53,7 @@ public class PessoaRestauracaoTests
 
         AssertRecusado(
             pessoa.Restaurar(vendedorResponsavelExercePapel: false),
-            "Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída.");
+            "Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída.", campo: null);
         Assert.False(pessoa.Excluida);
         Assert.Equal(_vendedorB, pessoa.Cliente!.VendedorResponsavelId);
     }

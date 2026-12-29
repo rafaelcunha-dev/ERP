@@ -152,7 +152,8 @@ public class PessoaVendedorCicloDeVidaTests
         AssertRecusado(
             pessoa.RetirarVendedor(possuiOutrosClientesVinculados: true),
             "Vendedor.ClientesVinculados",
-            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
+            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.",
+            campo: null);
         Assert.False(pessoa.Vendedor!.Retirado);
     }
 
@@ -188,7 +189,7 @@ public class PessoaVendedorCicloDeVidaTests
     public void Inclusao_do_vendedor_ja_exercido_e_recusada() =>
         AssertRecusado(
             ComVendedor(new DadosVendedor()).IncluirVendedor(new DadosVendedor(), _hoje),
-            "Vendedor.JaExercido", "A pessoa já é vendedora.");
+            "Vendedor.JaExercido", "A pessoa já é vendedora.", campo: null);
 
     [Theory]
     [InlineData("AlterarVendedor")]
@@ -196,7 +197,7 @@ public class PessoaVendedorCicloDeVidaTests
     public void Alteracao_ou_retirada_do_vendedor_nao_exercido_e_recusada(string operacao) =>
         AssertRecusado(
             Operar(Cadastrar(DadosPessoaValidos.Criar()), operacao),
-            "Vendedor.NaoExercido", "A pessoa não é vendedora.");
+            "Vendedor.NaoExercido", "A pessoa não é vendedora.", campo: null);
 
     [Theory]
     [InlineData("IncluirVendedor")]
@@ -208,7 +209,7 @@ public class PessoaVendedorCicloDeVidaTests
         Excluir(pessoa);
 
         AssertRecusado(
-            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.True(pessoa.Vendedor.Ativo);
     }

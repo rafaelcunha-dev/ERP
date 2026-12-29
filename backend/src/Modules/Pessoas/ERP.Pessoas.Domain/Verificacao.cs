@@ -8,8 +8,9 @@ internal static class Verificacao
     private static readonly DateOnly _dataMinimaDoPapel = new(1900, 1, 1);
 
     /// <summary>Recusa o texto acima do tamanho máximo; texto não informado (null) é aceito.</summary>
-    public static Error? TamanhoMaximo(string? valor, int maximo, string codigo, string mensagem) =>
-        valor?.Length > maximo ? new Error(codigo, mensagem) : null;
+    /// <param name="campo">Nome do dado de entrada, gravado no erro.</param>
+    public static Error? TamanhoMaximo(string? valor, int maximo, string campo, string codigo, string mensagem) =>
+        valor?.Length > maximo ? new Error(codigo, mensagem, field: campo) : null;
 
     /// <summary>Máximo técnico dos valores em reais (RN-16, RN-17, RN-18 e RN-20).</summary>
     public const decimal ValorMaximoEmReais = 9_999_999_999_999.99m;

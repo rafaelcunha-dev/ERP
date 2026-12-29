@@ -73,23 +73,23 @@ public sealed class Endereco : Entity, ITenantOwned
         Error?[] verificacoes =
         [
             Obrigatorio(
-                nomeLocal, 60, "NomeLocal",
+                nomeLocal, 60, nameof(DadosEndereco.NomeLocal),
                 "O nome do local é obrigatório.", "O nome do local tem no máximo 60 caracteres."),
             ValidarCep(cep, cepSemHifen),
             Obrigatorio(
-                logradouro, 150, "Logradouro",
+                logradouro, 150, nameof(DadosEndereco.Logradouro),
                 "O logradouro é obrigatório.", "O logradouro tem no máximo 150 caracteres."),
             Obrigatorio(
-                numero, 20, "Numero",
+                numero, 20, nameof(DadosEndereco.Numero),
                 "O número é obrigatório.", "O número tem no máximo 20 caracteres."),
             Verificacao.TamanhoMaximo(
-                complemento, 150,
+                complemento, 150, nameof(DadosEndereco.Complemento),
                 "Endereco.Complemento.TamanhoMaximo", "O complemento tem no máximo 150 caracteres."),
             Obrigatorio(
-                bairro, 100, "Bairro",
+                bairro, 100, nameof(DadosEndereco.Bairro),
                 "O bairro é obrigatório.", "O bairro tem no máximo 100 caracteres."),
             Obrigatorio(
-                cidade, 100, "Cidade",
+                cidade, 100, nameof(DadosEndereco.Cidade),
                 "A cidade é obrigatória.", "A cidade tem no máximo 100 caracteres."),
             ValidarUf(uf),
             ValidarCodigoIbge(codigoIbge),
@@ -130,8 +130,8 @@ public sealed class Endereco : Entity, ITenantOwned
     private static Error? Obrigatorio(
         string? valor, int maximo, string campo, string mensagemObrigatorio, string mensagemTamanhoMaximo) =>
         valor is null
-            ? new Error($"Endereco.{campo}.Obrigatorio", mensagemObrigatorio)
-            : Verificacao.TamanhoMaximo(valor, maximo, $"Endereco.{campo}.TamanhoMaximo", mensagemTamanhoMaximo);
+            ? new Error($"Endereco.{campo}.Obrigatorio", mensagemObrigatorio, field: campo)
+            : Verificacao.TamanhoMaximo(valor, maximo, campo, $"Endereco.{campo}.TamanhoMaximo", mensagemTamanhoMaximo);
 
     // Aceita oito dígitos seguidos ou 00000-000; devolve os oito dígitos, ou null fora do formato.
     private static string? TirarHifenDoCep(string? cep)
@@ -147,16 +147,18 @@ public sealed class Endereco : Entity, ITenantOwned
 
     private static Error? ValidarCep(string? cep, string? cepSemHifen) => (cep, cepSemHifen) switch
     {
-        (null, _) => new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório."),
+        (null, _) => new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", field: nameof(DadosEndereco.Cep)),
         (_, null) => new Error(
-            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000)."),
+            "Endereco.Cep.Invalido", "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).",
+            field: nameof(DadosEndereco.Cep)),
         _ => null,
     };
 
     private static Error? ValidarUf(string? uf) => uf switch
     {
-        null => new Error("Endereco.Uf.Obrigatorio", "A UF é obrigatória."),
-        _ when !_ufs.Contains(uf) => new Error("Endereco.Uf.Invalido", "A UF é inválida."),
+        null => new Error("Endereco.Uf.Obrigatorio", "A UF é obrigatória.", field: nameof(DadosEndereco.Uf)),
+        _ when !_ufs.Contains(uf) => new Error(
+            "Endereco.Uf.Invalido", "A UF é inválida.", field: nameof(DadosEndereco.Uf)),
         _ => null,
     };
 
@@ -164,6 +166,7 @@ public sealed class Endereco : Entity, ITenantOwned
     private static Error? ValidarCodigoIbge(string? codigoIbge) =>
         codigoIbge is not null && (codigoIbge.Length != TamanhoCodigoIbge || !codigoIbge.All(char.IsAsciiDigit))
             ? new Error(
-                "Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.")
+                "Endereco.CodigoIbge.Invalido", "O código IBGE do município é inválido: informe 7 dígitos.",
+                field: nameof(DadosEndereco.CodigoIbge))
             : null;
 }

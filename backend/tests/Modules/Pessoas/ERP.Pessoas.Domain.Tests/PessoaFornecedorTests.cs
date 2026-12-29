@@ -48,7 +48,7 @@ public class PessoaFornecedorTests
     public void Frete_fora_de_nenhum_cif_ou_fob_e_recusado() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { FretePadrao = (TipoFrete)99 }),
-            "Fornecedor.FretePadrao.Invalido", "O frete padrão é inválido.");
+            "Fornecedor.FretePadrao.Invalido", "O frete padrão é inválido.", "Fornecedor.FretePadrao");
 
     // Prazo de entrega (RN-17).
 
@@ -65,7 +65,7 @@ public class PessoaFornecedorTests
     public void Prazo_de_entrega_negativo_e_recusado() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { PrazoEntregaDias = -1 }),
-            "Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.");
+            "Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.", "Fornecedor.PrazoEntregaDias");
 
     // Pedido mínimo (RN-17).
 
@@ -79,7 +79,7 @@ public class PessoaFornecedorTests
     public void Pedido_minimo_negativo_e_recusado() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { PedidoMinimo = -0.01m }),
-            "Fornecedor.PedidoMinimo.ForaDoIntervalo", "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Fornecedor.PedidoMinimo.ForaDoIntervalo", "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99.", "Fornecedor.PedidoMinimo");
 
     [Fact]
     [Trait("CA", "CA-105")]
@@ -93,14 +93,14 @@ public class PessoaFornecedorTests
     public void Pedido_minimo_acima_do_maximo_e_recusado() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { PedidoMinimo = 10_000_000_000_000.00m }),
-            "Fornecedor.PedidoMinimo.ForaDoIntervalo", "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Fornecedor.PedidoMinimo.ForaDoIntervalo", "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99.", "Fornecedor.PedidoMinimo");
 
     [Fact]
     [Trait("CA", "CA-106")]
     public void Pedido_minimo_com_mais_de_2_casas_decimais_e_recusado() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { PedidoMinimo = 500.555m }),
-            "Fornecedor.PedidoMinimo.CasasDecimais", "O pedido mínimo tem no máximo 2 casas decimais.");
+            "Fornecedor.PedidoMinimo.CasasDecimais", "O pedido mínimo tem no máximo 2 casas decimais.", "Fornecedor.PedidoMinimo");
 
     // Chave PIX (RN-17): só os espaços das pontas são removidos.
 
@@ -137,5 +137,5 @@ public class PessoaFornecedorTests
     public void Chave_pix_com_151_caracteres_e_recusada() =>
         AssertRecusado(
             ComFornecedor(new DadosFornecedor { ChavePix = new string('a', 151) }),
-            "Fornecedor.ChavePix.TamanhoMaximo", "A chave PIX tem no máximo 150 caracteres.");
+            "Fornecedor.ChavePix.TamanhoMaximo", "A chave PIX tem no máximo 150 caracteres.", "Fornecedor.ChavePix");
 }
