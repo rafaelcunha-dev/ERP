@@ -1,3 +1,4 @@
+using ERP.Pessoas.Application.Alteracao;
 using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Application;
@@ -8,4 +9,14 @@ internal static class ErrosDaPessoa
     /// <summary>A mesma recusa para a pessoa inexistente e a de outra empresa (RF-10 e RN-24); 404 (ADR 0006, seção 2).</summary>
     public static readonly Error NaoEncontrada =
         new("Pessoa.NaoEncontrada", "A pessoa não foi encontrada.", ErrorType.NotFound);
+
+    /// <summary>A versão enviada está vazia ou não é Base64 válido (CA-E06-09); 400 no campo da versão.</summary>
+    public static readonly Error VersaoInvalida =
+        new("Pessoa.Versao.Invalida", "A versão da pessoa não é válida.", field: nameof(AlterarPessoaCommand.Versao));
+
+    /// <summary>Outra operação gravou a pessoa desde que o usuário a abriu (RNF-03); 409 (ADR 0006, seção 2).</summary>
+    public static readonly Error ConflitoDeEdicao = new(
+        "Pessoa.ConflitoDeEdicao",
+        "A pessoa foi alterada por outro usuário e precisa ser aberta de novo.",
+        ErrorType.Conflict);
 }

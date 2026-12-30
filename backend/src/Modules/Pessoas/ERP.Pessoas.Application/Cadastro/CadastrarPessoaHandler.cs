@@ -17,9 +17,12 @@ public sealed class CadastrarPessoaHandler(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Dados);
 
-        VerificacoesDoCadastro verificacoes =
-            await VerificarUnicidadeAsync(Pessoa.ValoresParaVerificar(command.Dados), cancellationToken);
-        DadosCadastroPessoa dados = await ComAptidaoDoVendedorAsync(command.Dados, cancellationToken);
+        VerificacoesDoCadastro verificacoes = await pessoaConsultas.VerificarUnicidadeAsync(
+            Pessoa.ValoresParaVerificar(command.Dados), pessoaIgnoradaId: null, cancellationToken);
+        DadosCadastroPessoa dados = command.Dados with
+        {
+            Cliente = await pessoaConsultas.ComAptidaoDoVendedorAsync(command.Dados.Cliente, cancellationToken),
+        };
 
         DateOnly dataAtual = HorarioDeBrasilia.DataAtual(relogio);
         Result<Pessoa> cadastro = Pessoa.Cadastrar(dados, dataAtual, verificacoes);
@@ -48,42 +51,9 @@ public sealed class CadastrarPessoaHandler(
     private static Result<PessoaDto> RecusaPelaGravacaoSimultanea(
         DadosCadastroPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro verificacoes, ValorUnico valor)
     {
-        VerificacoesDoCadastro comOValorEmUso = valor switch
-        {
-            ValorUnico.Email => verificacoes with { EmailEmUso = true },
-            ValorUnico.Documento => verificacoes with { DocumentoEmUso = true },
-            ValorUnico.CodigoVendedor => verificacoes with { CodigoVendedorEmUso = true },
-            _ => throw new ArgumentOutOfRangeException(nameof(valor), valor, "Valor único desconhecido."),
-        };
-
-        Result<Pessoa> recusa = Pessoa.Cadastrar(dados, dataAtual, comOValorEmUso);
+        Result<Pessoa> recusa = Pessoa.Cadastrar(dados, dataAtual, verificacoes.ComOValorEmUso(valor));
         return recusa.IsFailure
             ? Result<PessoaDto>.Failure(recusa.Errors)
             : throw new InvalidOperationException("O banco recusou um valor único que o domínio não recusa.");
-    }
-
-    // Um valor nulo não foi informado ou já foi recusado por outra regra do campo, e não é consultado (RN-14 e CA-279).
-    private async Task<VerificacoesDoCadastro> VerificarUnicidadeAsync(
-        ValoresUnicos valores, CancellationToken cancellationToken) =>
-        new(
-            EmailEmUso: valores.Email is not null
-                && await pessoaConsultas.EmailEmUsoAsync(valores.Email, pessoaIgnoradaId: null, cancellationToken),
-            DocumentoEmUso: valores.Documento is not null
-                && await pessoaConsultas.DocumentoEmUsoAsync(valores.Documento, pessoaIgnoradaId: null, cancellationToken),
-            CodigoVendedorEmUso: valores.CodigoVendedor is not null
-                && await pessoaConsultas.CodigoVendedorEmUsoAsync(valores.CodigoVendedor, pessoaIgnoradaId: null, cancellationToken));
-
-    // A aptidão do vendedor é a resposta da consulta, nunca a do pedido (RN-16); sem indicação, não há consulta (CA-94).
-    private async Task<DadosCadastroPessoa> ComAptidaoDoVendedorAsync(
-        DadosCadastroPessoa dados, CancellationToken cancellationToken)
-    {
-        if (dados.Cliente is null)
-        {
-            return dados;
-        }
-
-        bool apto = dados.Cliente.VendedorResponsavelId is Guid vendedorId
-            && await pessoaConsultas.VendedorAptoAsync(vendedorId, cancellationToken);
-        return dados with { Cliente = dados.Cliente with { VendedorResponsavelApto = apto } };
     }
 }

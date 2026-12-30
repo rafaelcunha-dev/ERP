@@ -1,3 +1,4 @@
+using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Application.Cadastro;
 using ERP.Pessoas.Application.Consulta;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,7 @@ public static class DependencyInjection
     {
         services.AddScoped<CadastrarPessoaHandler>();
         services.AddScoped<ObterPessoaPorIdHandler>();
+        services.AddScoped<AlterarPessoaHandler>();
 
         return services;
     }
