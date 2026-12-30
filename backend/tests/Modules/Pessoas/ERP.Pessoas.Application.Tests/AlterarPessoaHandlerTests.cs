@@ -520,6 +520,234 @@ public class AlterarPessoaHandlerTests
         Assert.Empty(_consultas.IdsProcurados);
     }
 
+    // Endereços e contatos (RN-22, RN-23 e D5 da atividade 6.1): com o id, alterado; sem o id, incluído; o guardado que não veio, removido.
+
+    [Fact]
+    public async Task A_comparacao_altera_inclui_e_remove_os_enderecos_e_os_contatos()
+    {
+        // CA-E06-07, parte da Application: o resultado sobre a pessoa; a resposta da Api fica no passo 5.
+        Pessoa pessoa = Guardar(Cadastro() with
+        {
+            Cliente = new DadosCliente(),
+            Fornecedor = new DadosFornecedor(),
+            Enderecos = [DadosDoEndereco("Sede", principal: true), DadosDoEndereco("Filial")],
+            Contatos = [new DadosContato { Nome = "Financeiro" }],
+        });
+        Guid primeiroId = pessoa.Enderecos[0].Id;
+        Guid segundoId = pessoa.Enderecos[1].Id;
+
+        Result<PessoaDto> primeira = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Cliente = new DadosCliente(),
+            Enderecos = [new(primeiroId, DadosDoEndereco("Sede Nova", principal: true)), new(null, DadosDoEndereco("Depósito"))],
+        });
+
+        Assert.True(primeira.IsSuccess);
+        Assert.Collection(
+            pessoa.Enderecos,
+            endereco =>
+            {
+                Assert.Equal(primeiroId, endereco.Id);
+                Assert.Equal("Sede Nova", endereco.NomeLocal);
+                Assert.True(endereco.Principal);
+            },
+            endereco =>
+            {
+                Assert.NotEqual(segundoId, endereco.Id);
+                Assert.Equal("Depósito", endereco.NomeLocal);
+                Assert.False(endereco.Principal);
+            });
+        Assert.Empty(pessoa.Contatos);
+        Assert.True(pessoa.Fornecedor?.Retirado);
+
+        Guid novoId = pessoa.Enderecos[1].Id;
+        Result<PessoaDto> segunda = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Cliente = new DadosCliente(),
+            Fornecedor = new DadosFornecedor { PrazoEntregaDias = 7 },
+            Enderecos = [new(primeiroId, DadosDoEndereco("Sede Nova", principal: true)), new(novoId, DadosDoEndereco("Depósito"))],
+        });
+
+        Assert.True(segunda.IsSuccess);
+        Assert.False(pessoa.Fornecedor?.Retirado);
+        Assert.Equal(7, pessoa.Fornecedor?.PrazoEntregaDias);
+        Assert.Equal([primeiroId, novoId], pessoa.Enderecos.Select(endereco => endereco.Id));
+        Assert.Equal(2, _banco.Gravacoes);
+    }
+
+    [Fact]
+    public async Task O_novo_principal_depois_do_antigo_na_lista_troca_o_principal()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("A", principal: true), DadosDoEndereco("B")] });
+        (Guid a, Guid b) = (pessoa.Enderecos[0].Id, pessoa.Enderecos[1].Id);
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Enderecos = [new(a, DadosDoEndereco("A")), new(b, DadosDoEndereco("B", principal: true))],
+        });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([false, true], pessoa.Enderecos.Select(endereco => endereco.Principal));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-510")]
+    public async Task Com_dois_enderecos_marcados_vale_o_ultimo_da_lista()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("A", principal: true), DadosDoEndereco("B")] });
+        (Guid a, Guid b) = (pessoa.Enderecos[0].Id, pessoa.Enderecos[1].Id);
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Enderecos = [new(a, DadosDoEndereco("A", principal: true)), new(b, DadosDoEndereco("B", principal: true))],
+        });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([false, true], pessoa.Enderecos.Select(endereco => endereco.Principal));
+    }
+
+    [Fact]
+    public async Task O_endereco_ou_contato_de_outra_pessoa_e_recusado_no_campo_do_item()
+    {
+        // CA-E06-08, parte da Application: a outra pessoa nem é carregada, e nada é gravado.
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("Sede", principal: true)] });
+        Pessoa outra = Guardar(Cadastro() with
+        {
+            Enderecos = [DadosDoEndereco("Outra Sede", principal: true)],
+            Contatos = [new DadosContato { Nome = "Outro Contato" }],
+        });
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Enderecos =
+            [
+                new(pessoa.Enderecos[0].Id, DadosDoEndereco("Sede", principal: true)),
+                new(outra.Enderecos[0].Id, DadosDoEndereco("Filial")),
+            ],
+            Contatos = [new(outra.Contatos[0].Id, new DadosContato { Nome = "Financeiro" })],
+        });
+
+        Assert.Equal(
+            [
+                new Error("Endereco.NaoEncontrado", "O endereço não foi encontrado.", field: "Enderecos[1]"),
+                new Error("Contato.NaoEncontrado", "O contato não foi encontrado.", field: "Contatos[0]"),
+            ],
+            resultado.Errors);
+        Assert.Equal("Outra Sede", Assert.Single(outra.Enderecos).NomeLocal);
+        Assert.Equal("Outro Contato", Assert.Single(outra.Contatos).Nome);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
+    [Fact]
+    public async Task O_mesmo_id_enviado_duas_vezes_e_recusado_no_segundo_item()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with
+        {
+            Enderecos = [DadosDoEndereco("Sede", principal: true)],
+            Contatos = [new DadosContato { Nome = "Financeiro" }],
+        });
+        (Guid endereco, Guid contato) = (pessoa.Enderecos[0].Id, pessoa.Contatos[0].Id);
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Enderecos =
+            [
+                new(endereco, DadosDoEndereco("Sede", principal: true)),
+                new(endereco, DadosDoEndereco("Outra", principal: true)),
+            ],
+            Contatos =
+            [
+                new(contato, new DadosContato { Nome = "Financeiro" }),
+                new(contato, new DadosContato { Nome = "Compras" }),
+            ],
+        });
+
+        const string repetido = "O mesmo endereço ou contato foi enviado mais de uma vez.";
+        Assert.Equal(
+            [
+                new Error("Pessoa.ItemRepetido", repetido, field: "Enderecos[1]"),
+                new Error("Pessoa.ItemRepetido", repetido, field: "Contatos[1]"),
+            ],
+            resultado.Errors);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
+    [Fact]
+    public async Task As_recusas_dos_enderecos_vem_na_ordem_da_lista()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("Sede", principal: true)] });
+
+        // O item 1, marcado, é aplicado antes do item 0; recusado, ele não troca a marca, e o item 0 também é recusado por ela.
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Enderecos =
+            [
+                new(pessoa.Enderecos[0].Id, DadosDoEndereco("Sede") with { Uf = "XX" }),
+                new(null, DadosDoEndereco("Filial", principal: true) with { Cep = null }),
+            ],
+        });
+
+        Assert.Equal(
+            [
+                new Error("Endereco.Uf.Invalido", "A UF é inválida.", field: "Enderecos[0].Uf"),
+                new Error(
+                    "Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.",
+                    field: "Enderecos[0].Principal"),
+                new Error("Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", field: "Enderecos[1].Cep"),
+            ],
+            resultado.Errors);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
+    [Fact]
+    public async Task A_remocao_do_principal_sem_outro_marcado_e_recusada()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("A", principal: true), DadosDoEndereco("B")] });
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Enderecos = [new(pessoa.Enderecos[1].Id, DadosDoEndereco("B"))] });
+
+        Assert.Equal(
+            [
+                new Error(
+                    "Endereco.Remocao.Principal", "Defina outro endereço como principal antes de remover este.",
+                    field: "Enderecos"),
+            ],
+            resultado.Errors);
+        Assert.Equal(2, pessoa.Enderecos.Count);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
+    [Fact]
+    public async Task A_remocao_de_todos_os_enderecos_e_aceita()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Enderecos = [DadosDoEndereco("A", principal: true), DadosDoEndereco("B")] });
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao());
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Empty(pessoa.Enderecos);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-507")]
+    public async Task O_nome_curto_e_o_celular_longo_vem_juntos_na_ordem_dos_campos()
+    {
+        Pessoa pessoa = Guardar(Cadastro());
+
+        Result<PessoaDto> resultado =
+            await AlterarAsync(pessoa.Id, Alteracao(Comuns() with { Nome = "Al", Celular = "1234567890123456" }));
+
+        Assert.Equal(
+            [
+                _nomeCurto,
+                new Error("Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres.", field: "Celular"),
+            ],
+            resultado.Errors);
+        Assert.Equal("Maria Silva", pessoa.Nome);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
     private Task<Result<PessoaDto>> AlterarAsync(Guid id, DadosAlteracaoPessoa dados, string versao = "AAAAAAAAB9E=") =>
         new AlterarPessoaHandler(_banco, _banco, _consultas, new RelogioDeTeste(_agora))
             .ExecutarAsync(new AlterarPessoaCommand(id, versao, dados), Cancelamento);
@@ -573,6 +801,19 @@ public class AlterarPessoaHandlerTests
         Email = "maria@empresa.com",
     };
 
-    // O estado enviado: só os dados comuns; cada teste acrescenta os papéis que envia.
+    // Endereço válido, identificado pelo nome do local.
+    private static DadosEndereco DadosDoEndereco(string nomeLocal, bool principal = false) => new()
+    {
+        NomeLocal = nomeLocal,
+        Cep = "01310100",
+        Logradouro = "Avenida Paulista",
+        Numero = "1000",
+        Bairro = "Bela Vista",
+        Cidade = "São Paulo",
+        Uf = "SP",
+        Principal = principal,
+    };
+
+    // O estado enviado: só os dados comuns; cada teste acrescenta os papéis, os endereços e os contatos que envia.
     private static DadosAlteracaoPessoa Alteracao(DadosComunsPessoa? comuns = null) => new() { Comuns = comuns ?? Comuns() };
 }

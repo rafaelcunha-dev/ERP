@@ -19,4 +19,8 @@ internal static class ErrosDaPessoa
         "Pessoa.ConflitoDeEdicao",
         "A pessoa foi alterada por outro usuário e precisa ser aberta de novo.",
         ErrorType.Conflict);
+
+    /// <summary>O mesmo endereço ou contato veio mais de uma vez na alteração (D5 da atividade 6.1); 400 no campo do segundo item.</summary>
+    public static readonly Error ItemRepetido =
+        new("Pessoa.ItemRepetido", "O mesmo endereço ou contato foi enviado mais de uma vez.");
 }

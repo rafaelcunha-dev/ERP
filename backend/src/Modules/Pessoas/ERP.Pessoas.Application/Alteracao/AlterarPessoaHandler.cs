@@ -130,8 +130,75 @@ public sealed class AlterarPessoaHandler(
                 colaborador => pessoa.IncluirColaborador(colaborador, dataAtual),
                 colaborador => pessoa.AlterarColaborador(colaborador, dataAtual),
                 pessoa.RetirarColaborador)));
+        recusas.AddRange(AplicarEnderecos(pessoa, dados.Enderecos));
+        recusas.AddRange(AplicarContatos(pessoa, dados.Contatos));
         return recusas;
     }
+
+    // Os marcados como principal vêm primeiro, na ordem da lista: o antigo principal já foi desmarcado pela troca quando chega a vez
+    // dele, e o último marcado continua valendo (RN-22, D6 da atividade 6.1 e CA-510). As recusas voltam à ordem da lista.
+    private static List<Error> AplicarEnderecos(Pessoa pessoa, IReadOnlyList<EnderecoDaAlteracao> enviados)
+    {
+        Guid[] guardados = [.. pessoa.Enderecos.Select(endereco => endereco.Id)];
+        HashSet<int> repetidos = PosicoesRepetidas([.. enviados.Select(endereco => endereco.Id)]);
+        Result[] resultados = new Result[enviados.Count];
+        foreach (int posicao in Enumerable.Range(0, enviados.Count).OrderByDescending(i => enviados[i].Dados.Principal))
+        {
+            EnderecoDaAlteracao enviado = enviados[posicao];
+            resultados[posicao] = repetidos.Contains(posicao) ? Result.Failure(ErrosDaPessoa.ItemRepetido)
+                : enviado.Id is Guid id ? pessoa.AlterarEndereco(id, enviado.Dados)
+                : pessoa.IncluirEndereco(enviado.Dados);
+        }
+
+        List<Error> recusas = NosItens(nameof(DadosAlteracaoPessoa.Enderecos), resultados);
+
+        // Só os guardados antes da operação que não vieram; o principal sai por último, quando é o único (RN-22 · INV-03).
+        Endereco[] naoEnviados =
+        [
+            .. pessoa.Enderecos
+                .Where(endereco => guardados.Contains(endereco.Id) && !enviados.Any(e => e.Id == endereco.Id))
+                .OrderBy(endereco => endereco.Principal),
+        ];
+        foreach (Endereco endereco in naoEnviados)
+        {
+            recusas.AddRange(NoPapel(nameof(DadosAlteracaoPessoa.Enderecos), pessoa.RemoverEndereco(endereco.Id)));
+        }
+
+        return recusas;
+    }
+
+    // Os contatos não têm principal (RN-23): na ordem da lista, e depois a remoção dos guardados que não vieram.
+    private static List<Error> AplicarContatos(Pessoa pessoa, IReadOnlyList<ContatoDaAlteracao> enviados)
+    {
+        Guid[] naoEnviados =
+            [.. pessoa.Contatos.Select(contato => contato.Id).Where(id => !enviados.Any(e => e.Id == id))];
+        HashSet<int> repetidos = PosicoesRepetidas([.. enviados.Select(contato => contato.Id)]);
+        Result[] resultados =
+        [
+            .. enviados.Select((enviado, posicao) =>
+                repetidos.Contains(posicao) ? Result.Failure(ErrosDaPessoa.ItemRepetido)
+                : enviado.Id is Guid id ? pessoa.AlterarContato(id, enviado.Dados)
+                : pessoa.IncluirContato(enviado.Dados)),
+        ];
+
+        List<Error> recusas = NosItens(nameof(DadosAlteracaoPessoa.Contatos), resultados);
+        foreach (Guid id in naoEnviados)
+        {
+            recusas.AddRange(NoPapel(nameof(DadosAlteracaoPessoa.Contatos), pessoa.RemoverContato(id)));
+        }
+
+        return recusas;
+    }
+
+    // O id que já apareceu antes na lista: o segundo item é recusado, e o primeiro vale.
+    private static HashSet<int> PosicoesRepetidas(Guid?[] ids) =>
+        [.. ids.Select((id, posicao) => (id, posicao))
+            .Where(item => item.id is not null && Array.IndexOf(ids, item.id) < item.posicao)
+            .Select(item => item.posicao)];
+
+    // O campo de cada recusa passa a ser o caminho do item: Cep vira Enderecos[1].Cep; sem campo, o do item.
+    private static List<Error> NosItens(string lista, Result[] resultados) =>
+        [.. resultados.SelectMany((resultado, posicao) => resultado.Errors.Select(erro => erro.ForItem(lista, posicao)))];
 
     // Enviado e exercido: alterado; enviado e ausente ou retirado: incluído (a reinclusão é do domínio, RN-29); exercido e não enviado: retirado.
     private static Result AplicarPapel<TDados>(
@@ -145,7 +212,7 @@ public sealed class AlterarPessoaHandler(
             : (exercido ? retirar() : Result.Success());
     }
 
-    // O campo de cada recusa passa a ser o caminho no contrato: Codigo vira Vendedor.Codigo; sem campo, o do papel.
+    // O campo de cada recusa passa a ser o caminho no contrato: Codigo vira Vendedor.Codigo; sem campo, o do papel ou da lista.
     private static IEnumerable<Error> NoPapel(string papel, Result resultado) =>
         resultado.Errors.Select(erro => erro.ForProperty(papel));
 
