@@ -64,6 +64,13 @@ Os critérios de aceitação usam o formato **Dado / Quando / Então**. Nos exem
 representa um espaço em branco. "Com os demais dados válidos" significa um cadastro que
 atende a todas as outras regras, inclusive o e-mail obrigatório (RN-07).
 
+Cada regra segue o molde de leitura: **quem usa** e **para quê** a informação existe, o
+**combinado** (a regra de negócio), as **verificações** (os critérios, com os recusados
+🔴 antes dos aceitos 🟢) e o **problema evitado**. Nos critérios, Dado é a situação,
+Quando é o que acontece e Então é o resultado. Cada resposta de quem usa, para quê e
+problema evitado traz a sua origem. As regras passam para o molde aos poucos; as que ainda
+não passaram mantêm o formato anterior, com o mesmo conteúdo. *[Decisão 2026-12-30]*
+
 ---
 
 ## 3. Glossário
@@ -111,47 +118,97 @@ O título de cada seção indica a atividade em que ela foi definida.
 
 ### 5.1 Pessoa: dados comuns, pessoa física e pessoa jurídica (atividade 1.2)
 
-#### Identificação
+**Identificação**
 
-**RN-01 · INV-01 — Tipo de pessoa** *[Referência] [Decisão 2026-12-09]* \
-Toda Pessoa tem um tipo, obrigatório, que só pode ser **pessoa física** ou
-**pessoa jurídica**.
+<hr style="margin: 18px 0;">
+<h3 id="rn-01" style="margin: 18px 0;">RN-01 · INV-01 — Tipo de pessoa</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-01** — Dado um cadastro com os demais dados válidos, quando o tipo é pessoa física ou
-  pessoa jurídica, então a pessoa é cadastrada com esse tipo.
-- **CA-02** — Dado um cadastro, quando o tipo não é informado, então o cadastro é recusado
-  com a mensagem de que o tipo é obrigatório.
-- **CA-03** — Dado um cadastro, quando o tipo não é pessoa física nem pessoa jurídica (por
-  exemplo, "X"), então o cadastro é recusado com a mensagem de que o tipo é inválido.
+*[Referência] [Decisão 2026-12-09]*
 
-**RN-02 · INV-02 — Nome ou razão social** *[Referência] [Decisão 2026-12-09]* \
-Nome (pessoa física) ou razão social (pessoa jurídica), **obrigatório**.
+- **Quem usa:** Contabilidade *[Referência]*; Financeiro *[Decisão 2026-12-30]*.
+- **Para quê:** emitir notas fiscais *[Referência]*; realizar cobranças
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Toda Pessoa tem um tipo, obrigatório, que só pode ser **pessoa física**
+  ou **pessoa jurídica**.
+- **Problema evitado:** a classificação incorreta da pessoa nas operações
+  *[Decisão 2026-12-30]*.
 
-- **Normalização**, feita antes da validação e do armazenamento: remove os espaços do início
-  e do fim, reduz espaços consecutivos no meio a um único espaço e preserva acentos,
-  maiúsculas, minúsculas e os demais caracteres.
-- **Tamanho**, contado após a normalização: no mínimo 3 e no máximo 150 caracteres.
-- *Origem:* o mínimo vem da referência. O máximo e a normalização são decisões do projeto; o
-  máximo se baseia no limite técnico da referência.
+#### 🔴 Verificações — Recusada
 
-Critérios:
+- 🔴 **CA-02**
+  - **Dado** um cadastro,
+  - **quando** o tipo não é informado,
+  - **então** o cadastro é recusado com a mensagem de que o tipo é obrigatório.
+- 🔴 **CA-03**
+  - **Dado** um cadastro,
+  - **quando** o tipo não é pessoa física nem pessoa jurídica (por exemplo, "X"),
+  - **então** o cadastro é recusado com a mensagem de que o tipo é inválido.
 
-- **CA-04** — Dado um cadastro com os demais dados válidos, quando o nome tem 3 caracteres
-  ("Ana"), então a pessoa é cadastrada.
-- **CA-05** — Dado um cadastro, quando o nome não é informado ou contém só espaços, então o
-  cadastro é recusado com a mensagem de que o nome é obrigatório.
-- **CA-06** — Dado um cadastro, quando o nome tem 2 caracteres ("Jo"), então o cadastro é
-  recusado com a mensagem de que o mínimo é 3 caracteres.
-- **CA-07** — Dado um cadastro com os demais dados válidos, quando o nome tem 150
-  caracteres, então a pessoa é cadastrada.
-- **CA-08** — Dado um cadastro, quando o nome tem 151 caracteres, então o cadastro é
-  recusado com a mensagem de que o máximo é 150 caracteres.
-- **CA-09** — Dado um cadastro com os demais dados válidos, quando o nome é
-  "␣␣Maria␣␣␣Silva␣␣", então a pessoa é cadastrada com o nome "Maria Silva".
-- **CA-10** — Dado um cadastro, quando o nome é "␣␣␣Jo␣␣␣", então o cadastro é recusado por
-  ter menos de 3 caracteres.
-- **CA-11** — Dado um cadastro com os demais dados válidos, quando o nome é
-  "José da SILVA Ção", então o nome é guardado exatamente assim.
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-01**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o tipo é pessoa física ou pessoa jurídica,
+  - **então** a pessoa é cadastrada com esse tipo.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-02" style="margin: 18px 0;">RN-02 · INV-02 — Nome ou razão social</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-09]*
+
+- **Quem usa:** Vendas *[Referência]*; Financeiro, Estoque e logística
+  *[Decisão 2026-12-30]*.
+- **Para quê:** identificar a pessoa *[Referência]*: o cliente, nas vendas; o pagador, no
+  Financeiro; o destinatário, nas entregas *[Decisão 2026-12-30]*.
+- **Combinado:** Nome (pessoa física) ou razão social (pessoa jurídica), **obrigatório**.
+  - **Normalização**, feita antes da validação e do armazenamento: remove os espaços do
+    início e do fim, reduz espaços consecutivos no meio a um único espaço e preserva
+    acentos, maiúsculas, minúsculas e os demais caracteres.
+  - **Tamanho**, contado após a normalização: no mínimo 3 e no máximo 150 caracteres.
+  - *Origem:* o mínimo vem da referência. O máximo e a normalização são decisões do
+    projeto; o máximo se baseia no limite técnico da referência.
+- **Problema evitado:** a dificuldade para identificar a pessoa nas operações
+  *[Decisão 2026-12-30]*.
+
+#### 🔴 Verificações — Recusada
+
+- 🔴 **CA-05**
+  - **Dado** um cadastro,
+  - **quando** o nome não é informado ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que o nome é obrigatório.
+- 🔴 **CA-06**
+  - **Dado** um cadastro,
+  - **quando** o nome tem 2 caracteres ("Jo"),
+  - **então** o cadastro é recusado com a mensagem de que o mínimo é 3 caracteres.
+- 🔴 **CA-08**
+  - **Dado** um cadastro,
+  - **quando** o nome tem 151 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
+- 🔴 **CA-10**
+  - **Dado** um cadastro,
+  - **quando** o nome é "␣␣␣Jo␣␣␣",
+  - **então** o cadastro é recusado por ter menos de 3 caracteres.
+
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-04**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o nome tem 3 caracteres ("Ana"),
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-07**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o nome tem 150 caracteres,
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-09**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o nome é "␣␣Maria␣␣␣Silva␣␣",
+  - **então** a pessoa é cadastrada com o nome "Maria Silva".
+- 🟢 **CA-11**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o nome é "José da SILVA Ção",
+  - **então** o nome é guardado exatamente assim.
 
 **RN-03 — Nome fantasia ou apelido** *[Referência] [Decisão 2026-12-09]* \
 Nome fantasia (pessoa jurídica) ou apelido (pessoa física), **opcional**, com a
@@ -231,92 +288,184 @@ Brasília.
   então a pessoa é cadastrada com essa data.
 - **CA-473** — Dado um cadastro, quando a data é 31/12/1799, então o cadastro é recusado.
 
-#### Contato
+**Contato**
 
-**RN-07 — Dados de contato** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10]
-[Decisão 2026-12-12] [Decisão 2026-12-21] [Decisão 2026-12-23]* \
-Celular e telefone são **opcionais**; o e-mail é **obrigatório**. Todos com a normalização
-da RN-02; vazio após a normalização é considerado não informado.
+<hr style="margin: 18px 0;">
+<h3 id="rn-07" style="margin: 18px 0;">RN-07 — Dados de contato</h3>
+<hr style="margin: 18px 0;">
 
-- **E-mail:** obrigatório, no máximo 80 caracteres, com validação de formato e único na
-  mesma empresa, com a mesma regra de comparação da RN-14 (sem registros excluídos e, na
-  alteração, sem o próprio registro). A comparação ignora a diferença entre maiúsculas e
-  minúsculas; o e-mail é guardado como informado, após a normalização.
-- **Formato do e-mail** *[Decisão 2026-12-23]*: verificado após a normalização. O
-  e-mail tem exatamente um "@", ao menos um caractere antes dele e, depois dele, um
-  domínio com ao menos um ponto, que não começa nem termina com ponto; não contém espaços.
-- **Celular:** no máximo 15 caracteres.
-- **Telefone:** no máximo 20 caracteres.
-- **Celular e telefone sem máscara:** são guardados sem parênteses, hífen, pontos e
-  espaços. Os limites valem para o valor com a máscara, depois da normalização da RN-02.
-  Vazio após a remoção da máscara é considerado não informado *[Decisão 2026-12-23]*.
+*[Referência] [Decisão 2026-12-09] [Decisão 2026-12-10] [Decisão 2026-12-12]
+[Decisão 2026-12-21] [Decisão 2026-12-23]*
 
-Critérios:
+- **Combinado (geral):** Celular e telefone são **opcionais**; o e-mail é
+  **obrigatório**. Todos com a normalização da RN-02; vazio após a normalização é
+  considerado não informado.
 
-- **CA-27** — Dado um cadastro com os demais dados válidos, quando celular e telefone não
-  são informados, então a pessoa é cadastrada.
-- **CA-28** — Dado um cadastro com os demais dados válidos, quando o celular ou o telefone
-  é "␣␣␣", então ele fica como não informado.
-- **CA-29** — Dado um cadastro com os demais dados válidos, quando o e-mail é
-  "␣ana@empresa.com␣", então ele é guardado como "ana@empresa.com".
-- **CA-30** — Dado um cadastro com os demais dados válidos, quando o e-mail tem 80
-  caracteres, então é aceito.
-- **CA-31** — Dado um cadastro, quando o e-mail tem 81 caracteres, então o cadastro é
-  recusado.
-- **CA-32** — Dado um cadastro com os demais dados válidos, quando o celular tem 15
-  caracteres, então é aceito.
-- **CA-33** — Dado um cadastro, quando o celular tem 16 caracteres, então o cadastro é
-  recusado.
-- **CA-40** — Dado um cadastro, quando o e-mail está fora do formato (por exemplo, "ana@"),
-  então o cadastro é recusado.
-- **CA-41** — Dado um cadastro com os demais dados válidos, quando o telefone tem 20
-  caracteres, então é aceito.
-- **CA-42** — Dado um cadastro, quando o telefone tem 21 caracteres, então o cadastro é
-  recusado.
-- **CA-65** — Dado um cadastro, quando o e-mail não é informado ou contém só espaços,
-  então o cadastro é recusado.
-- **CA-66** — Dada uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A, quando
-  outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é recusado.
-- **CA-67** — Dada uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A, quando
-  uma pessoa é cadastrada na empresa B com o mesmo e-mail, então o cadastro é aceito.
-- **CA-68** — Dada uma pessoa excluída com o e-mail "ana@empresa.com" na empresa A, quando
-  outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é aceito.
-- **CA-69** — Dada uma pessoa com o e-mail "ana@empresa.com", quando ela é alterada
-  mantendo o mesmo e-mail, então a alteração é aceita.
-- **CA-70** — Dado um cadastro com os demais dados válidos, quando o celular é
-  "(98) 99999-1234", então ele é guardado como "98999991234".
-- **CA-131** — Dada uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A, quando
-  outra pessoa é cadastrada na empresa A com "Ana@Empresa.com", então o cadastro é recusado.
-- **CA-132** — Dado um cadastro com os demais dados válidos, quando o e-mail é
-  "␣Ana@Empresa.com␣", então ele é guardado como "Ana@Empresa.com".
-- **CA-133** — Dada uma pessoa com o e-mail "ana@empresa.com", quando ela é alterada para
-  "ANA@empresa.com", então a alteração é aceita e o e-mail passa a ser guardado como
-  "ANA@empresa.com".
-- **CA-459** — Dado um cadastro com os demais dados válidos, quando o celular é
-  "␣(98) 99999-1234␣" (17 caracteres informados e 15 após a normalização), então o
-  cadastro é aceito e o celular é guardado como "98999991234".
-- **CA-460** — Dado um cadastro com os demais dados válidos, quando o celular é
-  "(98)␣␣99999-1234" (16 caracteres informados e 15 após a normalização), então o
-  cadastro é aceito e o celular é guardado como "98999991234".
-- **CA-461** — Dado um cadastro com os demais dados válidos, quando o telefone tem 20
-  caracteres após a normalização e um espaço no início e outro no fim (22 informados),
-  então o cadastro é aceito.
-- **CA-495** — Dado um cadastro com os demais dados válidos, quando o e-mail é
-  "ana.silva@empresa.com.br", então é aceito.
-- **CA-496** — Dado um cadastro, quando o e-mail não tem "@" (por exemplo,
-  "ana.empresa.com"), então o cadastro é recusado.
-- **CA-497** — Dado um cadastro, quando o e-mail tem mais de um "@" (por exemplo,
-  "ana@x@empresa.com"), então o cadastro é recusado.
-- **CA-498** — Dado um cadastro, quando o e-mail não tem nada antes do "@" (por exemplo,
-  "@empresa.com"), então o cadastro é recusado.
-- **CA-499** — Dado um cadastro, quando o domínio do e-mail não tem ponto (por exemplo,
-  "ana@empresa"), então o cadastro é recusado.
-- **CA-500** — Dado um cadastro, quando o domínio do e-mail começa ou termina com ponto
-  (por exemplo, "ana@.empresa.com" ou "ana@empresa.com."), então o cadastro é recusado.
-- **CA-501** — Dado um cadastro, quando o e-mail tem um espaço no meio (por exemplo,
-  "ana␣silva@empresa.com"), então o cadastro é recusado.
-- **CA-502** — Dado um cadastro com os demais dados válidos, quando o celular ou o
-  telefone é "(␣)␣-", então ele fica como não informado.
+#### E-mail
+
+- **Quem usa:** Financeiro, Vendas *[Decisão 2026-12-30]*.
+- **Para quê:** enviar cobranças; enviar propostas comerciais *[Decisão 2026-12-30]*.
+- **Combinado:**
+  - **E-mail:** obrigatório, no máximo 80 caracteres, com validação de formato e único
+    na mesma empresa, com a mesma regra de comparação da RN-14 (sem registros excluídos
+    e, na alteração, sem o próprio registro). A comparação ignora a diferença entre
+    maiúsculas e minúsculas; o e-mail é guardado como informado, após a normalização.
+  - **Formato do e-mail** *[Decisão 2026-12-23]*: verificado após a normalização. O
+    e-mail tem exatamente um "@", ao menos um caractere antes dele e, depois dele, um
+    domínio com ao menos um ponto, que não começa nem termina com ponto; não contém
+    espaços.
+- **Problema evitado:** problemas de comunicação e de cobrança *[Decisão 2026-12-30]*.
+
+##### 🔴 Verificações — Recusada
+
+- 🔴 **CA-31**
+  - **Dado** um cadastro,
+  - **quando** o e-mail tem 81 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-40**
+  - **Dado** um cadastro,
+  - **quando** o e-mail está fora do formato (por exemplo, "ana@"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-65**
+  - **Dado** um cadastro,
+  - **quando** o e-mail não é informado ou contém só espaços,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-66**
+  - **Dada** uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** outra pessoa é cadastrada na empresa A com o mesmo e-mail,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-131**
+  - **Dada** uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** outra pessoa é cadastrada na empresa A com "Ana@Empresa.com",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-496**
+  - **Dado** um cadastro,
+  - **quando** o e-mail não tem "@" (por exemplo, "ana.empresa.com"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-497**
+  - **Dado** um cadastro,
+  - **quando** o e-mail tem mais de um "@" (por exemplo, "ana@x@empresa.com"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-498**
+  - **Dado** um cadastro,
+  - **quando** o e-mail não tem nada antes do "@" (por exemplo, "@empresa.com"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-499**
+  - **Dado** um cadastro,
+  - **quando** o domínio do e-mail não tem ponto (por exemplo, "ana@empresa"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-500**
+  - **Dado** um cadastro,
+  - **quando** o domínio do e-mail começa ou termina com ponto (por exemplo,
+    "ana@.empresa.com" ou "ana@empresa.com."),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-501**
+  - **Dado** um cadastro,
+  - **quando** o e-mail tem um espaço no meio (por exemplo, "ana␣silva@empresa.com"),
+  - **então** o cadastro é recusado.
+
+##### 🟢 Verificações — Aceita
+
+- 🟢 **CA-29**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o e-mail é "␣ana@empresa.com␣",
+  - **então** ele é guardado como "ana@empresa.com".
+- 🟢 **CA-30**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o e-mail tem 80 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-67**
+  - **Dada** uma pessoa ativa com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** uma pessoa é cadastrada na empresa B com o mesmo e-mail,
+  - **então** o cadastro é aceito.
+- 🟢 **CA-68**
+  - **Dada** uma pessoa excluída com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** outra pessoa é cadastrada na empresa A com o mesmo e-mail,
+  - **então** o cadastro é aceito.
+- 🟢 **CA-69**
+  - **Dada** uma pessoa com o e-mail "ana@empresa.com",
+  - **quando** ela é alterada mantendo o mesmo e-mail,
+  - **então** a alteração é aceita.
+- 🟢 **CA-132**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o e-mail é "␣Ana@Empresa.com␣",
+  - **então** ele é guardado como "Ana@Empresa.com".
+- 🟢 **CA-133**
+  - **Dada** uma pessoa com o e-mail "ana@empresa.com",
+  - **quando** ela é alterada para "ANA@empresa.com",
+  - **então** a alteração é aceita e o e-mail passa a ser guardado como
+    "ANA@empresa.com".
+- 🟢 **CA-495**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o e-mail é "ana.silva@empresa.com.br",
+  - **então** é aceito.
+
+#### Celular e telefone
+
+- **Quem usa:** Financeiro, Vendas *[Referência]*.
+- **Para quê:** entrar em contato com a pessoa *[Referência]*.
+- **Combinado:**
+  - **Celular:** no máximo 15 caracteres.
+  - **Telefone:** no máximo 20 caracteres.
+  - **Celular e telefone sem máscara:** são guardados sem parênteses, hífen, pontos e
+    espaços. Os limites valem para o valor com a máscara, depois da normalização da
+    RN-02. Vazio após a remoção da máscara é considerado não informado
+    *[Decisão 2026-12-23]*.
+- **Problema evitado:** não conseguir entrar em contato com a pessoa
+  *[Decisão 2026-12-30]*.
+
+##### 🔴 Verificações — Recusada
+
+- 🔴 **CA-33**
+  - **Dado** um cadastro,
+  - **quando** o celular tem 16 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-42**
+  - **Dado** um cadastro,
+  - **quando** o telefone tem 21 caracteres,
+  - **então** o cadastro é recusado.
+
+##### 🟢 Verificações — Aceita
+
+- 🟢 **CA-27**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** celular e telefone não são informados,
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-28**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular ou o telefone é "␣␣␣",
+  - **então** ele fica como não informado.
+- 🟢 **CA-32**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular tem 15 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-41**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o telefone tem 20 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-70**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular é "(98) 99999-1234",
+  - **então** ele é guardado como "98999991234".
+- 🟢 **CA-459**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular é "␣(98) 99999-1234␣" (17 caracteres informados e 15 após a
+    normalização),
+  - **então** o cadastro é aceito e o celular é guardado como "98999991234".
+- 🟢 **CA-460**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular é "(98)␣␣99999-1234" (16 caracteres informados e 15 após a
+    normalização),
+  - **então** o cadastro é aceito e o celular é guardado como "98999991234".
+- 🟢 **CA-461**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o telefone tem 20 caracteres após a normalização e um espaço no início e
+    outro no fim (22 informados),
+  - **então** o cadastro é aceito.
+- 🟢 **CA-502**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o celular ou o telefone é "(␣)␣-",
+  - **então** ele fica como não informado.
 
 #### Dados gerais
 
