@@ -26,10 +26,10 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.4 — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
+- **Próxima atividade:** 6.5 — Alteração
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-29
+- **Última atualização:** 2026-12-30
 
 ---
 
@@ -1126,7 +1126,8 @@ na atividade 6.4):
 - [x] **6.1** — Planejamento no roteiro · Concluída em 2026-12-29
 - [x] **6.2** — Requisitos: QUESTÕES 12, 14 e 15 · Concluída em 2026-12-29
 - [x] **6.3** — Ajustes do domínio com TDD · Concluída em 2026-12-29
-- [ ] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código
+- [x] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código ·
+  Concluída em 2026-12-30
 - [ ] **6.5** — Alteração
 - [ ] **6.6** — Exclusão, restauração e exclusão definitiva
 - [ ] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29
@@ -1136,7 +1137,35 @@ na atividade 6.4):
 - [ ] **6.11** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-18) são verificados nas
-atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4.
+atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4. Na
+atividade 6.4, em 2026-12-30, foram validados:
+
+- **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
+  da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
+  três erros, com o `campo`, na ordem dos campos, sem nada gravado; os testes da
+  Identidade continuam verdes, com os erros sem `campo`.
+- **CA-E06-02:** o JSON malformado e o texto numa data recebem 400 no mesmo formato, o
+  segundo com o `campo`, sem a extensão `errors` e sem nada gravado.
+- **CA-E06-03, só a última cláusula:** o cadastro sem os campos com padrão é aceito, com
+  os padrões do domínio; a alteração fica para a atividade 6.5.
+- **CA-E06-04:** com o relógio às 23h30 em Brasília, o nascimento no dia seguinte é
+  recusado pela RN-06, e o do próprio dia é aceito.
+- **CA-E06-05:** o cadastro responde 201, com o `Location` da consulta e a pessoa no
+  contrato de alteração; o `GET` do `Location` devolve o mesmo corpo, e nenhum dos dois
+  tem campo de empresa.
+- **CA-E06-06, nas rotas da atividade:** cada rota de `api/pessoas`, lida da tabela de
+  rotas, responde 401 e 403 nos cinco casos do TESTE-01, e o teste falha sem nenhuma
+  rota; uma rota anônima descartável fez o teste falhar e foi removida antes do commit.
+- **CA-E06-18:** o erro do CEP do segundo endereço e o do e-mail do primeiro contato
+  trazem o `campo` `enderecos[1].cep` e `contatos[0].email`, sem erro dos itens válidos.
+- **TESTE-02, na consulta:** a pessoa de outra empresa, excluída ou não, recebe o mesmo
+  404 da inexistente e continua intacta.
+- **TESTE-04, no cadastro, e TESTE-06:** a empresa enviada no corpo e no cabeçalho é
+  ignorada, e a pessoa fica na empresa do token; o CNPJ de outra empresa é aceito, e o da
+  mesma empresa é recusado.
+
+Os 50 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos.
 
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
@@ -1181,6 +1210,8 @@ a Application a usa na exclusão definitiva, na atividade 6.6.
 
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
+Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas da Api
+(CA-E06-06), e as rotas das atividades seguintes entram nele sem mudança no teste.
 
 **Pontos da atividade 6.4:**
 
