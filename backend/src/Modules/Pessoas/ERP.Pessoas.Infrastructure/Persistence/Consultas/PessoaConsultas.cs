@@ -1,3 +1,4 @@
+using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Domain;
@@ -9,8 +10,92 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Consultas;
 /// <summary>Porta de leitura no PessoasDbContext: os filtros de empresa e de exclusão valem em todas as perguntas (ADR 0003 e ADR 0004).</summary>
 internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsultas
 {
-    public Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
-        throw new NotImplementedException("A projeção da pessoa entra no passo 6b da D12.");
+    // A pessoa excluída também é lida, só para leitura (RF-10): só o filtro de exclusão é desligado, e o de empresa continua (ADR 0003).
+    // O endereço principal vem primeiro, e o resto das listas numa ordem fixa, porque a ordem de inclusão não é gravada.
+    public async Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        LeituraDaPessoa? leitura = await contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .Where(p => p.Id == id)
+            .Select(p => new LeituraDaPessoa(
+                new PessoaDto
+                {
+                    Id = p.Id,
+                    Versao = Convert.ToBase64String(EF.Property<byte[]>(p, PessoaConfiguration.RowVersionProperty)),
+                    Excluida = p.Excluida,
+                    Tipo = p.Tipo,
+                    Nome = p.Nome,
+                    NomeFantasia = p.NomeFantasia,
+                    RgInscricaoEstadual = p.RgInscricaoEstadual,
+                    IsentoInscricaoEstadual = p.IsentoInscricaoEstadual,
+                    DataNascimentoFundacao = p.DataNascimentoFundacao,
+                    Email = p.Email,
+                    Celular = p.Celular,
+                    Telefone = p.Telefone,
+                    Observacoes = p.Observacoes,
+                    Responsavel = p.Responsavel,
+                    IndicadorContribuinte = p.IndicadorContribuinte,
+                    ConsumidorFinal = p.ConsumidorFinal,
+                    InscricaoMunicipal = p.InscricaoMunicipal,
+                    InscricaoSuframa = p.InscricaoSuframa,
+                    EmailNotaFiscal = p.EmailNotaFiscal,
+                    IdEstrangeiro = p.IdEstrangeiro,
+                    Documento = p.Documento == null ? null : p.Documento.Numero,
+                    Situacao = p.Situacao,
+                    Cliente = p.Cliente == null
+                        ? null
+                        : new ClienteDto(
+                            p.Cliente.LimiteCredito,
+                            p.Cliente.DescontoFixo,
+                            p.Cliente.CondicaoPagamentoId,
+                            p.Cliente.BloqueioAutomaticoAtraso,
+                            p.Cliente.VendedorResponsavelId),
+                    Fornecedor = p.Fornecedor == null
+                        ? null
+                        : new FornecedorDto(
+                            p.Fornecedor.PrazoEntregaDias,
+                            p.Fornecedor.PedidoMinimo,
+                            p.Fornecedor.FretePadrao,
+                            p.Fornecedor.ChavePix),
+                    Vendedor = p.Vendedor == null
+                        ? null
+                        : new VendedorDto(
+                            p.Vendedor.Codigo,
+                            p.Vendedor.NomeExibicao,
+                            p.Vendedor.ComissaoPadrao,
+                            p.Vendedor.MetaMensal,
+                            p.Vendedor.Ativo,
+                            p.Vendedor.DataAdmissao,
+                            p.Vendedor.DataInativacao),
+                    Transportadora = p.Transportadora == null
+                        ? null
+                        : new TransportadoraDto(p.Transportadora.ContatoResponsavel, p.Transportadora.SiteRastreio),
+                    Colaborador = p.Colaborador == null
+                        ? null
+                        : new ColaboradorDto(p.Colaborador.Cargo, p.Colaborador.Salario, p.Colaborador.DataAdmissao),
+                    Enderecos = p.Enderecos
+                        .OrderByDescending(e => e.Principal)
+                        .ThenBy(e => e.Id)
+                        .Select(e => new EnderecoDto(
+                            e.Id, e.NomeLocal, e.Cep, e.Logradouro, e.Numero, e.Complemento,
+                            e.Bairro, e.Cidade, e.Uf, e.CodigoIbge, e.Principal))
+                        .ToList(),
+                    Contatos = p.Contatos
+                        .OrderBy(c => c.Id)
+                        .Select(c => new ContatoDto(c.Id, c.Nome, c.Departamento, c.Email, c.Celular, c.Telefone))
+                        .ToList(),
+                    PapeisRetirados = new PapeisDto(),
+                },
+                p.Cliente != null && p.Cliente.Retirado,
+                p.Fornecedor != null && p.Fornecedor.Retirado,
+                p.Vendedor != null && p.Vendedor.Retirado,
+                p.Transportadora != null && p.Transportadora.Retirado,
+                p.Colaborador != null && p.Colaborador.Retirado))
+            .AsSingleQuery()
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return leitura?.ComOsPapeisRetiradosSeparados();
+    }
 
     // A comparação sem diferença de caixa vem da collation da coluna (D7 da atividade 4.7).
     public Task<bool> EmailEmUsoAsync(string email, CancellationToken cancellationToken) =>
@@ -36,4 +121,31 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
                 && !p.Vendedor.Retirado
                 && p.Vendedor.Ativo,
             cancellationToken);
+
+    // O papel retirado aparece como não exercido, e os dados guardados vão para os PapeisRetirados (RF-10 e RN-29).
+    private sealed record LeituraDaPessoa(
+        PessoaDto Pessoa,
+        bool ClienteRetirado,
+        bool FornecedorRetirado,
+        bool VendedorRetirado,
+        bool TransportadoraRetirada,
+        bool ColaboradorRetirado)
+    {
+        public PessoaDto ComOsPapeisRetiradosSeparados() => Pessoa with
+        {
+            Cliente = ClienteRetirado ? null : Pessoa.Cliente,
+            Fornecedor = FornecedorRetirado ? null : Pessoa.Fornecedor,
+            Vendedor = VendedorRetirado ? null : Pessoa.Vendedor,
+            Transportadora = TransportadoraRetirada ? null : Pessoa.Transportadora,
+            Colaborador = ColaboradorRetirado ? null : Pessoa.Colaborador,
+            PapeisRetirados = new PapeisDto
+            {
+                Cliente = ClienteRetirado ? Pessoa.Cliente : null,
+                Fornecedor = FornecedorRetirado ? Pessoa.Fornecedor : null,
+                Vendedor = VendedorRetirado ? Pessoa.Vendedor : null,
+                Transportadora = TransportadoraRetirada ? Pessoa.Transportadora : null,
+                Colaborador = ColaboradorRetirado ? Pessoa.Colaborador : null,
+            },
+        };
+    }
 }
