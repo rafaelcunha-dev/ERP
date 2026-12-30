@@ -66,8 +66,7 @@ Cada regra segue o molde de leitura dos requisitos do Cadastro de Pessoas (seç�
 **combinado** (a regra de negócio), as **verificações** (os critérios, com os recusados 🔴
 antes dos aceitos 🟢) e o **problema evitado**. Não há **quem usa**: estas regras valem
 para todos os usuários do ERP, sem um setor próprio. Cada resposta de para quê e problema
-evitado traz a sua origem. As regras passam para o molde aos poucos; as que ainda não
-passaram mantêm o formato anterior, com o mesmo conteúdo. *[Decisão 2026-12-30]*
+evitado traz a sua origem. *[Decisão 2026-12-30]*
 
 ---
 
@@ -859,123 +858,241 @@ Todos os requisitos desta seção foram definidos na atividade 5.2 da Etapa 05.
 
 ### 5.5 Comandos de administração
 
-**RF-ID-04 — Comandos de administração** *[Decisão 2026-12-27]* \
-Empresas e usuários são mantidos por comandos executados pela própria Api, sem endpoint
-HTTP, enquanto não houver permissões (DECISÃO-03 dos requisitos do Cadastro de Pessoas).
+<hr style="margin: 18px 0;">
+<h3 id="rf-id-04" style="margin: 18px 0;">RF-ID-04 — Comandos de administração</h3>
+<hr style="margin: 18px 0;">
 
-- **Comandos:** cadastrar empresa; cadastrar usuário; suspender, reativar e cancelar
-  empresa; bloquear e desbloquear usuário; redefinir a senha do usuário.
-- **Identificação:** a empresa é indicada pelo CNPJ, com a normalização da RN-ID-01, e o
-  usuário, pelo e-mail, com a comparação da RN-ID-05.
-- **Aceito:** a operação é gravada, o comando exibe o resultado e encerra com sucesso. O
-  cadastro de empresa exibe o identificador da empresa criada.
-- **Recusado:** nada é gravado, e o comando exibe a mensagem da regra violada e encerra
-  com falha.
-- **Mensagens:** as das regras de cada dado (RN-ID-01 a RN-ID-08), além das desta seção.
-  Empresa não cadastrada: "A empresa não foi encontrada."; usuário não cadastrado: "O
-  usuário não foi encontrado.".
+*[Decisão 2026-12-27]*
 
-Critérios:
+- **Para quê:** cadastrar e manter empresas e usuários enquanto não há permissões
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Empresas e usuários são mantidos por comandos executados pela própria
+  Api, sem endpoint HTTP, enquanto não houver permissões (DECISÃO-03 dos requisitos do
+  Cadastro de Pessoas).
+  - **Comandos:** cadastrar empresa; cadastrar usuário; suspender, reativar e cancelar
+    empresa; bloquear e desbloquear usuário; redefinir a senha do usuário.
+  - **Identificação:** a empresa é indicada pelo CNPJ, com a normalização da RN-ID-01, e
+    o usuário, pelo e-mail, com a comparação da RN-ID-05.
+  - **Aceito:** a operação é gravada, o comando exibe o resultado e encerra com sucesso. O
+    cadastro de empresa exibe o identificador da empresa criada.
+  - **Recusado:** nada é gravado, e o comando exibe a mensagem da regra violada e encerra
+    com falha.
+  - **Mensagens:** as das regras de cada dado (RN-ID-01 a RN-ID-08), além das desta
+    seção. Empresa não cadastrada: "A empresa não foi encontrada."; usuário não
+    cadastrado: "O usuário não foi encontrado.".
+- **Problema evitado:** um endpoint que qualquer usuário pudesse chamar para criar
+  empresas ou usuários *[Decisão 2026-12-30]*.
 
-- **CA-ID-81** — Dado um CNPJ ainda não cadastrado, quando o cadastro de empresa é
-  executado com esse CNPJ e uma razão social válida, então a empresa é gravada com a
-  situação ativa, e o comando exibe o identificador dela e encerra com sucesso.
-- **CA-ID-82** — Dada uma empresa com o CNPJ "12345678000195", quando o cadastro de
-  empresa é executado com "12.345.678/0001-95", então o comando exibe a mensagem de que o
-  CNPJ já está cadastrado e encerra com falha, e nada é gravado.
-- **CA-ID-83** — Dada a empresa ativa com o CNPJ "12345678000195", quando o cadastro de
-  usuário é executado com esse CNPJ, um nome, um e-mail e uma senha válidos, então o
-  usuário é gravado na empresa com a situação ativo, e o comando encerra com sucesso.
-- **CA-ID-84** — Dado que nenhuma empresa tem o CNPJ "11222333000181", quando o cadastro
-  de usuário é executado com esse CNPJ, então o comando exibe a mensagem "A empresa não
-  foi encontrada." e encerra com falha, e nada é gravado.
-- **CA-ID-85** — Dado que nenhum usuário tem o e-mail "outro@empresa.com", quando o
-  bloqueio, o desbloqueio ou a redefinição de senha é executado com esse e-mail, então o
-  comando exibe a mensagem "O usuário não foi encontrado." e encerra com falha, e nada é
-  gravado.
+### 🔴 Verificações — Recusada
 
-**RN-ID-14 — Senha nos comandos** *[Decisão 2026-12-27]* \
-Nos comandos de cadastro de usuário e de redefinição de senha, a senha é digitada no
-terminal, sem aparecer na tela, e repetida para confirmação. Ela nunca é aceita como
-argumento do comando nem aparece na saída.
+- 🔴 **CA-ID-82**
+  - **Dada** uma empresa com o CNPJ "12345678000195",
+  - **quando** o cadastro de empresa é executado com "12.345.678/0001-95",
+  - **então** o comando exibe a mensagem de que o CNPJ já está cadastrado e encerra com
+    falha, e nada é gravado.
+- 🔴 **CA-ID-84**
+  - **Dado** que nenhuma empresa tem o CNPJ "11222333000181",
+  - **quando** o cadastro de usuário é executado com esse CNPJ,
+  - **então** o comando exibe a mensagem "A empresa não foi encontrada." e encerra com
+    falha, e nada é gravado.
+- 🔴 **CA-ID-85**
+  - **Dado** que nenhum usuário tem o e-mail "outro@empresa.com",
+  - **quando** o bloqueio, o desbloqueio ou a redefinição de senha é executado com esse
+    e-mail,
+  - **então** o comando exibe a mensagem "O usuário não foi encontrado." e encerra com
+    falha, e nada é gravado.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-ID-86** — Dado o cadastro de usuário, quando a senha é digitada e repetida igual,
-  então o cadastro segue, e a senha não aparece no terminal nem na saída do comando.
-- **CA-ID-87** — Dado o cadastro de usuário, quando a senha e a confirmação são
-  diferentes, então o comando exibe a mensagem "As senhas não conferem." e encerra com
-  falha, e nada é gravado.
-- **CA-ID-88** — Dado o cadastro de usuário ou a redefinição de senha, quando a senha é
-  informada como argumento do comando, então o comando é recusado sem gravar nada e
-  encerra com falha, e a senha não aparece na saída.
+- 🟢 **CA-ID-81**
+  - **Dado** um CNPJ ainda não cadastrado,
+  - **quando** o cadastro de empresa é executado com esse CNPJ e uma razão social
+    válida,
+  - **então** a empresa é gravada com a situação ativa, e o comando exibe o
+    identificador dela e encerra com sucesso.
+- 🟢 **CA-ID-83**
+  - **Dada** a empresa ativa com o CNPJ "12345678000195",
+  - **quando** o cadastro de usuário é executado com esse CNPJ, um nome, um e-mail e uma
+    senha válidos,
+  - **então** o usuário é gravado na empresa com a situação ativo, e o comando
+    encerra com sucesso.
 
-**RN-ID-15 — Mudança de situação da empresa** *[Decisão 2026-12-27]* \
-A empresa ativa pode ser suspensa, e a suspensa pode ser reativada. A ativa ou a
-suspensa pode ser cancelada. O cancelamento é definitivo: a empresa cancelada não muda
-mais de situação e não recebe usuários novos. A empresa suspensa recebe usuários novos.
-A mudança para a situação atual é recusada.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-14" style="margin: 18px 0;">RN-ID-14 — Senha nos comandos</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Decisão 2026-12-27]*
 
-- **CA-ID-89** — Dada uma empresa ativa, quando a suspensão é executada, então a empresa
-  fica suspensa, e o comando encerra com sucesso.
-- **CA-ID-90** — Dada uma empresa suspensa, quando a reativação é executada, então a
-  empresa fica ativa, e o comando encerra com sucesso.
-- **CA-ID-91** — Dada uma empresa ativa ou suspensa, quando o cancelamento é executado,
-  então a empresa fica cancelada, e o comando encerra com sucesso.
-- **CA-ID-92** — Dada uma empresa cancelada, quando a suspensão, a reativação ou o
-  cancelamento é executado, então o comando exibe a mensagem "A empresa está cancelada e
-  não muda mais de situação." e encerra com falha, e nada muda.
-- **CA-ID-93** — Dada uma empresa suspensa, quando a suspensão é executada, então o
-  comando exibe a mensagem "A empresa já está suspensa." e encerra com falha.
-- **CA-ID-94** — Dada uma empresa ativa, quando a reativação é executada, então o comando
-  exibe a mensagem "A empresa já está ativa." e encerra com falha.
-- **CA-ID-95** — Dada uma empresa suspensa, quando o cadastro de usuário é executado
-  nela com dados válidos, então o usuário é gravado, e o comando encerra com sucesso.
-- **CA-ID-96** — Dada uma empresa cancelada, quando o cadastro de usuário é executado
-  nela, então o comando exibe a mensagem "A empresa está cancelada e não recebe usuários
-  novos." e encerra com falha, e nada é gravado.
+- **Para quê:** informar a senha sem que ela fique visível ou registrada *[Decisão
+  2026-12-30]*.
+- **Combinado:** Nos comandos de cadastro de usuário e de redefinição de senha, a senha é
+  digitada no terminal, sem aparecer na tela, e repetida para confirmação. Ela nunca é
+  aceita como argumento do comando nem aparece na saída.
+- **Problema evitado:** a senha guardada no histórico do terminal ou na saída do comando,
+  ou gravada com um erro de digitação *[Decisão 2026-12-30]*.
 
-**RN-ID-16 — Mudança de situação do usuário** *[Decisão 2026-12-27]* \
-O usuário ativo pode ser bloqueado, e o bloqueado pode ser desbloqueado, em qualquer
-situação da empresa. A mudança para a situação atual é recusada. O bloqueio não encerra
-o token de acesso já emitido, que vale até expirar (RN-ID-11); a renovação seguinte é
-recusada (RN-ID-13).
+### 🔴 Verificações — Recusada
 
-Critérios:
+- 🔴 **CA-ID-87**
+  - **Dado** o cadastro de usuário,
+  - **quando** a senha e a confirmação são diferentes,
+  - **então** o comando exibe a mensagem "As senhas não conferem." e encerra com falha,
+    e nada é gravado.
+- 🔴 **CA-ID-88**
+  - **Dado** o cadastro de usuário ou a redefinição de senha,
+  - **quando** a senha é informada como argumento do comando,
+  - **então** o comando é recusado sem gravar nada e encerra com falha, e a senha não
+    aparece na saída.
 
-- **CA-ID-97** — Dado um usuário ativo, quando o bloqueio é executado, então o usuário
-  fica bloqueado, e o comando encerra com sucesso.
-- **CA-ID-98** — Dado um usuário bloqueado, quando o desbloqueio é executado, então o
-  usuário fica ativo, e o comando encerra com sucesso.
-- **CA-ID-99** — Dado um usuário bloqueado, quando o bloqueio é executado, então o
-  comando exibe a mensagem "O usuário já está bloqueado." e encerra com falha.
-- **CA-ID-100** — Dado um usuário ativo, quando o desbloqueio é executado, então o
-  comando exibe a mensagem "O usuário já está ativo." e encerra com falha.
+### 🟢 Verificações — Aceita
 
-**RN-ID-17 — Redefinição de senha** *[Decisão 2026-12-27]* \
-A nova senha segue a RN-ID-07 e a RN-ID-14. A redefinição encerra todas as sessões do
-usuário; o token de acesso já emitido vale até expirar (RN-ID-11). Vale também para o
-usuário bloqueado, que continua bloqueado.
+- 🟢 **CA-ID-86**
+  - **Dado** o cadastro de usuário,
+  - **quando** a senha é digitada e repetida igual,
+  - **então** o cadastro segue, e a senha não aparece no terminal nem na saída do
+    comando.
 
-Critérios:
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-15" style="margin: 18px 0;">RN-ID-15 — Mudança de situação da empresa</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-ID-101** — Dado o usuário do CA-ID-45, quando a senha é redefinida para
-  "ponte azul janela verde", então o login com a nova senha é aceito.
-- **CA-ID-102** — Dado o usuário do CA-ID-45 com a senha redefinida, quando o login é
-  feito com a senha anterior, então ele é recusado com a mensagem "E-mail ou senha
-  inválidos.".
-- **CA-ID-103** — Dado um usuário, quando a redefinição é executada com uma senha de
-  14 caracteres, então o comando exibe a mensagem de que o mínimo é 15 caracteres e
-  encerra com falha, e a senha anterior continua valendo.
-- **CA-ID-104** — Dado um usuário com duas sessões abertas, quando a senha é redefinida,
-  então a renovação pedida em cada uma é recusada com a mensagem "Sessão encerrada. Entre
-  novamente.".
-- **CA-ID-105** — Dado um usuário com a senha redefinida, quando o token de acesso
-  emitido antes da redefinição é usado antes de expirar, então a requisição é aceita.
-- **CA-ID-106** — Dado um usuário bloqueado, quando a senha é redefinida, então o comando
-  encerra com sucesso, e o usuário continua bloqueado.
+*[Decisão 2026-12-27]*
+
+- **Para quê:** suspender, reativar ou encerrar de vez o acesso de uma empresa *[Decisão
+  2026-12-30]*.
+- **Combinado:** A empresa ativa pode ser suspensa, e a suspensa pode ser reativada. A
+  ativa ou a suspensa pode ser cancelada. O cancelamento é definitivo: a empresa
+  cancelada não muda mais de situação e não recebe usuários novos. A empresa suspensa
+  recebe usuários novos. A mudança para a situação atual é recusada.
+- **Problema evitado:** uma empresa cancelada reativada ou recebendo usuários por engano
+  *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-92**
+  - **Dada** uma empresa cancelada,
+  - **quando** a suspensão, a reativação ou o cancelamento é executado,
+  - **então** o comando exibe a mensagem "A empresa está cancelada e não muda mais de
+    situação." e encerra com falha, e nada muda.
+- 🔴 **CA-ID-93**
+  - **Dada** uma empresa suspensa,
+  - **quando** a suspensão é executada,
+  - **então** o comando exibe a mensagem "A empresa já está suspensa." e encerra com
+    falha.
+- 🔴 **CA-ID-94**
+  - **Dada** uma empresa ativa,
+  - **quando** a reativação é executada,
+  - **então** o comando exibe a mensagem "A empresa já está ativa." e encerra com
+    falha.
+- 🔴 **CA-ID-96**
+  - **Dada** uma empresa cancelada,
+  - **quando** o cadastro de usuário é executado nela,
+  - **então** o comando exibe a mensagem "A empresa está cancelada e não recebe
+    usuários novos." e encerra com falha, e nada é gravado.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-89**
+  - **Dada** uma empresa ativa,
+  - **quando** a suspensão é executada,
+  - **então** a empresa fica suspensa, e o comando encerra com sucesso.
+- 🟢 **CA-ID-90**
+  - **Dada** uma empresa suspensa,
+  - **quando** a reativação é executada,
+  - **então** a empresa fica ativa, e o comando encerra com sucesso.
+- 🟢 **CA-ID-91**
+  - **Dada** uma empresa ativa ou suspensa,
+  - **quando** o cancelamento é executado,
+  - **então** a empresa fica cancelada, e o comando encerra com sucesso.
+- 🟢 **CA-ID-95**
+  - **Dada** uma empresa suspensa,
+  - **quando** o cadastro de usuário é executado nela com dados válidos,
+  - **então** o usuário é gravado, e o comando encerra com sucesso.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-16" style="margin: 18px 0;">RN-ID-16 — Mudança de situação do usuário</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** retirar e devolver o acesso de um usuário, sem depender da situação da
+  empresa *[Decisão 2026-12-30]*.
+- **Combinado:** O usuário ativo pode ser bloqueado, e o bloqueado pode ser desbloqueado,
+  em qualquer situação da empresa. A mudança para a situação atual é recusada. O bloqueio
+  não encerra o token de acesso já emitido, que vale até expirar (RN-ID-11); a renovação
+  seguinte é recusada (RN-ID-13).
+- **Problema evitado:** um comando que termina com sucesso sem ter mudado nada *[Decisão
+  2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-99**
+  - **Dado** um usuário bloqueado,
+  - **quando** o bloqueio é executado,
+  - **então** o comando exibe a mensagem "O usuário já está bloqueado." e encerra com
+    falha.
+- 🔴 **CA-ID-100**
+  - **Dado** um usuário ativo,
+  - **quando** o desbloqueio é executado,
+  - **então** o comando exibe a mensagem "O usuário já está ativo." e encerra com
+    falha.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-97**
+  - **Dado** um usuário ativo,
+  - **quando** o bloqueio é executado,
+  - **então** o usuário fica bloqueado, e o comando encerra com sucesso.
+- 🟢 **CA-ID-98**
+  - **Dado** um usuário bloqueado,
+  - **quando** o desbloqueio é executado,
+  - **então** o usuário fica ativo, e o comando encerra com sucesso.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-17" style="margin: 18px 0;">RN-ID-17 — Redefinição de senha</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** dar uma nova senha a quem esqueceu a sua ou a teve exposta *[Decisão
+  2026-12-30]*.
+- **Combinado:** A nova senha segue a RN-ID-07 e a RN-ID-14. A redefinição encerra todas
+  as sessões do usuário; o token de acesso já emitido vale até expirar (RN-ID-11). Vale
+  também para o usuário bloqueado, que continua bloqueado.
+- **Problema evitado:** a senha antiga, talvez exposta, continuar valendo nas sessões já
+  abertas *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-102**
+  - **Dado** o usuário do CA-ID-45 com a senha redefinida,
+  - **quando** o login é feito com a senha anterior,
+  - **então** ele é recusado com a mensagem "E-mail ou senha inválidos.".
+- 🔴 **CA-ID-103**
+  - **Dado** um usuário,
+  - **quando** a redefinição é executada com uma senha de 14 caracteres,
+  - **então** o comando exibe a mensagem de que o mínimo é 15 caracteres e encerra com
+    falha, e a senha anterior continua valendo.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-101**
+  - **Dado** o usuário do CA-ID-45,
+  - **quando** a senha é redefinida para "ponte azul janela verde",
+  - **então** o login com a nova senha é aceito.
+- 🟢 **CA-ID-104**
+  - **Dado** um usuário com duas sessões abertas,
+  - **quando** a senha é redefinida,
+  - **então** a renovação pedida em cada uma é recusada com a mensagem "Sessão
+    encerrada. Entre novamente.".
+- 🟢 **CA-ID-105**
+  - **Dado** um usuário com a senha redefinida,
+  - **quando** o token de acesso emitido antes da redefinição é usado antes de expirar,
+  - **então** a requisição é aceita.
+- 🟢 **CA-ID-106**
+  - **Dado** um usuário bloqueado,
+  - **quando** a senha é redefinida,
+  - **então** o comando encerra com sucesso, e o usuário continua bloqueado.
 
 ---
 
