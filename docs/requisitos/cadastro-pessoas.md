@@ -134,7 +134,7 @@ O título de cada seção indica a atividade em que ela foi definida.
 - **Problema evitado:** a classificação incorreta da pessoa nas operações
   *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-02**
   - **Dado** um cadastro,
@@ -145,7 +145,7 @@ O título de cada seção indica a atividade em que ela foi definida.
   - **quando** o tipo não é pessoa física nem pessoa jurídica (por exemplo, "X"),
   - **então** o cadastro é recusado com a mensagem de que o tipo é inválido.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-01**
   - **Dado** um cadastro com os demais dados válidos,
@@ -172,7 +172,7 @@ O título de cada seção indica a atividade em que ela foi definida.
 - **Problema evitado:** a dificuldade para identificar a pessoa nas operações
   *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-05**
   - **Dado** um cadastro,
@@ -191,7 +191,7 @@ O título de cada seção indica a atividade em que ela foi definida.
   - **quando** o nome é "␣␣␣Jo␣␣␣",
   - **então** o cadastro é recusado por ter menos de 3 caracteres.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-04**
   - **Dado** um cadastro com os demais dados válidos,
@@ -226,14 +226,14 @@ O título de cada seção indica a atividade em que ela foi definida.
 - **Problema evitado:** a dificuldade para encontrar a pessoa conhecida por um nome
   diferente do registrado *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-16**
   - **Dado** um cadastro,
   - **quando** o campo tem 151 caracteres,
   - **então** o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-12**
   - **Dado** um cadastro com os demais dados válidos,
@@ -267,14 +267,14 @@ O título de cada seção indica a atividade em que ela foi definida.
 - **Problema evitado:** a nota fiscal de uma empresa emitida sem a inscrição estadual
   *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-21**
   - **Dado** um cadastro,
   - **quando** o campo tem 26 caracteres,
   - **então** o cadastro é recusado com a mensagem de que o máximo é 25 caracteres.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-17**
   - **Dado** um cadastro com os demais dados válidos,
@@ -337,7 +337,7 @@ Critérios:
 - **Problema evitado:** uma data impossível no cadastro, como uma data futura
   *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-471**
   - **Dado** um cadastro,
@@ -348,7 +348,7 @@ Critérios:
   - **quando** a data é 31/12/1799,
   - **então** o cadastro é recusado.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-25**
   - **Dado** um cadastro com os demais dados válidos,
@@ -380,7 +380,7 @@ Critérios:
   **obrigatório**. Todos com a normalização da RN-02; vazio após a normalização é
   considerado não informado.
 
-#### E-mail
+### E-mail
 
 - **Quem usa:** Financeiro, Vendas *[Decisão 2026-12-30]*.
 - **Para quê:** enviar cobranças; enviar propostas comerciais *[Decisão 2026-12-30]*.
@@ -395,7 +395,7 @@ Critérios:
     espaços.
 - **Problema evitado:** problemas de comunicação e de cobrança *[Decisão 2026-12-30]*.
 
-##### 🔴 Verificações — Recusada
+#### 🔴 Verificações — Recusada
 
 - 🔴 **CA-31**
   - **Dado** um cadastro,
@@ -443,7 +443,7 @@ Critérios:
   - **quando** o e-mail tem um espaço no meio (por exemplo, "ana␣silva@empresa.com"),
   - **então** o cadastro é recusado.
 
-##### 🟢 Verificações — Aceita
+#### 🟢 Verificações — Aceita
 
 - 🟢 **CA-29**
   - **Dado** um cadastro com os demais dados válidos,
@@ -479,7 +479,7 @@ Critérios:
   - **quando** o e-mail é "ana.silva@empresa.com.br",
   - **então** é aceito.
 
-#### Celular e telefone
+### Celular e telefone
 
 - **Quem usa:** Financeiro, Vendas *[Referência]*.
 - **Para quê:** entrar em contato com a pessoa *[Referência]*.
@@ -493,7 +493,7 @@ Critérios:
 - **Problema evitado:** não conseguir entrar em contato com a pessoa
   *[Decisão 2026-12-30]*.
 
-##### 🔴 Verificações — Recusada
+#### 🔴 Verificações — Recusada
 
 - 🔴 **CA-33**
   - **Dado** um cadastro,
@@ -504,7 +504,7 @@ Critérios:
   - **quando** o telefone tem 21 caracteres,
   - **então** o cadastro é recusado.
 
-##### 🟢 Verificações — Aceita
+#### 🟢 Verificações — Aceita
 
 - 🟢 **CA-27**
   - **Dado** um cadastro com os demais dados válidos,
@@ -563,7 +563,7 @@ Critérios:
 - **Problema evitado:** um arquivo que não é imagem, ou grande demais, guardado como foto
   da pessoa *[Decisão 2026-12-30]*.
 
-#### 🔴 Verificações — Recusada
+### 🔴 Verificações — Recusada
 
 - 🔴 **CA-36**
   - **Dado** um cadastro,
@@ -578,7 +578,7 @@ Critérios:
   - **quando** é enviado um arquivo PDF renomeado para "foto.png",
   - **então** o envio é recusado.
 
-#### 🟢 Verificações — Aceita
+### 🟢 Verificações — Aceita
 
 - 🟢 **CA-34**
   - **Dado** um cadastro com os demais dados válidos,
