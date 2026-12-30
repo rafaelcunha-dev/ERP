@@ -29,9 +29,9 @@
 - **Próxima atividade:** 6.5 — Alteração
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
-  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 9
+  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 10
   (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-10 e
-  RNF-01 a RNF-04) concluídas em 2026-12-30
+  RNF-01 a RNF-04; na identidade, RN-ID-01 a RN-ID-08) concluídas em 2026-12-30
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2026-12-30
