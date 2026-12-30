@@ -1,7 +1,7 @@
 # Requisitos — Identidade
 
 > **Status:** aprovado em 2026-12-27 (Etapa 05, atividade 5.2). \
-> **Última atualização:** 2026-12-27.
+> **Última atualização:** 2026-12-30.
 
 **Índice**
 
@@ -61,6 +61,14 @@ Os critérios de aceitação usam o formato **Dado / Quando / Então**. Nos exem
 representa um espaço em branco. "Com os demais dados válidos" significa um cadastro que
 atende a todas as outras regras.
 
+Cada regra segue o molde de leitura dos requisitos do Cadastro de Pessoas (seção 2 de
+[`cadastro-pessoas.md`](cadastro-pessoas.md)): **para quê** a regra existe, o
+**combinado** (a regra de negócio), as **verificações** (os critérios, com os recusados 🔴
+antes dos aceitos 🟢) e o **problema evitado**. Não há **quem usa**: estas regras valem
+para todos os usuários do ERP, sem um setor próprio. Cada resposta de para quê e problema
+evitado traz a sua origem. As regras passam para o molde aos poucos; as que ainda não
+passaram mantêm o formato anterior, com o mesmo conteúdo. *[Decisão 2026-12-30]*
+
 ---
 
 ## 3. Glossário
@@ -116,202 +124,366 @@ Todos os requisitos desta seção foram definidos na atividade 5.2 da Etapa 05.
 
 ### 5.1 Empresa
 
-**RN-ID-01 — CNPJ da empresa** *[Decisão 2026-12-27]* \
-Toda empresa tem um CNPJ, **obrigatório**, com as regras de forma da RN-14 dos requisitos
-do Cadastro de Pessoas.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-01" style="margin: 18px 0;">RN-ID-01 — CNPJ da empresa</h3>
+<hr style="margin: 18px 0;">
 
-- **Normalização:** comparado e guardado sem a máscara (sem pontos, barra, hífen e
-  espaços), depois da normalização da RN-02 daqueles requisitos. Vazio após a
-  normalização é considerado não informado.
-- **Somente números**, com **exatamente 14 dígitos** e **no máximo 18 caracteres**,
-  contados no valor com a máscara, depois da normalização.
-- **Unicidade:** único no sistema, entre todas as empresas, qualquer que seja a situação.
-- **Ordem das verificações:** obrigatório, somente números, quantidade de dígitos,
-  tamanho e, por último, unicidade; é exibida a mensagem da primeira regra violada.
-- **Dígitos verificadores:** não são validados nesta versão, como na RN-14.
-- **CNPJ alfanumérico:** não é aceito nesta versão, como na RN-14.
+*[Decisão 2026-12-27]*
 
-Critérios:
+- **Para quê:** identificar cada empresa usuária do ERP de forma única *[Decisão
+  2026-12-30]*.
+- **Combinado:** Toda empresa tem um CNPJ, **obrigatório**, com as regras de forma da
+  RN-14 dos requisitos do Cadastro de Pessoas.
+  - **Normalização:** comparado e guardado sem a máscara (sem pontos, barra, hífen e
+    espaços), depois da normalização da RN-02 daqueles requisitos. Vazio após a
+    normalização é considerado não informado.
+  - **Somente números**, com **exatamente 14 dígitos** e **no máximo 18 caracteres**,
+    contados no valor com a máscara, depois da normalização.
+  - **Unicidade:** único no sistema, entre todas as empresas, qualquer que seja a
+    situação.
+  - **Ordem das verificações:** obrigatório, somente números, quantidade de dígitos,
+    tamanho e, por último, unicidade; é exibida a mensagem da primeira regra violada.
+  - **Dígitos verificadores:** não são validados nesta versão, como na RN-14.
+  - **CNPJ alfanumérico:** não é aceito nesta versão, como na RN-14.
+- **Problema evitado:** a mesma empresa cadastrada duas vezes, com os dados e os usuários
+  divididos entre os dois cadastros *[Decisão 2026-12-30]*.
 
-- **CA-ID-01** — Dado um cadastro de empresa com os demais dados válidos, quando o CNPJ é
-  "12.345.678/0001-95", então a empresa é cadastrada com o CNPJ "12345678000195".
-- **CA-ID-02** — Dado um cadastro de empresa, quando o CNPJ não é informado ou contém só
-  espaços, então o cadastro é recusado com a mensagem de que o CNPJ é obrigatório.
-- **CA-ID-03** — Dado um cadastro de empresa, quando o CNPJ é "12.345.678/0001-9"
-  (13 dígitos), então o cadastro é recusado com a mensagem de que o CNPJ deve ter
-  14 dígitos.
-- **CA-ID-04** — Dado um cadastro de empresa, quando o CNPJ é "123456780001951"
-  (15 dígitos), então o cadastro é recusado com a mensagem de que o CNPJ deve ter
-  14 dígitos.
-- **CA-ID-05** — Dado um cadastro de empresa, quando o CNPJ é "12.ABC.345/01DE-35", então
-  o cadastro é recusado com a mensagem de que o CNPJ deve conter somente números.
-- **CA-ID-06** — Dado um cadastro de empresa, quando o CNPJ é "12..345.678/0001-95"
-  (19 caracteres e 14 dígitos), então o cadastro é recusado com a mensagem de que o CNPJ
-  tem no máximo 18 caracteres.
-- **CA-ID-07** — Dado um cadastro de empresa com os demais dados válidos, quando o CNPJ é
-  "␣12.345.678/0001-95␣" (20 caracteres informados e 18 após a normalização), então a
-  empresa é cadastrada com o CNPJ "12345678000195".
-- **CA-ID-08** — Dado um cadastro de empresa com os demais dados válidos, quando o CNPJ é
-  "12.345.678/0001-90" (14 dígitos, com dígitos verificadores que não conferem), então a
-  empresa é cadastrada.
-- **CA-ID-09** — Dada uma empresa ativa com o CNPJ "12345678000195", quando outra empresa
-  é cadastrada com "12.345.678/0001-95", então o cadastro é recusado com a mensagem de que
-  o CNPJ já está cadastrado.
-- **CA-ID-10** — Dada uma empresa cancelada com o CNPJ "12345678000195", quando outra
-  empresa é cadastrada com o mesmo CNPJ, então o cadastro é recusado com a mensagem de que
-  o CNPJ já está cadastrado.
-- **CA-ID-11** — Dada uma empresa com o CNPJ "12345678000195", quando outra empresa é
-  cadastrada com "12..345.678/0001-95" (19 caracteres), então o cadastro é recusado com a
-  mensagem de que o CNPJ tem no máximo 18 caracteres, e não com a de CNPJ já cadastrado.
+### 🔴 Verificações — Recusada
 
-**RN-ID-02 — Razão social da empresa** *[Referência] [Decisão 2026-12-27]* \
-Razão social, **obrigatória**, com a normalização e o tamanho da RN-02 dos requisitos do
-Cadastro de Pessoas: no mínimo 3 e no máximo 150 caracteres, contados após a
-normalização.
+- 🔴 **CA-ID-02**
+  - **Dado** um cadastro de empresa,
+  - **quando** o CNPJ não é informado ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ é obrigatório.
+- 🔴 **CA-ID-03**
+  - **Dado** um cadastro de empresa,
+  - **quando** o CNPJ é "12.345.678/0001-9" (13 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve ter 14 dígitos.
+- 🔴 **CA-ID-04**
+  - **Dado** um cadastro de empresa,
+  - **quando** o CNPJ é "123456780001951" (15 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve ter 14 dígitos.
+- 🔴 **CA-ID-05**
+  - **Dado** um cadastro de empresa,
+  - **quando** o CNPJ é "12.ABC.345/01DE-35",
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve conter somente
+    números.
+- 🔴 **CA-ID-06**
+  - **Dado** um cadastro de empresa,
+  - **quando** o CNPJ é "12..345.678/0001-95" (19 caracteres e 14 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
+    caracteres.
+- 🔴 **CA-ID-09**
+  - **Dada** uma empresa ativa com o CNPJ "12345678000195",
+  - **quando** outra empresa é cadastrada com "12.345.678/0001-95",
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ já está cadastrado.
+- 🔴 **CA-ID-10**
+  - **Dada** uma empresa cancelada com o CNPJ "12345678000195",
+  - **quando** outra empresa é cadastrada com o mesmo CNPJ,
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ já está cadastrado.
+- 🔴 **CA-ID-11**
+  - **Dada** uma empresa com o CNPJ "12345678000195",
+  - **quando** outra empresa é cadastrada com "12..345.678/0001-95" (19 caracteres),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
+    caracteres, e não com a de CNPJ já cadastrado.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-ID-12** — Dado um cadastro de empresa com os demais dados válidos, quando a razão
-  social tem 3 caracteres ("ABC"), então a empresa é cadastrada.
-- **CA-ID-13** — Dado um cadastro de empresa, quando a razão social não é informada ou
-  contém só espaços, então o cadastro é recusado com a mensagem de que a razão social é
-  obrigatória.
-- **CA-ID-14** — Dado um cadastro de empresa, quando a razão social tem 2 caracteres
-  ("AB"), então o cadastro é recusado com a mensagem de que o mínimo é 3 caracteres.
-- **CA-ID-15** — Dado um cadastro de empresa com os demais dados válidos, quando a razão
-  social tem 150 caracteres, então a empresa é cadastrada.
-- **CA-ID-16** — Dado um cadastro de empresa, quando a razão social tem 151 caracteres,
-  então o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
-- **CA-ID-17** — Dado um cadastro de empresa com os demais dados válidos, quando a razão
-  social é "␣␣Padaria␣␣␣Pão␣Quente␣␣", então a empresa é cadastrada com a razão social
-  "Padaria Pão Quente".
+- 🟢 **CA-ID-01**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** o CNPJ é "12.345.678/0001-95",
+  - **então** a empresa é cadastrada com o CNPJ "12345678000195".
+- 🟢 **CA-ID-07**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** o CNPJ é "␣12.345.678/0001-95␣" (20 caracteres informados e 18 após a
+    normalização),
+  - **então** a empresa é cadastrada com o CNPJ "12345678000195".
+- 🟢 **CA-ID-08**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** o CNPJ é "12.345.678/0001-90" (14 dígitos, com dígitos verificadores que
+    não conferem),
+  - **então** a empresa é cadastrada.
 
-**RN-ID-03 — Situação da empresa** *[Referência] [Decisão 2026-12-27]* \
-Toda empresa tem uma situação: **ativa**, **suspensa** ou **cancelada**. A empresa nasce
-ativa. Só a empresa ativa permite o acesso dos seus usuários (ADR 0003, seção 2.3); o
-efeito no login e na renovação está nas seções 5.3 e 5.4. As mudanças de situação estão
-na seção 5.5.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-02" style="margin: 18px 0;">RN-ID-02 — Razão social da empresa</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-27]*
 
-- **CA-ID-18** — Dado um cadastro de empresa com os dados válidos, quando ele é aceito,
-  então a empresa fica com a situação ativa.
+- **Para quê:** dar nome à empresa usuária *[Referência]*.
+- **Combinado:** Razão social, **obrigatória**, com a normalização e o tamanho da RN-02
+  dos requisitos do Cadastro de Pessoas: no mínimo 3 e no máximo 150 caracteres, contados
+  após a normalização.
+- **Problema evitado:** uma empresa reconhecida só pelo CNPJ nos comandos de
+  administração *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-13**
+  - **Dado** um cadastro de empresa,
+  - **quando** a razão social não é informada ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que a razão social é
+    obrigatória.
+- 🔴 **CA-ID-14**
+  - **Dado** um cadastro de empresa,
+  - **quando** a razão social tem 2 caracteres ("AB"),
+  - **então** o cadastro é recusado com a mensagem de que o mínimo é 3 caracteres.
+- 🔴 **CA-ID-16**
+  - **Dado** um cadastro de empresa,
+  - **quando** a razão social tem 151 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-12**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** a razão social tem 3 caracteres ("ABC"),
+  - **então** a empresa é cadastrada.
+- 🟢 **CA-ID-15**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** a razão social tem 150 caracteres,
+  - **então** a empresa é cadastrada.
+- 🟢 **CA-ID-17**
+  - **Dado** um cadastro de empresa com os demais dados válidos,
+  - **quando** a razão social é "␣␣Padaria␣␣␣Pão␣Quente␣␣",
+  - **então** a empresa é cadastrada com a razão social "Padaria Pão Quente".
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-03" style="margin: 18px 0;">RN-ID-03 — Situação da empresa</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-27]*
+
+- **Para quê:** impedir o acesso dos usuários de uma empresa sem apagar os dados dela
+  *[Referência]*.
+- **Combinado:** Toda empresa tem uma situação: **ativa**, **suspensa** ou **cancelada**.
+  A empresa nasce ativa. Só a empresa ativa permite o acesso dos seus usuários (ADR 0003,
+  seção 2.3); o efeito no login e na renovação está nas seções 5.3 e 5.4. As mudanças de
+  situação estão na seção 5.5.
+- **Problema evitado:** os usuários de uma empresa suspensa ou cancelada continuarem
+  entrando no ERP *[Referência]*.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-18**
+  - **Dado** um cadastro de empresa com os dados válidos,
+  - **quando** ele é aceito,
+  - **então** a empresa fica com a situação ativa.
 
 ### 5.2 Usuário
 
-**RN-ID-04 — Nome do usuário** *[Decisão 2026-12-27]* \
-Nome, **obrigatório**, com a normalização e o tamanho da RN-02 dos requisitos do Cadastro
-de Pessoas: no mínimo 3 e no máximo 150 caracteres, contados após a normalização.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-04" style="margin: 18px 0;">RN-ID-04 — Nome do usuário</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Decisão 2026-12-27]*
 
-- **CA-ID-19** — Dado um cadastro de usuário com os demais dados válidos, quando o nome
-  tem 3 caracteres ("Ana"), então o usuário é cadastrado.
-- **CA-ID-20** — Dado um cadastro de usuário, quando o nome não é informado ou contém só
-  espaços, então o cadastro é recusado com a mensagem de que o nome é obrigatório.
-- **CA-ID-21** — Dado um cadastro de usuário, quando o nome tem 2 caracteres ("Jo"), então
-  o cadastro é recusado com a mensagem de que o mínimo é 3 caracteres.
-- **CA-ID-22** — Dado um cadastro de usuário com os demais dados válidos, quando o nome
-  tem 150 caracteres, então o usuário é cadastrado.
-- **CA-ID-23** — Dado um cadastro de usuário, quando o nome tem 151 caracteres, então o
-  cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
-- **CA-ID-24** — Dado um cadastro de usuário com os demais dados válidos, quando o nome é
-  "␣␣Maria␣␣␣Silva␣␣", então o usuário é cadastrado com o nome "Maria Silva".
+- **Para quê:** reconhecer o usuário pelo nome, e não só pelo e-mail *[Decisão
+  2026-12-30]*.
+- **Combinado:** Nome, **obrigatório**, com a normalização e o tamanho da RN-02 dos
+  requisitos do Cadastro de Pessoas: no mínimo 3 e no máximo 150 caracteres, contados
+  após a normalização.
+- **Problema evitado:** usuários difíceis de distinguir nos comandos de administração
+  *[Decisão 2026-12-30]*.
 
-**RN-ID-05 — E-mail de login** *[Referência] [Decisão 2026-12-27]* \
-O usuário entra com o e-mail, **obrigatório**, com a normalização, o formato e o tamanho
-do e-mail da RN-07 dos requisitos do Cadastro de Pessoas: no máximo 80 caracteres,
-guardado como informado após a normalização.
+### 🔴 Verificações — Recusada
 
-- **Unicidade:** único no sistema, entre os usuários de todas as empresas, qualquer que
-  seja a situação. A comparação ignora a diferença entre maiúsculas e minúsculas.
-- **Consequência:** quem trabalha em duas empresas tem um usuário em cada uma, com
-  e-mails diferentes.
+- 🔴 **CA-ID-20**
+  - **Dado** um cadastro de usuário,
+  - **quando** o nome não é informado ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que o nome é obrigatório.
+- 🔴 **CA-ID-21**
+  - **Dado** um cadastro de usuário,
+  - **quando** o nome tem 2 caracteres ("Jo"),
+  - **então** o cadastro é recusado com a mensagem de que o mínimo é 3 caracteres.
+- 🔴 **CA-ID-23**
+  - **Dado** um cadastro de usuário,
+  - **quando** o nome tem 151 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-ID-25** — Dado um cadastro de usuário com os demais dados válidos, quando o e-mail
-  é "␣ana@empresa.com␣", então o usuário é cadastrado com o e-mail "ana@empresa.com".
-- **CA-ID-26** — Dado um cadastro de usuário com os demais dados válidos, quando o e-mail
-  é "Ana.Silva@Empresa.com.br", então o usuário é cadastrado com o e-mail guardado
-  exatamente assim.
-- **CA-ID-27** — Dado um cadastro de usuário com os demais dados válidos, quando o e-mail
-  tem 80 caracteres, então o usuário é cadastrado.
-- **CA-ID-28** — Dado um cadastro de usuário, quando o e-mail tem 81 caracteres, então o
-  cadastro é recusado com a mensagem de que o máximo é 80 caracteres.
-- **CA-ID-29** — Dado um cadastro de usuário, quando o e-mail não é informado ou contém só
-  espaços, então o cadastro é recusado com a mensagem de que o e-mail é obrigatório.
-- **CA-ID-30** — Dado um cadastro de usuário, quando o e-mail está fora do formato (por
-  exemplo, "ana.empresa.com", "ana@x@empresa.com", "@empresa.com", "ana@empresa",
-  "ana@.empresa.com", "ana@empresa.com." ou "ana␣silva@empresa.com"), então o cadastro é
-  recusado com a mensagem de que o e-mail é inválido.
-- **CA-ID-31** — Dado um usuário com o e-mail "ana@empresa.com" na empresa A, quando
-  outro usuário é cadastrado na empresa A com o mesmo e-mail, então o cadastro é recusado
-  com a mensagem de que o e-mail já está cadastrado.
-- **CA-ID-32** — Dado um usuário com o e-mail "ana@empresa.com" na empresa A, quando um
-  usuário é cadastrado na empresa B com "Ana@Empresa.com", então o cadastro é recusado com
-  a mensagem de que o e-mail já está cadastrado.
-- **CA-ID-33** — Dado um usuário bloqueado com o e-mail "ana@empresa.com", quando outro
-  usuário é cadastrado com o mesmo e-mail, então o cadastro é recusado com a mensagem de
-  que o e-mail já está cadastrado.
+- 🟢 **CA-ID-19**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o nome tem 3 caracteres ("Ana"),
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-22**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o nome tem 150 caracteres,
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-24**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o nome é "␣␣Maria␣␣␣Silva␣␣",
+  - **então** o usuário é cadastrado com o nome "Maria Silva".
 
-**RN-ID-06 · INV-ID-01 — Empresa do usuário** *[Referência] [Decisão 2026-12-27]* \
-Todo usuário pertence a exatamente uma empresa existente, informada no cadastro (ADR 0003,
-seção 2.1). Nenhuma operação troca a empresa de um usuário.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-05" style="margin: 18px 0;">RN-ID-05 — E-mail de login</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-27]*
 
-- **CA-ID-34** — Dado um cadastro de usuário com os demais dados válidos, quando a
-  empresa não é informada, então o cadastro é recusado com a mensagem de que a empresa é
-  obrigatória.
-- **CA-ID-35** — Dado um cadastro de usuário com os demais dados válidos, quando a
-  empresa informada não existe, então o cadastro é recusado com a mensagem de que a
-  empresa não foi encontrada.
-- **CA-ID-36** — Dado um cadastro de usuário com os dados válidos na empresa A, quando ele
-  é aceito, então o usuário pertence à empresa A.
+- **Para quê:** identificar o usuário no login *[Referência]*.
+- **Combinado:** O usuário entra com o e-mail, **obrigatório**, com a normalização, o
+  formato e o tamanho do e-mail da RN-07 dos requisitos do Cadastro de Pessoas: no máximo
+  80 caracteres, guardado como informado após a normalização.
+  - **Unicidade:** único no sistema, entre os usuários de todas as empresas, qualquer que
+    seja a situação. A comparação ignora a diferença entre maiúsculas e minúsculas.
+  - **Consequência:** quem trabalha em duas empresas tem um usuário em cada uma, com
+    e-mails diferentes.
+- **Problema evitado:** dois usuários com o mesmo e-mail, sem saber qual deles entra nem
+  em qual empresa (DECISÃO-ID-01) *[Decisão 2026-12-30]*.
 
-**RN-ID-07 — Senha** *[Decisão 2026-12-27]* \
-Senha **obrigatória**, de **no mínimo 15 e no máximo 128 caracteres**.
+### 🔴 Verificações — Recusada
 
-- **Sem normalização:** a senha é usada exatamente como digitada; espaços, acentos e
-  demais caracteres contam no tamanho. Uma senha só de espaços é considerada não
-  informada.
-- **Contagem:** cada caractere Unicode (ponto de código) conta como um, inclusive os
-  emojis.
-- **Sem regras de composição:** não se exige maiúscula, número nem símbolo.
-- **Sem troca periódica obrigatória.**
-- A senha nunca é exibida nem devolvida pelo sistema.
+- 🔴 **CA-ID-28**
+  - **Dado** um cadastro de usuário,
+  - **quando** o e-mail tem 81 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 80 caracteres.
+- 🔴 **CA-ID-29**
+  - **Dado** um cadastro de usuário,
+  - **quando** o e-mail não é informado ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que o e-mail é obrigatório.
+- 🔴 **CA-ID-30**
+  - **Dado** um cadastro de usuário,
+  - **quando** o e-mail está fora do formato (por exemplo, "ana.empresa.com",
+    "ana@x@empresa.com", "@empresa.com", "ana@empresa", "ana@.empresa.com",
+    "ana@empresa.com." ou "ana␣silva@empresa.com"),
+  - **então** o cadastro é recusado com a mensagem de que o e-mail é inválido.
+- 🔴 **CA-ID-31**
+  - **Dado** um usuário com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** outro usuário é cadastrado na empresa A com o mesmo e-mail,
+  - **então** o cadastro é recusado com a mensagem de que o e-mail já está cadastrado.
+- 🔴 **CA-ID-32**
+  - **Dado** um usuário com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** um usuário é cadastrado na empresa B com "Ana@Empresa.com",
+  - **então** o cadastro é recusado com a mensagem de que o e-mail já está cadastrado.
+- 🔴 **CA-ID-33**
+  - **Dado** um usuário bloqueado com o e-mail "ana@empresa.com",
+  - **quando** outro usuário é cadastrado com o mesmo e-mail,
+  - **então** o cadastro é recusado com a mensagem de que o e-mail já está cadastrado.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-ID-37** — Dado um cadastro de usuário com os demais dados válidos, quando a senha
-  tem 15 caracteres, então o usuário é cadastrado.
-- **CA-ID-38** — Dado um cadastro de usuário, quando a senha tem 14 caracteres, então o
-  cadastro é recusado com a mensagem de que o mínimo é 15 caracteres.
-- **CA-ID-39** — Dado um cadastro de usuário com os demais dados válidos, quando a senha
-  tem 128 caracteres, então o usuário é cadastrado.
-- **CA-ID-40** — Dado um cadastro de usuário, quando a senha tem 129 caracteres, então o
-  cadastro é recusado com a mensagem de que o máximo é 128 caracteres.
-- **CA-ID-41** — Dado um cadastro de usuário, quando a senha não é informada ou contém só
-  espaços, então o cadastro é recusado com a mensagem de que a senha é obrigatória.
-- **CA-ID-42** — Dado um cadastro de usuário com os demais dados válidos, quando a senha
-  tem 13 caracteres entre um espaço no início e outro no fim (15 no total), então o
-  usuário é cadastrado.
-- **CA-ID-43** — Dado um cadastro de usuário com os demais dados válidos, quando a senha é
-  "cavalo bateria grampo" (só letras minúsculas e espaços), então o usuário é cadastrado.
-- **CA-ID-107** — Dado um cadastro de usuário com os demais dados válidos, quando a senha
-  tem 15 caracteres, dos quais 3 são emojis (por exemplo, "🌵🌵🌵" seguido de 12 letras),
-  então o usuário é cadastrado.
+- 🟢 **CA-ID-25**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o e-mail é "␣ana@empresa.com␣",
+  - **então** o usuário é cadastrado com o e-mail "ana@empresa.com".
+- 🟢 **CA-ID-26**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o e-mail é "Ana.Silva@Empresa.com.br",
+  - **então** o usuário é cadastrado com o e-mail guardado exatamente assim.
+- 🟢 **CA-ID-27**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** o e-mail tem 80 caracteres,
+  - **então** o usuário é cadastrado.
 
-**RN-ID-08 — Situação do usuário** *[Decisão 2026-12-27]* \
-Todo usuário tem uma situação: **ativo** ou **bloqueado**. O usuário nasce ativo. Só o
-usuário ativo tem acesso (ADR 0003, seção 2.3); o efeito no login e na renovação está nas
-seções 5.3 e 5.4. As mudanças de situação estão na seção 5.5.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-06" style="margin: 18px 0;">RN-ID-06 · INV-ID-01 — Empresa do usuário</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-27]*
 
-- **CA-ID-44** — Dado um cadastro de usuário com os dados válidos, quando ele é aceito,
-  então o usuário fica com a situação ativo.
+- **Para quê:** saber em que empresa cada pedido do usuário é atendido *[Referência]*.
+- **Combinado:** Todo usuário pertence a exatamente uma empresa existente, informada no
+  cadastro (ADR 0003, seção 2.1). Nenhuma operação troca a empresa de um usuário.
+- **Problema evitado:** o usuário passar para outra empresa e ver os dados dela *[Decisão
+  2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-34**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a empresa não é informada,
+  - **então** o cadastro é recusado com a mensagem de que a empresa é obrigatória.
+- 🔴 **CA-ID-35**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a empresa informada não existe,
+  - **então** o cadastro é recusado com a mensagem de que a empresa não foi encontrada.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-36**
+  - **Dado** um cadastro de usuário com os dados válidos na empresa A,
+  - **quando** ele é aceito,
+  - **então** o usuário pertence à empresa A.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-07" style="margin: 18px 0;">RN-ID-07 — Senha</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** confirmar que quem entra é o dono do e-mail *[Decisão 2026-12-30]*.
+- **Combinado:** Senha **obrigatória**, de **no mínimo 15 e no máximo 128 caracteres**.
+  - **Sem normalização:** a senha é usada exatamente como digitada; espaços, acentos e
+    demais caracteres contam no tamanho. Uma senha só de espaços é considerada não
+    informada.
+  - **Contagem:** cada caractere Unicode (ponto de código) conta como um, inclusive os
+    emojis.
+  - **Sem regras de composição:** não se exige maiúscula, número nem símbolo.
+  - **Sem troca periódica obrigatória.**
+  - A senha nunca é exibida nem devolvida pelo sistema.
+- **Problema evitado:** uma senha curta, fácil de adivinhar *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-38**
+  - **Dado** um cadastro de usuário,
+  - **quando** a senha tem 14 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o mínimo é 15 caracteres.
+- 🔴 **CA-ID-40**
+  - **Dado** um cadastro de usuário,
+  - **quando** a senha tem 129 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 128 caracteres.
+- 🔴 **CA-ID-41**
+  - **Dado** um cadastro de usuário,
+  - **quando** a senha não é informada ou contém só espaços,
+  - **então** o cadastro é recusado com a mensagem de que a senha é obrigatória.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-37**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a senha tem 15 caracteres,
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-39**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a senha tem 128 caracteres,
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-42**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a senha tem 13 caracteres entre um espaço no início e outro no fim (15 no
+    total),
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-43**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a senha é "cavalo bateria grampo" (só letras minúsculas e espaços),
+  - **então** o usuário é cadastrado.
+- 🟢 **CA-ID-107**
+  - **Dado** um cadastro de usuário com os demais dados válidos,
+  - **quando** a senha tem 15 caracteres, dos quais 3 são emojis (por exemplo,
+    "🌵🌵🌵" seguido de 12 letras),
+  - **então** o usuário é cadastrado.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-08" style="margin: 18px 0;">RN-ID-08 — Situação do usuário</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** impedir o acesso de um usuário sem apagar o seu cadastro *[Decisão
+  2026-12-30]*.
+- **Combinado:** Todo usuário tem uma situação: **ativo** ou **bloqueado**. O usuário nasce
+  ativo. Só o usuário ativo tem acesso (ADR 0003, seção 2.3); o efeito no login e na
+  renovação está nas seções 5.3 e 5.4. As mudanças de situação estão na seção 5.5.
+- **Problema evitado:** quem saiu da empresa continuar entrando no ERP *[Decisão
+  2026-12-30]*.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-44**
+  - **Dado** um cadastro de usuário com os dados válidos,
+  - **quando** ele é aceito,
+  - **então** o usuário fica com a situação ativo.
 
 ### 5.3 Login
 
