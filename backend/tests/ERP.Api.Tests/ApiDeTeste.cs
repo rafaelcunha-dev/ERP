@@ -136,6 +136,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         DbContext contexto = Contexto(escopo);
         await contexto.Database.EnsureDeletedAsync(); // Resto de uma execução interrompida.
         await contexto.Database.MigrateAsync();
+
+        // O schema pessoas, com o histórico próprio (passo 7a da D12): o banco é o mesmo, e a remoção no fim apaga os dois.
+        await ContextoDePessoas(escopo).Database.MigrateAsync();
     }
 
     public override async ValueTask DisposeAsync()
@@ -167,6 +170,10 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     // tipo público do EF Core, sem InternalsVisibleTo da Infrastructure. Se a unidade de trabalho mudar, a conversão falha aqui.
     private static DbContext Contexto(AsyncServiceScope escopo) =>
         (DbContext)escopo.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+    // O PessoasDbContext (internal) é a unidade de trabalho de Pessoas, alcançado do mesmo modo que o da Identidade.
+    private static DbContext ContextoDePessoas(AsyncServiceScope escopo) =>
+        (DbContext)escopo.ServiceProvider.GetRequiredService<ERP.Pessoas.Application.Abstractions.IUnitOfWork>();
 
     /// <summary>Middleware só de teste, antes de todos: a origem vem do cabeçalho, como se fosse o endereço de rede.</summary>
     private sealed class OrigemDeTeste : IStartupFilter

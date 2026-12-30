@@ -63,10 +63,11 @@ internal static class RespostasDeErro
             ? CorpoInvalido
             : ValorInvalido(excecao.Path[2..]);
 
-    // NotFound e Conflict entram com o primeiro endpoint que os devolve; até lá, a exceção vira 500.
+    // Conflict entra com o primeiro endpoint que o devolve (6.5); até lá, a exceção vira 500.
     private static int Status(Error erro) => erro.Type switch
     {
         ErrorType.Validation => StatusCodes.Status400BadRequest,
+        ErrorType.NotFound => StatusCodes.Status404NotFound,
         ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
         ErrorType.Forbidden => StatusCodes.Status403Forbidden,
         _ => throw new InvalidOperationException($"O tipo {erro.Type} do erro {erro.Code} ainda não tem código HTTP definido."),

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using ERP.Api;
 using ERP.Api.Identidade;
@@ -30,7 +31,14 @@ builder.Services.AddControllers(opcoes =>
         // na partida se uma versão nova deixar de registrar o filtro.
         opcoes.Filters.Remove(opcoes.Filters.OfType<UnsupportedContentTypeFilter>().Single());
     })
-    .AddJsonOptions(opcoes => opcoes.AllowInputFormatterExceptionMessages = false)
+    .AddJsonOptions(opcoes =>
+    {
+        opcoes.AllowInputFormatterExceptionMessages = false;
+
+        // Enums pelo nome da opção, como os parâmetros da listagem (Todas, Ativas); o número é recusado como ValorInvalido, para
+        // o contrato ter uma forma só (passo 7a da D12).
+        opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
+    })
     .ConfigureApiBehaviorOptions(opcoes => opcoes.InvalidModelStateResponseFactory = RespostasDeErro.LeituraRecusada);
 builder.Services.AddHealthChecks();
 
