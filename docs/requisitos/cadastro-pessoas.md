@@ -805,120 +805,192 @@ Critérios:
 
 ### 5.2 Documento: CPF e CNPJ (atividade 1.3)
 
-**RN-14 — Documento (CPF ou CNPJ)** *[Referência] [Decisão 2026-12-10] [Decisão
-2026-12-14] [Decisão 2026-12-21]* \
-Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É **opcional**.
+<hr style="margin: 18px 0;">
+<h3 id="rn-14" style="margin: 18px 0;">RN-14 — Documento (CPF ou CNPJ)</h3>
+<hr style="margin: 18px 0;">
 
-- **Normalização:** o documento é comparado e guardado sem a máscara (sem pontos, barra,
-  hífen e espaços). Vazio após a normalização é considerado não informado.
-- **Somente números:** após a normalização, o documento contém apenas dígitos.
-- **Quantidade de dígitos:** após a normalização, o CPF tem exatamente 11 dígitos e o
-  CNPJ, exatamente 14.
-- **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor com
-  a máscara, depois da normalização da RN-02.
-- **Unicidade:** quando informado, é único dentro da mesma empresa. Registros excluídos não
-  entram na comparação, e na alteração o próprio registro também não.
-- **Ordem das verificações:** somente números, quantidade de dígitos, tamanho e, por
-  último, unicidade; é exibida a mensagem da primeira regra violada. A unicidade só é
-  verificada para um documento que atende às demais regras.
-- **Dígitos verificadores:** não são validados nesta versão; um documento com a
-  quantidade correta de dígitos é aceito mesmo que os dígitos verificadores não confiram
-  (ver a seção 6).
-- **CNPJ alfanumérico:** não é aceito nesta versão; um CNPJ com letras é recusado pela
-  regra de somente números (ver a seção 6).
+*[Referência] [Decisão 2026-12-10] [Decisão 2026-12-14] [Decisão 2026-12-21]*
 
-Critérios:
+- **Quem usa:** Financeiro, Vendas e Contabilidade *[Referência]*.
+- **Para quê:** identificar a pessoa pelo documento: a pessoa física responde pelo CPF, e a
+  pessoa jurídica, pelo CNPJ *[Referência]*.
+- **Combinado:** Um único campo: CPF para pessoa física e CNPJ para pessoa jurídica. É
+  **opcional**.
+  - **Normalização:** o documento é comparado e guardado sem a máscara (sem pontos, barra,
+    hífen e espaços). Vazio após a normalização é considerado não informado.
+  - **Somente números:** após a normalização, o documento contém apenas dígitos.
+  - **Quantidade de dígitos:** após a normalização, o CPF tem exatamente 11 dígitos e o
+    CNPJ, exatamente 14.
+  - **Tamanho:** no máximo 14 caracteres para o CPF e 18 para o CNPJ, contados no valor
+    com a máscara, depois da normalização da RN-02.
+  - **Unicidade:** quando informado, é único dentro da mesma empresa. Registros excluídos
+    não entram na comparação, e na alteração o próprio registro também não.
+  - **Ordem das verificações:** somente números, quantidade de dígitos, tamanho e, por
+    último, unicidade; é exibida a mensagem da primeira regra violada. A unicidade só é
+    verificada para um documento que atende às demais regras.
+  - **Dígitos verificadores:** não são validados nesta versão; um documento com a
+    quantidade correta de dígitos é aceito mesmo que os dígitos verificadores não confiram
+    (ver a seção 6).
+  - **CNPJ alfanumérico:** não é aceito nesta versão; um CNPJ com letras é recusado pela
+    regra de somente números (ver a seção 6).
+- **Problema evitado:** o mesmo cliente cadastrado duas vezes na empresa *[Referência]*.
 
-- **CA-58** — Dado um cadastro com os demais dados válidos, quando o documento não é
-  informado, então a pessoa é cadastrada sem documento.
-- **CA-59** — Dada uma pessoa física com os demais dados válidos, quando o documento é
-  "123.456.789-09", então ele é guardado como "12345678909".
-- **CA-60** — Dada uma empresa sem pessoas com documento, quando duas pessoas são
-  cadastradas sem documento, então as duas são aceitas.
-- **CA-61** — Dada uma pessoa ativa com o CNPJ "12.345.678/0001-90" na empresa A, quando
-  outra pessoa jurídica é cadastrada na empresa A com "12345678000190", então o cadastro é
-  recusado.
-- **CA-62** — Dada uma pessoa ativa com o CNPJ "12345678000190" na empresa A, quando uma
-  pessoa jurídica é cadastrada na empresa B com o mesmo CNPJ, então o cadastro é aceito.
-- **CA-63** — Dada uma pessoa excluída com o CPF "12345678909" na empresa A, quando outra
-  pessoa física é cadastrada na empresa A com o mesmo CPF, então o cadastro é aceito.
-- **CA-64** — Dada uma pessoa com o CPF "12345678909", quando ela é alterada mantendo o
-  mesmo CPF, então a alteração é aceita.
-- **CA-71** — Dada uma pessoa física com os demais dados válidos, quando o CPF tem 14
-  caracteres ("529.982.247-25"), então é aceito.
-- **CA-72** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "529..982.247-25" (15 caracteres e 11 dígitos), então o cadastro é recusado com a
-  mensagem de que o CPF tem no máximo 14 caracteres.
-- **CA-73** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ tem 18
-  caracteres ("12.345.678/0001-90"), então é aceito.
-- **CA-74** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
-  "12..345.678/0001-90" (19 caracteres e 14 dígitos), então o cadastro é recusado com a
-  mensagem de que o CNPJ tem no máximo 18 caracteres.
-- **CA-265** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "529.982.247-2" (10 dígitos), então o cadastro é recusado com a mensagem de que o CPF
-  deve ter 11 dígitos.
-- **CA-266** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "529982247255" (12 dígitos), então o cadastro é recusado com a mensagem de que o CPF deve
-  ter 11 dígitos.
-- **CA-267** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
-  "12.345.678/0001-9" (13 dígitos), então o cadastro é recusado com a mensagem de que o
-  CNPJ deve ter 14 dígitos.
-- **CA-268** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
-  "123456780001901" (15 dígitos), então o cadastro é recusado com a mensagem de que o CNPJ
-  deve ter 14 dígitos.
-- **CA-269** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "529.982.247-2A", então o cadastro é recusado com a mensagem de que o CPF deve conter
-  somente números.
-- **CA-270** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
-  alfanumérico ("12.ABC.345/01DE-35"), então o cadastro é recusado com a mensagem de que o
-  CNPJ deve conter somente números.
-- **CA-278** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "123.456.789-00" (11 dígitos, com dígitos verificadores que não conferem), então o
-  cadastro é aceito.
-- **CA-279** — Dada uma pessoa jurídica ativa com o CNPJ "12345678000190" na empresa A,
-  quando outra pessoa jurídica é cadastrada na empresa A com "12..345.678/0001-90" (19
-  caracteres), então o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
-  caracteres, e não com a de documento já cadastrado.
-- **CA-457** — Dada uma pessoa física com os demais dados válidos, quando o CPF é
-  "␣529.982.247-25␣" (16 caracteres informados e 14 após a normalização), então o
-  cadastro é aceito e o CPF é guardado como "52998224725".
-- **CA-458** — Dada uma pessoa jurídica com os demais dados válidos, quando o CNPJ é
-  "␣12.345.678/0001-90␣" (20 caracteres informados e 18 após a normalização), então o
-  cadastro é aceito e o CNPJ é guardado como "12345678000190".
+### 🔴 Verificações — Recusada
 
-**RF-02 — Consulta de CNPJ** *[Referência] [Decisão 2026-12-10] [Decisão 2026-12-21]* \
-Para pessoa jurídica, o usuário pode consultar o CNPJ informado num serviço externo. A
-consulta só preenche o formulário: nada é gravado até o usuário salvar o cadastro.
+- 🔴 **CA-61**
+  - **Dada** uma pessoa ativa com o CNPJ "12.345.678/0001-90" na empresa A,
+  - **quando** outra pessoa jurídica é cadastrada na empresa A com "12345678000190",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-72**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "529..982.247-25" (15 caracteres e 11 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CPF tem no máximo 14
+    caracteres.
+- 🔴 **CA-74**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ é "12..345.678/0001-90" (19 caracteres e 14 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
+    caracteres.
+- 🔴 **CA-265**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "529.982.247-2" (10 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CPF deve ter 11 dígitos.
+- 🔴 **CA-266**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "529982247255" (12 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CPF deve ter 11 dígitos.
+- 🔴 **CA-267**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ é "12.345.678/0001-9" (13 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve ter 14 dígitos.
+- 🔴 **CA-268**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ é "123456780001901" (15 dígitos),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve ter 14 dígitos.
+- 🔴 **CA-269**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "529.982.247-2A",
+  - **então** o cadastro é recusado com a mensagem de que o CPF deve conter somente
+    números.
+- 🔴 **CA-270**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ é alfanumérico ("12.ABC.345/01DE-35"),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ deve conter somente
+    números.
+- 🔴 **CA-279**
+  - **Dada** uma pessoa jurídica ativa com o CNPJ "12345678000190" na empresa A,
+  - **quando** outra pessoa jurídica é cadastrada na empresa A com "12..345.678/0001-90"
+    (19 caracteres),
+  - **então** o cadastro é recusado com a mensagem de que o CNPJ tem no máximo 18
+    caracteres, e não com a de documento já cadastrado.
 
-- **Disponível:** só para pessoa jurídica.
-- **Pré-condição:** o CNPJ precisa ter 14 números.
-- **Dados preenchidos:** razão social, nome fantasia, telefone e o endereço principal
-  (CEP, logradouro, número, bairro, cidade, UF e código IBGE do município), conforme as
-  RN-21 e RN-22 · INV-03.
-- **Pessoa jurídica sem endereço:** a consulta cria o endereço principal no formulário com
-  os dados retornados e o nome do local vazio, que o usuário preenche antes de salvar
-  (RN-21).
-- **Falhas:** CNPJ não encontrado, falha de comunicação ou limite de consultas do serviço
-  geram um aviso, e o formulário não é alterado.
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-58**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o documento não é informado,
+  - **então** a pessoa é cadastrada sem documento.
+- 🟢 **CA-59**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o documento é "123.456.789-09",
+  - **então** ele é guardado como "12345678909".
+- 🟢 **CA-60**
+  - **Dada** uma empresa sem pessoas com documento,
+  - **quando** duas pessoas são cadastradas sem documento,
+  - **então** as duas são aceitas.
+- 🟢 **CA-62**
+  - **Dada** uma pessoa ativa com o CNPJ "12345678000190" na empresa A,
+  - **quando** uma pessoa jurídica é cadastrada na empresa B com o mesmo CNPJ,
+  - **então** o cadastro é aceito.
+- 🟢 **CA-63**
+  - **Dada** uma pessoa excluída com o CPF "12345678909" na empresa A,
+  - **quando** outra pessoa física é cadastrada na empresa A com o mesmo CPF,
+  - **então** o cadastro é aceito.
+- 🟢 **CA-64**
+  - **Dada** uma pessoa com o CPF "12345678909",
+  - **quando** ela é alterada mantendo o mesmo CPF,
+  - **então** a alteração é aceita.
+- 🟢 **CA-71**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF tem 14 caracteres ("529.982.247-25"),
+  - **então** é aceito.
+- 🟢 **CA-73**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ tem 18 caracteres ("12.345.678/0001-90"),
+  - **então** é aceito.
+- 🟢 **CA-278**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "123.456.789-00" (11 dígitos, com dígitos verificadores que não
+    conferem),
+  - **então** o cadastro é aceito.
+- 🟢 **CA-457**
+  - **Dada** uma pessoa física com os demais dados válidos,
+  - **quando** o CPF é "␣529.982.247-25␣" (16 caracteres informados e 14 após a
+    normalização),
+  - **então** o cadastro é aceito e o CPF é guardado como "52998224725".
+- 🟢 **CA-458**
+  - **Dada** uma pessoa jurídica com os demais dados válidos,
+  - **quando** o CNPJ é "␣12.345.678/0001-90␣" (20 caracteres informados e 18 após a
+    normalização),
+  - **então** o cadastro é aceito e o CNPJ é guardado como "12345678000190".
 
-- **CA-75** — Dada uma pessoa jurídica, quando o formulário é exibido, então a consulta de
-  CNPJ está disponível; dada uma pessoa física, então ela não está disponível.
-- **CA-76** — Dada uma pessoa jurídica com o CNPJ "12.345.678/0001", quando a consulta é
-  pedida, então ela não é feita e o aviso "Digite um CNPJ válido com 14 números." é exibido.
-- **CA-77** — Dada uma pessoa jurídica com um CNPJ existente, quando a consulta é pedida,
-  então razão social, nome fantasia, telefone e os dados do endereço principal são
-  preenchidos no formulário com os dados retornados, e nada é gravado até o cadastro ser
-  salvo.
-- **CA-78** — Dada uma pessoa jurídica com um CNPJ inexistente, quando a consulta é pedida,
-  então o aviso "CNPJ não encontrado" é exibido e o formulário não é alterado.
-- **CA-79** — Dada uma pessoa jurídica, quando o serviço de consulta está indisponível ou
-  recusa por excesso de consultas, então um aviso para tentar mais tarde é exibido e o
-  formulário não é alterado.
-- **CA-494** — Dada uma pessoa jurídica sem endereço e com um CNPJ existente, quando a
-  consulta é pedida, então o endereço principal é criado no formulário com os dados
-  retornados e o nome do local vazio, e nada é gravado até o cadastro ser salvo.
+<hr style="margin: 18px 0;">
+<h3 id="rf-02" style="margin: 18px 0;">RF-02 — Consulta de CNPJ</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-10] [Decisão 2026-12-21]*
+
+- **Para quê:** preencher os dados da empresa a partir do CNPJ *[Referência]*, sem
+  digitá-los um a um *[Decisão 2026-12-30]*.
+- **Combinado:** Para pessoa jurídica, o usuário pode consultar o CNPJ informado num
+  serviço externo. A consulta só preenche o formulário: nada é gravado até o usuário
+  salvar o cadastro.
+  - **Disponível:** só para pessoa jurídica.
+  - **Pré-condição:** o CNPJ precisa ter 14 números.
+  - **Dados preenchidos:** razão social, nome fantasia, telefone e o endereço principal
+    (CEP, logradouro, número, bairro, cidade, UF e código IBGE do município), conforme as
+    RN-21 e RN-22 · INV-03.
+  - **Pessoa jurídica sem endereço:** a consulta cria o endereço principal no formulário
+    com os dados retornados e o nome do local vazio, que o usuário preenche antes de
+    salvar (RN-21).
+  - **Falhas:** CNPJ não encontrado, falha de comunicação ou limite de consultas do
+    serviço geram um aviso, e o formulário não é alterado.
+- **Problema evitado:** os erros de digitação nos dados da empresa *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-76**
+  - **Dada** uma pessoa jurídica com o CNPJ "12.345.678/0001",
+  - **quando** a consulta é pedida,
+  - **então** ela não é feita e o aviso "Digite um CNPJ válido com 14 números." é
+    exibido.
+- 🔴 **CA-78**
+  - **Dada** uma pessoa jurídica com um CNPJ inexistente,
+  - **quando** a consulta é pedida,
+  - **então** o aviso "CNPJ não encontrado" é exibido e o formulário não é alterado.
+- 🔴 **CA-79**
+  - **Dada** uma pessoa jurídica,
+  - **quando** o serviço de consulta está indisponível ou recusa por excesso de consultas,
+  - **então** um aviso para tentar mais tarde é exibido e o formulário não é alterado.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-75**
+  - **Dada** uma pessoa jurídica,
+  - **quando** o formulário é exibido,
+  - **então** a consulta de CNPJ está disponível;
+  - **e**, dada uma pessoa física, ela não está disponível.
+- 🟢 **CA-77**
+  - **Dada** uma pessoa jurídica com um CNPJ existente,
+  - **quando** a consulta é pedida,
+  - **então** razão social, nome fantasia, telefone e os dados do endereço principal são
+    preenchidos no formulário com os dados retornados, e nada é gravado até o cadastro
+    ser salvo.
+- 🟢 **CA-494**
+  - **Dada** uma pessoa jurídica sem endereço e com um CNPJ existente,
+  - **quando** a consulta é pedida,
+  - **então** o endereço principal é criado no formulário com os dados retornados e o
+    nome do local vazio, e nada é gravado até o cadastro ser salvo.
 
 ### 5.3 Papéis (atividade 1.4)
 
