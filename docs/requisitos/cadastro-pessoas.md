@@ -3052,287 +3052,467 @@ Premissa dos CA-304 a CA-306: não há outro conflito de unicidade que impeça a
 
 ### 5.6 Consultas (atividade 1.7)
 
-#### Listagem
+**Listagem**
 
-**RF-04 — Listagem de pessoas** *[Referência] [Decisão 2026-12-21]* \
-Uma única listagem reúne as pessoas da empresa do usuário, de qualquer tipo, com ou sem
-papéis. *[Referência]*
+<hr style="margin: 18px 0;">
+<h3 id="rf-04" style="margin: 18px 0;">RF-04 — Listagem de pessoas</h3>
+<hr style="margin: 18px 0;">
 
-- **Dados exibidos de cada pessoa:**
-  - nome ou razão social, com o apelido ou nome fantasia logo abaixo, quando informado;
-  - **documento e tipo de pessoa** *[Decisão 2026-12-21]*: o CPF aparece no formato
-    000.000.000-00 e o CNPJ no formato 00.000.000/0000-00. A máscara é só de exibição, e o
-    documento continua guardado sem ela (RN-14). Sem documento, aparece "Não informado".
-    *[Referência]*;
-  - celular, ou o telefone quando não há celular, ou "--" quando não há nenhum dos dois;
-  - e-mail;
-  - situação (RF-05).
-- **Ações:**
-  - pessoa não excluída: editar e excluir;
-  - pessoa excluída: consultar (só leitura, RF-10), restaurar e excluir definitivamente.
-- **Sem resultados:** a mensagem "Nenhum registro encontrado."
-- **Filtros, busca, paginação e ordenação:** RF-05 a RF-09.
+*[Referência] [Decisão 2026-12-21]*
 
-Critérios:
+- **Para quê:** ver num só lugar todas as pessoas da empresa, de qualquer tipo e papel
+  *[Referência]*.
+- **Combinado:** Uma única listagem reúne as pessoas da empresa do usuário, de qualquer
+  tipo, com ou sem papéis. *[Referência]*
+  - **Dados exibidos de cada pessoa:**
+    - nome ou razão social, com o apelido ou nome fantasia logo abaixo, quando informado;
+    - **documento e tipo de pessoa** *[Decisão 2026-12-21]*: o CPF aparece no formato
+      000.000.000-00 e o CNPJ no formato 00.000.000/0000-00. A máscara é só de exibição,
+      e o documento continua guardado sem ela (RN-14). Sem documento, aparece "Não
+      informado". *[Referência]*;
+    - celular, ou o telefone quando não há celular, ou "--" quando não há nenhum dos dois;
+    - e-mail;
+    - situação (RF-05).
+  - **Ações:**
+    - pessoa não excluída: editar e excluir;
+    - pessoa excluída: consultar (só leitura, RF-10), restaurar e excluir definitivamente.
+  - **Sem resultados:** a mensagem "Nenhum registro encontrado."
+  - **Filtros, busca, paginação e ordenação:** RF-05 a RF-09.
+- **Problema evitado:** uma listagem para cada papel, com a mesma pessoa repetida em
+  várias delas *[Decisão 2026-12-30]*.
 
-- **CA-374** — Dada uma empresa com uma pessoa física sem papéis, uma pessoa jurídica com o
-  papel Cliente e uma pessoa física com os papéis Fornecedor e Vendedor, todas ativas e não
-  excluídas, quando a listagem é aberta com o filtro de situação "Todas (ativas e
-  bloqueadas)", então as três pessoas aparecem na mesma listagem.
-- **CA-375** — Dadas pessoas cadastradas nas empresas A e B, quando um usuário da empresa A
-  abre a listagem com qualquer opção do filtro de situação, então só aparecem pessoas da
-  empresa A.
-- **CA-376** — Dada a pessoa jurídica ativa com a razão social "Mercado Silva Ltda", o nome
-  fantasia "Mercadinho do Zé", o celular "98999991234" e o e-mail "contato@mercado.com",
-  quando ela aparece na listagem, então são exibidos a razão social, o nome fantasia logo
-  abaixo, o tipo "Pessoa jurídica", o celular, o e-mail e a situação "Ativa".
-- **CA-377** — Dada uma pessoa física sem apelido, quando ela aparece na listagem, então é
-  exibido só o nome, sem a linha do apelido.
-- **CA-378** — Dada uma pessoa sem celular e com o telefone "9832221234", quando ela aparece
-  na listagem, então o telefone é exibido no lugar do celular.
-- **CA-379** — Dada uma pessoa sem celular e sem telefone, quando ela aparece na listagem,
-  então "--" é exibido no lugar do celular.
-- **CA-380** — Dada uma empresa em que nenhuma pessoa atende ao filtro escolhido, quando a
-  listagem é aberta com esse filtro, então é exibida a mensagem "Nenhum registro
-  encontrado."
-- **CA-381** — Dada uma pessoa não excluída exibida na listagem, então as ações disponíveis
-  para ela são editar e excluir; restaurar e excluir definitivamente não estão disponíveis.
-- **CA-382** — Dada uma pessoa excluída exibida na listagem, então as ações disponíveis para
-  ela são consultar, restaurar e excluir definitivamente; editar e excluir não estão
-  disponíveis.
-- **CA-388** — Dada uma pessoa física com o CPF guardado como "52998224725", quando ela
-  aparece na listagem, então o documento é exibido como "529.982.247-25", com o tipo
-  "Pessoa física".
-- **CA-389** — Dada uma pessoa jurídica com o CNPJ guardado como "12345678000190", quando
-  ela aparece na listagem, então o documento é exibido como "12.345.678/0001-90", com o
-  tipo "Pessoa jurídica".
-- **CA-390** — Dada uma pessoa sem documento, quando ela aparece na listagem, então o
-  documento é exibido como "Não informado", com o tipo de pessoa.
+### 🟢 Verificações — Aceita
 
-#### Filtros e busca
+- 🟢 **CA-374**
+  - **Dada** uma empresa com uma pessoa física sem papéis, uma pessoa jurídica com o
+    papel Cliente e uma pessoa física com os papéis Fornecedor e Vendedor, todas ativas
+    e não excluídas,
+  - **quando** a listagem é aberta com o filtro de situação "Todas (ativas e
+    bloqueadas)",
+  - **então** as três pessoas aparecem na mesma listagem.
+- 🟢 **CA-375**
+  - **Dadas** pessoas cadastradas nas empresas A e B,
+  - **quando** um usuário da empresa A abre a listagem com qualquer opção do filtro de
+    situação,
+  - **então** só aparecem pessoas da empresa A.
+- 🟢 **CA-376**
+  - **Dada** a pessoa jurídica ativa com a razão social "Mercado Silva Ltda", o nome
+    fantasia "Mercadinho do Zé", o celular "98999991234" e o e-mail
+    "contato@mercado.com",
+  - **quando** ela aparece na listagem,
+  - **então** são exibidos a razão social, o nome fantasia logo abaixo, o tipo "Pessoa
+    jurídica", o celular, o e-mail e a situação "Ativa".
+- 🟢 **CA-377**
+  - **Dada** uma pessoa física sem apelido,
+  - **quando** ela aparece na listagem,
+  - **então** é exibido só o nome, sem a linha do apelido.
+- 🟢 **CA-378**
+  - **Dada** uma pessoa sem celular e com o telefone "9832221234",
+  - **quando** ela aparece na listagem,
+  - **então** o telefone é exibido no lugar do celular.
+- 🟢 **CA-379**
+  - **Dada** uma pessoa sem celular e sem telefone,
+  - **quando** ela aparece na listagem,
+  - **então** "--" é exibido no lugar do celular.
+- 🟢 **CA-380**
+  - **Dada** uma empresa em que nenhuma pessoa atende ao filtro escolhido,
+  - **quando** a listagem é aberta com esse filtro,
+  - **então** é exibida a mensagem "Nenhum registro encontrado."
+- 🟢 **CA-381**
+  - **Dada** uma pessoa não excluída exibida na listagem,
+  - **então** as ações disponíveis para ela são editar e excluir; restaurar e excluir
+    definitivamente não estão disponíveis.
+- 🟢 **CA-382**
+  - **Dada** uma pessoa excluída exibida na listagem,
+  - **então** as ações disponíveis para ela são consultar, restaurar e excluir
+    definitivamente; editar e excluir não estão disponíveis.
+- 🟢 **CA-388**
+  - **Dada** uma pessoa física com o CPF guardado como "52998224725",
+  - **quando** ela aparece na listagem,
+  - **então** o documento é exibido como "529.982.247-25", com o tipo "Pessoa física".
+- 🟢 **CA-389**
+  - **Dada** uma pessoa jurídica com o CNPJ guardado como "12345678000190",
+  - **quando** ela aparece na listagem,
+  - **então** o documento é exibido como "12.345.678/0001-90", com o tipo "Pessoa
+    jurídica".
+- 🟢 **CA-390**
+  - **Dada** uma pessoa sem documento,
+  - **quando** ela aparece na listagem,
+  - **então** o documento é exibido como "Não informado", com o tipo de pessoa.
 
-**RF-05 — Filtro por situação** *[Referência] [Decisão 2026-12-21]*
+**Filtros e busca**
 
-- **Opções:** "Todas (ativas e bloqueadas)", "Ativas", "Bloqueadas" e "Excluídas". Padrão:
-  "Todas (ativas e bloqueadas)".
-- **Pessoas excluídas:** só aparecem na opção "Excluídas", qualquer que seja a situação
-  guardada (RN-25), e são exibidas com a situação "Excluída".
+<hr style="margin: 18px 0;">
+<h3 id="rf-05" style="margin: 18px 0;">RF-05 — Filtro por situação</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-21]*
 
-- **CA-383** — Dada a abertura da listagem sem filtro de situação escolhido, então o filtro
-  vem como "Todas (ativas e bloqueadas)".
-- **CA-384** — Dadas, na mesma empresa, a pessoa A ativa, a pessoa B bloqueada, a pessoa C
-  excluída quando estava ativa e a pessoa D excluída quando estava bloqueada, quando o
-  filtro é "Todas (ativas e bloqueadas)", então aparecem A e B, e não aparecem C e D.
-- **CA-385** — Dadas as mesmas pessoas A, B, C e D do CA-384, quando o filtro é "Ativas",
-  então só A aparece.
-- **CA-386** — Dadas as mesmas pessoas A, B, C e D do CA-384, quando o filtro é
-  "Bloqueadas", então só B aparece, com a situação "Bloqueada".
-- **CA-387** — Dadas as mesmas pessoas A, B, C e D do CA-384, quando o filtro é
-  "Excluídas", então só C e D aparecem, as duas com a situação "Excluída".
+- **Para quê:** separar as pessoas ativas, as bloqueadas e as excluídas *[Referência]*.
+- **Combinado:**
+  - **Opções:** "Todas (ativas e bloqueadas)", "Ativas", "Bloqueadas" e "Excluídas".
+    Padrão: "Todas (ativas e bloqueadas)".
+  - **Pessoas excluídas:** só aparecem na opção "Excluídas", qualquer que seja a situação
+    guardada (RN-25), e são exibidas com a situação "Excluída".
+- **Problema evitado:** as pessoas excluídas misturadas às que estão em uso
+  *[Referência]*.
 
-**RF-06 — Busca por texto** *[Referência] [Decisão 2026-12-21]* \
-Um único campo de busca localiza pessoas pelo nome ou razão social, pelo apelido ou nome
-fantasia e pelo documento. *[Referência]*
+### 🟢 Verificações — Aceita
 
-- **Normalização do termo:** a mesma da RN-02. Um termo vazio depois da normalização
-  equivale a não buscar. *[Decisão 2026-12-21]*
-- **Nome e apelido:** a pessoa é encontrada quando o termo aparece em qualquer parte do
-  nome ou razão social, ou do apelido ou nome fantasia. A comparação não diferencia
-  maiúsculas de minúsculas nem letras com e sem acento, inclusive "ç" e "c". O termo é
-  procurado inteiro, e não palavra por palavra. *[Decisão 2026-12-21]*
-- **Documento:** o termo é comparado sem a máscara (sem pontos, barra, hífen e espaços),
-  como o documento é guardado (RN-14), e também pode estar em qualquer parte dele. Se o
-  termo ficar vazio depois de retirada a máscara, o documento não entra na comparação.
-  *[Decisão 2026-12-21]*
-- **Combinação:** a busca é aplicada junto com o filtro de situação (RF-05) e com o filtro
-  de papel (RF-07). Aparecem só as pessoas que atendem a todos. *[Referência]* para a
-  situação e *[Decisão 2026-12-21]* para o papel.
-- **Limpar pesquisa:** quando há termo de busca ou um filtro diferente do padrão, uma ação
-  limpa o termo e volta os filtros ao padrão. *[Referência]*
+- 🟢 **CA-383**
+  - **Dada** a abertura da listagem sem filtro de situação escolhido,
+  - **então** o filtro vem como "Todas (ativas e bloqueadas)".
+- 🟢 **CA-384**
+  - **Dadas**, na mesma empresa, a pessoa A ativa, a pessoa B bloqueada, a pessoa C
+    excluída quando estava ativa e a pessoa D excluída quando estava bloqueada,
+  - **quando** o filtro é "Todas (ativas e bloqueadas)",
+  - **então** aparecem A e B, e não aparecem C e D.
+- 🟢 **CA-385**
+  - **Dadas** as mesmas pessoas A, B, C e D do CA-384,
+  - **quando** o filtro é "Ativas",
+  - **então** só A aparece.
+- 🟢 **CA-386**
+  - **Dadas** as mesmas pessoas A, B, C e D do CA-384,
+  - **quando** o filtro é "Bloqueadas",
+  - **então** só B aparece, com a situação "Bloqueada".
+- 🟢 **CA-387**
+  - **Dadas** as mesmas pessoas A, B, C e D do CA-384,
+  - **quando** o filtro é "Excluídas",
+  - **então** só C e D aparecem, as duas com a situação "Excluída".
 
-Critérios:
+<hr style="margin: 18px 0;">
+<h3 id="rf-06" style="margin: 18px 0;">RF-06 — Busca por texto</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-391** — Dadas, na mesma empresa, as pessoas "Maria Silva" e "João Souza", quando a
-  busca é "silva", então só "Maria Silva" aparece.
-- **CA-392** — Dada a pessoa "José Conceição", quando a busca é "jose conceicao", então ela
-  aparece.
-- **CA-393** — Dada a pessoa "Jose Conceicao", cadastrada sem acentos, quando a busca é
-  "José", então ela aparece.
-- **CA-394** — Dada a pessoa jurídica com a razão social "Mercado Silva Ltda" e o nome
-  fantasia "Mercadinho do Zé", quando a busca é "mercadinho", então ela aparece.
-- **CA-395** — Dada a pessoa "Maria da Silva", quando a busca é "Maria Silva", então ela não
-  aparece, porque o termo é procurado inteiro.
-- **CA-396** — Dada a pessoa "Maria Silva", quando a busca é "␣␣maria␣␣␣silva␣", então ela
-  aparece.
-- **CA-397** — Dada uma empresa com pessoas ativas, quando a busca contém só espaços, então
-  a listagem é exibida como se não houvesse busca, com todas as pessoas que atendem aos
-  filtros escolhidos.
-- **CA-398** — Dadas a pessoa física com o CPF "12345678909" e a pessoa jurídica com o CNPJ
-  "12345678000190", quando a busca é "123.456.789-09", então a pessoa física aparece;
-  quando a busca é "12.345.678/0001-90", então a pessoa jurídica aparece.
-- **CA-399** — Dada a pessoa física com o CPF "12345678909", quando a busca é "456789",
-  então ela aparece.
-- **CA-400** — Dada uma empresa com pessoas com documento, cujos nomes e apelidos não
-  contêm "." nem "-", quando a busca é ".-", então nenhuma dessas pessoas aparece, e é
-  exibida a mensagem "Nenhum registro encontrado."
-- **CA-401** — Dadas, na mesma empresa, a pessoa A, ativa, "Maria Silva", e a pessoa B,
-  excluída, "Maria Souza", quando a busca é "maria" com o filtro de situação "Todas (ativas
-  e bloqueadas)", então só A aparece.
-- **CA-402** — Dadas as mesmas pessoas A e B do CA-401, quando a busca é "maria" com o
-  filtro de situação "Excluídas", então só B aparece.
-- **CA-403** — Dadas a pessoa "Maria Silva" na empresa A e a pessoa "Maria Silva" na
-  empresa B, quando um usuário da empresa A busca "maria", então só aparece a pessoa da
-  empresa A.
-- **CA-404** — Dada a listagem com o termo "maria", o filtro de situação "Bloqueadas" e o
-  filtro de papel "Cliente", quando a pesquisa é limpa, então o termo fica vazio, o filtro
-  de situação volta para "Todas (ativas e bloqueadas)", o filtro de papel volta para "Todos
-  os papéis" e aparecem todas as pessoas desses filtros.
-- **CA-405** — Dada a listagem sem termo de busca e com os filtros no padrão, então a ação
-  de limpar a pesquisa não é exibida.
+*[Referência] [Decisão 2026-12-21]*
 
-**RF-07 — Filtro por papel** *[Decisão 2026-12-21]*
+- **Para quê:** achar uma pessoa pelo nome, pelo apelido ou pelo documento, num único
+  campo *[Referência]*.
+- **Combinado:** Um único campo de busca localiza pessoas pelo nome ou razão social, pelo
+  apelido ou nome fantasia e pelo documento. *[Referência]*
+  - **Normalização do termo:** a mesma da RN-02. Um termo vazio depois da normalização
+    equivale a não buscar. *[Decisão 2026-12-21]*
+  - **Nome e apelido:** a pessoa é encontrada quando o termo aparece em qualquer parte do
+    nome ou razão social, ou do apelido ou nome fantasia. A comparação não diferencia
+    maiúsculas de minúsculas nem letras com e sem acento, inclusive "ç" e "c". O termo é
+    procurado inteiro, e não palavra por palavra. *[Decisão 2026-12-21]*
+  - **Documento:** o termo é comparado sem a máscara (sem pontos, barra, hífen e
+    espaços), como o documento é guardado (RN-14), e também pode estar em qualquer parte
+    dele. Se o termo ficar vazio depois de retirada a máscara, o documento não entra na
+    comparação. *[Decisão 2026-12-21]*
+  - **Combinação:** a busca é aplicada junto com o filtro de situação (RF-05) e com o
+    filtro de papel (RF-07). Aparecem só as pessoas que atendem a todos. *[Referência]*
+    para a situação e *[Decisão 2026-12-21]* para o papel.
+  - **Limpar pesquisa:** quando há termo de busca ou um filtro diferente do padrão, uma
+    ação limpa o termo e volta os filtros ao padrão. *[Referência]*
+- **Problema evitado:** a pessoa não encontrada por causa de um acento, de uma maiúscula
+  ou da máscara do documento *[Decisão 2026-12-30]*.
 
-- **Opções:** "Todos os papéis", Cliente, Fornecedor, Vendedor, Transportadora e
-  Colaborador. Escolhe-se uma opção por vez. Padrão: "Todos os papéis".
-- **"Todos os papéis":** não restringe a listagem e inclui as pessoas sem nenhum papel.
-- **Papel escolhido:** aparecem só as pessoas que exercem o papel atualmente.
-  - Um papel retirado não conta (RN-29).
-  - O vendedor inativo conta, porque continua exercendo o papel (RN-18).
-  - Na opção "Excluídas" do RF-05, vale o papel que a pessoa exercia quando foi excluída,
-    porque os papéis são preservados (RN-26).
-- **Combinação:** o filtro é aplicado junto com o filtro de situação e com a busca.
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-391**
+  - **Dadas**, na mesma empresa, as pessoas "Maria Silva" e "João Souza",
+  - **quando** a busca é "silva",
+  - **então** só "Maria Silva" aparece.
+- 🟢 **CA-392**
+  - **Dada** a pessoa "José Conceição",
+  - **quando** a busca é "jose conceicao",
+  - **então** ela aparece.
+- 🟢 **CA-393**
+  - **Dada** a pessoa "Jose Conceicao", cadastrada sem acentos,
+  - **quando** a busca é "José",
+  - **então** ela aparece.
+- 🟢 **CA-394**
+  - **Dada** a pessoa jurídica com a razão social "Mercado Silva Ltda" e o nome fantasia
+    "Mercadinho do Zé",
+  - **quando** a busca é "mercadinho",
+  - **então** ela aparece.
+- 🟢 **CA-395**
+  - **Dada** a pessoa "Maria da Silva",
+  - **quando** a busca é "Maria Silva",
+  - **então** ela não aparece, porque o termo é procurado inteiro.
+- 🟢 **CA-396**
+  - **Dada** a pessoa "Maria Silva",
+  - **quando** a busca é "␣␣maria␣␣␣silva␣",
+  - **então** ela aparece.
+- 🟢 **CA-397**
+  - **Dada** uma empresa com pessoas ativas,
+  - **quando** a busca contém só espaços,
+  - **então** a listagem é exibida como se não houvesse busca, com todas as pessoas que
+    atendem aos filtros escolhidos.
+- 🟢 **CA-398**
+  - **Dadas** a pessoa física com o CPF "12345678909" e a pessoa jurídica com o CNPJ
+    "12345678000190",
+  - **quando** a busca é "123.456.789-09",
+  - **então** a pessoa física aparece;
+  - **quando** a busca é "12.345.678/0001-90",
+  - **então** a pessoa jurídica aparece.
+- 🟢 **CA-399**
+  - **Dada** a pessoa física com o CPF "12345678909",
+  - **quando** a busca é "456789",
+  - **então** ela aparece.
+- 🟢 **CA-400**
+  - **Dada** uma empresa com pessoas com documento, cujos nomes e apelidos não contêm
+    "." nem "-",
+  - **quando** a busca é ".-",
+  - **então** nenhuma dessas pessoas aparece, e é exibida a mensagem "Nenhum registro
+    encontrado."
+- 🟢 **CA-401**
+  - **Dadas**, na mesma empresa, a pessoa A, ativa, "Maria Silva", e a pessoa B,
+    excluída, "Maria Souza",
+  - **quando** a busca é "maria" com o filtro de situação "Todas (ativas e
+    bloqueadas)",
+  - **então** só A aparece.
+- 🟢 **CA-402**
+  - **Dadas** as mesmas pessoas A e B do CA-401,
+  - **quando** a busca é "maria" com o filtro de situação "Excluídas",
+  - **então** só B aparece.
+- 🟢 **CA-403**
+  - **Dadas** a pessoa "Maria Silva" na empresa A e a pessoa "Maria Silva" na empresa B,
+  - **quando** um usuário da empresa A busca "maria",
+  - **então** só aparece a pessoa da empresa A.
+- 🟢 **CA-404**
+  - **Dada** a listagem com o termo "maria", o filtro de situação "Bloqueadas" e o
+    filtro de papel "Cliente",
+  - **quando** a pesquisa é limpa,
+  - **então** o termo fica vazio, o filtro de situação volta para "Todas (ativas e
+    bloqueadas)", o filtro de papel volta para "Todos os papéis" e aparecem todas as
+    pessoas desses filtros.
+- 🟢 **CA-405**
+  - **Dada** a listagem sem termo de busca e com os filtros no padrão,
+  - **então** a ação de limpar a pesquisa não é exibida.
 
-- **CA-406** — Dada a abertura da listagem sem filtro de papel escolhido, então o filtro vem
-  como "Todos os papéis".
-- **CA-407** — Dadas, na mesma empresa, a pessoa A só com o papel Cliente, a pessoa B com os
-  papéis Cliente e Fornecedor e a pessoa C sem papéis, todas ativas, quando o filtro de
-  papel é "Todos os papéis", então A, B e C aparecem.
-- **CA-408** — Dadas as mesmas pessoas A, B e C do CA-407, quando o filtro de papel é
-  "Cliente", então só A e B aparecem.
-- **CA-409** — Dadas as mesmas pessoas A, B e C do CA-407, quando o filtro de papel é
-  "Fornecedor", então só B aparece.
-- **CA-410** — Dada a pessoa D, ativa, cujo papel Cliente foi retirado, quando o filtro de
-  papel é "Cliente", então D não aparece.
-- **CA-411** — Dada a pessoa E, ativa, com o papel Vendedor inativo, quando o filtro de
-  papel é "Vendedor", então E aparece.
-- **CA-412** — Dadas, na mesma empresa, a pessoa F, ativa, a pessoa G, bloqueada, e a pessoa
-  H, excluída, todas com o papel Cliente, quando o filtro de papel é "Cliente" e o de
-  situação é "Bloqueadas", então só G aparece.
-- **CA-413** — Dadas as mesmas pessoas F, G e H do CA-412, quando o filtro de papel é
-  "Cliente" e o de situação é "Excluídas", então só H aparece.
-- **CA-414** — Dadas, na mesma empresa, a pessoa "Maria Silva", com o papel Cliente, e a
-  pessoa "Maria Souza", com o papel Fornecedor, quando a busca é "maria" e o filtro de
-  papel é "Fornecedor", então só "Maria Souza" aparece.
+<hr style="margin: 18px 0;">
+<h3 id="rf-07" style="margin: 18px 0;">RF-07 — Filtro por papel</h3>
+<hr style="margin: 18px 0;">
 
-#### Paginação e ordenação
+*[Decisão 2026-12-21]*
 
-**RF-08 — Paginação** *[Referência] [Decisão 2026-12-21]*
+- **Para quê:** ver só as pessoas de um papel, como os clientes ou os fornecedores
+  *[Decisão 2026-12-30]*.
+- **Combinado:**
+  - **Opções:** "Todos os papéis", Cliente, Fornecedor, Vendedor, Transportadora e
+    Colaborador. Escolhe-se uma opção por vez. Padrão: "Todos os papéis".
+  - **"Todos os papéis":** não restringe a listagem e inclui as pessoas sem nenhum papel.
+  - **Papel escolhido:** aparecem só as pessoas que exercem o papel atualmente.
+    - Um papel retirado não conta (RN-29).
+    - O vendedor inativo conta, porque continua exercendo o papel (RN-18).
+    - Na opção "Excluídas" do RF-05, vale o papel que a pessoa exercia quando foi
+      excluída, porque os papéis são preservados (RN-26).
+  - **Combinação:** o filtro é aplicado junto com o filtro de situação e com a busca.
+- **Problema evitado:** procurar os clientes ou os fornecedores no meio de todas as
+  pessoas da listagem única *[Decisão 2026-12-30]*.
 
-- **Tamanho:** 10 pessoas por página. O usuário não escolhe o tamanho. *[Referência]*
-- **Navegação:** a listagem indica a página atual e o total de páginas, e permite ir para
-  a página anterior e para a seguinte, quando existirem. *[Decisão 2026-12-21]*
-- **Alcance:** a paginação é aplicada depois da busca, dos filtros e da ordenação. Cada
-  pessoa encontrada aparece em exatamente uma página. *[Decisão 2026-12-21]*
-- **Mudança da busca ou de um filtro:** a listagem volta para a página 1. *[Decisão
-  2026-12-21]*
-- **Página que deixou de existir:** se a página atual deixar de existir, por exemplo
-  depois de uma exclusão, a listagem exibe a última página existente. *[Decisão
-  2026-12-21]*
-- **Sem resultados:** nenhuma navegação de páginas é exibida, só a mensagem do RF-04.
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-406**
+  - **Dada** a abertura da listagem sem filtro de papel escolhido,
+  - **então** o filtro vem como "Todos os papéis".
+- 🟢 **CA-407**
+  - **Dadas**, na mesma empresa, a pessoa A só com o papel Cliente, a pessoa B com
+    os papéis Cliente e Fornecedor e a pessoa C sem papéis, todas ativas,
+  - **quando** o filtro de papel é "Todos os papéis",
+  - **então** A, B e C aparecem.
+- 🟢 **CA-408**
+  - **Dadas** as mesmas pessoas A, B e C do CA-407,
+  - **quando** o filtro de papel é "Cliente",
+  - **então** só A e B aparecem.
+- 🟢 **CA-409**
+  - **Dadas** as mesmas pessoas A, B e C do CA-407,
+  - **quando** o filtro de papel é "Fornecedor",
+  - **então** só B aparece.
+- 🟢 **CA-410**
+  - **Dada** a pessoa D, ativa, cujo papel Cliente foi retirado,
+  - **quando** o filtro de papel é "Cliente",
+  - **então** D não aparece.
+- 🟢 **CA-411**
+  - **Dada** a pessoa E, ativa, com o papel Vendedor inativo,
+  - **quando** o filtro de papel é "Vendedor",
+  - **então** E aparece.
+- 🟢 **CA-412**
+  - **Dadas**, na mesma empresa, a pessoa F, ativa, a pessoa G, bloqueada, e a
+    pessoa H, excluída, todas com o papel Cliente,
+  - **quando** o filtro de papel é "Cliente" e o de situação é "Bloqueadas",
+  - **então** só G aparece.
+- 🟢 **CA-413**
+  - **Dadas** as mesmas pessoas F, G e H do CA-412,
+  - **quando** o filtro de papel é "Cliente" e o de situação é "Excluídas",
+  - **então** só H aparece.
+- 🟢 **CA-414**
+  - **Dadas**, na mesma empresa, a pessoa "Maria Silva", com o papel Cliente, e a
+    pessoa "Maria Souza", com o papel Fornecedor,
+  - **quando** a busca é "maria" e o filtro de papel é "Fornecedor",
+  - **então** só "Maria Souza" aparece.
 
-- **CA-415** — Dada uma empresa com 25 pessoas que atendem aos filtros escolhidos, quando a
-  listagem é aberta, então a página 1 exibe 10 pessoas, indica "página 1 de 3" e não
-  oferece página anterior.
-- **CA-416** — Dadas as mesmas 25 pessoas do CA-415, quando o usuário navega pelas páginas
-  1, 2 e 3, então elas exibem 10, 10 e 5 pessoas, cada uma das 25 aparece em exatamente uma
-  página e a página 3 não oferece página seguinte.
-- **CA-417** — Dada uma empresa com 7 pessoas que atendem aos filtros escolhidos, quando a
-  listagem é aberta, então as 7 aparecem numa única página, sem página anterior nem
-  seguinte.
-- **CA-418** — Dada a listagem na página 2, quando o termo de busca, o filtro de situação
-  ou o filtro de papel é alterado, então a listagem volta para a página 1.
-- **CA-419** — Dada uma empresa com 11 pessoas ativas e a listagem com o filtro "Todas
-  (ativas e bloqueadas)" na página 2, que exibe só a pessoa X, quando X é excluída, então
-  a listagem exibe a página 1, a última existente, com as 10 pessoas restantes.
-- **CA-420** — Dada uma empresa em que nenhuma pessoa atende aos filtros escolhidos, quando
-  a listagem é aberta, então nenhuma navegação de páginas é exibida.
+**Paginação e ordenação**
 
-**RF-09 — Ordenação** *[Decisão 2026-12-21]*
+<hr style="margin: 18px 0;">
+<h3 id="rf-08" style="margin: 18px 0;">RF-08 — Paginação</h3>
+<hr style="margin: 18px 0;">
 
-- A listagem é ordenada pelo nome ou razão social, em ordem crescente, sem diferença entre
-  maiúsculas e minúsculas nem entre letras com e sem acento.
-- O apelido e o nome fantasia não entram na ordenação.
-- **Ordem estável:** pessoas com o mesmo nome aparecem sempre na mesma ordem entre si, de
-  modo que nenhuma se repete nem some ao navegar pelas páginas. O critério de desempate é
-  definido na Etapa 04.
+*[Referência] [Decisão 2026-12-21]*
 
-Critérios:
+- **Para quê:** mostrar a listagem em partes de 10 pessoas *[Referência]*.
+- **Combinado:**
+  - **Tamanho:** 10 pessoas por página. O usuário não escolhe o tamanho. *[Referência]*
+  - **Navegação:** a listagem indica a página atual e o total de páginas, e permite ir
+    para a página anterior e para a seguinte, quando existirem. *[Decisão 2026-12-21]*
+  - **Alcance:** a paginação é aplicada depois da busca, dos filtros e da ordenação. Cada
+    pessoa encontrada aparece em exatamente uma página. *[Decisão 2026-12-21]*
+  - **Mudança da busca ou de um filtro:** a listagem volta para a página 1. *[Decisão
+    2026-12-21]*
+  - **Página que deixou de existir:** se a página atual deixar de existir, por exemplo
+    depois de uma exclusão, a listagem exibe a última página existente. *[Decisão
+    2026-12-21]*
+  - **Sem resultados:** nenhuma navegação de páginas é exibida, só a mensagem do RF-04.
+- **Problema evitado:** a listagem lenta e longa demais, com todas as pessoas da empresa
+  de uma vez *[Decisão 2026-12-30]*.
 
-- **CA-421** — Dadas, na mesma empresa, as pessoas "Carlos Lima", "Álvaro Souza" e "bruno
-  Alves", quando a listagem é aberta, então elas aparecem na ordem "Álvaro Souza", "bruno
-  Alves" e "Carlos Lima".
-- **CA-422** — Dadas a pessoa jurídica com a razão social "Zeta Comércio Ltda" e o nome
-  fantasia "Armazém Zeta" e a pessoa física "Bruno Alves", quando a listagem é aberta,
-  então "Bruno Alves" aparece antes de "Zeta Comércio Ltda".
-- **CA-423** — Dadas 12 pessoas com o nome "Maria Silva" na mesma empresa, quando o
-  usuário navega da página 1 para a 2 e volta para a 1, então a página 1 exibe sempre as
-  mesmas 10 pessoas, a página 2 exibe as outras 2 e nenhuma aparece nas duas páginas.
+### 🟢 Verificações — Aceita
 
-#### Consulta de uma pessoa
+- 🟢 **CA-415**
+  - **Dada** uma empresa com 25 pessoas que atendem aos filtros escolhidos,
+  - **quando** a listagem é aberta,
+  - **então** a página 1 exibe 10 pessoas, indica "página 1 de 3" e não oferece
+    página anterior.
+- 🟢 **CA-416**
+  - **Dadas** as mesmas 25 pessoas do CA-415,
+  - **quando** o usuário navega pelas páginas 1, 2 e 3,
+  - **então** elas exibem 10, 10 e 5 pessoas, cada uma das 25 aparece em exatamente uma
+    página e a página 3 não oferece página seguinte.
+- 🟢 **CA-417**
+  - **Dada** uma empresa com 7 pessoas que atendem aos filtros escolhidos,
+  - **quando** a listagem é aberta,
+  - **então** as 7 aparecem numa única página, sem página anterior nem seguinte.
+- 🟢 **CA-418**
+  - **Dada** a listagem na página 2,
+  - **quando** o termo de busca, o filtro de situação ou o filtro de papel é alterado,
+  - **então** a listagem volta para a página 1.
+- 🟢 **CA-419**
+  - **Dada** uma empresa com 11 pessoas ativas e a listagem com o filtro "Todas (ativas e
+    bloqueadas)" na página 2, que exibe só a pessoa X,
+  - **quando** X é excluída,
+  - **então** a listagem exibe a página 1, a última existente, com as 10 pessoas
+    restantes.
+- 🟢 **CA-420**
+  - **Dada** uma empresa em que nenhuma pessoa atende aos filtros escolhidos,
+  - **quando** a listagem é aberta,
+  - **então** nenhuma navegação de páginas é exibida.
 
-**RF-10 — Consulta de uma pessoa** *[Referência] [Decisão 2026-12-21]*
+<hr style="margin: 18px 0;">
+<h3 id="rf-09" style="margin: 18px 0;">RF-09 — Ordenação</h3>
+<hr style="margin: 18px 0;">
 
-- **Conteúdo:** apresenta todos os dados da pessoa:
-  - os dados das seções 5.1 e 5.2;
-  - a situação;
-  - os papéis exercidos, com os seus dados;
-  - os endereços e os contatos.
+*[Decisão 2026-12-21]*
 
-  É a partir da consulta que a pessoa é editada. *[Referência]*
-- **Pessoa de outra empresa ou inexistente:** a consulta é recusada com a mesma resposta,
-  "pessoa não encontrada", como na alteração (RN-24). *[Referência] [Decisão 2026-12-21]*
-- **Pessoa excluída:** pode ser consultada só para leitura: os dados são apresentados com
-  a situação "Excluída", e a edição não é oferecida, porque a pessoa precisa ser
-  restaurada antes (RN-24). Atende ao acesso do titular aos dados guardados (RNF-02).
-  *[Decisão 2026-12-21]*
-- **Pessoa bloqueada:** pode ser consultada normalmente, com a situação "Bloqueada".
-- **Papel retirado:** aparece como não exercido. Se o usuário incluir o papel de novo no
-  formulário, os dados guardados são exibidos para revisão antes de salvar, conforme a
-  reinclusão da RN-29. *[Decisão 2026-12-21]*
+- **Para quê:** encontrar a pessoa pela ordem alfabética do nome *[Decisão 2026-12-30]*.
+- **Combinado:**
+  - A listagem é ordenada pelo nome ou razão social, em ordem crescente, sem diferença
+    entre maiúsculas e minúsculas nem entre letras com e sem acento.
+  - O apelido e o nome fantasia não entram na ordenação.
+  - **Ordem estável:** pessoas com o mesmo nome aparecem sempre na mesma ordem entre si,
+    de modo que nenhuma se repete nem some ao navegar pelas páginas. O critério de
+    desempate é definido na Etapa 04.
+- **Problema evitado:** a listagem em ordem diferente a cada abertura, com pessoas
+  repetidas ou sumidas entre as páginas *[Decisão 2026-12-30]*.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-424** — Dada a pessoa jurídica ativa da empresa A com o papel Cliente, um endereço
-  principal e um contato, quando um usuário da empresa A consulta essa pessoa, então são
-  apresentados os seus dados comuns, o documento, a situação "Ativa", o papel Cliente com
-  os seus dados, o endereço e o contato.
-- **CA-425** — Dada uma pessoa da empresa B, quando um usuário da empresa A pede a consulta
-  dessa pessoa, então a consulta é recusada com a mensagem de que a pessoa não foi
-  encontrada.
-- **CA-426** — Dada uma empresa, quando é pedida a consulta de uma pessoa que não existe,
-  então a consulta é recusada com a mensagem de que a pessoa não foi encontrada.
-- **CA-427** — Dada uma pessoa excluída com o papel Cliente, um endereço e um contato,
-  quando a sua consulta é pedida, então são apresentados os seus dados comuns, o papel
-  Cliente com os seus dados, o endereço e o contato, com a situação "Excluída".
-- **CA-428** — Dada uma pessoa bloqueada, quando ela é consultada, então os seus dados são
-  apresentados com a situação "Bloqueada".
-- **CA-429** — Dada uma pessoa com o papel Fornecedor exercido e o papel Cliente retirado
-  quando tinha o limite de crédito "1.500,00", quando ela é consultada, então o papel
-  Fornecedor aparece como exercido, com os seus dados, e o papel Cliente aparece como não
-  exercido.
-- **CA-430** — Dada a mesma pessoa do CA-429, quando o papel Cliente é incluído de novo no
-  formulário, antes de salvar, então os dados guardados do papel, com o limite de crédito
-  "1.500,00", são exibidos para revisão.
-- **CA-474** — Dada uma pessoa excluída quando estava bloqueada, quando ela é consultada,
-  então a situação apresentada é "Excluída".
-- **CA-475** — Dada uma pessoa excluída, quando ela é consultada, então a edição não é
-  oferecida.
+- 🟢 **CA-421**
+  - **Dadas**, na mesma empresa, as pessoas "Carlos Lima", "Álvaro Souza" e "bruno
+    Alves",
+  - **quando** a listagem é aberta,
+  - **então** elas aparecem na ordem "Álvaro Souza", "bruno Alves" e "Carlos Lima".
+- 🟢 **CA-422**
+  - **Dadas** a pessoa jurídica com a razão social "Zeta Comércio Ltda" e o nome
+    fantasia "Armazém Zeta" e a pessoa física "Bruno Alves",
+  - **quando** a listagem é aberta,
+  - **então** "Bruno Alves" aparece antes de "Zeta Comércio Ltda".
+- 🟢 **CA-423**
+  - **Dadas** 12 pessoas com o nome "Maria Silva" na mesma empresa,
+  - **quando** o usuário navega da página 1 para a 2 e volta para a 1,
+  - **então** a página 1 exibe sempre as mesmas 10 pessoas, a página 2 exibe as outras
+    2 e nenhuma aparece nas duas páginas.
+
+**Consulta de uma pessoa**
+
+<hr style="margin: 18px 0;">
+<h3 id="rf-10" style="margin: 18px 0;">RF-10 — Consulta de uma pessoa</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-21]*
+
+- **Para quê:** ver todos os dados de uma pessoa e, a partir deles, editá-la
+  *[Referência]*.
+- **Combinado:**
+  - **Conteúdo:** apresenta todos os dados da pessoa:
+    - os dados das seções 5.1 e 5.2;
+    - a situação;
+    - os papéis exercidos, com os seus dados;
+    - os endereços e os contatos.
+
+    É a partir da consulta que a pessoa é editada. *[Referência]*
+  - **Pessoa de outra empresa ou inexistente:** a consulta é recusada com a mesma
+    resposta, "pessoa não encontrada", como na alteração (RN-24). *[Referência] [Decisão
+    2026-12-21]*
+  - **Pessoa excluída:** pode ser consultada só para leitura: os dados são apresentados
+    com a situação "Excluída", e a edição não é oferecida, porque a pessoa precisa ser
+    restaurada antes (RN-24). Atende ao acesso do titular aos dados guardados (RNF-02).
+    *[Decisão 2026-12-21]*
+  - **Pessoa bloqueada:** pode ser consultada normalmente, com a situação "Bloqueada".
+  - **Papel retirado:** aparece como não exercido. Se o usuário incluir o papel de novo no
+    formulário, os dados guardados são exibidos para revisão antes de salvar, conforme a
+    reinclusão da RN-29. *[Decisão 2026-12-21]*
+- **Problema evitado:** a pessoa editada sem que se vejam todos os seus dados, ou a
+  pessoa excluída alterada sem ser restaurada *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-425**
+  - **Dada** uma pessoa da empresa B,
+  - **quando** um usuário da empresa A pede a consulta dessa pessoa,
+  - **então** a consulta é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-426**
+  - **Dada** uma empresa,
+  - **quando** é pedida a consulta de uma pessoa que não existe,
+  - **então** a consulta é recusada com a mensagem de que a pessoa não foi encontrada.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-424**
+  - **Dada** a pessoa jurídica ativa da empresa A com o papel Cliente, um endereço
+    principal e um contato,
+  - **quando** um usuário da empresa A consulta essa pessoa,
+  - **então** são apresentados os seus dados comuns, o documento, a situação "Ativa",
+    o papel Cliente com os seus dados, o endereço e o contato.
+- 🟢 **CA-427**
+  - **Dada** uma pessoa excluída com o papel Cliente, um endereço e um contato,
+  - **quando** a sua consulta é pedida,
+  - **então** são apresentados os seus dados comuns, o papel Cliente com os seus dados,
+    o endereço e o contato, com a situação "Excluída".
+- 🟢 **CA-428**
+  - **Dada** uma pessoa bloqueada,
+  - **quando** ela é consultada,
+  - **então** os seus dados são apresentados com a situação "Bloqueada".
+- 🟢 **CA-429**
+  - **Dada** uma pessoa com o papel Fornecedor exercido e o papel Cliente retirado quando
+    tinha o limite de crédito "1.500,00",
+  - **quando** ela é consultada,
+  - **então** o papel Fornecedor aparece como exercido, com os seus dados, e o papel
+    Cliente aparece como não exercido.
+- 🟢 **CA-430**
+  - **Dada** a mesma pessoa do CA-429,
+  - **quando** o papel Cliente é incluído de novo no formulário, antes de salvar,
+  - **então** os dados guardados do papel, com o limite de crédito "1.500,00", são
+    exibidos para revisão.
+- 🟢 **CA-474**
+  - **Dada** uma pessoa excluída quando estava bloqueada,
+  - **quando** ela é consultada,
+  - **então** a situação apresentada é "Excluída".
+- 🟢 **CA-475**
+  - **Dada** uma pessoa excluída,
+  - **quando** ela é consultada,
+  - **então** a edição não é oferecida.
 
 ### 5.7 Requisitos não funcionais (atividade 1.8)
 
