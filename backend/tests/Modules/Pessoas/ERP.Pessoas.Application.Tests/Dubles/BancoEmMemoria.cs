@@ -15,7 +15,15 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     /// <summary>Valor que outra operação gravou depois da consulta: a gravação é recusada, como pelo índice único do banco (CA-449).</summary>
     public ValorUnico? ValorGravadoPorOutraOperacao { get; set; }
 
+    /// <summary>Pessoas cuja versão não confere, como se outra operação as tivesse gravado depois da consulta (RNF-03).</summary>
+    public HashSet<Guid> ComVersaoDiferente { get; } = [];
+
     public void Adicionar(Pessoa pessoa) => _pendentes.Add(pessoa);
+
+    public Task<Pessoa?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Pessoas.SingleOrDefault(p => p.Id == id));
+
+    public bool VersaoConfere(Pessoa pessoa, byte[] versao) => !ComVersaoDiferente.Contains(pessoa.Id);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {

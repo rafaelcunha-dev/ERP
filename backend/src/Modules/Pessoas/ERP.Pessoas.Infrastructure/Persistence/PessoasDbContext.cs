@@ -39,6 +39,12 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         {
             await SaveChangesAsync(cancellationToken);
         }
+        catch (DbUpdateConcurrencyException erro)
+        {
+            // A rowversion mudou entre a leitura e a gravação (RNF-03): nada é gravado.
+            ChangeTracker.Clear();
+            throw new ConflitoDeEdicaoException(erro);
+        }
         catch (DbUpdateException erro) when (ValorDoIndiceViolado(erro) is { } valor)
         {
             ChangeTracker.Clear();
