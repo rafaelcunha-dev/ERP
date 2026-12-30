@@ -2,13 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
+using ERP.Identidade.Application;
 
 namespace ERP.Api.Tests;
 
 /// <summary>
-/// Cadastro e consulta por id pela Api (passo 7a da D12): o contrato JSON, as respostas (CA-E06-05), os padrões do cadastro
-/// (CA-E06-03, última cláusula) e a consulta do RF-10, inclusive a pessoa de outra empresa (TESTE-02, parte da consulta). Cada
-/// teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
+/// Cadastro e consulta por id pela Api (passos 7a e 7b da D12): o contrato JSON, as respostas (CA-E06-05), os padrões do cadastro
+/// (CA-E06-03, última cláusula), a consulta do RF-10, inclusive a pessoa de outra empresa (TESTE-02, parte da consulta), e as
+/// recusas do cadastro no formato único, com a empresa só do token (TESTE-04) e o documento repetido por empresa (TESTE-06).
+/// Cada teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
 /// </summary>
 public class PessoasEndpointsTests(ApiDeTeste api)
 {
@@ -233,6 +235,227 @@ public class PessoasEndpointsTests(ApiDeTeste api)
             """[{"codigo": "Requisicao.ValorInvalido", "mensagem": "O valor informado não é válido para este campo.", "campo": "id"}]""");
     }
 
+    // Recusas e isolamento do cadastro (passo 7b da D12).
+
+    [Fact]
+    public async Task As_recusas_do_dominio_e_a_da_unicidade_vem_juntas_no_formato_unico_na_ordem_dos_campos()
+    {
+        string token = api.MontarToken();
+        await CadastrarAsync(token, PessoaJuridicaCliente);
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, token, """
+            {"tipo": "Juridica", "nome": "", "email": "ana.empresa.com", "documento": "11222333000181"}
+            """);
+
+        JsonNode corpo = await CorpoAsync(resposta);
+        AssertErros(resposta.StatusCode, corpo, HttpStatusCode.BadRequest, """
+            [
+              {"codigo": "Pessoa.Nome.Obrigatorio", "mensagem": "O nome ou razão social é obrigatório.", "campo": "nome"},
+              {"codigo": "Pessoa.Email.FormatoInvalido", "mensagem": "O e-mail não está num formato válido.", "campo": "email"},
+              {"codigo": "Pessoa.Documento.JaCadastrado", "mensagem": "O CNPJ já pertence a outra pessoa.", "campo": "documento"}
+            ]
+            """);
+        Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("O nome ou razão social é obrigatório.", corpo["title"]!.GetValue<string>());
+        Assert.Equal(1, await QuantidadeAsync(token));
+    }
+
+    [Theory]
+    [InlineData("""{"tipo": "Fisica", "nome": "Maria Silva",""", null)]
+    [InlineData("""{"tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", "dataNascimentoFundacao": "ontem"}""", "dataNascimentoFundacao")]
+    public async Task A_falha_de_leitura_do_JSON_sai_no_formato_unico_e_nada_e_gravado(string corpo, string? campo)
+    {
+        string token = api.MontarToken();
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, token, corpo);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        JsonNode recusa = await CorpoAsync(resposta);
+        JsonNode erro = Assert.Single(recusa["erros"]!.AsArray())!;
+        Assert.Equal(campo is null ? "Requisicao.CorpoInvalido" : "Requisicao.ValorInvalido", erro["codigo"]!.GetValue<string>());
+        Assert.Equal(campo, erro["campo"]?.GetValue<string>());
+        Assert.Null(recusa["errors"]);
+        Assert.Equal(0, await QuantidadeAsync(token));
+    }
+
+    [Fact]
+    public async Task O_erro_de_um_item_da_lista_traz_o_campo_com_a_posicao_do_item()
+    {
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, api.MontarToken(), """
+            {
+              "tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br",
+              "enderecos": [
+                {
+                  "nomeLocal": "Casa", "cep": "01001-000", "logradouro": "Praça da Sé", "numero": "100",
+                  "bairro": "Sé", "cidade": "São Paulo", "uf": "SP", "principal": true
+                },
+                {
+                  "nomeLocal": "Entrega", "cep": "123", "logradouro": "Rua A", "numero": "1",
+                  "bairro": "Centro", "cidade": "São Paulo", "uf": "SP"
+                }
+              ],
+              "contatos": [
+                { "nome": "Ana Souza", "email": "ana.exemplo.com.br" },
+                { "nome": "João Lima", "email": "joao@exemplo.com.br" }
+              ]
+            }
+            """);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, """
+            [
+              {
+                "codigo": "Endereco.Cep.Invalido",
+                "mensagem": "O CEP é inválido: informe 8 dígitos, com ou sem hífen (00000-000).",
+                "campo": "enderecos[1].cep"
+              },
+              {
+                "codigo": "Contato.Email.FormatoInvalido",
+                "mensagem": "O e-mail do contato não está num formato válido.",
+                "campo": "contatos[0].email"
+              }
+            ]
+            """);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-504")]
+    public async Task O_nome_curto_e_o_email_invalido_sao_recusados_juntos_nessa_ordem_e_nada_e_gravado()
+    {
+        string token = api.MontarToken();
+
+        using HttpResponseMessage resposta =
+            await EnviarAsync(HttpMethod.Post, Rota, token, """{"tipo": "Fisica", "nome": "Al", "email": "ana.empresa.com"}""");
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, """
+            [
+              {"codigo": "Pessoa.Nome.TamanhoMinimo", "mensagem": "O nome ou razão social tem no mínimo 3 caracteres.", "campo": "nome"},
+              {"codigo": "Pessoa.Email.FormatoInvalido", "mensagem": "O e-mail não está num formato válido.", "campo": "email"}
+            ]
+            """);
+        Assert.Equal(0, await QuantidadeAsync(token));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-505")]
+    public async Task O_email_sem_ponto_no_dominio_e_com_espaco_tem_um_unico_motivo()
+    {
+        using HttpResponseMessage resposta = await EnviarAsync(
+            HttpMethod.Post, Rota, api.MontarToken(), """{"tipo": "Fisica", "nome": "Ana Silva", "email": "ana silva@empresa"}""");
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Email.FormatoInvalido", "mensagem": "O e-mail não está num formato válido.", "campo": "email"}]""");
+    }
+
+    [Fact]
+    [Trait("CA", "CA-506")]
+    public async Task O_nome_curto_e_o_email_de_outra_pessoa_sao_recusados_juntos_nessa_ordem_e_nada_e_gravado()
+    {
+        string token = api.MontarToken();
+        await CadastrarAsync(token, """{"tipo": "Fisica", "nome": "Ana Silva", "email": "ana@empresa.com"}""");
+
+        using HttpResponseMessage resposta =
+            await EnviarAsync(HttpMethod.Post, Rota, token, """{"tipo": "Fisica", "nome": "Al", "email": "ana@empresa.com"}""");
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, """
+            [
+              {"codigo": "Pessoa.Nome.TamanhoMinimo", "mensagem": "O nome ou razão social tem no mínimo 3 caracteres.", "campo": "nome"},
+              {"codigo": "Pessoa.Email.JaCadastrado", "mensagem": "O e-mail já pertence a outra pessoa.", "campo": "email"}
+            ]
+            """);
+        Assert.Equal(1, await QuantidadeAsync(token));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-101")]
+    public async Task O_prazo_de_entrega_com_fracao_e_recusado_com_o_campo() =>
+        await AssertValorInvalidoNoCadastroAsync("\"fornecedor\": {\"prazoEntregaDias\": 2.5}", "fornecedor.prazoEntregaDias");
+
+    [Fact]
+    [Trait("CA", "CA-102")]
+    public async Task O_prazo_de_entrega_acima_do_maior_inteiro_e_recusado_com_o_campo() =>
+        await AssertValorInvalidoNoCadastroAsync(
+            "\"fornecedor\": {\"prazoEntregaDias\": 2147483648}", "fornecedor.prazoEntregaDias");
+
+    [Fact]
+    [Trait("CA", "CA-151")]
+    public async Task A_data_de_admissao_inexistente_e_recusada_com_o_campo() =>
+        await AssertValorInvalidoNoCadastroAsync("\"colaborador\": {\"dataAdmissao\": \"2026-02-30\"}", "colaborador.dataAdmissao");
+
+    [Theory]
+    [InlineData("situacao")]
+    [InlineData("isentoInscricaoEstadual")]
+    public async Task O_null_num_campo_sem_nao_informado_no_tipo_e_recusado_com_o_campo(string campo) =>
+        await AssertValorInvalidoNoCadastroAsync($"\"{campo}\": null", campo);
+
+    [Fact]
+    [Trait("CA", "CA-431")]
+    public async Task O_cadastro_sem_a_empresa_grava_a_pessoa_na_empresa_do_token()
+    {
+        string token = api.MontarToken();
+
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+
+        await ConsultarAsync(token, id);
+        using HttpResponseMessage daOutraEmpresa = await EnviarAsync(HttpMethod.Get, $"{Rota}/{id}", api.MontarToken());
+        await AssertNaoEncontradaAsync(daOutraEmpresa);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-432")]
+    public async Task A_empresa_enviada_no_corpo_e_no_cabecalho_e_ignorada_e_a_pessoa_fica_na_empresa_do_token()
+    {
+        string tokenDaEmpresaA = api.MontarToken();
+        Guid empresaB = Guid.CreateVersion7();
+        string tokenDaEmpresaB = TokenDaEmpresa(empresaB);
+
+        using HttpRequestMessage requisicao = new(HttpMethod.Post, Rota);
+        requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenDaEmpresaA);
+        requisicao.Headers.Add("X-Tenant-Id", empresaB.ToString());
+        requisicao.Content = new StringContent($$"""
+            {"tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", "tenantId": "{{empresaB}}", "empresaId": "{{empresaB}}"}
+            """, Encoding.UTF8, "application/json");
+        using HttpResponseMessage cadastro = await _cliente.SendAsync(requisicao, Cancelamento);
+
+        Assert.Equal(HttpStatusCode.Created, cadastro.StatusCode);
+        Guid id = (await CorpoAsync(cadastro))["id"]!.GetValue<Guid>();
+        await ConsultarAsync(tokenDaEmpresaA, id);
+        using HttpResponseMessage daEmpresaB = await EnviarAsync(HttpMethod.Get, $"{Rota}/{id}", tokenDaEmpresaB);
+        await AssertNaoEncontradaAsync(daEmpresaB);
+        Assert.Equal(0, await QuantidadeAsync(tokenDaEmpresaB));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-61")]
+    public async Task O_CNPJ_de_outra_pessoa_da_mesma_empresa_e_recusado_com_ou_sem_mascara()
+    {
+        string token = api.MontarToken();
+        await CadastrarAsync(token, """
+            {"tipo": "Juridica", "nome": "Comercial Exemplo Ltda", "email": "a@exemplo.com.br", "documento": "12.345.678/0001-90"}
+            """);
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, token, """
+            {"tipo": "Juridica", "nome": "Outra Comercial Ltda", "email": "b@exemplo.com.br", "documento": "12345678000190"}
+            """);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Documento.JaCadastrado", "mensagem": "O CNPJ já pertence a outra pessoa.", "campo": "documento"}]""");
+        Assert.Equal(1, await QuantidadeAsync(token));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-62")]
+    public async Task O_CNPJ_de_uma_pessoa_de_outra_empresa_e_aceito()
+    {
+        const string comOCnpj = """
+            {"tipo": "Juridica", "nome": "Comercial Exemplo Ltda", "email": "a@exemplo.com.br", "documento": "12345678000190"}
+            """;
+        await CadastrarAsync(api.MontarToken(), comOCnpj);
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, api.MontarToken(), comOCnpj);
+
+        Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
+    }
+
     // A recusa traz só o formato do ADR 0006, sem nenhum dado da pessoa (CA-434), igual para a inexistente e a de outra empresa.
     private static async Task AssertNaoEncontradaAsync(HttpResponseMessage resposta)
     {
@@ -298,4 +521,32 @@ public class PessoasEndpointsTests(ApiDeTeste api)
 
     private static bool EhDeEmpresa(string nome) =>
         nome.Contains("tenant", StringComparison.OrdinalIgnoreCase) || nome.Contains("empresa", StringComparison.OrdinalIgnoreCase);
+
+    // Pessoa física válida com o trecho dado, que traz o valor que o tipo do campo não representa (ADR 0006, seção 4).
+    private async Task AssertValorInvalidoNoCadastroAsync(string trecho, string campo)
+    {
+        string token = api.MontarToken();
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, token, $$"""
+            {"tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", {{trecho}}}
+            """);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            $$"""[{"codigo": "Requisicao.ValorInvalido", "mensagem": "O valor informado não é válido para este campo.", "campo": "{{campo}}"}]""");
+        Assert.Equal(0, await QuantidadeAsync(token));
+    }
+
+    private async Task<int> QuantidadeAsync(string token)
+    {
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Get, $"/{PreparacaoDePessoas.Rota}/quantidade", token);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        return (await CorpoAsync(resposta)).GetValue<int>();
+    }
+
+    private string TokenDaEmpresa(Guid empresa) => api.MontarToken(claims: new Dictionary<string, object>
+    {
+        [ClaimsDoToken.Usuario] = Guid.CreateVersion7().ToString(),
+        [ClaimsDoToken.Empresa] = empresa.ToString(),
+    });
 }
