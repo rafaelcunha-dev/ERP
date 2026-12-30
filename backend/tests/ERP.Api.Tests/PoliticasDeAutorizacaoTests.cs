@@ -2,8 +2,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using ERP.Identidade.Application;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ERP.Api.Tests;
 
@@ -95,7 +93,7 @@ public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
     [Trait("CA", "CA-438")]
     public async Task Cada_rota_de_pessoas_recusa_sem_token_e_sem_empresa_valida_antes_da_operacao()
     {
-        List<(HttpMethod Metodo, string Caminho)> rotas = RotasDePessoas();
+        IReadOnlyList<(HttpMethod Metodo, string Caminho)> rotas = api.RotasDePessoas(Guid.CreateVersion7());
         Assert.NotEmpty(rotas);
 
         (string Caso, string? Token, HttpStatusCode Esperado)[] casos =
@@ -149,28 +147,4 @@ public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
 
     private Task<HttpResponseMessage> UsarAsync(string token) =>
         ApiDeTeste.GetComTokenAsync(_cliente, $"/{EndpointDeTeste.Rota}", token, Cancelamento);
-
-    // As rotas de api/pessoas, com cada parâmetro trocado por um Guid; a rota só de teste (api/teste/pessoas) fica de fora. Um
-    // endpoint sem método declarado aceita qualquer um, e o GET o representa.
-    private List<(HttpMethod Metodo, string Caminho)> RotasDePessoas()
-    {
-        List<(HttpMethod Metodo, string Caminho)> rotas = [];
-        foreach (RouteEndpoint endpoint in api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>())
-        {
-            string modelo = endpoint.RoutePattern.RawText?.TrimStart('/') ?? "";
-            if (modelo != "api/pessoas" && !modelo.StartsWith("api/pessoas/", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            string caminho = "/" + string.Join('/', modelo.Split('/')
-                .Select(parte => parte.StartsWith('{') ? Guid.CreateVersion7().ToString() : parte));
-            foreach (string metodo in endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
-            {
-                rotas.Add((new HttpMethod(metodo), caminho));
-            }
-        }
-
-        return rotas;
-    }
 }

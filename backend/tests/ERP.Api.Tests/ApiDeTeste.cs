@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,6 +48,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Registros técnicos (logs) da Api, capturados com os níveis da configuração (CA-439).</summary>
     public RegistroTecnicoDeTeste RegistroTecnico { get; } = new();
+
+    /// <summary>Os clientes usam HTTPS (ADR 0008); o teste do CA-442 monta o seu cliente HTTP.</summary>
+    public ApiDeTeste() => ClientOptions.BaseAddress = new Uri("https://localhost");
 
     /// <summary>Origem nova: cada teste tem a sua contagem no limite de login.</summary>
     public static string NovaOrigem() => new IPAddress(RandomNumberGenerator.GetBytes(16)).ToString();
@@ -132,6 +136,31 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         using HttpRequestMessage requisicao = new(HttpMethod.Get, rota);
         requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await cliente.SendAsync(requisicao, cancellationToken);
+    }
+
+    /// <summary>
+    /// Rotas de api/pessoas lidas da tabela de rotas da Api (D21 da atividade 6.1), com cada parâmetro trocado pelo id dado; a
+    /// rota só de teste (api/teste/pessoas) fica de fora. Um endpoint sem método declarado aceita qualquer um, e o GET o representa.
+    /// </summary>
+    public IReadOnlyList<(HttpMethod Metodo, string Caminho)> RotasDePessoas(Guid id)
+    {
+        List<(HttpMethod Metodo, string Caminho)> rotas = [];
+        foreach (RouteEndpoint endpoint in Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>())
+        {
+            string modelo = endpoint.RoutePattern.RawText?.TrimStart('/') ?? "";
+            if (modelo != "api/pessoas" && !modelo.StartsWith("api/pessoas/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string caminho = "/" + string.Join('/', modelo.Split('/').Select(parte => parte.StartsWith('{') ? id.ToString() : parte));
+            foreach (string metodo in endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
+            {
+                rotas.Add((new HttpMethod(metodo), caminho));
+            }
+        }
+
+        return rotas;
     }
 
     public async ValueTask InitializeAsync()

@@ -16,6 +16,10 @@ internal static class RespostasDeErro
     internal static Error CorpoInvalido { get; } =
         new("Requisicao.CorpoInvalido", "O corpo da requisição está ausente ou não é um JSON válido.");
 
+    /// <summary>Requisição por conexão sem criptografia, recusada antes da autenticação (ADR 0008).</summary>
+    internal static Error ConexaoSemHttps { get; } =
+        new("Requisicao.ConexaoSemHttps", "A requisição precisa usar uma conexão criptografada (HTTPS).");
+
     public static ObjectResult Recusa(IReadOnlyList<Error> erros)
     {
         ArgumentNullException.ThrowIfNull(erros);

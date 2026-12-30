@@ -102,7 +102,23 @@ if (modoComando)
     return await ComandosDeAdministracao.ExecutarAsync(app.Services, args, new TerminalDoConsole(), CancellationToken.None);
 }
 
-app.UseHttpsRedirection();
+// ADR 0008: a requisição sem HTTPS é recusada antes da autenticação, do limite de tentativas e dos controllers, sem
+// redirecionamento: nenhuma operação é executada e nenhum dado é devolvido (CA-442).
+app.Use(async (HttpContext contexto, RequestDelegate proximo) =>
+{
+    if (contexto.Request.IsHttps)
+    {
+        await proximo(contexto);
+        return;
+    }
+
+    contexto.Response.StatusCode = StatusCodes.Status400BadRequest;
+    await contexto.Response.WriteAsJsonAsync(
+        RespostasDeErro.Problema(StatusCodes.Status400BadRequest, [RespostasDeErro.ConexaoSemHttps]),
+        options: null,
+        contentType: "application/problem+json",
+        contexto.RequestAborted);
+});
 
 // Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código.
 app.UseAuthentication();
