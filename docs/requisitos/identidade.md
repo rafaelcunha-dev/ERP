@@ -487,218 +487,375 @@ Todos os requisitos desta seção foram definidos na atividade 5.2 da Etapa 05.
 
 ### 5.3 Login
 
-**RF-ID-01 — Login** *[Referência] [Decisão 2026-12-27]* \
-O usuário entra informando o e-mail e a senha. O login é feito sem token e sem empresa
-escolhida pelo cliente: a empresa é a do usuário (RN-ID-06 · INV-ID-01).
+<hr style="margin: 18px 0;">
+<h3 id="rf-id-01" style="margin: 18px 0;">RF-ID-01 — Login</h3>
+<hr style="margin: 18px 0;">
 
-- **E-mail:** normalizado e comparado como na RN-ID-05 (sem os espaços das pontas e sem
-  diferença de maiúsculas e minúsculas).
-- **Senha:** comparada exatamente como digitada (RN-ID-07).
-- **Ordem das verificações:** campos obrigatórios; e-mail e senha (RN-ID-09); situação da
-  empresa; situação do usuário (RN-ID-10). É exibida a mensagem da primeira verificação
-  que falhar.
-- **Aceito:** emite o token de acesso, com a empresa do usuário, e o token de renovação.
-  Devolve os dois tokens, o prazo do token de acesso, o nome do usuário e a razão social
-  da empresa.
-- **Recusado:** nenhum token é emitido.
+*[Referência] [Decisão 2026-12-27]*
 
-Critérios:
+- **Para quê:** entrar no ERP com o e-mail e a senha *[Referência]*.
+- **Combinado:** O usuário entra informando o e-mail e a senha. O login é feito sem token
+  e sem empresa escolhida pelo cliente: a empresa é a do usuário (RN-ID-06 · INV-ID-01).
+  - **E-mail:** normalizado e comparado como na RN-ID-05 (sem os espaços das pontas e sem
+    diferença de maiúsculas e minúsculas).
+  - **Senha:** comparada exatamente como digitada (RN-ID-07).
+  - **Ordem das verificações:** campos obrigatórios; e-mail e senha (RN-ID-09); situação
+    da empresa; situação do usuário (RN-ID-10). É exibida a mensagem da primeira
+    verificação que falhar.
+  - **Aceito:** emite o token de acesso, com a empresa do usuário, e o token de
+    renovação. Devolve os dois tokens, o prazo do token de acesso, o nome do usuário e a
+    razão social da empresa.
+  - **Recusado:** nenhum token é emitido.
+- **Problema evitado:** as telas do ERP abertas sem login *[Referência]*.
 
-- **CA-ID-45** — Dado um usuário ativo da empresa ativa A, com o e-mail "ana@empresa.com"
-  e a senha "cavalo bateria grampo", quando o login é feito com esses dados, então ele é
-  aceito, o token de acesso traz a empresa A, e a resposta traz o token de renovação, o
-  prazo do token de acesso, o nome do usuário e a razão social da empresa A.
-- **CA-ID-46** — Dado o usuário do CA-ID-45, quando o login é feito com o e-mail
-  "␣Ana@Empresa.com␣" e a senha correta, então ele é aceito.
-- **CA-ID-47** — Dada uma tentativa de login, quando o e-mail não é informado ou contém só
-  espaços, então o login é recusado com a mensagem de que o e-mail é obrigatório, e
-  nenhum token é emitido.
-- **CA-ID-48** — Dada uma tentativa de login, quando a senha não é informada ou contém só
-  espaços, então o login é recusado com a mensagem de que a senha é obrigatória, e nenhum
-  token é emitido.
+### 🔴 Verificações — Recusada
 
-**RN-ID-09 — Credenciais inválidas** *[Referência] [Decisão 2026-12-27]* \
-Quando o e-mail não corresponde a nenhum usuário, ou a senha não confere, o login é
-recusado com a mesma resposta: a mensagem "E-mail ou senha inválidos." e o mesmo código.
+- 🔴 **CA-ID-47**
+  - **Dada** uma tentativa de login,
+  - **quando** o e-mail não é informado ou contém só espaços,
+  - **então** o login é recusado com a mensagem de que o e-mail é obrigatório, e
+    nenhum token é emitido.
+- 🔴 **CA-ID-48**
+  - **Dada** uma tentativa de login,
+  - **quando** a senha não é informada ou contém só espaços,
+  - **então** o login é recusado com a mensagem de que a senha é obrigatória, e nenhum
+    token é emitido.
 
-- A resposta não revela qual dos dois está errado, nem se o e-mail está cadastrado.
-- A demora da resposta também não revela: a recusa por e-mail inexistente leva o mesmo
-  tempo da recusa por senha errada, dentro da variação normal do sistema.
-- Com a senha errada, a situação da empresa e a do usuário não são reveladas.
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-ID-45**
+  - **Dado** um usuário ativo da empresa ativa A, com o e-mail "ana@empresa.com" e a
+    senha "cavalo bateria grampo",
+  - **quando** o login é feito com esses dados,
+  - **então** ele é aceito, o token de acesso traz a empresa A, e a resposta traz o
+    token de renovação, o prazo do token de acesso, o nome do usuário e a razão social
+    da empresa A.
+- 🟢 **CA-ID-46**
+  - **Dado** o usuário do CA-ID-45,
+  - **quando** o login é feito com o e-mail "␣Ana@Empresa.com␣" e a senha correta,
+  - **então** ele é aceito.
 
-- **CA-ID-49** — Dado o usuário do CA-ID-45, quando o login é feito com a senha
-  "cavalo bateria grampa", então ele é recusado com a mensagem "E-mail ou senha
-  inválidos.", e nenhum token é emitido.
-- **CA-ID-50** — Dado o usuário do CA-ID-45, quando o login é feito com a senha
-  "Cavalo Bateria Grampo" (só a diferença de maiúsculas), então ele é recusado com a
-  mensagem "E-mail ou senha inválidos.".
-- **CA-ID-51** — Dado o usuário do CA-ID-45, quando o login é feito com a senha
-  "cavalo bateria grampo␣" (um espaço a mais no fim), então ele é recusado com a mensagem
-  "E-mail ou senha inválidos.".
-- **CA-ID-52** — Dado que nenhum usuário tem o e-mail "outro@empresa.com", quando o login
-  é feito com esse e-mail, então ele é recusado com a mesma mensagem e o mesmo código do
-  CA-ID-49, e nenhum token é emitido.
-- **CA-ID-53** — Dado que nenhum usuário tem o e-mail "outro@empresa.com", quando o login
-  é feito com esse e-mail, então a senha informada também passa pela conferência de
-  senha, como no CA-ID-49, para que a demora não revele a inexistência do e-mail.
-- **CA-ID-54** — Dado um usuário bloqueado da empresa suspensa B, quando o login é feito
-  com a senha errada, então ele é recusado com a mensagem "E-mail ou senha inválidos.", e
-  não com a da situação da empresa ou do usuário.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-09" style="margin: 18px 0;">RN-ID-09 — Credenciais inválidas</h3>
+<hr style="margin: 18px 0;">
 
-**RN-ID-10 — Acesso impedido** *[Referência] [Decisão 2026-12-27]* \
-Com o e-mail e a senha corretos, o login é recusado quando a empresa não está ativa ou o
-usuário não está ativo (ADR 0003, seção 2.3), com uma mensagem própria. A situação da
-empresa é verificada antes da do usuário.
+*[Referência] [Decisão 2026-12-27]*
 
-- **Empresa suspensa:** "O acesso da empresa está suspenso."
-- **Empresa cancelada:** "O acesso da empresa foi cancelado."
-- **Usuário bloqueado:** "O usuário está bloqueado."
+- **Para quê:** recusar o login com a mesma mensagem, sem dizer se errou o e-mail ou a
+  senha *[Referência]*.
+- **Combinado:** Quando o e-mail não corresponde a nenhum usuário, ou a senha não confere,
+  o login é recusado com a mesma resposta: a mensagem "E-mail ou senha inválidos." e o
+  mesmo código.
+  - A resposta não revela qual dos dois está errado, nem se o e-mail está cadastrado.
+  - A demora da resposta também não revela: a recusa por e-mail inexistente leva o mesmo
+    tempo da recusa por senha errada, dentro da variação normal do sistema.
+  - Com a senha errada, a situação da empresa e a do usuário não são reveladas.
+- **Problema evitado:** alguém descobrir, pela mensagem ou pela demora, quais e-mails
+  estão cadastrados *[Decisão 2026-12-30]*.
 
-Critérios:
+### 🔴 Verificações — Recusada
 
-- **CA-ID-55** — Dado um usuário ativo da empresa suspensa B, quando o login é feito com o
-  e-mail e a senha corretos, então ele é recusado com a mensagem "O acesso da empresa
-  está suspenso.", e nenhum token é emitido.
-- **CA-ID-56** — Dado um usuário ativo da empresa cancelada C, quando o login é feito com
-  o e-mail e a senha corretos, então ele é recusado com a mensagem "O acesso da empresa
-  foi cancelado.", e nenhum token é emitido.
-- **CA-ID-57** — Dado um usuário bloqueado da empresa ativa A, quando o login é feito com
-  o e-mail e a senha corretos, então ele é recusado com a mensagem "O usuário está
-  bloqueado.", e nenhum token é emitido.
-- **CA-ID-58** — Dado um usuário bloqueado da empresa suspensa B, quando o login é feito
-  com o e-mail e a senha corretos, então ele é recusado com a mensagem "O acesso da
-  empresa está suspenso.".
+- 🔴 **CA-ID-49**
+  - **Dado** o usuário do CA-ID-45,
+  - **quando** o login é feito com a senha "cavalo bateria grampa",
+  - **então** ele é recusado com a mensagem "E-mail ou senha inválidos.", e nenhum
+    token é emitido.
+- 🔴 **CA-ID-50**
+  - **Dado** o usuário do CA-ID-45,
+  - **quando** o login é feito com a senha "Cavalo Bateria Grampo" (só a diferença de
+    maiúsculas),
+  - **então** ele é recusado com a mensagem "E-mail ou senha inválidos.".
+- 🔴 **CA-ID-51**
+  - **Dado** o usuário do CA-ID-45,
+  - **quando** o login é feito com a senha "cavalo bateria grampo␣" (um espaço a mais
+    no fim),
+  - **então** ele é recusado com a mensagem "E-mail ou senha inválidos.".
+- 🔴 **CA-ID-52**
+  - **Dado** que nenhum usuário tem o e-mail "outro@empresa.com",
+  - **quando** o login é feito com esse e-mail,
+  - **então** ele é recusado com a mesma mensagem e o mesmo código do CA-ID-49, e
+    nenhum token é emitido.
+- 🔴 **CA-ID-53**
+  - **Dado** que nenhum usuário tem o e-mail "outro@empresa.com",
+  - **quando** o login é feito com esse e-mail,
+  - **então** a senha informada também passa pela conferência de senha, como no
+    CA-ID-49, para que a demora não revele a inexistência do e-mail.
+- 🔴 **CA-ID-54**
+  - **Dado** um usuário bloqueado da empresa suspensa B,
+  - **quando** o login é feito com a senha errada,
+  - **então** ele é recusado com a mensagem "E-mail ou senha inválidos.", e não com a
+    da situação da empresa ou do usuário.
 
-**RNF-ID-01 — Limite de tentativas de login** *[Decisão 2026-12-27]* \
-Cada origem (endereço de rede de quem chama) faz no máximo 10 tentativas de login por
-minuto, aceitas ou recusadas. A partir da 11.ª no mesmo minuto, a tentativa é recusada
-com a mensagem "Muitas tentativas. Aguarde um minuto e tente novamente.", sem conferir o
-e-mail nem a senha. Nenhuma conta é bloqueada por tentativas erradas.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-10" style="margin: 18px 0;">RN-ID-10 — Acesso impedido</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-27]*
 
-- **CA-ID-59** — Dadas 10 tentativas de login da origem X no mesmo minuto, quando a 11.ª
-  é feita nesse minuto, mesmo com o e-mail e a senha corretos, então ela é recusada com a
-  mensagem "Muitas tentativas. Aguarde um minuto e tente novamente.", e nenhum token é
-  emitido.
-- **CA-ID-60** — Dadas 10 tentativas de login da origem X, quando uma nova tentativa com
-  o e-mail e a senha corretos é feita depois de passado o minuto, então ela é aceita.
-- **CA-ID-61** — Dadas 10 tentativas de login da origem X no mesmo minuto, quando uma
-  tentativa com o e-mail e a senha corretos é feita da origem Y, então ela é aceita.
-- **CA-ID-62** — Dadas 20 tentativas recusadas por senha errada para o usuário do
-  CA-ID-45, feitas de origens diferentes, quando o login é feito com a senha correta de
-  uma origem dentro do limite, então ele é aceito (a conta não é bloqueada).
+- **Para quê:** impedir a entrada de quem acerta o e-mail e a senha, mas tem a empresa ou
+  o usuário sem acesso *[Referência]*.
+- **Combinado:** Com o e-mail e a senha corretos, o login é recusado quando a empresa não
+  está ativa ou o usuário não está ativo (ADR 0003, seção 2.3), com uma mensagem própria.
+  A situação da empresa é verificada antes da do usuário.
+  - **Empresa suspensa:** "O acesso da empresa está suspenso."
+  - **Empresa cancelada:** "O acesso da empresa foi cancelado."
+  - **Usuário bloqueado:** "O usuário está bloqueado."
+- **Problema evitado:** o usuário com a senha certa sem saber por que não consegue entrar
+  *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-55**
+  - **Dado** um usuário ativo da empresa suspensa B,
+  - **quando** o login é feito com o e-mail e a senha corretos,
+  - **então** ele é recusado com a mensagem "O acesso da empresa está suspenso.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-56**
+  - **Dado** um usuário ativo da empresa cancelada C,
+  - **quando** o login é feito com o e-mail e a senha corretos,
+  - **então** ele é recusado com a mensagem "O acesso da empresa foi cancelado.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-57**
+  - **Dado** um usuário bloqueado da empresa ativa A,
+  - **quando** o login é feito com o e-mail e a senha corretos,
+  - **então** ele é recusado com a mensagem "O usuário está bloqueado.", e nenhum
+    token é emitido.
+- 🔴 **CA-ID-58**
+  - **Dado** um usuário bloqueado da empresa suspensa B,
+  - **quando** o login é feito com o e-mail e a senha corretos,
+  - **então** ele é recusado com a mensagem "O acesso da empresa está suspenso.".
+
+<hr style="margin: 18px 0;">
+<h3 id="rnf-id-01" style="margin: 18px 0;">RNF-ID-01 — Limite de tentativas de login</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** dificultar a tentativa de adivinhar senhas *[Decisão 2026-12-30]*.
+- **Combinado:** Cada origem (endereço de rede de quem chama) faz no máximo 10 tentativas
+  de login por minuto, aceitas ou recusadas. A partir da 11.ª no mesmo minuto, a
+  tentativa é recusada com a mensagem "Muitas tentativas. Aguarde um minuto e tente
+  novamente.", sem conferir o e-mail nem a senha. Nenhuma conta é bloqueada por
+  tentativas erradas.
+- **Problema evitado:** milhares de senhas testadas por minuto, ou a conta de outra pessoa
+  bloqueada de propósito com senhas erradas *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-59**
+  - **Dadas** 10 tentativas de login da origem X no mesmo minuto,
+  - **quando** a 11.ª é feita nesse minuto, mesmo com o e-mail e a senha corretos,
+  - **então** ela é recusada com a mensagem "Muitas tentativas. Aguarde um minuto e
+    tente novamente.", e nenhum token é emitido.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-60**
+  - **Dadas** 10 tentativas de login da origem X,
+  - **quando** uma nova tentativa com o e-mail e a senha corretos é feita depois de
+    passado o minuto,
+  - **então** ela é aceita.
+- 🟢 **CA-ID-61**
+  - **Dadas** 10 tentativas de login da origem X no mesmo minuto,
+  - **quando** uma tentativa com o e-mail e a senha corretos é feita da origem Y,
+  - **então** ela é aceita.
+- 🟢 **CA-ID-62**
+  - **Dadas** 20 tentativas recusadas por senha errada para o usuário do CA-ID-45, feitas
+    de origens diferentes,
+  - **quando** o login é feito com a senha correta de uma origem dentro do limite,
+  - **então** ele é aceito (a conta não é bloqueada).
 
 ### 5.4 Renovação e saída
 
-**RN-ID-11 — Prazos da sessão** *[Decisão 2026-12-27]* \
-Cada login abre uma sessão própria; o mesmo usuário pode ter várias sessões ao mesmo
-tempo.
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-11" style="margin: 18px 0;">RN-ID-11 — Prazos da sessão</h3>
+<hr style="margin: 18px 0;">
 
-- **Token de acesso:** vale 15 minutos a partir da emissão, sem tolerância.
-- **Sessão:** vale enquanto não se completarem 12 horas desde o login. A renovação não
-  estende esse prazo.
-- **Sem bloqueio imediato:** um token de acesso já emitido continua aceito até expirar,
-  mesmo depois de a empresa ou o usuário serem impedidos, ou de a sessão ser encerrada
-  (ADR 0003, seção 2.3).
+*[Decisão 2026-12-27]*
 
-Critérios:
+- **Para quê:** manter o usuário conectado durante o dia de trabalho, com um token de
+  acesso de vida curta *[Decisão 2026-12-30]*.
+- **Combinado:** Cada login abre uma sessão própria; o mesmo usuário pode ter várias
+  sessões ao mesmo tempo.
+  - **Token de acesso:** vale 15 minutos a partir da emissão, sem tolerância.
+  - **Sessão:** vale enquanto não se completarem 12 horas desde o login. A renovação não
+    estende esse prazo.
+  - **Sem bloqueio imediato:** um token de acesso já emitido continua aceito até expirar,
+    mesmo depois de a empresa ou o usuário serem impedidos, ou de a sessão ser encerrada
+    (ADR 0003, seção 2.3).
+- **Problema evitado:** um token roubado valer por muito tempo, ou uma sessão que nunca
+  termina *[Decisão 2026-12-30]*.
 
-- **CA-ID-63** — Dado um token de acesso emitido às 8h00, quando ele é usado às 8h14,
-  então a requisição é aceita.
-- **CA-ID-64** — Dado um token de acesso emitido às 8h00, quando ele é usado às 8h15,
-  então a requisição é recusada com a resposta 401.
-- **CA-ID-65** — Dado um usuário que fez login às 8h00 e renovou a sessão a cada
-  15 minutos, quando a renovação é pedida às 19h59, então ela é aceita.
-- **CA-ID-66** — Dado um usuário que fez login às 8h00 e renovou a sessão a cada
-  15 minutos, quando a renovação é pedida às 20h00, então ela é recusada com a mensagem
-  "Sessão encerrada. Entre novamente.", e nenhum token é emitido.
-- **CA-ID-67** — Dado um usuário que fez login e depois foi bloqueado, quando o token de
-  acesso emitido antes do bloqueio é usado antes de expirar, então a requisição é aceita.
+### 🔴 Verificações — Recusada
 
-**RF-ID-02 — Renovação** *[Decisão 2026-12-27]* \
-O cliente envia o token de renovação da sessão, sem e-mail nem senha, e recebe tokens
-novos.
+- 🔴 **CA-ID-64**
+  - **Dado** um token de acesso emitido às 8h00,
+  - **quando** ele é usado às 8h15,
+  - **então** a requisição é recusada com a resposta 401.
+- 🔴 **CA-ID-66**
+  - **Dado** um usuário que fez login às 8h00 e renovou a sessão a cada 15 minutos,
+  - **quando** a renovação é pedida às 20h00,
+  - **então** ela é recusada com a mensagem "Sessão encerrada. Entre novamente.", e
+    nenhum token é emitido.
 
-- **Ordem das verificações:** o token de renovação (RN-ID-12 e RN-ID-13); a situação da
-  empresa; a situação do usuário (RN-ID-10). É exibida a mensagem da primeira verificação
-  que falhar.
-- **Aceita:** emite um novo token de acesso, com a empresa do usuário, e um novo token de
-  renovação, que vale até o fim da mesma sessão. O token de renovação usado deixa de
-  valer. A resposta tem o mesmo conteúdo da resposta do login aceito (RF-ID-01).
-- **Recusada:** nenhum token é emitido.
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-ID-63**
+  - **Dado** um token de acesso emitido às 8h00,
+  - **quando** ele é usado às 8h14,
+  - **então** a requisição é aceita.
+- 🟢 **CA-ID-65**
+  - **Dado** um usuário que fez login às 8h00 e renovou a sessão a cada 15 minutos,
+  - **quando** a renovação é pedida às 19h59,
+  - **então** ela é aceita.
+- 🟢 **CA-ID-67**
+  - **Dado** um usuário que fez login e depois foi bloqueado,
+  - **quando** o token de acesso emitido antes do bloqueio é usado antes de expirar,
+  - **então** a requisição é aceita.
 
-- **CA-ID-68** — Dado um login aceito do usuário da empresa ativa A, com o token de
-  renovação R1, quando a renovação é pedida com R1, então ela é aceita, o novo token de
-  acesso traz a empresa A, e a resposta traz o novo token de renovação R2, o prazo do
-  token de acesso, o nome do usuário e a razão social da empresa A.
-- **CA-ID-69** — Dado o token R1 já trocado por R2 numa renovação aceita, quando a
-  renovação é pedida com R2, então ela é aceita.
+<hr style="margin: 18px 0;">
+<h3 id="rf-id-02" style="margin: 18px 0;">RF-ID-02 — Renovação</h3>
+<hr style="margin: 18px 0;">
 
-**RN-ID-12 — Token de renovação reutilizado** *[Decisão 2026-12-27]* \
-Um token de renovação vale para uma única renovação. Quando um token já trocado é
-apresentado de novo, a renovação é recusada e a sessão inteira é encerrada: o token de
-renovação vigente dessa sessão também deixa de valer. As outras sessões do usuário não
-mudam.
+*[Decisão 2026-12-27]*
 
-Critérios:
+- **Para quê:** trocar o token de acesso por um novo sem pedir a senha de novo *[Decisão
+  2026-12-30]*.
+- **Combinado:** O cliente envia o token de renovação da sessão, sem e-mail nem senha, e
+  recebe tokens novos.
+  - **Ordem das verificações:** o token de renovação (RN-ID-12 e RN-ID-13); a situação da
+    empresa; a situação do usuário (RN-ID-10). É exibida a mensagem da primeira
+    verificação que falhar.
+  - **Aceita:** emite um novo token de acesso, com a empresa do usuário, e um novo token
+    de renovação, que vale até o fim da mesma sessão. O token de renovação usado deixa de
+    valer. A resposta tem o mesmo conteúdo da resposta do login aceito (RF-ID-01).
+  - **Recusada:** nenhum token é emitido.
+- **Problema evitado:** o usuário obrigado a digitar a senha a cada 15 minutos *[Decisão
+  2026-12-30]*.
 
-- **CA-ID-70** — Dado o token R1 já trocado por R2, quando a renovação é pedida de novo
-  com R1, então ela é recusada com a mensagem "Sessão encerrada. Entre novamente.", e
-  nenhum token é emitido.
-- **CA-ID-71** — Dado o token R1 já trocado por R2 e apresentado de novo (CA-ID-70),
-  quando a renovação é pedida com R2, então ela é recusada com a mensagem "Sessão
-  encerrada. Entre novamente.".
-- **CA-ID-72** — Dado o token R1 já trocado por R2 e apresentado de novo, e outra sessão
-  do mesmo usuário com o token S1, quando a renovação é pedida com S1, então ela é
-  aceita.
+### 🟢 Verificações — Aceita
 
-**RN-ID-13 — Renovação recusada** *[Decisão 2026-12-27]* \
-A renovação é recusada com a mensagem "Sessão encerrada. Entre novamente." quando o
-token de renovação não foi emitido pelo sistema, a sessão passou das 12 horas, o token
-já foi trocado (RN-ID-12) ou a sessão foi encerrada pela saída. Com o token válido, a
-renovação é recusada com as mensagens da RN-ID-10 quando a empresa não está ativa ou o
-usuário não está ativo.
+- 🟢 **CA-ID-68**
+  - **Dado** um login aceito do usuário da empresa ativa A, com o token de renovação
+    R1,
+  - **quando** a renovação é pedida com R1,
+  - **então** ela é aceita, o novo token de acesso traz a empresa A, e a resposta traz o
+    novo token de renovação R2, o prazo do token de acesso, o nome do usuário e a
+    razão social da empresa A.
+- 🟢 **CA-ID-69**
+  - **Dado** o token R1 já trocado por R2 numa renovação aceita,
+  - **quando** a renovação é pedida com R2,
+  - **então** ela é aceita.
 
-Critérios:
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-12" style="margin: 18px 0;">RN-ID-12 — Token de renovação reutilizado</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-ID-73** — Dado um valor que o sistema nunca emitiu como token de renovação,
-  quando a renovação é pedida com ele, então ela é recusada com a mensagem "Sessão
-  encerrada. Entre novamente.", e nenhum token é emitido.
-- **CA-ID-74** — Dado um usuário que fez login e cuja empresa foi suspensa depois, quando
-  a renovação é pedida com o token válido, então ela é recusada com a mensagem "O acesso
-  da empresa está suspenso.", e nenhum token é emitido.
-- **CA-ID-75** — Dado um usuário que fez login e cuja empresa foi cancelada depois,
-  quando a renovação é pedida com o token válido, então ela é recusada com a mensagem "O
-  acesso da empresa foi cancelado.", e nenhum token é emitido.
-- **CA-ID-76** — Dado um usuário que fez login e foi bloqueado depois, quando a renovação
-  é pedida com o token válido, então ela é recusada com a mensagem "O usuário está
-  bloqueado.", e nenhum token é emitido.
+*[Decisão 2026-12-27]*
 
-**RF-ID-03 — Saída** *[Decisão 2026-12-27]* \
-O cliente envia o token de renovação da sessão, e a sessão é encerrada: o token de
-renovação deixa de valer. As outras sessões do usuário não mudam.
+- **Para quê:** perceber quando um token de renovação foi copiado e usado por outra
+  pessoa *[Decisão 2026-12-30]*.
+- **Combinado:** Um token de renovação vale para uma única renovação. Quando um token já
+  trocado é apresentado de novo, a renovação é recusada e a sessão inteira é encerrada: o
+  token de renovação vigente dessa sessão também deixa de valer. As outras sessões do
+  usuário não mudam.
+- **Problema evitado:** quem copiou o token continuar renovando a sessão do usuário
+  *[Decisão 2026-12-30]*.
 
-- **Resposta:** sempre de sucesso, também quando o token não foi emitido pelo sistema,
-  já expirou ou é de uma sessão já encerrada; nesses casos, nada muda.
-- O token de acesso já emitido continua aceito até expirar (RN-ID-11).
+### 🔴 Verificações — Recusada
 
-Critérios:
+- 🔴 **CA-ID-70**
+  - **Dado** o token R1 já trocado por R2,
+  - **quando** a renovação é pedida de novo com R1,
+  - **então** ela é recusada com a mensagem "Sessão encerrada. Entre novamente.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-71**
+  - **Dado** o token R1 já trocado por R2 e apresentado de novo (CA-ID-70),
+  - **quando** a renovação é pedida com R2,
+  - **então** ela é recusada com a mensagem "Sessão encerrada. Entre novamente.".
 
-- **CA-ID-77** — Dado um login aceito com o token de renovação R1, quando a saída é feita
-  com R1, então a resposta é de sucesso, e uma renovação pedida depois com R1 é recusada
-  com a mensagem "Sessão encerrada. Entre novamente.".
-- **CA-ID-78** — Dadas duas sessões do mesmo usuário, com os tokens R1 e S1, quando a
-  saída é feita com R1, então a renovação pedida com S1 é aceita.
-- **CA-ID-79** — Dado um valor que o sistema nunca emitiu, um token de renovação de uma
-  sessão com mais de 12 horas ou o de uma sessão já encerrada, quando a saída é feita com
-  ele, então a resposta é de sucesso, e nenhuma sessão muda.
-- **CA-ID-80** — Dado um usuário que fez a saída, quando o token de acesso da sessão
-  encerrada é usado antes de expirar, então a requisição é aceita.
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-72**
+  - **Dado** o token R1 já trocado por R2 e apresentado de novo, e outra sessão do mesmo
+    usuário com o token S1,
+  - **quando** a renovação é pedida com S1,
+  - **então** ela é aceita.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-id-13" style="margin: 18px 0;">RN-ID-13 — Renovação recusada</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** dizer quando a sessão não pode mais ser renovada e é preciso entrar de
+  novo *[Decisão 2026-12-30]*.
+- **Combinado:** A renovação é recusada com a mensagem "Sessão encerrada. Entre
+  novamente." quando o token de renovação não foi emitido pelo sistema, a sessão passou
+  das 12 horas, o token já foi trocado (RN-ID-12) ou a sessão foi encerrada pela saída.
+  Com o token válido, a renovação é recusada com as mensagens da RN-ID-10 quando a
+  empresa não está ativa ou o usuário não está ativo.
+- **Problema evitado:** a sessão vencida, encerrada ou de uma empresa ou usuário sem
+  acesso continuar sendo renovada *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-ID-73**
+  - **Dado** um valor que o sistema nunca emitiu como token de renovação,
+  - **quando** a renovação é pedida com ele,
+  - **então** ela é recusada com a mensagem "Sessão encerrada. Entre novamente.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-74**
+  - **Dado** um usuário que fez login e cuja empresa foi suspensa depois,
+  - **quando** a renovação é pedida com o token válido,
+  - **então** ela é recusada com a mensagem "O acesso da empresa está suspenso.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-75**
+  - **Dado** um usuário que fez login e cuja empresa foi cancelada depois,
+  - **quando** a renovação é pedida com o token válido,
+  - **então** ela é recusada com a mensagem "O acesso da empresa foi cancelado.", e
+    nenhum token é emitido.
+- 🔴 **CA-ID-76**
+  - **Dado** um usuário que fez login e foi bloqueado depois,
+  - **quando** a renovação é pedida com o token válido,
+  - **então** ela é recusada com a mensagem "O usuário está bloqueado.", e nenhum
+    token é emitido.
+
+<hr style="margin: 18px 0;">
+<h3 id="rf-id-03" style="margin: 18px 0;">RF-ID-03 — Saída</h3>
+<hr style="margin: 18px 0;">
+
+*[Decisão 2026-12-27]*
+
+- **Para quê:** encerrar a sessão ao sair do ERP *[Decisão 2026-12-30]*.
+- **Combinado:** O cliente envia o token de renovação da sessão, e a sessão é encerrada:
+  o token de renovação deixa de valer. As outras sessões do usuário não mudam.
+  - **Resposta:** sempre de sucesso, também quando o token não foi emitido pelo sistema,
+    já expirou ou é de uma sessão já encerrada; nesses casos, nada muda.
+  - O token de acesso já emitido continua aceito até expirar (RN-ID-11).
+- **Problema evitado:** a sessão deixada aberta num computador compartilhado ser renovada
+  por outra pessoa *[Decisão 2026-12-30]*.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-ID-77**
+  - **Dado** um login aceito com o token de renovação R1,
+  - **quando** a saída é feita com R1,
+  - **então** a resposta é de sucesso, e uma renovação pedida depois com R1 é
+    recusada com a mensagem "Sessão encerrada. Entre novamente.".
+- 🟢 **CA-ID-78**
+  - **Dadas** duas sessões do mesmo usuário, com os tokens R1 e S1,
+  - **quando** a saída é feita com R1,
+  - **então** a renovação pedida com S1 é aceita.
+- 🟢 **CA-ID-79**
+  - **Dado** um valor que o sistema nunca emitiu, um token de renovação de uma sessão
+    com mais de 12 horas ou o de uma sessão já encerrada,
+  - **quando** a saída é feita com ele,
+  - **então** a resposta é de sucesso, e nenhuma sessão muda.
+- 🟢 **CA-ID-80**
+  - **Dado** um usuário que fez a saída,
+  - **quando** o token de acesso da sessão encerrada é usado antes de expirar,
+  - **então** a requisição é aceita.
 
 ### 5.5 Comandos de administração
 
