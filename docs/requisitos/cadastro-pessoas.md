@@ -593,82 +593,215 @@ Critérios:
   - **quando** é enviada uma foto PNG com 2.097.152 bytes,
   - **então** ela é aceita.
 
-**RF-01 — Pré-visualização da foto** *[Referência]* \
-Ao selecionar uma imagem, ela é exibida antes de salvar.
+<hr style="margin: 18px 0;">
+<h3 id="rf-01" style="margin: 18px 0;">RF-01 — Pré-visualização da foto</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-37** — Dado o formulário de cadastro, quando uma imagem válida é selecionada, então
-  ela é exibida antes de salvar.
+*[Referência]*
 
-**RN-09 — Observações** *[Referência] [Decisão 2026-12-21]* \
-Texto livre e **opcional**, com no máximo 2.000 caracteres, contados no texto como
-digitado, inclusive espaços e quebras de linha.
+- **Para quê:** conferir a imagem escolhida antes de salvar *[Decisão 2026-12-30]*.
+- **Combinado:** Ao selecionar uma imagem, ela é exibida antes de salvar.
+- **Problema evitado:** a foto errada salva sem que se perceba *[Decisão 2026-12-30]*.
 
-- **CA-38** — Dado um cadastro com os demais dados válidos, quando as observações não são
-  informadas, então a pessoa é cadastrada.
-- **CA-39** — Dado um cadastro com os demais dados válidos, quando as observações são
-  informadas, então são guardadas como digitadas.
-- **CA-467** — Dado um cadastro com os demais dados válidos, quando as observações têm
-  2.000 caracteres, então são aceitas.
-- **CA-468** — Dado um cadastro, quando as observações têm 2.001 caracteres, então o
-  cadastro é recusado.
-- **CA-469** — Dado um cadastro, quando as observações têm 1.999 caracteres de texto, um
-  espaço no início e outro no fim (2.001 caracteres como digitadas), então o cadastro é
-  recusado.
+### 🟢 Verificações — Aceita
 
-**RN-13 — Responsável** *[Referência] [Decisão 2026-12-09]* \
-Campo **opcional**, com a normalização da RN-02 e no máximo 80 caracteres. Vazio após a
-normalização é considerado não informado.
+- 🟢 **CA-37**
+  - **Dado** o formulário de cadastro,
+  - **quando** uma imagem válida é selecionada,
+  - **então** ela é exibida antes de salvar.
 
-- **CA-54** — Dado um cadastro com os demais dados válidos, quando o responsável não é
-  informado ou contém só espaços, então a pessoa é cadastrada sem responsável.
-- **CA-55** — Dado um cadastro com os demais dados válidos, quando o responsável é
-  "␣Carlos␣␣Souza␣", então ele é guardado como "Carlos Souza".
-- **CA-56** — Dado um cadastro com os demais dados válidos, quando o responsável tem 80
-  caracteres, então é aceito.
-- **CA-57** — Dado um cadastro, quando o responsável tem 81 caracteres, então o cadastro é
-  recusado.
+<hr style="margin: 18px 0;">
+<h3 id="rn-09" style="margin: 18px 0;">RN-09 — Observações</h3>
+<hr style="margin: 18px 0;">
 
-#### Dados fiscais
+*[Referência] [Decisão 2026-12-21]*
 
-**RN-10 — Indicador de contribuinte** *[Referência] [Decisão 2026-12-23]* \
-Contribuinte de ICMS, contribuinte isento ou não contribuinte. Padrão: **não contribuinte**.
-Quando não informado, vale o padrão; um valor diferente desses três é recusado.
+- **Quem usa:** Vendas *[Decisão 2026-12-30]*.
+- **Para quê:** registrar sobre a pessoa o que não tem campo próprio no cadastro
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Texto livre e **opcional**, com no máximo 2.000 caracteres, contados no
+  texto como digitado, inclusive espaços e quebras de linha.
+- **Problema evitado:** a informação sobre a pessoa guardada fora do sistema, onde os
+  outros não a encontram *[Decisão 2026-12-30]*.
 
-- **CA-43** — Dado um novo cadastro, então o indicador vem como "não contribuinte".
-- **CA-44** — Dado um cadastro, quando se escolhe "contribuinte de ICMS" ou "contribuinte
-  isento", então o valor é guardado.
-- **CA-503** — Dado um cadastro, quando o indicador de contribuinte não é contribuinte
-  de ICMS, contribuinte isento nem não contribuinte (por exemplo, "X"), então o cadastro é
-  recusado com a mensagem de que o indicador de contribuinte é inválido.
+### 🔴 Verificações — Recusada
 
-**RN-11 — Consumidor final** *[Referência]* \
-Sim ou não (revenda). Padrão: **sim**.
+- 🔴 **CA-468**
+  - **Dado** um cadastro,
+  - **quando** as observações têm 2.001 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-469**
+  - **Dado** um cadastro,
+  - **quando** as observações têm 1.999 caracteres de texto, um espaço no início e outro
+    no fim (2.001 caracteres como digitadas),
+  - **então** o cadastro é recusado.
 
-- **CA-45** — Dado um novo cadastro, então o consumidor final vem como "sim".
-- **CA-46** — Dado um cadastro, quando se escolhe "não", então o valor é guardado como
-  revenda.
+### 🟢 Verificações — Aceita
 
-**RN-12 — Demais dados fiscais** *[Referência] [Decisão 2026-12-09] [Decisão 2026-12-23]* \
-Todos **opcionais**, com a normalização da RN-02. Vazio após a normalização é considerado
-não informado.
+- 🟢 **CA-38**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** as observações não são informadas,
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-39**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** as observações são informadas,
+  - **então** são guardadas como digitadas.
+- 🟢 **CA-467**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** as observações têm 2.000 caracteres,
+  - **então** são aceitas.
 
-- **Inscrição municipal:** no máximo 30 caracteres.
-- **Inscrição SUFRAMA:** no máximo 20 caracteres.
-- **E-mail para o XML da nota fiscal:** no máximo 100 caracteres, com o formato da RN-07.
-- **ID estrangeiro:** no máximo 20 caracteres.
+<hr style="margin: 18px 0;">
+<h3 id="rn-13" style="margin: 18px 0;">RN-13 — Responsável</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-09]*
 
-- **CA-47** — Dado um cadastro com os demais dados válidos, quando nenhum desses dados é
-  informado, então a pessoa é cadastrada.
-- **CA-48** — Dado um cadastro com os demais dados válidos, quando um desses dados é "␣␣␣",
-  então ele fica como não informado.
-- **CA-49** — Inscrição municipal: com 30 caracteres é aceita; com 31, o cadastro é recusado.
-- **CA-50** — Inscrição SUFRAMA: com 20 caracteres é aceita; com 21, o cadastro é recusado.
-- **CA-51** — E-mail para o XML: com 100 caracteres é aceito; com 101, o cadastro é recusado.
-- **CA-52** — Dado um cadastro, quando o e-mail para o XML está fora do formato (por exemplo,
-  "nfe@"), então o cadastro é recusado.
-- **CA-53** — ID estrangeiro: com 20 caracteres é aceito; com 21, o cadastro é recusado.
+- **Quem usa:** Financeiro, Vendas e Contabilidade *[Referência]*.
+- **Para quê:** saber com quem tratar na pessoa, como o responsável pela empresa
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Campo **opcional**, com a normalização da RN-02 e no máximo 80
+  caracteres. Vazio após a normalização é considerado não informado.
+- **Problema evitado:** o assunto tratado com quem não responde pela pessoa
+  *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-57**
+  - **Dado** um cadastro,
+  - **quando** o responsável tem 81 caracteres,
+  - **então** o cadastro é recusado.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-54**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o responsável não é informado ou contém só espaços,
+  - **então** a pessoa é cadastrada sem responsável.
+- 🟢 **CA-55**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o responsável é "␣Carlos␣␣Souza␣",
+  - **então** ele é guardado como "Carlos Souza".
+- 🟢 **CA-56**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o responsável tem 80 caracteres,
+  - **então** é aceito.
+
+**Dados fiscais**
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-10" style="margin: 18px 0;">RN-10 — Indicador de contribuinte</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-23]*
+
+- **Quem usa:** Contabilidade *[Referência]*.
+- **Para quê:** emitir a nota fiscal conforme a situação da pessoa perante a legislação
+  *[Referência]*.
+- **Combinado:** Contribuinte de ICMS, contribuinte isento ou não contribuinte. Padrão:
+  **não contribuinte**. Quando não informado, vale o padrão; um valor diferente desses
+  três é recusado.
+- **Problema evitado:** a nota fiscal emitida com a situação fiscal errada da pessoa
+  *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-503**
+  - **Dado** um cadastro,
+  - **quando** o indicador de contribuinte não é contribuinte de ICMS, contribuinte isento
+    nem não contribuinte (por exemplo, "X"),
+  - **então** o cadastro é recusado com a mensagem de que o indicador de contribuinte é
+    inválido.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-43**
+  - **Dado** um novo cadastro,
+  - **então** o indicador vem como "não contribuinte".
+- 🟢 **CA-44**
+  - **Dado** um cadastro,
+  - **quando** se escolhe "contribuinte de ICMS" ou "contribuinte isento",
+  - **então** o valor é guardado.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-11" style="margin: 18px 0;">RN-11 — Consumidor final</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência]*
+
+- **Quem usa:** Contabilidade *[Referência]*.
+- **Para quê:** emitir a nota fiscal conforme a situação da pessoa perante a legislação
+  *[Referência]*, separando a venda ao consumidor final da venda para revenda
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Sim ou não (revenda). Padrão: **sim**.
+- **Problema evitado:** a venda para revenda tratada na nota fiscal como venda ao
+  consumidor final, ou o contrário *[Decisão 2026-12-30]*.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-45**
+  - **Dado** um novo cadastro,
+  - **então** o consumidor final vem como "sim".
+- 🟢 **CA-46**
+  - **Dado** um cadastro,
+  - **quando** se escolhe "não",
+  - **então** o valor é guardado como revenda.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-12" style="margin: 18px 0;">RN-12 — Demais dados fiscais</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-09] [Decisão 2026-12-23]*
+
+- **Quem usa:** Contabilidade *[Referência]*.
+- **Para quê:** emitir a nota fiscal e enviar o XML dela por e-mail *[Referência]*.
+- **Combinado:** Todos **opcionais**, com a normalização da RN-02. Vazio após a
+  normalização é considerado não informado.
+  - **Inscrição municipal:** no máximo 30 caracteres.
+  - **Inscrição SUFRAMA:** no máximo 20 caracteres.
+  - **E-mail para o XML da nota fiscal:** no máximo 100 caracteres, com o formato da
+    RN-07.
+  - **ID estrangeiro:** no máximo 20 caracteres.
+- **Problema evitado:** o XML da nota fiscal enviado para um e-mail inválido
+  *[Decisão 2026-12-30]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-49**
+  - **Dado** um cadastro,
+  - **quando** a inscrição municipal tem 31 caracteres,
+  - **então** o cadastro é recusado;
+  - **e**, com 30 caracteres, ela é aceita.
+- 🔴 **CA-50**
+  - **Dado** um cadastro,
+  - **quando** a inscrição SUFRAMA tem 21 caracteres,
+  - **então** o cadastro é recusado;
+  - **e**, com 20 caracteres, ela é aceita.
+- 🔴 **CA-51**
+  - **Dado** um cadastro,
+  - **quando** o e-mail para o XML tem 101 caracteres,
+  - **então** o cadastro é recusado;
+  - **e**, com 100 caracteres, ele é aceito.
+- 🔴 **CA-52**
+  - **Dado** um cadastro,
+  - **quando** o e-mail para o XML está fora do formato (por exemplo, "nfe@"),
+  - **então** o cadastro é recusado.
+- 🔴 **CA-53**
+  - **Dado** um cadastro,
+  - **quando** o ID estrangeiro tem 21 caracteres,
+  - **então** o cadastro é recusado;
+  - **e**, com 20 caracteres, ele é aceito.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-47**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** nenhum desses dados é informado,
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-48**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** um desses dados é "␣␣␣",
+  - **então** ele fica como não informado.
 
 ### 5.2 Documento: CPF e CNPJ (atividade 1.3)
 
