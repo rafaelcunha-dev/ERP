@@ -94,7 +94,7 @@ public class PessoaSituacaoTests
         Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar());
 
         Result resultado = pessoa.Alterar(
-            DadosPessoaValidos.CriarComuns() with { Situacao = (SituacaoPessoa)99 }, DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.CriarComuns() with { Situacao = (SituacaoPessoa)99 }, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         AssertRecusado(resultado, "Pessoa.Situacao.Invalida", "A situação é inválida.", "Situacao");
         Assert.Equal(SituacaoPessoa.Ativa, pessoa.Situacao);

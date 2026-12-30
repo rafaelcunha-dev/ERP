@@ -16,7 +16,7 @@ internal static class CadastroPessoaTeste
 
     /// <summary>Altera os dados comuns com a data atual dos testes e exige sucesso.</summary>
     public static void Alterar(Pessoa pessoa, DadosComunsPessoa dados) =>
-        Assert.True(pessoa.Alterar(dados, DadosPessoaValidos.Hoje).IsSuccess);
+        Assert.True(pessoa.Alterar(dados, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso).IsSuccess);
 
     /// <summary>Exclui a pessoa sem clientes vinculados e exige sucesso.</summary>
     public static void Excluir(Pessoa pessoa) =>

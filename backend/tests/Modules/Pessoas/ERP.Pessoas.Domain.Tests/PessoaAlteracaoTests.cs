@@ -25,7 +25,7 @@ public class PessoaAlteracaoTests
         Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar());
 
         Result resultado = pessoa.Alterar(
-            DadosPessoaValidos.CriarComuns() with { Nome = "Al" }, DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.CriarComuns() with { Nome = "Al" }, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         AssertRecusado(resultado, "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", "Nome");
         Assert.Equal("Maria Silva", pessoa.Nome);
@@ -38,7 +38,7 @@ public class PessoaAlteracaoTests
 
         Result resultado = pessoa.Alterar(
             DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza", Telefone = "1133334444", Email = "invalido" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.True(resultado.IsFailure);
         Assert.Equal("Maria Silva", pessoa.Nome);
@@ -91,7 +91,7 @@ public class PessoaAlteracaoTests
 
         Result resultado = pessoa.Alterar(
             DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza", RgInscricaoEstadual = "ISENTO" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         AssertRecusado(
             resultado,

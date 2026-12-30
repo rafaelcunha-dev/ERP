@@ -186,7 +186,7 @@ public class PessoaExclusaoTests
         Excluir(pessoa);
 
         Result resultado = pessoa.Alterar(
-            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza" }, DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza" }, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         AssertRecusado(resultado, "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.Equal("Maria Silva", pessoa.Nome);

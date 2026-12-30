@@ -114,13 +114,22 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     {
         ArgumentNullException.ThrowIfNull(dados);
 
+        return ValoresParaVerificar(ParaDadosComuns(dados), dados.Vendedor);
+    }
+
+    /// <summary>Primeira fase da unicidade na alteração (RN-24): os valores que a Application consulta antes do <see cref="Alterar"/> e das operações do papel Vendedor.</summary>
+    /// <param name="vendedor">Dados do papel Vendedor enviados; null quando a pessoa não será vendedora.</param>
+    public static ValoresUnicos ValoresParaVerificar(DadosComunsPessoa dados, DadosVendedor? vendedor)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
         string? email = Normalizacao.Normalizar(dados.Email);
         (Documento? documento, _) = CriarDocumento(dados.Tipo, dados.Documento);
 
         return new ValoresUnicos(
             ValidarEmail(email) is null ? email : null,
             documento?.Numero,
-            dados.Vendedor is null ? null : Vendedor.CodigoParaVerificar(dados.Vendedor));
+            vendedor is null ? null : Vendedor.CodigoParaVerificar(vendedor));
     }
 
     /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
@@ -293,17 +302,18 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 
     /// <summary>Altera os dados comuns com as mesmas regras do cadastro (RN-24) e substitui os dados; papéis, endereços e contatos são preservados; uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
-    public Result Alterar(DadosComunsPessoa dados, DateOnly dataAtual)
+    /// <param name="verificacoes">Segunda fase da unicidade: as respostas da Application, sem a própria pessoa, para os valores de <see cref="ValoresParaVerificar(DadosComunsPessoa, DadosVendedor?)"/>; a resposta do código de vendedor é ignorada aqui e vale nas operações do papel Vendedor.</param>
+    public Result Alterar(DadosComunsPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro verificacoes)
     {
         ArgumentNullException.ThrowIfNull(dados);
+        ArgumentNullException.ThrowIfNull(verificacoes);
 
         if (Excluida)
         {
             return Result.Failure(_pessoaExcluida);
         }
 
-        // A unicidade na alteração, sem o próprio registro, entra na atividade 6.5.
-        Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual, VerificacoesDoCadastro.SemValoresEmUso);
+        Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual, verificacoes);
         if (novosDados.IsFailure)
         {
             return Result.Failure([.. novosDados.Errors]);
@@ -479,27 +489,27 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     /// <summary>Retira o papel Colaborador (RN-29): a pessoa deixa de ser colaboradora e os dados do papel ficam guardados.</summary>
     public Result RetirarColaborador() => RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
 
-    /// <summary>Inclui o papel Vendedor (RN-18) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    /// <summary>Inclui o papel Vendedor (RN-18) ou o reinclui com os dados enviados (RN-29), com a unicidade do código; uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    public Result IncluirVendedor(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18), sem a própria pessoa; ignorado sem código.</param>
+    public Result IncluirVendedor(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        // A unicidade do código na inclusão do papel entra na atividade 6.5.
         return IncluirPapel(
-            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso: false), novo => Vendedor = novo,
+            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso), novo => Vendedor = novo,
             (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Vendedor", "vendedora"));
     }
 
-    /// <summary>Altera os dados do papel Vendedor exercido, mantendo o mesmo papel; a situação do vendedor é independente da situação da pessoa (RN-25); uma recusa não altera a pessoa.</summary>
+    /// <summary>Altera os dados do papel Vendedor exercido, mantendo o mesmo papel, com a unicidade do código; a situação do vendedor é independente da situação da pessoa (RN-25); uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    public Result AlterarVendedor(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18), sem a própria pessoa; ignorado sem código.</param>
+    public Result AlterarVendedor(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        // A unicidade do código na alteração do papel, sem o próprio registro, entra na atividade 6.5.
         return AlterarPapel(
-            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso: false),
+            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso),
             (guardado, novo) => guardado.CopiarDadosDe(novo),
             NaoExercido("Vendedor", "vendedora"));
     }

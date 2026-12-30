@@ -73,7 +73,7 @@ public class ConflitoDeEdicaoTests(BancoDeTeste banco)
     private static void AlterarNome(Pessoa pessoa) =>
         Assert.True(pessoa.Alterar(
             new DadosComunsPessoa { Tipo = pessoa.Tipo, Nome = NomeAlterado, Email = pessoa.Email },
-            PessoasDeTeste.Hoje).IsSuccess);
+            PessoasDeTeste.Hoje, VerificacoesDoCadastro.SemValoresEmUso).IsSuccess);
 
     private static DadosEndereco Endereco() => new()
     {

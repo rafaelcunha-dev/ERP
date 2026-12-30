@@ -157,4 +157,117 @@ public class PessoaUnicidadeTests
             ],
             resultado.Errors);
     }
+
+    // Alteração (RN-24): as respostas da Application já ignoram a própria pessoa.
+
+    private static readonly Error _codigoJaCadastrado =
+        new("Vendedor.Codigo.JaCadastrado", "O código de vendedor já pertence a outro vendedor.", field: "Codigo");
+
+    [Fact]
+    public void Valores_para_verificar_na_alteracao_vem_dos_dados_comuns_e_do_vendedor()
+    {
+        DadosComunsPessoa dados = DadosPessoaValidos.CriarComuns() with
+        {
+            Email = " ana@empresa.com ",
+            Documento = "123.456.789-09",
+        };
+
+        Assert.Equal(
+            new ValoresUnicos("ana@empresa.com", "12345678909", "V01"),
+            Pessoa.ValoresParaVerificar(dados, new DadosVendedor { Codigo = " V01 " }));
+        Assert.Null(Pessoa.ValoresParaVerificar(dados, vendedor: null).CodigoVendedor);
+    }
+
+    [Fact]
+    public void Alteracao_com_email_em_uso_e_recusada_sem_mudar_a_pessoa()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(DadosPessoaValidos.Criar());
+
+        Result resultado = pessoa.Alterar(
+            DadosPessoaValidos.CriarComuns() with { Email = "ana@empresa.com" }, DadosPessoaValidos.Hoje,
+            new VerificacoesDoCadastro(EmailEmUso: true, DocumentoEmUso: false, CodigoVendedorEmUso: false));
+
+        CadastroPessoaTeste.AssertRecusado(
+            resultado, "Pessoa.Email.JaCadastrado", "O e-mail já pertence a outra pessoa.", "Email");
+        Assert.Equal("maria@empresa.com", pessoa.Email);
+    }
+
+    [Theory]
+    [InlineData(TipoPessoa.Fisica, "123.456.789-09", "O CPF já pertence a outra pessoa.")]
+    [InlineData(TipoPessoa.Juridica, "12345678000190", "O CNPJ já pertence a outra pessoa.")]
+    public void Alteracao_com_documento_em_uso_e_recusada(TipoPessoa tipo, string documento, string mensagem)
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(DadosPessoaValidos.Criar() with { Tipo = tipo });
+
+        Result resultado = pessoa.Alterar(
+            DadosPessoaValidos.CriarComuns() with { Tipo = tipo, Documento = documento }, DadosPessoaValidos.Hoje,
+            new VerificacoesDoCadastro(EmailEmUso: false, DocumentoEmUso: true, CodigoVendedorEmUso: false));
+
+        CadastroPessoaTeste.AssertRecusado(resultado, "Pessoa.Documento.JaCadastrado", mensagem, "Documento");
+        Assert.Null(pessoa.Documento);
+    }
+
+    [Fact]
+    public void Resposta_em_uso_do_codigo_e_ignorada_na_alteracao_dos_dados_comuns()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(DadosPessoaValidos.Criar());
+
+        Result resultado = pessoa.Alterar(
+            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza" }, DadosPessoaValidos.Hoje,
+            new VerificacoesDoCadastro(EmailEmUso: false, DocumentoEmUso: false, CodigoVendedorEmUso: true));
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal("Maria Souza", pessoa.Nome);
+    }
+
+    [Fact]
+    public void Inclusao_do_vendedor_com_codigo_em_uso_e_recusada()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(DadosPessoaValidos.Criar());
+
+        Result resultado = pessoa.IncluirVendedor(
+            new DadosVendedor { Codigo = "V01" }, DadosPessoaValidos.Hoje, codigoEmUso: true);
+
+        Assert.Equal([_codigoJaCadastrado], resultado.Errors);
+        Assert.Null(pessoa.Vendedor);
+    }
+
+    [Fact]
+    public void Reinclusao_do_vendedor_com_codigo_em_uso_e_recusada_e_mantem_os_dados_guardados()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(
+            DadosPessoaValidos.Criar() with { Vendedor = new DadosVendedor { Codigo = "V01" } });
+        Assert.True(pessoa.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess);
+
+        Result resultado = pessoa.IncluirVendedor(
+            new DadosVendedor { Codigo = "V01" }, DadosPessoaValidos.Hoje, codigoEmUso: true);
+
+        Assert.Equal([_codigoJaCadastrado], resultado.Errors);
+        Assert.True(pessoa.Vendedor!.Retirado);
+        Assert.Equal("V01", pessoa.Vendedor.Codigo);
+    }
+
+    [Fact]
+    public void Alteracao_do_vendedor_com_codigo_em_uso_e_recusada_sem_mudar_o_codigo()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(
+            DadosPessoaValidos.Criar() with { Vendedor = new DadosVendedor { Codigo = "V02" } });
+
+        Result resultado = pessoa.AlterarVendedor(
+            new DadosVendedor { Codigo = "V01" }, DadosPessoaValidos.Hoje, codigoEmUso: true);
+
+        Assert.Equal([_codigoJaCadastrado], resultado.Errors);
+        Assert.Equal("V02", pessoa.Vendedor!.Codigo);
+    }
+
+    [Fact]
+    public void Codigo_em_uso_sem_codigo_informado_e_ignorado_no_vendedor()
+    {
+        Pessoa pessoa = CadastroPessoaTeste.Cadastrar(DadosPessoaValidos.Criar());
+
+        Result resultado = pessoa.IncluirVendedor(new DadosVendedor(), DadosPessoaValidos.Hoje, codigoEmUso: true);
+
+        Assert.True(resultado.IsSuccess);
+        Assert.NotNull(pessoa.Vendedor);
+    }
 }
