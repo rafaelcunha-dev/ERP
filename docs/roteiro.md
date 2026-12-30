@@ -29,8 +29,8 @@
 - **Próxima atividade:** abertura da Etapa 06 — Casos de uso e API de Pessoas
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
-  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 8
-  (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-03 e
+  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 9
+  (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-10 e
   RNF-01 a RNF-04) concluídas em 2026-12-30
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
