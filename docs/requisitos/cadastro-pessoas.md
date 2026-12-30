@@ -2500,131 +2500,205 @@ Critérios:
   dois motivos, primeiro o de que o e-mail já pertence a outra pessoa e depois o de que o
   documento já pertence a outra pessoa, e A continua excluída.
 
-#### Situação da Pessoa
+**Situação da Pessoa**
 
-**RN-25 — Situação da Pessoa** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
-Toda Pessoa tem uma situação, **obrigatória**: **ativa** ou **bloqueada** (equivale a
-inativa). Padrão: ativa. *[Referência]*
+<hr style="margin: 18px 0;">
+<h3 id="rn-25" style="margin: 18px 0;">RN-25 — Situação da Pessoa</h3>
+<hr style="margin: 18px 0;">
 
-- A situação pode ser escolhida no cadastro e alterada na edição, nos dois sentidos.
-  *[Referência]*
-- **Bloqueada não é excluída:** a pessoa bloqueada continua cadastrada, pode ser alterada e
-  mantém papéis, endereços e contatos. O bloqueio, por si só, não libera os seus valores
-  únicos: o e-mail, o documento e o código de vendedor continuam reservados, porque a
-  comparação de unicidade só desconsidera pessoas excluídas (RN-07, RN-14 e RN-18). O
-  código de vendedor também é liberado pela retirada do papel Vendedor (RN-18), esteja a
-  pessoa ativa ou bloqueada. *[Referência] [Decisão 2026-12-14]*
-- **Efeitos do bloqueio:** neste módulo, a situação é só registrada e consultada; os
-  efeitos nas operações ficam para os módulos correspondentes (QUESTÃO-08).
-  *[Decisão 2026-12-14]*
-- **Situação dos papéis** *[Decisão 2026-12-15]*: a situação da Pessoa e a situação do
-  vendedor (RN-18) são independentes: bloquear ou desbloquear a pessoa não altera a
-  marcação "vendedor ativo", e alterar essa marcação não altera a situação da pessoa. Os
-  demais papéis não têm situação própria (RN-15).
-- Glossário: "bloqueada" equivale a "inativa" (termo usado na referência como sinônimo).
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]*
 
-Critérios:
+- **Quem usa:** os setores atendidos, nos módulos que aplicarem os efeitos do bloqueio
+  (QUESTÃO-08) *[Decisão 2026-12-30]*.
+- **Para quê:** marcar a pessoa que não deve ser usada nas operações sem excluí-la
+  *[Referência]*.
+- **Combinado:** Toda Pessoa tem uma situação, **obrigatória**: **ativa** ou **bloqueada**
+  (equivale a inativa). Padrão: ativa. *[Referência]*
+  - A situação pode ser escolhida no cadastro e alterada na edição, nos dois sentidos.
+    *[Referência]*
+  - **Bloqueada não é excluída:** a pessoa bloqueada continua cadastrada, pode ser
+    alterada e mantém papéis, endereços e contatos. O bloqueio, por si só, não libera os
+    seus valores únicos: o e-mail, o documento e o código de vendedor continuam
+    reservados, porque a comparação de unicidade só desconsidera pessoas excluídas (RN-07,
+    RN-14 e RN-18). O código de vendedor também é liberado pela retirada do papel Vendedor
+    (RN-18), esteja a pessoa ativa ou bloqueada. *[Referência] [Decisão 2026-12-14]*
+  - **Efeitos do bloqueio:** neste módulo, a situação é só registrada e consultada; os
+    efeitos nas operações ficam para os módulos correspondentes (QUESTÃO-08).
+    *[Decisão 2026-12-14]*
+  - **Situação dos papéis** *[Decisão 2026-12-15]*: a situação da Pessoa e a situação do
+    vendedor (RN-18) são independentes: bloquear ou desbloquear a pessoa não altera a
+    marcação "vendedor ativo", e alterar essa marcação não altera a situação da pessoa. Os
+    demais papéis não têm situação própria (RN-15).
+  - Glossário: "bloqueada" equivale a "inativa" (termo usado na referência como
+    sinônimo).
+- **Problema evitado:** excluir uma pessoa só para impedir o seu uso, tirando-a das
+  consultas e liberando os seus valores únicos *[Decisão 2026-12-30]*.
 
-- **CA-280** — Dado um novo cadastro com os demais dados válidos, quando a situação não é
-  informada, então a pessoa é cadastrada como ativa.
-- **CA-281** — Dado um novo cadastro com os demais dados válidos, quando a situação
-  informada é bloqueada, então a pessoa é cadastrada como bloqueada.
-- **CA-282** — Dada uma pessoa ativa, quando a situação é alterada para bloqueada, então a
-  alteração é aceita e a pessoa fica bloqueada.
-- **CA-283** — Dada uma pessoa bloqueada, quando a situação é alterada para ativa, então a
-  alteração é aceita e a pessoa fica ativa.
-- **CA-284** — Dado um cadastro, quando a situação informada não é ativa nem bloqueada,
-  então o cadastro é recusado com a mensagem de que a situação é inválida.
-- **CA-285** — Dada uma pessoa bloqueada, quando o telefone é alterado com os demais dados
-  válidos, então a alteração é aceita e a pessoa continua bloqueada.
-- **CA-286** — Dada uma pessoa com o papel Cliente, um endereço e um contato, quando ela é
-  bloqueada, então o papel, o endereço e o contato são preservados.
-- **CA-287** — Dada uma pessoa bloqueada com o e-mail "ana@empresa.com" na empresa A,
-  quando outra pessoa é cadastrada na empresa A com o mesmo e-mail, então o cadastro é
-  recusado.
-- **CA-288** — Dada uma pessoa física bloqueada com o CPF "12345678909" na empresa A,
-  quando outra pessoa física é cadastrada na empresa A com o mesmo CPF, então o cadastro é
-  recusado.
-- **CA-289** — Dada uma pessoa bloqueada com o papel Vendedor e o código "V01" na empresa
-  A, quando outro vendedor da empresa A recebe o código "V01", então o cadastro é recusado.
-- **CA-290** — Dada uma pessoa ativa, quando a situação é alterada para um valor que não é
-  ativa nem bloqueada, então a alteração é recusada com a mensagem de que a situação é
-  inválida, e a pessoa continua ativa.
-- **CA-332** — Dada uma pessoa ativa com o papel Vendedor ativo, quando a pessoa é
-  bloqueada, então a alteração é aceita, a pessoa fica bloqueada e o vendedor continua
-  ativo.
-- **CA-333** — Dada uma pessoa bloqueada com o papel Vendedor inativo, quando a pessoa é
-  desbloqueada, então a alteração é aceita, a pessoa fica ativa e o vendedor continua
-  inativo.
-- **CA-334** — Dada uma pessoa bloqueada com o papel Vendedor inativo, quando o vendedor é
-  alterado para ativo, então a alteração é aceita, o vendedor fica ativo e a pessoa
-  continua bloqueada.
-- **CA-335** — Dada uma pessoa ativa com o papel Vendedor ativo, quando o vendedor é
-  alterado para inativo, então a alteração é aceita, o vendedor fica inativo e a pessoa
-  continua ativa.
-- **CA-373** — Dada uma pessoa bloqueada cujo papel Vendedor foi retirado quando tinha o
-  código "V01" na empresa A, quando outro vendedor da empresa A recebe "V01", então é
-  aceito.
+### 🔴 Verificações — Recusada
 
-#### Exclusão, restauração e exclusão definitiva
+- 🔴 **CA-284**
+  - **Dado** um cadastro,
+  - **quando** a situação informada não é ativa nem bloqueada,
+  - **então** o cadastro é recusado com a mensagem de que a situação é inválida.
+- 🔴 **CA-287**
+  - **Dada** uma pessoa bloqueada com o e-mail "ana@empresa.com" na empresa A,
+  - **quando** outra pessoa é cadastrada na empresa A com o mesmo e-mail,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-288**
+  - **Dada** uma pessoa física bloqueada com o CPF "12345678909" na empresa A,
+  - **quando** outra pessoa física é cadastrada na empresa A com o mesmo CPF,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-289**
+  - **Dada** uma pessoa bloqueada com o papel Vendedor e o código "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe o código "V01",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-290**
+  - **Dada** uma pessoa ativa,
+  - **quando** a situação é alterada para um valor que não é ativa nem bloqueada,
+  - **então** a alteração é recusada com a mensagem de que a situação é inválida,
+    e a pessoa continua ativa.
 
-**RN-26 — Exclusão da Pessoa** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
-A exclusão da Pessoa é **lógica**: a pessoa é marcada como excluída e sai das operações,
-mas todos os seus dados continuam guardados e ela pode ser restaurada (RN-27).
-*[Referência]*
+### 🟢 Verificações — Aceita
 
-- **Alcance:** a exclusão é da Pessoa inteira; a retirada de um papel segue a RN-29.
-  *[Decisão 2026-12-14]*
-- **Confirmação:** a exclusão só é feita após a confirmação do usuário. *[Referência]*
-- **Dados preservados:** a situação (RN-25), os papéis, os endereços e os contatos são
-  mantidos. *[Referência]*
-- **Valores únicos:** o e-mail, o documento e o código de vendedor da pessoa excluída
-  deixam de entrar na comparação de unicidade (RN-07, RN-14 e RN-18). *[Referência]
-  [Decisão 2026-12-14]*
-- **Pessoa excluída:** não pode ser alterada (RN-24) nem excluída de novo. *[Referência]
-  [Decisão 2026-12-14]*
-- **Pessoa vendedora com clientes vinculados:** a exclusão é recusada enquanto houver
-  cliente vinculado em atividade (RN-16). *[Decisão 2026-12-15]*
-- **Pessoa de outra empresa ou inexistente:** a exclusão é recusada com a mensagem de que a
-  pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
-- **Pessoa com operações registradas:** QUESTÃO-09.
+- 🟢 **CA-280**
+  - **Dado** um novo cadastro com os demais dados válidos,
+  - **quando** a situação não é informada,
+  - **então** a pessoa é cadastrada como ativa.
+- 🟢 **CA-281**
+  - **Dado** um novo cadastro com os demais dados válidos,
+  - **quando** a situação informada é bloqueada,
+  - **então** a pessoa é cadastrada como bloqueada.
+- 🟢 **CA-282**
+  - **Dada** uma pessoa ativa,
+  - **quando** a situação é alterada para bloqueada,
+  - **então** a alteração é aceita e a pessoa fica bloqueada.
+- 🟢 **CA-283**
+  - **Dada** uma pessoa bloqueada,
+  - **quando** a situação é alterada para ativa,
+  - **então** a alteração é aceita e a pessoa fica ativa.
+- 🟢 **CA-285**
+  - **Dada** uma pessoa bloqueada,
+  - **quando** o telefone é alterado com os demais dados válidos,
+  - **então** a alteração é aceita e a pessoa continua bloqueada.
+- 🟢 **CA-286**
+  - **Dada** uma pessoa com o papel Cliente, um endereço e um contato,
+  - **quando** ela é bloqueada,
+  - **então** o papel, o endereço e o contato são preservados.
+- 🟢 **CA-332**
+  - **Dada** uma pessoa ativa com o papel Vendedor ativo,
+  - **quando** a pessoa é bloqueada,
+  - **então** a alteração é aceita, a pessoa fica bloqueada e o vendedor continua
+    ativo.
+- 🟢 **CA-333**
+  - **Dada** uma pessoa bloqueada com o papel Vendedor inativo,
+  - **quando** a pessoa é desbloqueada,
+  - **então** a alteração é aceita, a pessoa fica ativa e o vendedor continua inativo.
+- 🟢 **CA-334**
+  - **Dada** uma pessoa bloqueada com o papel Vendedor inativo,
+  - **quando** o vendedor é alterado para ativo,
+  - **então** a alteração é aceita, o vendedor fica ativo e a pessoa continua
+    bloqueada.
+- 🟢 **CA-335**
+  - **Dada** uma pessoa ativa com o papel Vendedor ativo,
+  - **quando** o vendedor é alterado para inativo,
+  - **então** a alteração é aceita, o vendedor fica inativo e a pessoa continua ativa.
+- 🟢 **CA-373**
+  - **Dada** uma pessoa bloqueada cujo papel Vendedor foi retirado quando tinha o código
+    "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe "V01",
+  - **então** é aceito.
 
-Critérios:
+**Exclusão, restauração e exclusão definitiva**
 
-- **CA-291** — Dada uma pessoa ativa, quando a exclusão é pedida e confirmada, então a
-  pessoa passa a ser excluída, com todos os seus dados preservados.
-- **CA-292** — Dada uma pessoa ativa, quando a exclusão é pedida e não confirmada, então a
-  pessoa não é excluída.
-- **CA-293** — Dada uma pessoa com o papel Cliente, um endereço e um contato, quando ela é
-  excluída, então o papel, o endereço e o contato são preservados com ela.
-- **CA-294** — Dada uma pessoa bloqueada, quando ela é excluída, então a exclusão é feita e
-  a situação bloqueada é preservada.
-- **CA-295** — Dada uma pessoa da empresa B, quando um usuário da empresa A pede a exclusão
-  dessa pessoa, então a exclusão é recusada com a mensagem de que a pessoa não foi
-  encontrada.
-- **CA-296** — Dada uma empresa, quando é pedida a exclusão de uma pessoa que não existe,
-  então a exclusão é recusada com a mensagem de que a pessoa não foi encontrada.
-- **CA-297** — Dada uma pessoa excluída, quando a exclusão é pedida novamente, então ela é
-  recusada com a mensagem de que a pessoa já está excluída.
-- **CA-353** — Dados o vendedor B e o cliente A, da mesma empresa, com B como vendedor
-  responsável de A, sendo A uma pessoa não excluída, com o papel Cliente exercido, quando a
-  exclusão da pessoa B é pedida e confirmada, então a exclusão é recusada com a mensagem de
-  que o vendedor possui clientes vinculados, B continua não excluída e A continua com o
-  vendedor responsável B.
-- **CA-354** — Dados o vendedor B e o cliente A, da mesma empresa, cujo vendedor
-  responsável B foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não
-  excluída, com o papel Vendedor exercido e a situação ativo) ou removido, sem outro
-  cliente vinculado em atividade a B, quando a exclusão da pessoa B é pedida e confirmada,
-  então a exclusão é aceita e B passa a ser excluída.
-- **CA-357** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
-  vendedor responsável, sem outro cliente vinculado em atividade, quando a exclusão de B é
-  pedida e confirmada, então a exclusão é aceita e B passa a ser excluída, com os seus
-  dados preservados, inclusive o vínculo consigo mesma.
-- **CA-361** — Dados o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
-  responsável e está excluída ou com o papel Cliente retirado, sem outro cliente vinculado
-  em atividade a B, quando a exclusão da pessoa B é pedida e confirmada, então a exclusão é
-  aceita, B passa a ser excluída e os dados guardados de A continuam com o vendedor
-  responsável B.
+<hr style="margin: 18px 0;">
+<h3 id="rn-26" style="margin: 18px 0;">RN-26 — Exclusão da Pessoa</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]*
+
+- **Quem usa:** Vendas e Financeiro, cujas vendas e contas continuam ligadas à pessoa
+  excluída *[Referência]*.
+- **Para quê:** tirar a pessoa das operações sem apagar os seus dados *[Referência]*.
+- **Combinado:** A exclusão da Pessoa é **lógica**: a pessoa é marcada como excluída e sai
+  das operações, mas todos os seus dados continuam guardados e ela pode ser restaurada
+  (RN-27). *[Referência]*
+  - **Alcance:** a exclusão é da Pessoa inteira; a retirada de um papel segue a RN-29.
+    *[Decisão 2026-12-14]*
+  - **Confirmação:** a exclusão só é feita após a confirmação do usuário. *[Referência]*
+  - **Dados preservados:** a situação (RN-25), os papéis, os endereços e os contatos são
+    mantidos. *[Referência]*
+  - **Valores únicos:** o e-mail, o documento e o código de vendedor da pessoa excluída
+    deixam de entrar na comparação de unicidade (RN-07, RN-14 e RN-18). *[Referência]
+    [Decisão 2026-12-14]*
+  - **Pessoa excluída:** não pode ser alterada (RN-24) nem excluída de novo.
+    *[Referência] [Decisão 2026-12-14]*
+  - **Pessoa vendedora com clientes vinculados:** a exclusão é recusada enquanto houver
+    cliente vinculado em atividade (RN-16). *[Decisão 2026-12-15]*
+  - **Pessoa de outra empresa ou inexistente:** a exclusão é recusada com a mensagem de
+    que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+  - **Pessoa com operações registradas:** QUESTÃO-09.
+- **Problema evitado:** as vendas e as contas de uma pessoa sem o cadastro dela, ou a
+  pessoa impossível de excluir porque já tem operações *[Referência]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-292**
+  - **Dada** uma pessoa ativa,
+  - **quando** a exclusão é pedida e não confirmada,
+  - **então** a pessoa não é excluída.
+- 🔴 **CA-295**
+  - **Dada** uma pessoa da empresa B,
+  - **quando** um usuário da empresa A pede a exclusão dessa pessoa,
+  - **então** a exclusão é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-296**
+  - **Dada** uma empresa,
+  - **quando** é pedida a exclusão de uma pessoa que não existe,
+  - **então** a exclusão é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-297**
+  - **Dada** uma pessoa excluída,
+  - **quando** a exclusão é pedida novamente,
+  - **então** ela é recusada com a mensagem de que a pessoa já está excluída.
+- 🔴 **CA-353**
+  - **Dados** o vendedor B e o cliente A, da mesma empresa, com B como vendedor
+    responsável de A, sendo A uma pessoa não excluída, com o papel Cliente exercido,
+  - **quando** a exclusão da pessoa B é pedida e confirmada,
+  - **então** a exclusão é recusada com a mensagem de que o vendedor possui clientes
+    vinculados, B continua não excluída e A continua com o vendedor responsável B.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-291**
+  - **Dada** uma pessoa ativa,
+  - **quando** a exclusão é pedida e confirmada,
+  - **então** a pessoa passa a ser excluída, com todos os seus dados preservados.
+- 🟢 **CA-293**
+  - **Dada** uma pessoa com o papel Cliente, um endereço e um contato,
+  - **quando** ela é excluída,
+  - **então** o papel, o endereço e o contato são preservados com ela.
+- 🟢 **CA-294**
+  - **Dada** uma pessoa bloqueada,
+  - **quando** ela é excluída,
+  - **então** a exclusão é feita e a situação bloqueada é preservada.
+- 🟢 **CA-354**
+  - **Dados** o vendedor B e o cliente A, da mesma empresa, cujo vendedor responsável B
+    foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não excluída, com
+    o papel Vendedor exercido e a situação ativo) ou removido, sem outro cliente
+    vinculado em atividade a B,
+  - **quando** a exclusão da pessoa B é pedida e confirmada,
+  - **então** a exclusão é aceita e B passa a ser excluída.
+- 🟢 **CA-357**
+  - **Dada** a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio vendedor
+    responsável, sem outro cliente vinculado em atividade,
+  - **quando** a exclusão de B é pedida e confirmada,
+  - **então** a exclusão é aceita e B passa a ser excluída, com os seus dados
+    preservados, inclusive o vínculo consigo mesma.
+- 🟢 **CA-361**
+  - **Dados** o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
+    responsável e está excluída ou com o papel Cliente retirado, sem outro cliente
+    vinculado em atividade a B,
+  - **quando** a exclusão da pessoa B é pedida e confirmada,
+  - **então** a exclusão é aceita, B passa a ser excluída e os dados guardados de A
+    continuam com o vendedor responsável B.
 
 **RN-27 — Restauração** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]
 [Decisão 2026-12-29]* \
@@ -2755,150 +2829,226 @@ Critérios:
 
 Premissa dos CA-304 a CA-306: não há outro conflito de unicidade que impeça a restauração.
 
-**RN-28 — Exclusão definitiva** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
-Só uma pessoa excluída pode ser excluída definitivamente, e só após a confirmação do
-usuário, com o aviso de que a ação não pode ser desfeita e, quando houver clientes com
-vínculo guardado com ela, de que esses vínculos também serão removidos. *[Referência]
-[Decisão 2026-12-15]*
+<hr style="margin: 18px 0;">
+<h3 id="rn-28" style="margin: 18px 0;">RN-28 — Exclusão definitiva</h3>
+<hr style="margin: 18px 0;">
 
-- **Efeito:** a pessoa e os seus papéis, endereços e contatos são removidos
-  permanentemente e não podem ser restaurados. *[Referência]* para a remoção da pessoa;
-  *[Decisão 2026-12-14]* para a remoção dos dados ligados a ela.
-- **Vínculos guardados com a pessoa vendedora** *[Decisão 2026-12-15]*: na exclusão
-  definitiva, os clientes excluídos ou com o papel Cliente retirado que a tenham como
-  vendedor responsável ficam, nos seus dados guardados, sem vendedor responsável. Isso
-  vale também quando o papel Vendedor da pessoa excluída já estava retirado (RN-29).
-- **Operação única** *[Decisão 2026-12-15]*: a remoção da pessoa, dos dados ligados a ela
-  e dos vínculos guardados é uma única operação: ou tudo é removido, ou nada é removido, e
-  a pessoa continua excluída.
-- **Pessoa de outra empresa ou inexistente:** a exclusão definitiva é recusada com a
-  mensagem de que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
-- **Pessoa com operações registradas:** QUESTÃO-09.
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]*
 
-Critérios:
+- **Quem usa:** os setores atendidos, ao remover de vez uma pessoa excluída *[Decisão
+  2026-12-30]*.
+- **Para quê:** remover de vez uma pessoa que não precisa mais ser guardada
+  *[Referência]*, como a eliminação pedida pelo titular (RNF-02) *[Decisão 2026-12-30]*.
+- **Combinado:** Só uma pessoa excluída pode ser excluída definitivamente, e só após a
+  confirmação do usuário, com o aviso de que a ação não pode ser desfeita e, quando houver
+  clientes com vínculo guardado com ela, de que esses vínculos também serão removidos.
+  *[Referência] [Decisão 2026-12-15]*
+  - **Efeito:** a pessoa e os seus papéis, endereços e contatos são removidos
+    permanentemente e não podem ser restaurados. *[Referência]* para a remoção da pessoa;
+    *[Decisão 2026-12-14]* para a remoção dos dados ligados a ela.
+  - **Vínculos guardados com a pessoa vendedora** *[Decisão 2026-12-15]*: na exclusão
+    definitiva, os clientes excluídos ou com o papel Cliente retirado que a tenham como
+    vendedor responsável ficam, nos seus dados guardados, sem vendedor responsável. Isso
+    vale também quando o papel Vendedor da pessoa excluída já estava retirado (RN-29).
+  - **Operação única** *[Decisão 2026-12-15]*: a remoção da pessoa, dos dados ligados a
+    ela e dos vínculos guardados é uma única operação: ou tudo é removido, ou nada é
+    removido, e a pessoa continua excluída.
+  - **Pessoa de outra empresa ou inexistente:** a exclusão definitiva é recusada com a
+    mensagem de que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+  - **Pessoa com operações registradas:** QUESTÃO-09.
+- **Problema evitado:** a remoção de uma pessoa ainda em uso, sem passar antes pela
+  exclusão, ou que deixa dados soltos ligados a ela *[Decisão 2026-12-30]*.
 
-- **CA-309** — Dada uma pessoa excluída com o papel Cliente, um endereço e um contato,
-  quando a exclusão definitiva é pedida e confirmada após o aviso de que a ação não pode
-  ser desfeita, então a pessoa, o papel, o endereço e o contato são removidos
-  permanentemente e não podem ser restaurados.
-- **CA-310** — Dada uma pessoa excluída, quando a exclusão definitiva é pedida e não
-  confirmada, então a pessoa continua excluída.
-- **CA-311** — Dada uma pessoa ativa ou bloqueada, quando a exclusão definitiva é pedida,
-  então ela é recusada com a mensagem de que a pessoa precisa ser excluída antes.
-- **CA-312** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
-  exclusão definitiva dessa pessoa, então a exclusão definitiva é recusada com a mensagem
-  de que a pessoa não foi encontrada.
-- **CA-313** — Dada uma empresa, quando é pedida a exclusão definitiva de uma pessoa que
-  não existe, então a exclusão definitiva é recusada com a mensagem de que a pessoa não foi
-  encontrada.
-- **CA-365** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, da mesma
-  empresa, que tem B como vendedor responsável e está excluída ou com o papel Cliente
-  retirado, quando a exclusão definitiva de B é pedida e confirmada após o aviso de que a
-  ação não pode ser desfeita e de que os vínculos guardados com clientes também serão
-  removidos, então B é removida permanentemente e os dados guardados de A ficam sem
-  vendedor responsável.
-- **CA-368** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B
-  como vendedor responsável e está excluída ou com o papel Cliente retirado, quando a
-  exclusão definitiva de B é pedida, então o aviso de confirmação informa que a ação não
-  pode ser desfeita e que os vínculos guardados com clientes também serão removidos.
-- **CA-369** — Dada a pessoa B excluída, com o papel Vendedor, sem nenhum cliente com
-  vínculo guardado com ela, quando a exclusão definitiva de B é pedida, então o aviso de
-  confirmação informa que a ação não pode ser desfeita, sem mencionar vínculos com
-  clientes.
-- **CA-370** — Dadas a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B
-  como vendedor responsável e está excluída ou com o papel Cliente retirado, quando a
-  exclusão definitiva de B é confirmada e a remoção de qualquer parte da operação falha,
-  então nada é removido, B continua excluída, com os seus dados, e os dados guardados de A
-  continuam com o vendedor responsável B.
-- **CA-372** — Dadas a pessoa B excluída, cujo papel Vendedor já estava retirado quando ela
-  foi excluída, e a pessoa A, da mesma empresa, que tem B como vendedor responsável e está
-  excluída ou com o papel Cliente retirado, quando a exclusão definitiva de B é pedida e
-  confirmada após o aviso de que a ação não pode ser desfeita e de que os vínculos
-  guardados com clientes também serão removidos, então B é removida permanentemente e os
-  dados guardados de A ficam sem vendedor responsável.
+### 🔴 Verificações — Recusada
 
-#### Retirada e reinclusão de papel
+- 🔴 **CA-310**
+  - **Dada** uma pessoa excluída,
+  - **quando** a exclusão definitiva é pedida e não confirmada,
+  - **então** a pessoa continua excluída.
+- 🔴 **CA-311**
+  - **Dada** uma pessoa ativa ou bloqueada,
+  - **quando** a exclusão definitiva é pedida,
+  - **então** ela é recusada com a mensagem de que a pessoa precisa ser excluída antes.
+- 🔴 **CA-312**
+  - **Dada** uma pessoa excluída da empresa B,
+  - **quando** um usuário da empresa A pede a exclusão definitiva dessa pessoa,
+  - **então** a exclusão definitiva é recusada com a mensagem de que a pessoa não foi
+    encontrada.
+- 🔴 **CA-313**
+  - **Dada** uma empresa,
+  - **quando** é pedida a exclusão definitiva de uma pessoa que não existe,
+  - **então** a exclusão definitiva é recusada com a mensagem de que a pessoa não foi
+    encontrada.
+- 🔴 **CA-370**
+  - **Dadas** a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B como
+    vendedor responsável e está excluída ou com o papel Cliente retirado,
+  - **quando** a exclusão definitiva de B é confirmada e a remoção de qualquer parte
+    da operação falha,
+  - **então** nada é removido, B continua excluída, com os seus dados, e os dados
+    guardados de A continuam com o vendedor responsável B.
 
-**RN-29 — Retirada e reinclusão de papel** *[Referência] [Decisão 2026-12-14] [Decisão
-2026-12-15]* \
-Retirar um papel encerra o relacionamento correspondente sem excluir a pessoa. A retirada é
-**lógica**: a pessoa deixa de exercer o papel, mas os dados do papel ficam guardados.
-*[Referência]*
+### 🟢 Verificações — Aceita
 
-- **Papel retirado não é papel exercido:** um papel retirado não é considerado um papel
-  atualmente exercido pela pessoa; por exemplo, a pessoa cujo papel Cliente foi retirado
-  deixa de ser cliente, embora os dados do papel continuem guardados. Nas consultas e
-  listagens, ver o RF-07 e o RF-10. *[Decisão 2026-12-14]*
-- **A pessoa continua cadastrada**, com os seus dados, os demais papéis, os endereços e os
-  contatos, mesmo que fique sem nenhum papel (RN-15). *[Referência] [Decisão 2026-12-14]*
-- **Reinclusão:** incluir de novo um papel retirado recupera os dados guardados, que podem
-  ser alterados na mesma operação; valem as regras do papel. *[Referência] [Decisão
-  2026-12-14]*
-- **Reinclusão recusada:** se a reinclusão for recusada, por exemplo por um dado inválido,
-  o papel continua retirado e os dados guardados são preservados, sem as alterações
-  enviadas. *[Decisão 2026-12-14]*
-- **Condições:** neste módulo, a retirada não depende de outras condições, salvo a do papel
-  Vendedor com clientes vinculados (RN-16); as condições ligadas a operações de outros
-  módulos ficam na QUESTÃO-10. *[Decisão 2026-12-14] [Decisão 2026-12-15]*
+- 🟢 **CA-309**
+  - **Dada** uma pessoa excluída com o papel Cliente, um endereço e um contato,
+  - **quando** a exclusão definitiva é pedida e confirmada após o aviso de que a ação
+    não pode ser desfeita,
+  - **então** a pessoa, o papel, o endereço e o contato são removidos permanentemente e
+    não podem ser restaurados.
+- 🟢 **CA-365**
+  - **Dadas** a pessoa B excluída, com o papel Vendedor, e a pessoa A, da mesma empresa,
+    que tem B como vendedor responsável e está excluída ou com o papel Cliente
+    retirado,
+  - **quando** a exclusão definitiva de B é pedida e confirmada após o aviso de que a
+    ação não pode ser desfeita e de que os vínculos guardados com clientes também
+    serão removidos,
+  - **então** B é removida permanentemente e os dados guardados de A ficam sem vendedor
+    responsável.
+- 🟢 **CA-368**
+  - **Dadas** a pessoa B excluída, com o papel Vendedor, e a pessoa A, que tem B como
+    vendedor responsável e está excluída ou com o papel Cliente retirado,
+  - **quando** a exclusão definitiva de B é pedida,
+  - **então** o aviso de confirmação informa que a ação não pode ser desfeita e que
+    os vínculos guardados com clientes também serão removidos.
+- 🟢 **CA-369**
+  - **Dada** a pessoa B excluída, com o papel Vendedor, sem nenhum cliente com vínculo
+    guardado com ela,
+  - **quando** a exclusão definitiva de B é pedida,
+  - **então** o aviso de confirmação informa que a ação não pode ser desfeita, sem
+    mencionar vínculos com clientes.
+- 🟢 **CA-372**
+  - **Dadas** a pessoa B excluída, cujo papel Vendedor já estava retirado quando ela foi
+    excluída, e a pessoa A, da mesma empresa, que tem B como vendedor responsável e
+    está excluída ou com o papel Cliente retirado,
+  - **quando** a exclusão definitiva de B é pedida e confirmada após o aviso de que a
+    ação não pode ser desfeita e de que os vínculos guardados com clientes também
+    serão removidos,
+  - **então** B é removida permanentemente e os dados guardados de A ficam sem vendedor
+    responsável.
 
-Critérios:
+**Retirada e reinclusão de papel**
 
-- **CA-314** — Dada uma pessoa só com o papel Cliente, quando o papel Cliente é retirado,
-  então ela deixa de ser cliente e continua cadastrada, sem nenhum papel.
-- **CA-315** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
-  crédito "1.500,00" e o desconto fixo "5,00", quando o papel Cliente é incluído de novo
-  sem alterar esses dados, então ela volta a ser cliente com o limite "1.500,00" e o
-  desconto "5,00".
-- **CA-316** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
-  crédito "1.500,00", quando o papel Cliente é incluído de novo com o limite alterado para
-  "2.000,00", então ela volta a ser cliente com o limite "2.000,00".
-- **CA-317** — Dada uma pessoa cujo papel Cliente foi retirado quando tinha o limite de
-  crédito "1.500,00" e o desconto fixo "5,00", quando o papel Cliente é incluído de novo
-  com o desconto fixo alterado para "100,01", então a alteração é recusada pela regra do
-  desconto fixo, a mesma aplicada a um papel novo (CA-90), o papel Cliente continua
-  retirado e os dados guardados continuam com o limite "1.500,00" e o desconto "5,00".
-- **CA-350** — Dados o vendedor B e o cliente A, da mesma empresa, com B como vendedor
-  responsável de A, sendo A uma pessoa ativa ou bloqueada, não excluída, com o papel
-  Cliente exercido, quando o papel Vendedor de B é retirado, então a alteração é recusada
-  com a mensagem de que o vendedor possui clientes vinculados, B continua com o papel
-  Vendedor e A continua com o vendedor responsável B.
-- **CA-351** — Dados o vendedor B, inativo, e o cliente A, da mesma empresa, não excluído,
-  com o papel Cliente exercido e com B como vendedor responsável, quando o papel Vendedor
-  de B é retirado, então a alteração é recusada com a mensagem de que o vendedor possui
-  clientes vinculados, B continua com o papel Vendedor e A continua com o vendedor
-  responsável B.
-- **CA-352** — Dados o vendedor B e o cliente A, da mesma empresa, cujo vendedor
-  responsável B foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não
-  excluída, com o papel Vendedor exercido e a situação ativo) ou removido, sem outro
-  cliente vinculado em atividade a B, quando o papel Vendedor de B é retirado, então a
-  alteração é aceita e B deixa de ser vendedor.
-- **CA-355** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
-  vendedor responsável, sem outro cliente vinculado em atividade, quando o papel Vendedor
-  de B é retirado sem alterar o vendedor responsável do seu papel Cliente, então a
-  alteração é recusada com a mensagem de que o vendedor possui clientes vinculados, e B
-  continua com o papel Vendedor e como o seu próprio vendedor responsável.
-- **CA-356** — Dada a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
-  vendedor responsável, sem outro cliente vinculado em atividade, quando o papel Vendedor
-  de B é retirado e, na mesma operação, o vendedor responsável do seu papel Cliente é
-  removido, então a alteração é aceita, B deixa de ser vendedor e continua cliente, sem
-  vendedor responsável.
-- **CA-358** — Dadas a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
-  vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da mesma
-  empresa de B, ativa e não excluída, que exerce o papel Vendedor com a situação ativo,
-  quando o papel Vendedor de B é retirado e, na mesma operação, o vendedor responsável do
-  seu papel Cliente é substituído por C, então a alteração é aceita, B deixa de ser
-  vendedor e continua cliente, com o vendedor responsável C.
-- **CA-359** — Dadas a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
-  vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da mesma
-  empresa de B, ativa e não excluída, que exerce o papel Vendedor com a situação inativo,
-  quando o papel Vendedor de B é retirado e, na mesma operação, o vendedor responsável do
-  seu papel Cliente é substituído por C, então a alteração inteira é recusada, nenhuma das
-  mudanças enviadas é gravada, e B continua com o papel Vendedor e como o seu próprio
-  vendedor responsável.
-- **CA-360** — Dados o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
-  responsável e está excluída ou com o papel Cliente retirado, sem outro cliente vinculado
-  em atividade a B, quando o papel Vendedor de B é retirado, então a alteração é aceita, B
-  deixa de ser vendedor e os dados guardados de A continuam com o vendedor responsável B.
+<hr style="margin: 18px 0;">
+<h3 id="rn-29" style="margin: 18px 0;">RN-29 — Retirada e reinclusão de papel</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]*
+
+- **Quem usa:** os setores de cada papel (RN-16 a RN-20) *[Decisão 2026-12-30]*.
+- **Para quê:** encerrar um relacionamento, como o de cliente ou de fornecedor, sem
+  excluir a pessoa *[Referência]*.
+- **Combinado:** Retirar um papel encerra o relacionamento correspondente sem excluir a
+  pessoa. A retirada é **lógica**: a pessoa deixa de exercer o papel, mas os dados do papel
+  ficam guardados. *[Referência]*
+  - **Papel retirado não é papel exercido:** um papel retirado não é considerado um papel
+    atualmente exercido pela pessoa; por exemplo, a pessoa cujo papel Cliente foi
+    retirado deixa de ser cliente, embora os dados do papel continuem guardados. Nas
+    consultas e listagens, ver o RF-07 e o RF-10. *[Decisão 2026-12-14]*
+  - **A pessoa continua cadastrada**, com os seus dados, os demais papéis, os endereços e
+    os contatos, mesmo que fique sem nenhum papel (RN-15). *[Referência] [Decisão
+    2026-12-14]*
+  - **Reinclusão:** incluir de novo um papel retirado recupera os dados guardados, que
+    podem ser alterados na mesma operação; valem as regras do papel. *[Referência]
+    [Decisão 2026-12-14]*
+  - **Reinclusão recusada:** se a reinclusão for recusada, por exemplo por um dado
+    inválido, o papel continua retirado e os dados guardados são preservados, sem as
+    alterações enviadas. *[Decisão 2026-12-14]*
+  - **Condições:** neste módulo, a retirada não depende de outras condições, salvo a do
+    papel Vendedor com clientes vinculados (RN-16); as condições ligadas a operações de
+    outros módulos ficam na QUESTÃO-10. *[Decisão 2026-12-14] [Decisão 2026-12-15]*
+- **Problema evitado:** os dados do papel perdidos na retirada e digitados de novo quando
+  o relacionamento volta *[Referência]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-317**
+  - **Dada** uma pessoa cujo papel Cliente foi retirado quando tinha o limite de crédito
+    "1.500,00" e o desconto fixo "5,00",
+  - **quando** o papel Cliente é incluído de novo com o desconto fixo alterado para
+    "100,01",
+  - **então** a alteração é recusada pela regra do desconto fixo, a mesma aplicada a
+    um papel novo (CA-90), o papel Cliente continua retirado e os dados guardados
+    continuam com o limite "1.500,00" e o desconto "5,00".
+- 🔴 **CA-350**
+  - **Dados** o vendedor B e o cliente A, da mesma empresa, com B como vendedor
+    responsável de A, sendo A uma pessoa ativa ou bloqueada, não excluída, com o papel
+    Cliente exercido,
+  - **quando** o papel Vendedor de B é retirado,
+  - **então** a alteração é recusada com a mensagem de que o vendedor possui clientes
+    vinculados, B continua com o papel Vendedor e A continua com o vendedor responsável
+    B.
+- 🔴 **CA-351**
+  - **Dados** o vendedor B, inativo, e o cliente A, da mesma empresa, não excluído, com
+    o papel Cliente exercido e com B como vendedor responsável,
+  - **quando** o papel Vendedor de B é retirado,
+  - **então** a alteração é recusada com a mensagem de que o vendedor possui clientes
+    vinculados, B continua com o papel Vendedor e A continua com o vendedor responsável
+    B.
+- 🔴 **CA-355**
+  - **Dada** a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio vendedor
+    responsável, sem outro cliente vinculado em atividade,
+  - **quando** o papel Vendedor de B é retirado sem alterar o vendedor responsável do
+    seu papel Cliente,
+  - **então** a alteração é recusada com a mensagem de que o vendedor possui clientes
+    vinculados, e B continua com o papel Vendedor e como o seu próprio vendedor
+    responsável.
+- 🔴 **CA-359**
+  - **Dadas** a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+    vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da
+    mesma empresa de B, ativa e não excluída, que exerce o papel Vendedor com a
+    situação inativo,
+  - **quando** o papel Vendedor de B é retirado e, na mesma operação, o vendedor
+    responsável do seu papel Cliente é substituído por C,
+  - **então** a alteração inteira é recusada, nenhuma das mudanças enviadas é
+    gravada, e B continua com o papel Vendedor e como o seu próprio vendedor
+    responsável.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-314**
+  - **Dada** uma pessoa só com o papel Cliente,
+  - **quando** o papel Cliente é retirado,
+  - **então** ela deixa de ser cliente e continua cadastrada, sem nenhum papel.
+- 🟢 **CA-315**
+  - **Dada** uma pessoa cujo papel Cliente foi retirado quando tinha o limite de crédito
+    "1.500,00" e o desconto fixo "5,00",
+  - **quando** o papel Cliente é incluído de novo sem alterar esses dados,
+  - **então** ela volta a ser cliente com o limite "1.500,00" e o desconto "5,00".
+- 🟢 **CA-316**
+  - **Dada** uma pessoa cujo papel Cliente foi retirado quando tinha o limite de crédito
+    "1.500,00",
+  - **quando** o papel Cliente é incluído de novo com o limite alterado para "2.000,00",
+  - **então** ela volta a ser cliente com o limite "2.000,00".
+- 🟢 **CA-352**
+  - **Dados** o vendedor B e o cliente A, da mesma empresa, cujo vendedor responsável B
+    foi substituído pelo vendedor C (pessoa da mesma empresa, ativa e não excluída, com
+    o papel Vendedor exercido e a situação ativo) ou removido, sem outro cliente
+    vinculado em atividade a B,
+  - **quando** o papel Vendedor de B é retirado,
+  - **então** a alteração é aceita e B deixa de ser vendedor.
+- 🟢 **CA-356**
+  - **Dada** a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio vendedor
+    responsável, sem outro cliente vinculado em atividade,
+  - **quando** o papel Vendedor de B é retirado e, na mesma operação, o vendedor
+    responsável do seu papel Cliente é removido,
+  - **então** a alteração é aceita, B deixa de ser vendedor e continua cliente, sem
+    vendedor responsável.
+- 🟢 **CA-358**
+  - **Dadas** a pessoa B, com os papéis Cliente e Vendedor, que é o seu próprio
+    vendedor responsável, sem outro cliente vinculado em atividade, e a pessoa C, da
+    mesma empresa de B, ativa e não excluída, que exerce o papel Vendedor com a
+    situação ativo,
+  - **quando** o papel Vendedor de B é retirado e, na mesma operação, o vendedor
+    responsável do seu papel Cliente é substituído por C,
+  - **então** a alteração é aceita, B deixa de ser vendedor e continua cliente, com o
+    vendedor responsável C.
+- 🟢 **CA-360**
+  - **Dados** o vendedor B e a pessoa A, da mesma empresa, que tem B como vendedor
+    responsável e está excluída ou com o papel Cliente retirado, sem outro cliente
+    vinculado em atividade a B,
+  - **quando** o papel Vendedor de B é retirado,
+  - **então** a alteração é aceita, B deixa de ser vendedor e os dados guardados de A
+    continuam com o vendedor responsável B.
 
 ### 5.6 Consultas (atividade 1.7)
 
