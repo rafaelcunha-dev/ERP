@@ -994,430 +994,752 @@ Critérios:
 
 ### 5.3 Papéis (atividade 1.4)
 
-#### Regra geral
+**Regra geral**
 
-**RN-15 — Regra geral dos papéis** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14]
-[Decisão 2026-12-15]* \
-Um papel é um relacionamento da empresa com a pessoa, e não um tipo de pessoa.
+<hr style="margin: 18px 0;">
+<h3 id="rn-15" style="margin: 18px 0;">RN-15 — Regra geral dos papéis</h3>
+<hr style="margin: 18px 0;">
 
-- Papéis: Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
-- Uma pessoa pode ter nenhum, um ou vários papéis ao mesmo tempo.
-- Incluir ou retirar um papel não altera os dados da pessoa (seção 5.1).
-- Cada papel tem os seus próprios dados. A retirada e a reinclusão de um papel seguem a
-  RN-29.
-- **Situação dos papéis** *[Referência] [Decisão 2026-12-15]*: só o papel Vendedor tem
-  situação própria (RN-18). Os papéis Cliente, Fornecedor, Transportadora e Colaborador
-  não têm situação própria: para eles valem a situação da Pessoa (RN-25) e a retirada do
-  papel (RN-29).
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14] [Decisão 2026-12-15]*
 
-Critérios:
+- **Quem usa:** os setores de cada papel (RN-16 a RN-20) *[Decisão 2026-12-30]*.
+- **Para quê:** separar quem a pessoa é de como a empresa se relaciona com ela
+  *[Referência]*.
+- **Combinado:** Um papel é um relacionamento da empresa com a pessoa, e não um tipo de
+  pessoa.
+  - Papéis: Cliente, Fornecedor, Vendedor, Transportadora e Colaborador.
+  - Uma pessoa pode ter nenhum, um ou vários papéis ao mesmo tempo.
+  - Incluir ou retirar um papel não altera os dados da pessoa (seção 5.1).
+  - Cada papel tem os seus próprios dados. A retirada e a reinclusão de um papel seguem a
+    RN-29.
+  - **Situação dos papéis** *[Referência] [Decisão 2026-12-15]*: só o papel Vendedor tem
+    situação própria (RN-18). Os papéis Cliente, Fornecedor, Transportadora e Colaborador
+    não têm situação própria: para eles valem a situação da Pessoa (RN-25) e a retirada do
+    papel (RN-29).
+- **Problema evitado:** a pessoa cadastrada de novo, com os dados repetidos, a cada novo
+  relacionamento com a empresa *[Referência]*.
 
-- **CA-80** — Dado um cadastro com os demais dados válidos, quando nenhum papel é
-  informado, então a pessoa é cadastrada.
-- **CA-81** — Dada uma pessoa, quando ela recebe os papéis Cliente e Fornecedor, então ela
-  passa a exercer os dois papéis ao mesmo tempo.
-- **CA-82** — Dada uma pessoa fornecedora, quando ela passa a ser cliente também, então o
-  nome, o documento e os demais dados comuns continuam os mesmos.
-- **CA-83** — Dada uma pessoa com os papéis Cliente e Fornecedor, quando o papel Cliente é
-  retirado, então os dados comuns e o papel Fornecedor, com os seus dados, são preservados.
+### 🟢 Verificações — Aceita
 
-#### Cliente
+- 🟢 **CA-80**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** nenhum papel é informado,
+  - **então** a pessoa é cadastrada.
+- 🟢 **CA-81**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe os papéis Cliente e Fornecedor,
+  - **então** ela passa a exercer os dois papéis ao mesmo tempo.
+- 🟢 **CA-82**
+  - **Dada** uma pessoa fornecedora,
+  - **quando** ela passa a ser cliente também,
+  - **então** o nome, o documento e os demais dados comuns continuam os mesmos.
+- 🟢 **CA-83**
+  - **Dada** uma pessoa com os papéis Cliente e Fornecedor,
+  - **quando** o papel Cliente é retirado,
+  - **então** os dados comuns e o papel Fornecedor, com os seus dados, são preservados.
 
-**RN-16 — Papel Cliente** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
-Guarda o relacionamento comercial de venda com a pessoa. Todos os dados são opcionais.
+**Cliente**
 
-- **Limite de crédito (R$):** quanto a empresa aceita vender a prazo. Padrão 0,00. De
-  0,00 a 9.999.999.999.999,99, com até 2 casas decimais. O máximo é um limite técnico
-  adotado pelo projeto, e não uma política comercial.
-- **Desconto fixo (%):** desconto aplicado por padrão. Padrão 0,00. De 0,00 a 100,00,
-  com até 2 casas decimais. A aplicação do desconto numa venda é definida no módulo de
-  Vendas.
-- **Condição de pagamento padrão:** atalho para a venda; vazio significa "livre (escolher
-  na venda)". As condições são cadastradas no módulo de Vendas.
-- **Bloqueio automático por atraso:** marcação, desligada por padrão. O efeito do bloqueio
-  pertence aos módulos de Financeiro e Vendas.
-- **Vendedor responsável:** opcional; no máximo um por cliente. A própria pessoa pode ser
-  o seu vendedor responsável, se tiver os papéis Cliente e Vendedor. *[Referência]
-  [Decisão 2026-12-12]*
-  - **Quem pode ser indicado** *[Decisão 2026-12-15]*: uma pessoa da mesma empresa, ativa
-    (RN-25) e não excluída (RN-26), que exerça o papel Vendedor com a situação ativo
-    (RN-18); um papel Vendedor retirado não atende a essa exigência (RN-29).
-  - **Quando é verificado** *[Decisão 2026-12-15]*: quando o vendedor responsável é
-    indicado ou substituído, inclusive na reinclusão do papel Cliente, em que o vendedor
-    guardado é verificado de novo (RN-29). Manter o mesmo vendedor responsável não é
-    substituição.
-  - **Vínculos existentes** *[Decisão 2026-12-15]*: a inativação do vendedor e o bloqueio
-    da pessoa vendedora não desfazem o vínculo, e o cliente pode ser alterado normalmente,
-    mantendo o mesmo vendedor responsável. Já a retirada do papel Vendedor e a exclusão da
-    pessoa vendedora encerram o relacionamento e, por isso, são recusadas enquanto houver
-    cliente vinculado em atividade: uma pessoa não excluída, com o papel Cliente exercido,
-    que tenha o vendedor como responsável. A recusa indica que o vendedor possui clientes
-    vinculados; o usuário substitui ou remove o vendedor responsável desses clientes antes.
-    O vínculo da própria pessoa conta na retirada do papel Vendedor e pode ser desfeito na
-    mesma operação; não conta na exclusão, porque a própria pessoa é excluída junto. Os
-    vínculos guardados de clientes excluídos ou com o papel Cliente retirado não impedem a
-    retirada nem a exclusão; na reinclusão do papel Cliente, o vendedor guardado é
-    verificado de novo (item "Quando é verificado"); na restauração do cliente, segue-se a
-    RN-27; na exclusão definitiva do vendedor, a RN-28.
-- As observações continuam como dado da Pessoa (RN-09). Saldo devedor, gateway de
-  pagamento e acesso do cliente estão na QUESTÃO-04. O cliente não tem situação própria
-  (RN-15).
+<hr style="margin: 18px 0;">
+<h3 id="rn-16" style="margin: 18px 0;">RN-16 — Papel Cliente</h3>
+<hr style="margin: 18px 0;">
 
-Critérios:
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]*
 
-- **CA-84** — Dada uma pessoa, quando ela recebe o papel Cliente sem dados comerciais,
-  então o cliente fica com limite 0,00, desconto 0,00, sem condição de pagamento, sem
-  bloqueio automático e sem vendedor responsável.
-- **CA-85** — Dada uma pessoa com o papel Cliente, quando o limite "1.500,00" e o desconto
-  "5,00" são informados, então eles são guardados no papel Cliente.
-- **CA-86** — Dado um cliente, quando o limite de crédito é 0,00, então é aceito.
-- **CA-87** — Dado um cliente, quando o limite de crédito é −0,01, então o cadastro é
-  recusado.
-- **CA-88** — Dado um cliente, quando o limite de crédito é 9.999.999.999.999,99, então é
-  aceito; quando é 10.000.000.000.000,00, então o cadastro é recusado.
-- **CA-89** — Dado um cliente, quando o desconto fixo é 0,00 ou 100,00, então é aceito.
-- **CA-90** — Dado um cliente, quando o desconto fixo é −0,01 ou 100,01, então o cadastro
-  é recusado.
-- **CA-91** — Dado o cliente A, quando o vendedor responsável indicado é a pessoa B, da
-  mesma empresa de A, ativa e não excluída, que exerce o papel Vendedor com a situação
-  ativo, então é aceito.
-- **CA-92** — Dado um cliente, quando o vendedor responsável indicado é uma pessoa sem o
-  papel Vendedor, então o cadastro é recusado.
-- **CA-93** — Dado um cliente, quando o vendedor responsável indicado é de outra empresa,
-  então o cadastro é recusado.
-- **CA-94** — Dada uma pessoa com o papel Cliente, quando nenhum vendedor responsável é
-  indicado, então o cliente é cadastrado.
-- **CA-95** — Dada a pessoa A, ativa e não excluída, com o papel Cliente e com o papel
-  Vendedor exercido com a situação ativo, quando A é indicada como o seu próprio vendedor
-  responsável, na mesma empresa, então é aceito.
-- **CA-336** — Dada a pessoa B, cujo papel Vendedor foi retirado, na mesma empresa do
-  cliente A, quando B é indicada como vendedor responsável de A, então o cadastro é
-  recusado.
-- **CA-337** — Dada a pessoa B excluída, com o papel Vendedor, na mesma empresa do cliente
-  A, quando B é indicada como vendedor responsável de A, então o cadastro é recusado.
-- **CA-338** — Dado o vendedor B inativo, de uma pessoa ativa, na mesma empresa do cliente
-  A sem vendedor responsável, quando B é indicado como vendedor responsável de A, então a
-  alteração é recusada e A continua sem vendedor responsável.
-- **CA-339** — Dada a pessoa B bloqueada, com o papel Vendedor ativo, na mesma empresa do
-  cliente A sem vendedor responsável, quando B é indicada como vendedor responsável de A,
-  então a alteração é recusada e A continua sem vendedor responsável.
-- **CA-340** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois, quando o papel
-  Cliente de A é incluído de novo sem alterar o vendedor responsável, então a alteração é
-  recusada, o papel Cliente de A continua retirado e os dados guardados continuam com o
-  vendedor responsável B.
-- **CA-341** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B; a pessoa B, cujo papel Vendedor foi retirado depois; e a pessoa C, da
-  mesma empresa de A, ativa e não excluída, que exerce o papel Vendedor com a situação
-  ativo, quando o papel Cliente de A é incluído de novo com o vendedor responsável trocado
-  por C, então a alteração é aceita e A volta a ser cliente com o vendedor responsável C.
-- **CA-342** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois, quando o papel
-  Cliente de A é incluído de novo sem vendedor responsável, então a alteração é aceita e A
-  volta a ser cliente sem vendedor responsável.
-- **CA-343** — Dado o cliente A com o vendedor responsável C, ativo, e o vendedor B
-  inativo, na mesma empresa, quando o vendedor responsável de A é substituído por B, então
-  a alteração é recusada e A continua com o vendedor responsável C.
-- **CA-344** — Dado o cliente A com o vendedor responsável B, que foi inativado depois da
-  indicação, quando o limite de crédito de A é alterado mantendo B como vendedor
-  responsável, então a alteração é aceita e A continua com o vendedor responsável B.
-- **CA-345** — Dado o cliente A com o vendedor responsável B, cuja pessoa foi bloqueada
-  depois da indicação, quando o limite de crédito de A é alterado mantendo B como vendedor
-  responsável, então a alteração é aceita e A continua com o vendedor responsável B.
-- **CA-346** — Dado o cliente A com o vendedor responsável B, ativo, quando B é alterado
-  para inativo, então a alteração é aceita e A continua com o vendedor responsável B.
-- **CA-347** — Dado o cliente A com o vendedor responsável B, ativo, de uma pessoa ativa,
-  quando a pessoa B é bloqueada, então a alteração é aceita e A continua com o vendedor
-  responsável B.
-- **CA-348** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B, e o vendedor B, inativado depois, quando o papel Cliente de A é incluído
-  de novo sem alterar o vendedor responsável, então a alteração é recusada, o papel Cliente
-  de A continua retirado e os dados guardados continuam com o vendedor responsável B.
-- **CA-349** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B, e a pessoa B, bloqueada depois, quando o papel Cliente de A é incluído de
-  novo sem alterar o vendedor responsável, então a alteração é recusada, o papel Cliente de
-  A continua retirado e os dados guardados continuam com o vendedor responsável B.
+- **Quem usa:** Vendas *[Referência]*; Financeiro *[Decisão 2026-12-30]*.
+- **Para quê:** guardar o relacionamento comercial da empresa com a pessoa: limite de
+  crédito, desconto, condição de pagamento e vendedor responsável *[Referência]*.
+- **Combinado:** Guarda o relacionamento comercial de venda com a pessoa. Todos os dados
+  são opcionais.
+  - **Limite de crédito (R$):** quanto a empresa aceita vender a prazo. Padrão 0,00. De
+    0,00 a 9.999.999.999.999,99, com até 2 casas decimais. O máximo é um limite técnico
+    adotado pelo projeto, e não uma política comercial.
+  - **Desconto fixo (%):** desconto aplicado por padrão. Padrão 0,00. De 0,00 a 100,00,
+    com até 2 casas decimais. A aplicação do desconto numa venda é definida no módulo de
+    Vendas.
+  - **Condição de pagamento padrão:** atalho para a venda; vazio significa "livre
+    (escolher na venda)". As condições são cadastradas no módulo de Vendas.
+  - **Bloqueio automático por atraso:** marcação, desligada por padrão. O efeito do
+    bloqueio pertence aos módulos de Financeiro e Vendas.
+  - **Vendedor responsável:** opcional; no máximo um por cliente. A própria pessoa pode
+    ser o seu vendedor responsável, se tiver os papéis Cliente e Vendedor. *[Referência]
+    [Decisão 2026-12-12]*
+    - **Quem pode ser indicado** *[Decisão 2026-12-15]*: uma pessoa da mesma empresa,
+      ativa (RN-25) e não excluída (RN-26), que exerça o papel Vendedor com a situação
+      ativo (RN-18); um papel Vendedor retirado não atende a essa exigência (RN-29).
+    - **Quando é verificado** *[Decisão 2026-12-15]*: quando o vendedor responsável é
+      indicado ou substituído, inclusive na reinclusão do papel Cliente, em que o vendedor
+      guardado é verificado de novo (RN-29). Manter o mesmo vendedor responsável não é
+      substituição.
+    - **Vínculos existentes** *[Decisão 2026-12-15]*: a inativação do vendedor e o
+      bloqueio da pessoa vendedora não desfazem o vínculo, e o cliente pode ser alterado
+      normalmente, mantendo o mesmo vendedor responsável. Já a retirada do papel Vendedor
+      e a exclusão da pessoa vendedora encerram o relacionamento e, por isso, são
+      recusadas enquanto houver cliente vinculado em atividade: uma pessoa não excluída,
+      com o papel Cliente exercido, que tenha o vendedor como responsável. A recusa indica
+      que o vendedor possui clientes vinculados; o usuário substitui ou remove o vendedor
+      responsável desses clientes antes. O vínculo da própria pessoa conta na retirada do
+      papel Vendedor e pode ser desfeito na mesma operação; não conta na exclusão, porque
+      a própria pessoa é excluída junto. Os vínculos guardados de clientes excluídos ou
+      com o papel Cliente retirado não impedem a retirada nem a exclusão; na reinclusão do
+      papel Cliente, o vendedor guardado é verificado de novo (item "Quando é
+      verificado"); na restauração do cliente, segue-se a RN-27; na exclusão definitiva do
+      vendedor, a RN-28.
+  - As observações continuam como dado da Pessoa (RN-09). Saldo devedor, gateway de
+    pagamento e acesso do cliente estão na QUESTÃO-04. O cliente não tem situação própria
+    (RN-15).
+- **Problema evitado:** dados comerciais de cliente guardados em quem não é cliente, como
+  um fornecedor ou uma transportadora *[Referência]*.
 
-#### Fornecedor
+### 🔴 Verificações — Recusada
 
-**RN-17 — Papel Fornecedor** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]* \
-Guarda como a empresa compra da pessoa. Todos os dados são opcionais.
+- 🔴 **CA-87**
+  - **Dado** um cliente,
+  - **quando** o limite de crédito é −0,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-88**
+  - **Dado** um cliente,
+  - **quando** o limite de crédito é 10.000.000.000.000,00,
+  - **então** o cadastro é recusado;
+  - **e**, com 9.999.999.999.999,99, ele é aceito.
+- 🔴 **CA-90**
+  - **Dado** um cliente,
+  - **quando** o desconto fixo é −0,01 ou 100,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-92**
+  - **Dado** um cliente,
+  - **quando** o vendedor responsável indicado é uma pessoa sem o papel Vendedor,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-93**
+  - **Dado** um cliente,
+  - **quando** o vendedor responsável indicado é de outra empresa,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-336**
+  - **Dada** a pessoa B, cujo papel Vendedor foi retirado, na mesma empresa do cliente A,
+  - **quando** B é indicada como vendedor responsável de A,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-337**
+  - **Dada** a pessoa B excluída, com o papel Vendedor, na mesma empresa do cliente A,
+  - **quando** B é indicada como vendedor responsável de A,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-338**
+  - **Dado** o vendedor B inativo, de uma pessoa ativa, na mesma empresa do cliente A sem
+    vendedor responsável,
+  - **quando** B é indicado como vendedor responsável de A,
+  - **então** a alteração é recusada e A continua sem vendedor responsável.
+- 🔴 **CA-339**
+  - **Dada** a pessoa B bloqueada, com o papel Vendedor ativo, na mesma empresa do cliente
+    A sem vendedor responsável,
+  - **quando** B é indicada como vendedor responsável de A,
+  - **então** a alteração é recusada e A continua sem vendedor responsável.
+- 🔴 **CA-340**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois,
+  - **quando** o papel Cliente de A é incluído de novo sem alterar o vendedor
+    responsável,
+  - **então** a alteração é recusada, o papel Cliente de A continua retirado e os
+    dados guardados continuam com o vendedor responsável B.
+- 🔴 **CA-343**
+  - **Dado** o cliente A com o vendedor responsável C, ativo, e o vendedor B inativo, na
+    mesma empresa,
+  - **quando** o vendedor responsável de A é substituído por B,
+  - **então** a alteração é recusada e A continua com o vendedor responsável C.
+- 🔴 **CA-348**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B, e o vendedor B, inativado depois,
+  - **quando** o papel Cliente de A é incluído de novo sem alterar o vendedor
+    responsável,
+  - **então** a alteração é recusada, o papel Cliente de A continua retirado e os
+    dados guardados continuam com o vendedor responsável B.
+- 🔴 **CA-349**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B, e a pessoa B, bloqueada depois,
+  - **quando** o papel Cliente de A é incluído de novo sem alterar o vendedor
+    responsável,
+  - **então** a alteração é recusada, o papel Cliente de A continua retirado e os
+    dados guardados continuam com o vendedor responsável B.
 
-- **Prazo de entrega (dias):** número inteiro, padrão 0. De 0 a 2.147.483.647; o máximo
-  é um limite técnico adotado pelo projeto, e não uma política de compras.
-- **Pedido mínimo (R$):** padrão 0,00. De 0,00 a 9.999.999.999.999,99, com até 2 casas
-  decimais; o máximo é um limite técnico. O tratamento de compras abaixo do pedido mínimo
-  é definido no módulo de Compras.
-- **Frete padrão:** Nenhum, CIF (frete por conta do fornecedor, que entrega na empresa) ou
-  FOB (frete por conta da empresa, que retira ou contrata o transporte). Padrão Nenhum.
-- **Chave PIX:** até 150 caracteres. Só os espaços do início e do fim são removidos;
-  vazio após isso é considerado não informado. Sem validação de formato (seção 6).
-- O fornecedor não tem situação própria (RN-15).
+### 🟢 Verificações — Aceita
 
-Critérios:
+- 🟢 **CA-84**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe o papel Cliente sem dados comerciais,
+  - **então** o cliente fica com limite 0,00, desconto 0,00, sem condição de pagamento,
+    sem bloqueio automático e sem vendedor responsável.
+- 🟢 **CA-85**
+  - **Dada** uma pessoa com o papel Cliente,
+  - **quando** o limite "1.500,00" e o desconto "5,00" são informados,
+  - **então** eles são guardados no papel Cliente.
+- 🟢 **CA-86**
+  - **Dado** um cliente,
+  - **quando** o limite de crédito é 0,00,
+  - **então** é aceito.
+- 🟢 **CA-89**
+  - **Dado** um cliente,
+  - **quando** o desconto fixo é 0,00 ou 100,00,
+  - **então** é aceito.
+- 🟢 **CA-91**
+  - **Dado** o cliente A,
+  - **quando** o vendedor responsável indicado é a pessoa B, da mesma empresa de A,
+    ativa e não excluída, que exerce o papel Vendedor com a situação ativo,
+  - **então** é aceito.
+- 🟢 **CA-94**
+  - **Dada** uma pessoa com o papel Cliente,
+  - **quando** nenhum vendedor responsável é indicado,
+  - **então** o cliente é cadastrado.
+- 🟢 **CA-95**
+  - **Dada** a pessoa A, ativa e não excluída, com o papel Cliente e com o papel
+    Vendedor exercido com a situação ativo,
+  - **quando** A é indicada como o seu próprio vendedor responsável, na mesma empresa,
+  - **então** é aceito.
+- 🟢 **CA-341**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B; a pessoa B, cujo papel Vendedor foi retirado depois; e a pessoa C, da
+    mesma empresa de A, ativa e não excluída, que exerce o papel Vendedor com a
+    situação ativo,
+  - **quando** o papel Cliente de A é incluído de novo com o vendedor responsável
+    trocado por C,
+  - **então** a alteração é aceita e A volta a ser cliente com o vendedor responsável
+    C.
+- 🟢 **CA-342**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B, e a pessoa B, cujo papel Vendedor foi retirado depois,
+  - **quando** o papel Cliente de A é incluído de novo sem vendedor responsável,
+  - **então** a alteração é aceita e A volta a ser cliente sem vendedor responsável.
+- 🟢 **CA-344**
+  - **Dado** o cliente A com o vendedor responsável B, que foi inativado depois da
+    indicação,
+  - **quando** o limite de crédito de A é alterado mantendo B como vendedor
+    responsável,
+  - **então** a alteração é aceita e A continua com o vendedor responsável B.
+- 🟢 **CA-345**
+  - **Dado** o cliente A com o vendedor responsável B, cuja pessoa foi bloqueada depois
+    da indicação,
+  - **quando** o limite de crédito de A é alterado mantendo B como vendedor
+    responsável,
+  - **então** a alteração é aceita e A continua com o vendedor responsável B.
+- 🟢 **CA-346**
+  - **Dado** o cliente A com o vendedor responsável B, ativo,
+  - **quando** B é alterado para inativo,
+  - **então** a alteração é aceita e A continua com o vendedor responsável B.
+- 🟢 **CA-347**
+  - **Dado** o cliente A com o vendedor responsável B, ativo, de uma pessoa ativa,
+  - **quando** a pessoa B é bloqueada,
+  - **então** a alteração é aceita e A continua com o vendedor responsável B.
 
-- **CA-96** — Dada uma pessoa, quando ela recebe o papel Fornecedor sem dados de
-  fornecimento, então o fornecedor fica com prazo 0, pedido mínimo 0,00, frete "Nenhum" e
-  sem chave PIX.
-- **CA-97** — Dada uma pessoa com o papel Fornecedor, quando são informados prazo 7,
-  pedido mínimo "500,00", frete "CIF" e a chave PIX "empresa@exemplo.com", então esses
-  dados são guardados no papel Fornecedor.
-- **CA-98** — Dado um fornecedor, quando o frete informado não é Nenhum, CIF ou FOB, então
-  o cadastro é recusado.
-- **CA-99** — Dado um fornecedor, quando o prazo de entrega é 0, então é aceito.
-- **CA-100** — Dado um fornecedor, quando o prazo de entrega é −1, então o cadastro é
-  recusado.
-- **CA-101** — Dado um fornecedor, quando o prazo de entrega é 2,5, então o cadastro é
-  recusado.
-- **CA-102** — Dado um fornecedor, quando o prazo de entrega é 2.147.483.647, então é
-  aceito; quando é 2.147.483.648, então o cadastro é recusado.
-- **CA-103** — Dado um fornecedor, quando o pedido mínimo é 0,00, então é aceito.
-- **CA-104** — Dado um fornecedor, quando o pedido mínimo é −0,01, então o cadastro é
-  recusado.
-- **CA-105** — Dado um fornecedor, quando o pedido mínimo é 9.999.999.999.999,99, então é
-  aceito; quando é 10.000.000.000.000,00, então o cadastro é recusado.
-- **CA-106** — Dado um fornecedor, quando o pedido mínimo é 500,555, então o cadastro é
-  recusado.
-- **CA-107** — Dado um fornecedor, quando a chave PIX é "␣empresa@exemplo.com␣", então ela
-  é guardada como "empresa@exemplo.com".
-- **CA-108** — Dado um fornecedor, quando a chave PIX contém só espaços, então ela fica
-  como não informada.
-- **CA-476** — Dado um fornecedor, quando a chave PIX tem 150 caracteres, então é aceita.
-- **CA-109** — Dado um fornecedor, quando a chave PIX tem 151 caracteres, então o cadastro
-  é recusado.
+**Fornecedor**
 
-#### Vendedor
+<hr style="margin: 18px 0;">
+<h3 id="rn-17" style="margin: 18px 0;">RN-17 — Papel Fornecedor</h3>
+<hr style="margin: 18px 0;">
 
-**RN-18 — Papel Vendedor** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14]
-[Decisão 2026-12-15] [Decisão 2026-12-21]* \
-Representa a empresa comercialmente e permite saber quem conduziu cada venda e acompanhar
-metas, comissões e desempenho. É independente do papel Colaborador: um representante
-externo pode ser vendedor sem ser colaborador, e um colaborador pode não ser vendedor.
-Todos os dados são opcionais.
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]*
 
-Dados *[Referência]*: código, nome de exibição, comissão padrão (%) (padrão 0,00), meta
-mensal (R$) (padrão 0,00), vendedor ativo (padrão ativo), data de admissão e data de
-inativação. A situação do vendedor segue o item Situação; o efeito da inativação sobre os
-clientes vinculados está na RN-16.
+- **Quem usa:** Estoque e logística, pelo prazo de entrega e pelo frete; Financeiro, pela
+  chave PIX *[Decisão 2026-12-30]*.
+- **Para quê:** escolher o fornecedor numa cotação, como o de menor prazo de entrega, e
+  pagá-lo pela chave PIX *[Referência]*.
+- **Combinado:** Guarda como a empresa compra da pessoa. Todos os dados são opcionais.
+  - **Prazo de entrega (dias):** número inteiro, padrão 0. De 0 a 2.147.483.647; o máximo
+    é um limite técnico adotado pelo projeto, e não uma política de compras.
+  - **Pedido mínimo (R$):** padrão 0,00. De 0,00 a 9.999.999.999.999,99, com até 2 casas
+    decimais; o máximo é um limite técnico. O tratamento de compras abaixo do pedido
+    mínimo é definido no módulo de Compras.
+  - **Frete padrão:** Nenhum, CIF (frete por conta do fornecedor, que entrega na empresa)
+    ou FOB (frete por conta da empresa, que retira ou contrata o transporte). Padrão
+    Nenhum.
+  - **Chave PIX:** até 150 caracteres. Só os espaços do início e do fim são removidos;
+    vazio após isso é considerado não informado. Sem validação de formato (seção 6).
+  - O fornecedor não tem situação própria (RN-15).
+- **Problema evitado:** dados de fornecimento guardados em quem não é fornecedor
+  *[Referência]*.
 
-Decisões do projeto *[Decisão 2026-12-12]*:
+### 🔴 Verificações — Recusada
 
-- **Código:** até 30 caracteres; só os espaços do início e do fim são removidos; vazio
-  após isso é considerado não informado. Quando informado, é único entre os vendedores da
-  mesma empresa. A comparação ignora a diferença entre maiúsculas e minúsculas, e o código
-  é guardado como foi informado. Na alteração, o próprio registro não entra na comparação.
-  O código de um vendedor inativo continua reservado: inativação não é exclusão nem
-  retirada.
-- **Código de pessoa excluída ou de papel retirado** *[Decisão 2026-12-14]*: não entram na
-  comparação os códigos de pessoas excluídas (RN-26) nem os de papéis Vendedor retirados
-  (RN-29). Na reinclusão do papel, o código guardado passa pela mesma verificação; se ele
-  pertencer a outro vendedor da mesma empresa, a reinclusão é recusada (RN-29).
-- **Nome de exibição:** normalização da RN-02; até 120 caracteres.
-- **Comissão padrão:** de 0,00 a 100,00, com até 2 casas decimais. O cálculo da comissão é
-  definido no módulo de Vendas.
-- **Meta mensal:** de 0,00 a 9.999.999.999.999,99, com até 2 casas decimais; o máximo é um
-  limite técnico, e não uma política comercial.
-- **Datas:** a data de admissão e a data de inativação, quando informadas, ficam entre
-  01/01/1900 e 31/12 do ano seguinte ao ano atual, inclusive, com o ano atual no horário
-  de Brasília; a data de inativação não pode ser anterior à data de admissão.
-- **Situação** *[Decisão 2026-12-15]*: a marcação "vendedor ativo" define a situação do
-  vendedor, ativo ou inativo, e pode ser alterada nos dois sentidos. A data de inativação
-  é um registro opcional: não altera a situação, nem é exigida para o vendedor inativo, e
-  um vendedor ativo pode tê-la. O vendedor inativo continua exercendo o papel: inativação
-  não é retirada (RN-29). A situação do vendedor é independente da situação da Pessoa
-  (RN-25); os efeitos da inativação em outros módulos estão na QUESTÃO-11.
+- 🔴 **CA-98**
+  - **Dado** um fornecedor,
+  - **quando** o frete informado não é Nenhum, CIF ou FOB,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-100**
+  - **Dado** um fornecedor,
+  - **quando** o prazo de entrega é −1,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-101**
+  - **Dado** um fornecedor,
+  - **quando** o prazo de entrega é 2,5,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-102**
+  - **Dado** um fornecedor,
+  - **quando** o prazo de entrega é 2.147.483.648,
+  - **então** o cadastro é recusado;
+  - **e**, com 2.147.483.647, ele é aceito.
+- 🔴 **CA-104**
+  - **Dado** um fornecedor,
+  - **quando** o pedido mínimo é −0,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-105**
+  - **Dado** um fornecedor,
+  - **quando** o pedido mínimo é 10.000.000.000.000,00,
+  - **então** o cadastro é recusado;
+  - **e**, com 9.999.999.999.999,99, ele é aceito.
+- 🔴 **CA-106**
+  - **Dado** um fornecedor,
+  - **quando** o pedido mínimo é 500,555,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-109**
+  - **Dado** um fornecedor,
+  - **quando** a chave PIX tem 151 caracteres,
+  - **então** o cadastro é recusado.
 
-Critérios:
+### 🟢 Verificações — Aceita
 
-- **CA-110** — Dada uma pessoa, quando ela recebe o papel Vendedor sem dados, então o
-  vendedor fica ativo, com comissão 0,00, meta 0,00, sem código, sem nome de exibição e sem
-  datas.
-- **CA-111** — Dada uma pessoa com o papel Vendedor e sem o papel Colaborador, quando ela
-  é cadastrada, então é aceita.
-- **CA-112** — Dado um vendedor com o código "V01" na empresa A, quando outro vendedor da
-  empresa A recebe o código "V01", então o cadastro é recusado.
-- **CA-113** — Dado um vendedor com o código "V01" na empresa A, quando um vendedor da
-  empresa B recebe o código "V01", então é aceito.
-- **CA-477** — Dado um vendedor, quando o código tem 30 caracteres, então é aceito.
-- **CA-114** — Dado um vendedor, quando o código tem 31 caracteres, então o cadastro é
-  recusado.
-- **CA-115** — Dado um vendedor, quando o nome de exibição é "␣Marcos␣␣Vendas␣", então ele
-  é guardado como "Marcos Vendas".
-- **CA-478** — Dado um vendedor, quando o nome de exibição tem 120 caracteres, então é
-  aceito.
-- **CA-116** — Dado um vendedor, quando o nome de exibição tem 121 caracteres, então o
-  cadastro é recusado.
-- **CA-117** — Dado um vendedor, quando a comissão é 0,00 ou 100,00, então é aceita.
-- **CA-118** — Dado um vendedor, quando a comissão é −0,01 ou 100,01, então o cadastro é
-  recusado.
-- **CA-119** — Dado um vendedor, quando a meta mensal é 0,00, então é aceita.
-- **CA-120** — Dado um vendedor, quando a meta mensal é −0,01, então o cadastro é recusado.
-- **CA-121** — Dado um vendedor, quando a meta mensal é 9.999.999.999.999,99, então é
-  aceita; quando é 10.000.000.000.000,00, então o cadastro é recusado.
-- **CA-122** — Dado um vendedor com admissão em 01/03/2026, quando a inativação é
-  01/03/2026, então é aceita.
-- **CA-123** — Dado um vendedor com admissão em 01/03/2026, quando a inativação é
-  28/02/2026, então o cadastro é recusado.
-- **CA-124** — Dado um vendedor, quando o código contém só espaços, então ele fica como
-  não informado; e dois vendedores sem código na mesma empresa são aceitos.
-- **CA-125** — Dado um vendedor, quando a comissão é 5,555, então o cadastro é recusado.
-- **CA-126** — Dado um vendedor, quando a meta mensal é 1.000,555, então o cadastro é
-  recusado.
-- **CA-127** — Dado um vendedor com o código "V01" na empresa A, quando outro vendedor da
-  empresa A recebe o código "v01", então o cadastro é recusado.
-- **CA-128** — Dada uma pessoa excluída com o papel Vendedor e o código "V01" na empresa
-  A, quando outro vendedor da empresa A recebe "V01", então é aceito.
-- **CA-129** — Dado um vendedor com o código "V01", quando ele é alterado mantendo o mesmo
-  código, então a alteração é aceita.
-- **CA-130** — Dado um vendedor inativo com o código "V01" na empresa A, quando outro
-  vendedor da empresa A recebe "V01", então o cadastro é recusado.
-- **CA-318** — Dada uma pessoa cujo papel Vendedor foi retirado quando tinha o código "V01"
-  na empresa A, quando outro vendedor da empresa A recebe "V01", então é aceito.
-- **CA-319** — Dada uma pessoa cujo papel Vendedor foi retirado quando tinha o código
-  "V01", sem outro vendedor com esse código na mesma empresa, quando o papel Vendedor é
-  incluído de novo sem alterar o código, então a alteração é aceita e ela volta a ser
-  vendedora com o código "V01".
-- **CA-320** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
-  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
-  Vendedor de A é incluído de novo sem alterar o código, então a alteração é recusada com a
-  mensagem de que o código de vendedor já pertence a outro vendedor, o papel Vendedor de A
-  continua retirado e os dados guardados continuam com o código "V01".
-- **CA-321** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
-  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
-  Vendedor de A é incluído de novo com o código alterado para "V02", que nenhum outro
-  vendedor da empresa usa, então a alteração é aceita e A volta a ser vendedora com o
-  código "V02".
-- **CA-322** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
-  "V01", e o vendedor B, que recebeu depois o código "V01" na mesma empresa, quando o papel
-  Vendedor de A é incluído de novo com o código removido, então a alteração é aceita e A
-  volta a ser vendedora sem código.
-- **CA-323** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
-  "V01", e o vendedor B, que recebeu depois o código "v01" na mesma empresa, quando o papel
-  Vendedor de A é incluído de novo sem alterar o código, então a alteração é recusada com a
-  mensagem de que o código de vendedor já pertence a outro vendedor, o papel Vendedor de A
-  continua retirado e os dados guardados continuam com o código "V01".
-- **CA-328** — Dado um vendedor ativo sem data de inativação, quando ele é alterado para
-  inativo sem informar a data, então a alteração é aceita e ele fica inativo, sem data de
-  inativação.
-- **CA-329** — Dado um vendedor inativo com a data de inativação 10/03/2026, quando ele é
-  alterado para ativo sem alterar a data, então a alteração é aceita e ele fica ativo, com
-  a data 10/03/2026 mantida.
-- **CA-330** — Dado um vendedor ativo sem data de admissão, quando a data de inativação
-  informada, dentro da faixa da RN-18, é anterior ou posterior à data atual, então a
-  alteração é aceita e ele continua ativo.
-- **CA-331** — Dada uma pessoa com o papel Vendedor ativo, com o código "V01" e a comissão
-  padrão 5,00, quando o vendedor é alterado para inativo, então a alteração é aceita e a
-  pessoa continua com o papel Vendedor, inativo, com o código "V01" e a comissão 5,00.
-- **CA-482** — Dado um vendedor, quando a data de admissão é 01/01/1900, então é aceita.
-- **CA-483** — Dado um vendedor, quando a data de admissão é 31/12/1899, então o cadastro
-  é recusado.
-- **CA-484** — Dado um vendedor, quando a data de admissão é 31/12 do ano seguinte ao ano
-  atual, então é aceita.
-- **CA-485** — Dado um vendedor, quando a data de admissão é 01/01 do segundo ano após o
-  ano atual, então o cadastro é recusado.
-- **CA-486** — Dado um vendedor sem data de admissão, quando a data de inativação é
-  01/01/1900, então é aceita.
-- **CA-487** — Dado um vendedor sem data de admissão, quando a data de inativação é
-  31/12/1899, então o cadastro é recusado.
-- **CA-488** — Dado um vendedor sem data de admissão, quando a data de inativação é 31/12
-  do ano seguinte ao ano atual, então é aceita.
-- **CA-489** — Dado um vendedor sem data de admissão, quando a data de inativação é 01/01
-  do segundo ano após o ano atual, então o cadastro é recusado.
+- 🟢 **CA-96**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe o papel Fornecedor sem dados de fornecimento,
+  - **então** o fornecedor fica com prazo 0, pedido mínimo 0,00, frete "Nenhum" e sem
+    chave PIX.
+- 🟢 **CA-97**
+  - **Dada** uma pessoa com o papel Fornecedor,
+  - **quando** são informados prazo 7, pedido mínimo "500,00", frete "CIF" e a chave PIX
+    "empresa@exemplo.com",
+  - **então** esses dados são guardados no papel Fornecedor.
+- 🟢 **CA-99**
+  - **Dado** um fornecedor,
+  - **quando** o prazo de entrega é 0,
+  - **então** é aceito.
+- 🟢 **CA-103**
+  - **Dado** um fornecedor,
+  - **quando** o pedido mínimo é 0,00,
+  - **então** é aceito.
+- 🟢 **CA-107**
+  - **Dado** um fornecedor,
+  - **quando** a chave PIX é "␣empresa@exemplo.com␣",
+  - **então** ela é guardada como "empresa@exemplo.com".
+- 🟢 **CA-108**
+  - **Dado** um fornecedor,
+  - **quando** a chave PIX contém só espaços,
+  - **então** ela fica como não informada.
+- 🟢 **CA-476**
+  - **Dado** um fornecedor,
+  - **quando** a chave PIX tem 150 caracteres,
+  - **então** é aceita.
 
-#### Transportadora
+**Vendedor**
 
-**RN-19 — Papel Transportadora** *[Referência] [Decisão 2026-12-12]* \
-Registra quem entrega as mercadorias e liga o sistema à logística da empresa. Telefone,
-endereço e CNPJ continuam na Pessoa. Todos os dados são opcionais, sem valor padrão.
+<hr style="margin: 18px 0;">
+<h3 id="rn-18" style="margin: 18px 0;">RN-18 — Papel Vendedor</h3>
+<hr style="margin: 18px 0;">
 
-Dados *[Referência]*: contato responsável (gerente ou operacional) e site de rastreio.
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-14] [Decisão 2026-12-15] [Decisão
+2026-12-21]*
 
-Decisões do projeto *[Decisão 2026-12-12]*:
+- **Quem usa:** Vendas *[Referência]*.
+- **Para quê:** saber quem realizou cada venda e acompanhar metas, comissões e desempenho
+  *[Referência]*.
+- **Combinado:** Representa a empresa comercialmente e permite saber quem conduziu cada
+  venda e acompanhar metas, comissões e desempenho. É independente do papel Colaborador:
+  um representante externo pode ser vendedor sem ser colaborador, e um colaborador pode
+  não ser vendedor. Todos os dados são opcionais.
 
-- **Contato responsável:** normalização da RN-02; até 100 caracteres; vazio após a
-  normalização é considerado não informado.
-- **Site de rastreio:** só os espaços do início e do fim são removidos; até 150
-  caracteres; vazio após isso é considerado não informado; sem validação de formato de URL
-  (seção 6).
+  Dados *[Referência]*: código, nome de exibição, comissão padrão (%) (padrão 0,00), meta
+  mensal (R$) (padrão 0,00), vendedor ativo (padrão ativo), data de admissão e data de
+  inativação. A situação do vendedor segue o item Situação; o efeito da inativação sobre
+  os clientes vinculados está na RN-16.
 
-Critérios:
+  Decisões do projeto *[Decisão 2026-12-12]*:
 
-- **CA-134** — Dada uma pessoa, quando ela recebe o papel Transportadora sem dados, então
-  a transportadora fica sem contato responsável e sem site de rastreio.
-- **CA-135** — Dada uma pessoa com o papel Transportadora, quando são informados o contato
-  "Roberto (Gerente de Frota)" e o site "www.jadlog.com.br/rastreio", então eles são
-  guardados no papel Transportadora.
-- **CA-136** — Dada uma transportadora, quando o contato responsável é "␣Roberto␣␣Silva␣",
-  então ele é guardado como "Roberto Silva".
-- **CA-479** — Dada uma transportadora, quando o contato responsável tem 100 caracteres,
-  então é aceito.
-- **CA-137** — Dada uma transportadora, quando o contato responsável tem 101 caracteres,
-  então o cadastro é recusado.
-- **CA-138** — Dada uma transportadora, quando o site é "␣www.jadlog.com.br/rastreio␣",
-  então ele é guardado como "www.jadlog.com.br/rastreio".
-- **CA-480** — Dada uma transportadora, quando o site tem 150 caracteres, então é aceito.
-- **CA-139** — Dada uma transportadora, quando o site tem 151 caracteres, então o cadastro
-  é recusado.
-- **CA-140** — Dada uma transportadora, quando o site contém só espaços, então ele fica
-  como não informado.
+  - **Código:** até 30 caracteres; só os espaços do início e do fim são removidos; vazio
+    após isso é considerado não informado. Quando informado, é único entre os vendedores
+    da mesma empresa. A comparação ignora a diferença entre maiúsculas e minúsculas, e o
+    código é guardado como foi informado. Na alteração, o próprio registro não entra na
+    comparação. O código de um vendedor inativo continua reservado: inativação não é
+    exclusão nem retirada.
+  - **Código de pessoa excluída ou de papel retirado** *[Decisão 2026-12-14]*: não entram
+    na comparação os códigos de pessoas excluídas (RN-26) nem os de papéis Vendedor
+    retirados (RN-29). Na reinclusão do papel, o código guardado passa pela mesma
+    verificação; se ele pertencer a outro vendedor da mesma empresa, a reinclusão é
+    recusada (RN-29).
+  - **Nome de exibição:** normalização da RN-02; até 120 caracteres.
+  - **Comissão padrão:** de 0,00 a 100,00, com até 2 casas decimais. O cálculo da
+    comissão é definido no módulo de Vendas.
+  - **Meta mensal:** de 0,00 a 9.999.999.999.999,99, com até 2 casas decimais; o máximo é
+    um limite técnico, e não uma política comercial.
+  - **Datas:** a data de admissão e a data de inativação, quando informadas, ficam entre
+    01/01/1900 e 31/12 do ano seguinte ao ano atual, inclusive, com o ano atual no
+    horário de Brasília; a data de inativação não pode ser anterior à data de admissão.
+  - **Situação** *[Decisão 2026-12-15]*: a marcação "vendedor ativo" define a situação do
+    vendedor, ativo ou inativo, e pode ser alterada nos dois sentidos. A data de
+    inativação é um registro opcional: não altera a situação, nem é exigida para o
+    vendedor inativo, e um vendedor ativo pode tê-la. O vendedor inativo continua
+    exercendo o papel: inativação não é retirada (RN-29). A situação do vendedor é
+    independente da situação da Pessoa (RN-25); os efeitos da inativação em outros
+    módulos estão na QUESTÃO-11.
+- **Problema evitado:** tratar como vendedor quem só trabalha na empresa, ou deixar de
+  fora o representante externo que vende sem ser funcionário *[Referência]*.
 
-#### Colaborador
+### 🔴 Verificações — Recusada
 
-**RN-20 — Papel Colaborador** *[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15]
-[Decisão 2026-12-21]* \
-Quem trabalha para a empresa e a ajuda a operar no dia a dia (caixa, estoquista,
-comprador, auxiliar administrativo, gerente). Representa uma relação operacional, e não de
-compra ou venda. O colaborador não é, por si só, um usuário do sistema. Todos os dados são
-opcionais, sem valor padrão.
+- 🔴 **CA-112**
+  - **Dado** um vendedor com o código "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe o código "V01",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-114**
+  - **Dado** um vendedor,
+  - **quando** o código tem 31 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-116**
+  - **Dado** um vendedor,
+  - **quando** o nome de exibição tem 121 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-118**
+  - **Dado** um vendedor,
+  - **quando** a comissão é −0,01 ou 100,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-120**
+  - **Dado** um vendedor,
+  - **quando** a meta mensal é −0,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-121**
+  - **Dado** um vendedor,
+  - **quando** a meta mensal é 10.000.000.000.000,00,
+  - **então** o cadastro é recusado;
+  - **e**, com 9.999.999.999.999,99, ela é aceita.
+- 🔴 **CA-123**
+  - **Dado** um vendedor com admissão em 01/03/2026,
+  - **quando** a inativação é 28/02/2026,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-125**
+  - **Dado** um vendedor,
+  - **quando** a comissão é 5,555,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-126**
+  - **Dado** um vendedor,
+  - **quando** a meta mensal é 1.000,555,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-127**
+  - **Dado** um vendedor com o código "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe o código "v01",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-130**
+  - **Dado** um vendedor inativo com o código "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe "V01",
+  - **então** o cadastro é recusado.
+- 🔴 **CA-320**
+  - **Dada** a pessoa A, cujo papel Vendedor foi retirado quando tinha o código "V01", e
+    o vendedor B, que recebeu depois o código "V01" na mesma empresa,
+  - **quando** o papel Vendedor de A é incluído de novo sem alterar o código,
+  - **então** a alteração é recusada com a mensagem de que o código de vendedor já
+    pertence a outro vendedor, o papel Vendedor de A continua retirado e os dados
+    guardados continuam com o código "V01".
+- 🔴 **CA-323**
+  - **Dada** a pessoa A, cujo papel Vendedor foi retirado quando tinha o código "V01", e
+    o vendedor B, que recebeu depois o código "v01" na mesma empresa,
+  - **quando** o papel Vendedor de A é incluído de novo sem alterar o código,
+  - **então** a alteração é recusada com a mensagem de que o código de vendedor já
+    pertence a outro vendedor, o papel Vendedor de A continua retirado e os dados
+    guardados continuam com o código "V01".
+- 🔴 **CA-483**
+  - **Dado** um vendedor,
+  - **quando** a data de admissão é 31/12/1899,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-485**
+  - **Dado** um vendedor,
+  - **quando** a data de admissão é 01/01 do segundo ano após o ano atual,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-487**
+  - **Dado** um vendedor sem data de admissão,
+  - **quando** a data de inativação é 31/12/1899,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-489**
+  - **Dado** um vendedor sem data de admissão,
+  - **quando** a data de inativação é 01/01 do segundo ano após o ano atual,
+  - **então** o cadastro é recusado.
 
-Dados *[Referência]*: cargo ou função, salário e data de admissão.
+### 🟢 Verificações — Aceita
 
-Decisões do projeto *[Decisão 2026-12-12]*:
+- 🟢 **CA-110**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe o papel Vendedor sem dados,
+  - **então** o vendedor fica ativo, com comissão 0,00, meta 0,00, sem código, sem nome
+    de exibição e sem datas.
+- 🟢 **CA-111**
+  - **Dada** uma pessoa com o papel Vendedor e sem o papel Colaborador,
+  - **quando** ela é cadastrada,
+  - **então** é aceita.
+- 🟢 **CA-113**
+  - **Dado** um vendedor com o código "V01" na empresa A,
+  - **quando** um vendedor da empresa B recebe o código "V01",
+  - **então** é aceito.
+- 🟢 **CA-115**
+  - **Dado** um vendedor,
+  - **quando** o nome de exibição é "␣Marcos␣␣Vendas␣",
+  - **então** ele é guardado como "Marcos Vendas".
+- 🟢 **CA-117**
+  - **Dado** um vendedor,
+  - **quando** a comissão é 0,00 ou 100,00,
+  - **então** é aceita.
+- 🟢 **CA-119**
+  - **Dado** um vendedor,
+  - **quando** a meta mensal é 0,00,
+  - **então** é aceita.
+- 🟢 **CA-122**
+  - **Dado** um vendedor com admissão em 01/03/2026,
+  - **quando** a inativação é 01/03/2026,
+  - **então** é aceita.
+- 🟢 **CA-124**
+  - **Dado** um vendedor,
+  - **quando** o código contém só espaços,
+  - **então** ele fica como não informado;
+  - **e** dois vendedores sem código na mesma empresa são aceitos.
+- 🟢 **CA-128**
+  - **Dada** uma pessoa excluída com o papel Vendedor e o código "V01" na empresa A,
+  - **quando** outro vendedor da empresa A recebe "V01",
+  - **então** é aceito.
+- 🟢 **CA-129**
+  - **Dado** um vendedor com o código "V01",
+  - **quando** ele é alterado mantendo o mesmo código,
+  - **então** a alteração é aceita.
+- 🟢 **CA-318**
+  - **Dada** uma pessoa cujo papel Vendedor foi retirado quando tinha o código "V01" na
+    empresa A,
+  - **quando** outro vendedor da empresa A recebe "V01",
+  - **então** é aceito.
+- 🟢 **CA-319**
+  - **Dada** uma pessoa cujo papel Vendedor foi retirado quando tinha o código "V01", sem
+    outro vendedor com esse código na mesma empresa,
+  - **quando** o papel Vendedor é incluído de novo sem alterar o código,
+  - **então** a alteração é aceita e ela volta a ser vendedora com o código "V01".
+- 🟢 **CA-321**
+  - **Dada** a pessoa A, cujo papel Vendedor foi retirado quando tinha o código "V01", e
+    o vendedor B, que recebeu depois o código "V01" na mesma empresa,
+  - **quando** o papel Vendedor de A é incluído de novo com o código alterado para
+    "V02", que nenhum outro vendedor da empresa usa,
+  - **então** a alteração é aceita e A volta a ser vendedora com o código "V02".
+- 🟢 **CA-322**
+  - **Dada** a pessoa A, cujo papel Vendedor foi retirado quando tinha o código "V01", e
+    o vendedor B, que recebeu depois o código "V01" na mesma empresa,
+  - **quando** o papel Vendedor de A é incluído de novo com o código removido,
+  - **então** a alteração é aceita e A volta a ser vendedora sem código.
+- 🟢 **CA-328**
+  - **Dado** um vendedor ativo sem data de inativação,
+  - **quando** ele é alterado para inativo sem informar a data,
+  - **então** a alteração é aceita e ele fica inativo, sem data de inativação.
+- 🟢 **CA-329**
+  - **Dado** um vendedor inativo com a data de inativação 10/03/2026,
+  - **quando** ele é alterado para ativo sem alterar a data,
+  - **então** a alteração é aceita e ele fica ativo, com a data 10/03/2026 mantida.
+- 🟢 **CA-330**
+  - **Dado** um vendedor ativo sem data de admissão,
+  - **quando** a data de inativação informada, dentro da faixa da RN-18, é anterior ou
+    posterior à data atual,
+  - **então** a alteração é aceita e ele continua ativo.
+- 🟢 **CA-331**
+  - **Dada** uma pessoa com o papel Vendedor ativo, com o código "V01" e a comissão
+    padrão 5,00,
+  - **quando** o vendedor é alterado para inativo,
+  - **então** a alteração é aceita e a pessoa continua com o papel Vendedor, inativo,
+    com o código "V01" e a comissão 5,00.
+- 🟢 **CA-477**
+  - **Dado** um vendedor,
+  - **quando** o código tem 30 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-478**
+  - **Dado** um vendedor,
+  - **quando** o nome de exibição tem 120 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-482**
+  - **Dado** um vendedor,
+  - **quando** a data de admissão é 01/01/1900,
+  - **então** é aceita.
+- 🟢 **CA-484**
+  - **Dado** um vendedor,
+  - **quando** a data de admissão é 31/12 do ano seguinte ao ano atual,
+  - **então** é aceita.
+- 🟢 **CA-486**
+  - **Dado** um vendedor sem data de admissão,
+  - **quando** a data de inativação é 01/01/1900,
+  - **então** é aceita.
+- 🟢 **CA-488**
+  - **Dado** um vendedor sem data de admissão,
+  - **quando** a data de inativação é 31/12 do ano seguinte ao ano atual,
+  - **então** é aceita.
 
-- **Cargo:** normalização da RN-02; até 150 caracteres; vazio após a normalização é
-  considerado não informado.
-- **Salário:** sem valor padrão (vazio é considerado não informado); de 0,00 a
-  9.999.999.999.999,99, com até 2 casas decimais; o máximo é um limite técnico. É um dado
-  pessoal de natureza confidencial (não é dado pessoal sensível na classificação do
-  art. 5º, II, da LGPD); a proteção está no RNF-02, e quem pode vê-lo, na QUESTÃO-13.
-- **Data de admissão:** precisa ser uma data válida, entre 01/01/1900 e 31/12 do ano
-  seguinte ao ano atual, inclusive, com o ano atual no horário de Brasília.
-- **Dados de acesso** (usuário, senha e módulos liberados): fora deste módulo
-  (DECISÃO-03); insumos registrados na QUESTÃO-04.
-- O colaborador não tem situação própria (RN-15); a observação é dado da Pessoa (RN-09).
+**Transportadora**
 
-Critérios:
+<hr style="margin: 18px 0;">
+<h3 id="rn-19" style="margin: 18px 0;">RN-19 — Papel Transportadora</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-141** — Dada uma pessoa, quando ela recebe o papel Colaborador sem dados, então o
-  colaborador fica sem cargo, sem salário e sem data de admissão.
-- **CA-142** — Dada uma pessoa com o papel Colaborador, quando são informados o cargo
-  "Caixa", o salário "2.500,00" e a admissão em 01/03/2026, então eles são guardados no
-  papel Colaborador.
-- **CA-143** — Dada uma pessoa com o papel Colaborador, quando nenhum usuário de acesso é
-  informado, então ela é aceita.
-- **CA-144** — Dado um colaborador, quando o cargo é "␣Auxiliar␣␣Administrativo␣", então
-  ele é guardado como "Auxiliar Administrativo".
-- **CA-481** — Dado um colaborador, quando o cargo tem 150 caracteres, então é aceito.
-- **CA-145** — Dado um colaborador, quando o cargo tem 151 caracteres, então o cadastro é
-  recusado.
-- **CA-146** — Dado um colaborador, quando o salário não é informado, então ele fica como
-  não informado.
-- **CA-147** — Dado um colaborador, quando o salário é −0,01, então o cadastro é recusado.
-- **CA-148** — Dado um colaborador, quando o salário é 9.999.999.999.999,99, então é
-  aceito; quando é 10.000.000.000.000,00, então o cadastro é recusado.
-- **CA-149** — Dado um colaborador, quando o salário é 2.500,555, então o cadastro é
-  recusado.
-- **CA-150** — Dado um colaborador, quando a data de admissão é 29/02/2024, então é aceita.
-- **CA-151** — Dado um colaborador, quando a data de admissão é 30/02/2026, então o
-  cadastro é recusado.
-- **CA-490** — Dado um colaborador, quando a data de admissão é 01/01/1900, então é
-  aceita.
-- **CA-491** — Dado um colaborador, quando a data de admissão é 31/12/1899, então o
-  cadastro é recusado.
-- **CA-492** — Dado um colaborador, quando a data de admissão é 31/12 do ano seguinte ao
-  ano atual, então é aceita.
-- **CA-493** — Dado um colaborador, quando a data de admissão é 01/01 do segundo ano após
-  o ano atual, então o cadastro é recusado.
+*[Referência] [Decisão 2026-12-12]*
+
+- **Quem usa:** Estoque e logística *[Referência]*.
+- **Para quê:** falar com o responsável pela entrega e acompanhar o rastreio das
+  mercadorias *[Referência]*.
+- **Combinado:** Registra quem entrega as mercadorias e liga o sistema à logística da
+  empresa. Telefone, endereço e CNPJ continuam na Pessoa. Todos os dados são opcionais,
+  sem valor padrão.
+
+  Dados *[Referência]*: contato responsável (gerente ou operacional) e site de rastreio.
+
+  Decisões do projeto *[Decisão 2026-12-12]*:
+
+  - **Contato responsável:** normalização da RN-02; até 100 caracteres; vazio após a
+    normalização é considerado não informado.
+  - **Site de rastreio:** só os espaços do início e do fim são removidos; até 150
+    caracteres; vazio após isso é considerado não informado; sem validação de formato de
+    URL (seção 6).
+- **Problema evitado:** dados de entrega guardados em quem não é transportadora
+  *[Referência]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-137**
+  - **Dada** uma transportadora,
+  - **quando** o contato responsável tem 101 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-139**
+  - **Dada** uma transportadora,
+  - **quando** o site tem 151 caracteres,
+  - **então** o cadastro é recusado.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-134**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe o papel Transportadora sem dados,
+  - **então** a transportadora fica sem contato responsável e sem site de rastreio.
+- 🟢 **CA-135**
+  - **Dada** uma pessoa com o papel Transportadora,
+  - **quando** são informados o contato "Roberto (Gerente de Frota)" e o site
+    "www.jadlog.com.br/rastreio",
+  - **então** eles são guardados no papel Transportadora.
+- 🟢 **CA-136**
+  - **Dada** uma transportadora,
+  - **quando** o contato responsável é "␣Roberto␣␣Silva␣",
+  - **então** ele é guardado como "Roberto Silva".
+- 🟢 **CA-138**
+  - **Dada** uma transportadora,
+  - **quando** o site é "␣www.jadlog.com.br/rastreio␣",
+  - **então** ele é guardado como "www.jadlog.com.br/rastreio".
+- 🟢 **CA-140**
+  - **Dada** uma transportadora,
+  - **quando** o site contém só espaços,
+  - **então** ele fica como não informado.
+- 🟢 **CA-479**
+  - **Dada** uma transportadora,
+  - **quando** o contato responsável tem 100 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-480**
+  - **Dada** uma transportadora,
+  - **quando** o site tem 150 caracteres,
+  - **então** é aceito.
+
+**Colaborador**
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-20" style="margin: 18px 0;">RN-20 — Papel Colaborador</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-15] [Decisão 2026-12-21]*
+
+- **Quem usa:** Financeiro *[Decisão 2026-12-30]*.
+- **Para quê:** registrar quem trabalha para a empresa e os dados desse trabalho: cargo,
+  salário e data de admissão *[Referência]*.
+- **Combinado:** Quem trabalha para a empresa e a ajuda a operar no dia a dia (caixa,
+  estoquista, comprador, auxiliar administrativo, gerente). Representa uma relação
+  operacional, e não de compra ou venda. O colaborador não é, por si só, um usuário do
+  sistema. Todos os dados são opcionais, sem valor padrão.
+
+  Dados *[Referência]*: cargo ou função, salário e data de admissão.
+
+  Decisões do projeto *[Decisão 2026-12-12]*:
+
+  - **Cargo:** normalização da RN-02; até 150 caracteres; vazio após a normalização é
+    considerado não informado.
+  - **Salário:** sem valor padrão (vazio é considerado não informado); de 0,00 a
+    9.999.999.999.999,99, com até 2 casas decimais; o máximo é um limite técnico. É um
+    dado pessoal de natureza confidencial (não é dado pessoal sensível na classificação
+    do art. 5º, II, da LGPD); a proteção está no RNF-02, e quem pode vê-lo, na
+    QUESTÃO-13.
+  - **Data de admissão:** precisa ser uma data válida, entre 01/01/1900 e 31/12 do ano
+    seguinte ao ano atual, inclusive, com o ano atual no horário de Brasília.
+  - **Dados de acesso** (usuário, senha e módulos liberados): fora deste módulo
+    (DECISÃO-03); insumos registrados na QUESTÃO-04.
+  - O colaborador não tem situação própria (RN-15); a observação é dado da Pessoa (RN-09).
+- **Problema evitado:** dados de trabalho guardados em quem não é colaborador, como um
+  cliente ou um fornecedor *[Referência]*.
+
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-145**
+  - **Dado** um colaborador,
+  - **quando** o cargo tem 151 caracteres,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-147**
+  - **Dado** um colaborador,
+  - **quando** o salário é −0,01,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-148**
+  - **Dado** um colaborador,
+  - **quando** o salário é 10.000.000.000.000,00,
+  - **então** o cadastro é recusado;
+  - **e**, com 9.999.999.999.999,99, ele é aceito.
+- 🔴 **CA-149**
+  - **Dado** um colaborador,
+  - **quando** o salário é 2.500,555,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-151**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 30/02/2026,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-491**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 31/12/1899,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-493**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 01/01 do segundo ano após o ano atual,
+  - **então** o cadastro é recusado.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-141**
+  - **Dada** uma pessoa,
+  - **quando** ela recebe o papel Colaborador sem dados,
+  - **então** o colaborador fica sem cargo, sem salário e sem data de admissão.
+- 🟢 **CA-142**
+  - **Dada** uma pessoa com o papel Colaborador,
+  - **quando** são informados o cargo "Caixa", o salário "2.500,00" e a admissão em
+    01/03/2026,
+  - **então** eles são guardados no papel Colaborador.
+- 🟢 **CA-143**
+  - **Dada** uma pessoa com o papel Colaborador,
+  - **quando** nenhum usuário de acesso é informado,
+  - **então** ela é aceita.
+- 🟢 **CA-144**
+  - **Dado** um colaborador,
+  - **quando** o cargo é "␣Auxiliar␣␣Administrativo␣",
+  - **então** ele é guardado como "Auxiliar Administrativo".
+- 🟢 **CA-146**
+  - **Dado** um colaborador,
+  - **quando** o salário não é informado,
+  - **então** ele fica como não informado.
+- 🟢 **CA-150**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 29/02/2024,
+  - **então** é aceita.
+- 🟢 **CA-481**
+  - **Dado** um colaborador,
+  - **quando** o cargo tem 150 caracteres,
+  - **então** é aceito.
+- 🟢 **CA-490**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 01/01/1900,
+  - **então** é aceita.
+- 🟢 **CA-492**
+  - **Dado** um colaborador,
+  - **quando** a data de admissão é 31/12 do ano seguinte ao ano atual,
+  - **então** é aceita.
 
 ### 5.4 Endereços e contatos (atividade 1.5)
 
