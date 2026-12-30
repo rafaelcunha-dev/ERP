@@ -1,4 +1,5 @@
 using ERP.Pessoas.Application.Cadastro;
+using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.Tests.Dubles;
 using ERP.Pessoas.Domain;
 using ERP.SharedKernel;
@@ -247,6 +248,35 @@ public class CadastrarPessoaHandlerTests
         Assert.Equal([_vendedorInapto], resultado.Errors);
         Assert.Contains($"Vendedor {_vendedorId}", _consultas.Verificacoes);
         Assert.Equal(0, _banco.Gravacoes);
+    }
+
+    // Operações simultâneas (RNF-03): o índice único recusa a gravação, e o domínio cria a mesma recusa de sem a corrida.
+
+    [Theory]
+    [Trait("CA", "CA-449")]
+    [InlineData(ValorUnico.Email)]
+    [InlineData(ValorUnico.Documento)]
+    [InlineData(ValorUnico.CodigoVendedor)]
+    public async Task O_valor_gravado_por_outra_operacao_depois_da_consulta_vira_a_recusa_de_unicidade_do_campo(
+        ValorUnico valor)
+    {
+        _banco.ValorGravadoPorOutraOperacao = valor;
+
+        Result<PessoaDto> resultado = await CadastrarAsync(
+            Dados() with { Documento = "12345678909", Vendedor = new DadosVendedor { Codigo = "V01" } });
+
+        Error esperado = valor switch
+        {
+            ValorUnico.Email => _emailEmUso,
+            ValorUnico.Documento =>
+                new Error("Pessoa.Documento.JaCadastrado", "O CPF já pertence a outra pessoa.", field: "Documento"),
+            _ => new Error(
+                "Vendedor.Codigo.JaCadastrado", "O código de vendedor já pertence a outro vendedor.",
+                field: "Vendedor.Codigo"),
+        };
+        Assert.Equal([esperado], resultado.Errors);
+        Assert.Empty(_banco.Pessoas);
+        Assert.Empty(_consultas.IdsProcurados);
     }
 
     private Task<Result<PessoaDto>> CadastrarAsync(DadosCadastroPessoa dados) =>

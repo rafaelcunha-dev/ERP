@@ -1,5 +1,6 @@
 using ERP.BuildingBlocks.Application;
 using ERP.BuildingBlocks.Infrastructure;
+using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -10,8 +11,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ERP.Pessoas.Infrastructure.Persistence;
 
 /// <summary>DbContext do Cadastro de Pessoas (schema pessoas): o isolamento por empresa e a exclusão lógica vêm do TenantDbContext.</summary>
+/// <remarks>É também a unidade de trabalho do Cadastro de Pessoas: o SaveChangesAsync do DbContext cumpre o IUnitOfWork (ADR 0002, seção 4).</remarks>
 internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> options, ITenantContext tenantContext)
-    : TenantDbContext(options, tenantContext)
+    : TenantDbContext(options, tenantContext), IUnitOfWork
 {
     public const string Schema = "pessoas";
 
@@ -21,6 +23,42 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
     /// </summary>
     public static void ConfigureSqlServer(SqlServerDbContextOptionsBuilder sqlServer) =>
         sqlServer.MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schema);
+
+    // Índices únicos da Etapa 04 (D4 e D6), entre as aspas simples com que o SQL Server os cita na mensagem da violação.
+    private static readonly (string Indice, ValorUnico Valor)[] _indicesUnicos =
+    [
+        ("'IX_Pessoas_TenantId_Email'", ValorUnico.Email),
+        ("'IX_Pessoas_TenantId_Documento'", ValorUnico.Documento),
+        ("'IX_Vendedores_TenantId_Codigo'", ValorUnico.CodigoVendedor),
+    ];
+
+    /// <summary>Traduz a violação de um índice único para a Application (D22; CA-449) e descarta as alterações pendentes, como a Identidade (D17 da atividade 5.6).</summary>
+    async Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException erro) when (ValorDoIndiceViolado(erro) is { } valor)
+        {
+            ChangeTracker.Clear();
+            throw new ValorUnicoEmUsoException(valor, erro);
+        }
+    }
+
+    // Pelo texto, sem o SqlException, que o TESTE-08 proíbe fora da lista permitida; o nome do índice vem em qualquer idioma.
+    // O valor duplicado vem depois do nome e pode citar outro índice (o código aceita qualquer caractere): vale o primeiro.
+    // Outra recusa do banco (FK, por exemplo) não cita esses índices e segue sem tradução.
+    private static ValorUnico? ValorDoIndiceViolado(DbUpdateException erro)
+    {
+        string mensagem = erro.InnerException?.Message ?? string.Empty;
+        return _indicesUnicos
+            .Select(indice => (indice.Valor, Posicao: mensagem.IndexOf(indice.Indice, StringComparison.Ordinal)))
+            .Where(indice => indice.Posicao >= 0)
+            .OrderBy(indice => indice.Posicao)
+            .Select(indice => (ValorUnico?)indice.Valor)
+            .FirstOrDefault();
+    }
 
     /// <summary>Raiz do agregado: papéis, endereços e contatos são lidos e gravados pela Pessoa.</summary>
     public DbSet<Pessoa> Pessoas => Set<Pessoa>();

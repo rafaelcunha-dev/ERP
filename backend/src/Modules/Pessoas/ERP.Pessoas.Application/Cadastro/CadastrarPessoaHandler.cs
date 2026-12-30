@@ -21,19 +21,45 @@ public sealed class CadastrarPessoaHandler(
             await VerificarUnicidadeAsync(Pessoa.ValoresParaVerificar(command.Dados), cancellationToken);
         DadosCadastroPessoa dados = await ComAptidaoDoVendedorAsync(command.Dados, cancellationToken);
 
-        Result<Pessoa> cadastro = Pessoa.Cadastrar(dados, HorarioDeBrasilia.DataAtual(relogio), verificacoes);
+        DateOnly dataAtual = HorarioDeBrasilia.DataAtual(relogio);
+        Result<Pessoa> cadastro = Pessoa.Cadastrar(dados, dataAtual, verificacoes);
         if (cadastro.IsFailure)
         {
             return Result<PessoaDto>.Failure(cadastro.Errors);
         }
 
         pessoaRepository.Adicionar(cadastro.Value);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ValorUnicoEmUsoException emUso)
+        {
+            return RecusaPelaGravacaoSimultanea(dados, dataAtual, verificacoes, emUso.Valor);
+        }
 
         // A versão nasce na gravação: a resposta é lida depois dela.
         PessoaDto pessoa = await pessoaConsultas.ObterPorIdAsync(cadastro.Value.Id, cancellationToken)
             ?? throw new InvalidOperationException("A pessoa gravada não foi encontrada pela consulta.");
         return Result<PessoaDto>.Success(pessoa);
+    }
+
+    // Outra operação gravou o valor depois da consulta (RNF-03 e CA-449): o domínio cria a mesma recusa de sem a corrida (D22).
+    private static Result<PessoaDto> RecusaPelaGravacaoSimultanea(
+        DadosCadastroPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro verificacoes, ValorUnico valor)
+    {
+        VerificacoesDoCadastro comOValorEmUso = valor switch
+        {
+            ValorUnico.Email => verificacoes with { EmailEmUso = true },
+            ValorUnico.Documento => verificacoes with { DocumentoEmUso = true },
+            ValorUnico.CodigoVendedor => verificacoes with { CodigoVendedorEmUso = true },
+            _ => throw new ArgumentOutOfRangeException(nameof(valor), valor, "Valor único desconhecido."),
+        };
+
+        Result<Pessoa> recusa = Pessoa.Cadastrar(dados, dataAtual, comOValorEmUso);
+        return recusa.IsFailure
+            ? Result<PessoaDto>.Failure(recusa.Errors)
+            : throw new InvalidOperationException("O banco recusou um valor único que o domínio não recusa.");
     }
 
     // Um valor nulo não foi informado ou já foi recusado por outra regra do campo, e não é consultado (RN-14 e CA-279).

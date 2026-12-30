@@ -12,11 +12,20 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
 
     public int Gravacoes { get; private set; }
 
+    /// <summary>Valor que outra operação gravou depois da consulta: a gravação é recusada, como pelo índice único do banco (CA-449).</summary>
+    public ValorUnico? ValorGravadoPorOutraOperacao { get; set; }
+
     public void Adicionar(Pessoa pessoa) => _pendentes.Add(pessoa);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         Gravacoes++;
+        if (ValorGravadoPorOutraOperacao is { } valor)
+        {
+            _pendentes.Clear();
+            throw new ValorUnicoEmUsoException(valor, new InvalidOperationException("Índice único do banco em memória."));
+        }
+
         Pessoas.AddRange(_pendentes);
         consultas.Pessoas.AddRange(_pendentes.Select(pessoa => PessoaDtoDeTeste.Minima(pessoa.Id)));
         _pendentes.Clear();
