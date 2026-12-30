@@ -27,17 +27,21 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
         return Task.FromResult(Pessoas.SingleOrDefault(p => p.Id == id));
     }
 
-    public Task<bool> EmailEmUsoAsync(string email, CancellationToken cancellationToken) =>
-        VerificarAsync($"Email {email}", EmailsEmUso.Contains(email));
+    public Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+        VerificarAsync(Verificacao($"Email {email}", pessoaIgnoradaId), EmailsEmUso.Contains(email));
 
-    public Task<bool> DocumentoEmUsoAsync(string documento, CancellationToken cancellationToken) =>
-        VerificarAsync($"Documento {documento}", DocumentosEmUso.Contains(documento));
+    public Task<bool> DocumentoEmUsoAsync(string documento, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+        VerificarAsync(Verificacao($"Documento {documento}", pessoaIgnoradaId), DocumentosEmUso.Contains(documento));
 
-    public Task<bool> CodigoVendedorEmUsoAsync(string codigo, CancellationToken cancellationToken) =>
-        VerificarAsync($"CodigoVendedor {codigo}", CodigosVendedorEmUso.Contains(codigo));
+    public Task<bool> CodigoVendedorEmUsoAsync(string codigo, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+        VerificarAsync(Verificacao($"CodigoVendedor {codigo}", pessoaIgnoradaId), CodigosVendedorEmUso.Contains(codigo));
 
     public Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken) =>
         VerificarAsync($"Vendedor {pessoaId}", VendedoresAptos.Contains(pessoaId));
+
+    // Com a pessoa ignorada, a verificação ganha o sufixo, como "Email ana@empresa.com sem <id>"; no cadastro, o texto atual.
+    private static string Verificacao(string procurado, Guid? pessoaIgnoradaId) =>
+        pessoaIgnoradaId is { } id ? $"{procurado} sem {id}" : procurado;
 
     private Task<bool> VerificarAsync(string verificacao, bool resposta)
     {

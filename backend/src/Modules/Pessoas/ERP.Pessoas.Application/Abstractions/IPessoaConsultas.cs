@@ -7,13 +7,16 @@ public interface IPessoaConsultas
     Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Se outra pessoa da empresa atual, não excluída, já tem o e-mail, sem diferença de maiúsculas (RN-07 e RN-14).</summary>
-    Task<bool> EmailEmUsoAsync(string email, CancellationToken cancellationToken);
+    /// <param name="pessoaIgnoradaId">A pessoa em alteração, que não conta (RN-24); null no cadastro.</param>
+    Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken);
 
     /// <summary>Se outra pessoa da empresa atual, não excluída, já tem o documento, só com os dígitos (RN-14).</summary>
-    Task<bool> DocumentoEmUsoAsync(string documento, CancellationToken cancellationToken);
+    /// <param name="pessoaIgnoradaId">A pessoa em alteração, que não conta (RN-24); null no cadastro.</param>
+    Task<bool> DocumentoEmUsoAsync(string documento, Guid? pessoaIgnoradaId, CancellationToken cancellationToken);
 
-    /// <summary>Se uma pessoa da empresa atual, não excluída, exerce o papel Vendedor, sem retirada, com o código, sem diferença de maiúsculas, mesmo inativo ou bloqueada (RN-18).</summary>
-    Task<bool> CodigoVendedorEmUsoAsync(string codigo, CancellationToken cancellationToken);
+    /// <summary>Se outra pessoa da empresa atual, não excluída, exerce o papel Vendedor, sem retirada, com o código, sem diferença de maiúsculas, mesmo inativo ou bloqueada (RN-18).</summary>
+    /// <param name="pessoaIgnoradaId">A pessoa em alteração, que não conta (RN-24); null no cadastro.</param>
+    Task<bool> CodigoVendedorEmUsoAsync(string codigo, Guid? pessoaIgnoradaId, CancellationToken cancellationToken);
 
     /// <summary>Se a pessoa é da empresa atual, ativa, não excluída e exerce o papel Vendedor, sem retirada, com a situação ativo (RN-16).</summary>
     Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken);

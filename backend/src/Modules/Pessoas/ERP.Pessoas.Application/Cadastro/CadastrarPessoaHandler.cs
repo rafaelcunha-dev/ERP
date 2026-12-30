@@ -67,11 +67,11 @@ public sealed class CadastrarPessoaHandler(
         ValoresUnicos valores, CancellationToken cancellationToken) =>
         new(
             EmailEmUso: valores.Email is not null
-                && await pessoaConsultas.EmailEmUsoAsync(valores.Email, cancellationToken),
+                && await pessoaConsultas.EmailEmUsoAsync(valores.Email, pessoaIgnoradaId: null, cancellationToken),
             DocumentoEmUso: valores.Documento is not null
-                && await pessoaConsultas.DocumentoEmUsoAsync(valores.Documento, cancellationToken),
+                && await pessoaConsultas.DocumentoEmUsoAsync(valores.Documento, pessoaIgnoradaId: null, cancellationToken),
             CodigoVendedorEmUso: valores.CodigoVendedor is not null
-                && await pessoaConsultas.CodigoVendedorEmUsoAsync(valores.CodigoVendedor, cancellationToken));
+                && await pessoaConsultas.CodigoVendedorEmUsoAsync(valores.CodigoVendedor, pessoaIgnoradaId: null, cancellationToken));
 
     // A aptidão do vendedor é a resposta da consulta, nunca a do pedido (RN-16); sem indicação, não há consulta (CA-94).
     private async Task<DadosCadastroPessoa> ComAptidaoDoVendedorAsync(

@@ -17,7 +17,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
     {
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(email: "ana@empresa.com"));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("Ana@Empresa.com", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("Ana@Empresa.com", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -27,7 +27,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         await GravarEmEmpresaNovaAsync(NovaPessoa(email: "ana@empresa.com"));
 
         Assert.False(
-            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.EmailEmUsoAsync("ana@empresa.com", Cancelamento)));
+            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.EmailEmUsoAsync("ana@empresa.com", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(excluida);
         await AlterarAsync(empresa, excluida.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(
             NovaPessoa(email: "ana@empresa.com", situacao: SituacaoPessoa.Bloqueada));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(
             NovaPessoa(contato: new DadosContato { Nome = "Financeiro", Email = "financeiro@empresa.com" }));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("financeiro@empresa.com", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("financeiro@empresa.com", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     // Documento (RN-14): outra pessoa não excluída da mesma empresa, só com os dígitos.
@@ -69,7 +69,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
     {
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(cnpj: "12.345.678/0001-90"));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678000190", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678000190", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         await GravarEmEmpresaNovaAsync(NovaPessoa(cnpj: "12345678000190"));
 
         Assert.False(
-            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.DocumentoEmUsoAsync("12345678000190", Cancelamento)));
+            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.DocumentoEmUsoAsync("12345678000190", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(excluida);
         await AlterarAsync(empresa, excluida.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
     {
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(cpf: "12345678909", situacao: SituacaoPessoa.Bloqueada));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
     {
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" }));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("v01", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("v01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         await GravarEmEmpresaNovaAsync(NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" }));
 
         Assert.False(
-            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(excluida);
         await AlterarAsync(empresa, excluida.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(
             NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01", Ativo = false }));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(
             NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" }, situacao: SituacaoPessoa.Bloqueada));
 
-        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         await AlterarAsync(
             empresa, retirada.Id, p => Assert.True(p.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         await AlterarAsync(
             empresa, retirada.Id, p => Assert.True(p.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess));
 
-        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", Cancelamento)));
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", pessoaIgnoradaId: null, Cancelamento)));
     }
 
     [Fact]
@@ -194,6 +194,109 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(vendedor: new DadosVendedor { Codigo = "   " }));
 
         await GravarAsync(empresa, NovaPessoa(vendedor: new DadosVendedor()));
+    }
+
+    // Alteração (RN-24): a própria pessoa é ignorada, e as demais continuam contando.
+
+    [Fact]
+    [Trait("CA", "CA-64")]
+    public async Task A_propria_pessoa_nao_reserva_o_documento()
+    {
+        Pessoa pessoa = NovaPessoa(cpf: "12345678909");
+        Guid empresa = await GravarEmEmpresaNovaAsync(pessoa);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", pessoa.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-69")]
+    public async Task A_propria_pessoa_nao_reserva_o_email()
+    {
+        Pessoa pessoa = NovaPessoa(email: "ana@empresa.com");
+        Guid empresa = await GravarEmEmpresaNovaAsync(pessoa);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", pessoa.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-133")]
+    public async Task A_propria_pessoa_nao_reserva_o_email_em_outra_caixa()
+    {
+        Pessoa pessoa = NovaPessoa(email: "ana@empresa.com");
+        Guid empresa = await GravarEmEmpresaNovaAsync(pessoa);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ANA@empresa.com", pessoa.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-129")]
+    public async Task O_proprio_vendedor_nao_reserva_o_codigo()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-252")]
+    public async Task O_email_de_outra_pessoa_continua_em_uso_na_alteracao()
+    {
+        Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(email: "ana@empresa.com"));
+        Pessoa outra = NovaPessoa();
+        await GravarAsync(empresa, outra);
+
+        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", outra.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-253")]
+    public async Task O_documento_de_outra_pessoa_continua_em_uso_na_alteracao()
+    {
+        Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(cpf: "12345678909"));
+        Pessoa outra = NovaPessoa();
+        await GravarAsync(empresa, outra);
+
+        Assert.True(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", outra.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-254")]
+    public async Task O_codigo_de_outro_vendedor_continua_em_uso_na_alteracao()
+    {
+        Guid empresa = await GravarEmEmpresaNovaAsync(NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" }));
+        Pessoa outro = NovaPessoa(vendedor: new DadosVendedor());
+        await GravarAsync(empresa, outro);
+
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", outro.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-319")]
+    public async Task O_codigo_do_papel_retirado_continua_livre_na_reinclusao()
+    {
+        Pessoa retirada = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarEmEmpresaNovaAsync(retirada);
+        await AlterarAsync(
+            empresa, retirada.Id, p => Assert.True(p.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", retirada.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-320")]
+    [Trait("CA", "CA-323")]
+    [InlineData("V01")]
+    [InlineData("v01")]
+    public async Task O_codigo_recebido_por_outro_vendedor_esta_em_uso_na_reinclusao(string codigoDoOutro)
+    {
+        Pessoa retirada = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarEmEmpresaNovaAsync(retirada);
+        await AlterarAsync(
+            empresa, retirada.Id, p => Assert.True(p.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess));
+        await GravarAsync(empresa, NovaPessoa(vendedor: new DadosVendedor { Codigo = codigoDoOutro }));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", retirada.Id, Cancelamento)));
     }
 
     // Vendedor responsável (RN-16): pessoa ativa, não excluída, da mesma empresa, com o papel Vendedor ativo e não retirado.

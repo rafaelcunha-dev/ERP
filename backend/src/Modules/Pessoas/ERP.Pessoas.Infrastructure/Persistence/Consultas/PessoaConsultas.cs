@@ -98,18 +98,18 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
     }
 
     // A comparação sem diferença de caixa vem da collation da coluna (D7 da atividade 4.7).
-    public Task<bool> EmailEmUsoAsync(string email, CancellationToken cancellationToken) =>
-        contexto.Pessoas.AnyAsync(p => p.Email == email, cancellationToken);
+    public Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+        OutrasPessoas(pessoaIgnoradaId).AnyAsync(p => p.Email == email, cancellationToken);
 
-    public Task<bool> DocumentoEmUsoAsync(string documento, CancellationToken cancellationToken)
+    public Task<bool> DocumentoEmUsoAsync(string documento, Guid? pessoaIgnoradaId, CancellationToken cancellationToken)
     {
         Documento procurado = PessoaConfiguration.DocumentoDoNumero(documento);
-        return contexto.Pessoas.AnyAsync(p => p.Documento == procurado, cancellationToken);
+        return OutrasPessoas(pessoaIgnoradaId).AnyAsync(p => p.Documento == procurado, cancellationToken);
     }
 
     // O vendedor inativo e a pessoa bloqueada continuam reservando o código (CA-130 e CA-289).
-    public Task<bool> CodigoVendedorEmUsoAsync(string codigo, CancellationToken cancellationToken) =>
-        contexto.Pessoas.AnyAsync(
+    public Task<bool> CodigoVendedorEmUsoAsync(string codigo, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+        OutrasPessoas(pessoaIgnoradaId).AnyAsync(
             p => p.Vendedor != null && !p.Vendedor.Retirado && p.Vendedor.Codigo == codigo,
             cancellationToken);
 
@@ -121,6 +121,10 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
                 && !p.Vendedor.Retirado
                 && p.Vendedor.Ativo,
             cancellationToken);
+
+    // Na alteração, a própria pessoa não conta (RN-24); o filtro só entra no SQL quando há id.
+    private IQueryable<Pessoa> OutrasPessoas(Guid? pessoaIgnoradaId) =>
+        pessoaIgnoradaId is { } id ? contexto.Pessoas.Where(p => p.Id != id) : contexto.Pessoas;
 
     // O papel retirado aparece como não exercido, e os dados guardados vão para os PapeisRetirados (RF-10 e RN-29).
     private sealed record LeituraDaPessoa(
