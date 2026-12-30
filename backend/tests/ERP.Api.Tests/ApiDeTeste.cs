@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -43,6 +44,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     /// que o teste do HS512 (CA-E05-11) use o mesmo segredo e seja recusado pelo algoritmo, e não pela assinatura.
     /// </summary>
     public string Chave { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+    /// <summary>Registros técnicos (logs) da Api, capturados com os níveis da configuração (CA-439).</summary>
+    public RegistroTecnicoDeTeste RegistroTecnico { get; } = new();
 
     /// <summary>Origem nova: cada teste tem a sua contagem no limite de login.</summary>
     public static string NovaOrigem() => new IPAddress(RandomNumberGenerator.GetBytes(16)).ToString();
@@ -149,6 +153,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         }
 
         await base.DisposeAsync();
+        RegistroTecnico.Dispose();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -163,6 +168,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
             services.Configure<LimiteDeLogin>(limite => limite.Janela = JanelaDoLimite);
             services.AddSingleton<IStartupFilter, OrigemDeTeste>();
             services.AddControllers().AddApplicationPart(typeof(EndpointDeTeste).Assembly); // D8 da atividade 5.7.
+            services.AddSingleton<ILoggerProvider>(RegistroTecnico);
         });
     }
 
