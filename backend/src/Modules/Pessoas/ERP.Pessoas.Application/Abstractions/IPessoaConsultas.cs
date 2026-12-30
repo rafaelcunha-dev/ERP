@@ -20,4 +20,7 @@ public interface IPessoaConsultas
 
     /// <summary>Se a pessoa é da empresa atual, ativa, não excluída e exerce o papel Vendedor, sem retirada, com a situação ativo (RN-16).</summary>
     Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken);
+
+    /// <summary>Se outra pessoa da empresa atual, não excluída, com o papel Cliente exercido, tem a pessoa como vendedor responsável (RN-16); a própria pessoa não conta, porque o domínio trata o vínculo consigo mesma (CA-355).</summary>
+    Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken);
 }

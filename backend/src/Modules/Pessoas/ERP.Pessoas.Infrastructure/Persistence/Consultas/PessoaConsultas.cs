@@ -122,6 +122,15 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
                 && p.Vendedor.Ativo,
             cancellationToken);
 
+    // A pessoa bloqueada conta (CA-350), a excluída e o papel retirado não, e o vínculo guardado deles continua (CA-360).
+    public Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+        contexto.Pessoas.AnyAsync(
+            p => p.Id != vendedorId
+                && p.Cliente != null
+                && !p.Cliente.Retirado
+                && p.Cliente.VendedorResponsavelId == vendedorId,
+            cancellationToken);
+
     // Na alteração, a própria pessoa não conta (RN-24); o filtro só entra no SQL quando há id.
     private IQueryable<Pessoa> OutrasPessoas(Guid? pessoaIgnoradaId) =>
         pessoaIgnoradaId is { } id ? contexto.Pessoas.Where(p => p.Id != id) : contexto.Pessoas;

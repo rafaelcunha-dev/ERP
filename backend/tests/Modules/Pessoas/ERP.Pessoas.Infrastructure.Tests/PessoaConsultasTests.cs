@@ -375,6 +375,105 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Assert.False(await ConsultarAsync(empresa, c => c.VendedorAptoAsync(vendedora.Id, Cancelamento)));
     }
 
+    // Clientes vinculados ao vendedor (RN-16): outra pessoa não excluída, com o papel Cliente exercido, que tem o vendedor como responsável.
+
+    [Theory]
+    [Trait("CA", "CA-350")]
+    [InlineData(SituacaoPessoa.Ativa)]
+    [InlineData(SituacaoPessoa.Bloqueada)]
+    public async Task O_cliente_vinculado_ativo_ou_bloqueado_conta(SituacaoPessoa situacaoDoCliente)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await GravarAsync(empresa, ClienteDe(vendedora.Id, situacaoDoCliente));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-351")]
+    public async Task O_cliente_de_um_vendedor_inativo_conta()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor { Ativo = false });
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await GravarAsync(empresa, ClienteDe(vendedora.Id));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-352")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task O_cliente_com_o_responsavel_substituido_ou_removido_nao_conta(bool substituido)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        Pessoa outraVendedora = NovaPessoa(vendedor: new DadosVendedor());
+        await GravarAsync(empresa, outraVendedora);
+        Pessoa cliente = ClienteDe(vendedora.Id);
+        await GravarAsync(empresa, cliente);
+
+        DadosCliente novoCliente = substituido
+            ? new DadosCliente { VendedorResponsavelId = outraVendedora.Id, VendedorResponsavelApto = true }
+            : new DadosCliente();
+        await AlterarAsync(empresa, cliente.Id, p => Assert.True(p.AlterarCliente(novoCliente).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-360")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task O_cliente_excluido_ou_com_o_papel_retirado_nao_conta(bool excluido)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        Pessoa cliente = ClienteDe(vendedora.Id);
+        await GravarAsync(empresa, cliente);
+
+        await AlterarAsync(empresa, cliente.Id, p => Assert.True(
+            (excluido ? p.Excluir(possuiClientesVinculados: false) : p.RetirarCliente()).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+        await using PessoasDbContext contexto = banco.CriarContexto(empresa);
+        Pessoa guardado = await PessoasDeTeste.CarregarAsync(contexto, cliente.Id);
+        Assert.Equal(vendedora.Id, guardado.Cliente?.VendedorResponsavelId);
+    }
+
+    [Fact]
+    public async Task A_propria_pessoa_nao_conta_como_cliente_vinculado()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Assert.True(vendedora.IncluirCliente(new DadosCliente { VendedorResponsavelId = vendedora.Id }).IsSuccess);
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task O_cliente_de_outra_empresa_nao_conta()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await GravarAsync(empresa, ClienteDe(vendedora.Id));
+
+        Assert.False(await ConsultarAsync(
+            BancoDeTeste.NovaEmpresa(), c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
+    }
+
+    // O cliente com a pessoa vendedora como responsável, já apta: a aptidão é verificada pela Application, não aqui.
+    private static Pessoa ClienteDe(Guid vendedorId, SituacaoPessoa situacao = SituacaoPessoa.Ativa) =>
+        PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
+        {
+            Tipo = TipoPessoa.Fisica,
+            Nome = "Cliente Vinculado",
+            Email = $"{Guid.CreateVersion7():N}@teste.com",
+            Situacao = situacao,
+            Cliente = new DadosCliente { VendedorResponsavelId = vendedorId, VendedorResponsavelApto = true },
+        });
+
     // Pessoa física ou jurídica, conforme o documento; sem e-mail informado, um e-mail único, para não esbarrar no índice do e-mail.
     private static Pessoa NovaPessoa(
         string? email = null,
