@@ -210,37 +210,88 @@ O título de cada seção indica a atividade em que ela foi definida.
   - **quando** o nome é "José da SILVA Ção",
   - **então** o nome é guardado exatamente assim.
 
-**RN-03 — Nome fantasia ou apelido** *[Referência] [Decisão 2026-12-09]* \
-Nome fantasia (pessoa jurídica) ou apelido (pessoa física), **opcional**, com a
-normalização da RN-02 e no máximo 150 caracteres, sem mínimo. Vazio após a normalização é
-considerado não informado.
+<hr style="margin: 18px 0;">
+<h3 id="rn-03" style="margin: 18px 0;">RN-03 — Nome fantasia ou apelido</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-12** — Dado um cadastro com os demais dados válidos, quando o campo não é informado,
-  então a pessoa é cadastrada sem ele.
-- **CA-13** — Dado um cadastro com os demais dados válidos, quando o campo é "␣␣␣", então a
-  pessoa é cadastrada e o campo fica como não informado.
-- **CA-14** — Dado um cadastro com os demais dados válidos, quando o campo é
-  "␣Mercadinho␣␣do␣Zé␣", então ele é guardado como "Mercadinho do Zé".
-- **CA-15** — Dado um cadastro com os demais dados válidos, quando o campo tem 150
-  caracteres, então a pessoa é cadastrada.
-- **CA-16** — Dado um cadastro, quando o campo tem 151 caracteres, então o cadastro é
-  recusado com a mensagem de que o máximo é 150 caracteres.
+*[Referência] [Decisão 2026-12-09]*
 
-**RN-04 — RG ou inscrição estadual** *[Referência] [Decisão 2026-12-09]* \
-RG (pessoa física) ou inscrição estadual (pessoa jurídica), **opcional**, com a
-normalização da RN-02 e no máximo 25 caracteres. Vazio após a normalização é considerado não
-informado.
+- **Quem usa:** Vendas *[Decisão 2026-12-30]*.
+- **Para quê:** reconhecer a pessoa pelo nome com que ela é conhecida no dia a dia, como o
+  nome da loja ou o apelido, quando ele difere do nome ou da razão social
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Nome fantasia (pessoa jurídica) ou apelido (pessoa física), **opcional**,
+  com a normalização da RN-02 e no máximo 150 caracteres, sem mínimo. Vazio após a
+  normalização é considerado não informado.
+- **Problema evitado:** a dificuldade para encontrar a pessoa conhecida por um nome
+  diferente do registrado *[Decisão 2026-12-30]*.
 
-- **CA-17** — Dado um cadastro com os demais dados válidos, quando o campo não é informado,
-  então a pessoa é cadastrada sem ele.
-- **CA-18** — Dado um cadastro com os demais dados válidos, quando o campo é "␣␣␣", então a
-  pessoa é cadastrada e o campo fica como não informado.
-- **CA-19** — Dado um cadastro com os demais dados válidos, quando o RG é "␣12.345.678-9␣",
-  então ele é guardado como "12.345.678-9".
-- **CA-20** — Dado um cadastro com os demais dados válidos, quando o campo tem 25
-  caracteres, então a pessoa é cadastrada.
-- **CA-21** — Dado um cadastro, quando o campo tem 26 caracteres, então o cadastro é
-  recusado com a mensagem de que o máximo é 25 caracteres.
+#### 🔴 Verificações — Recusada
+
+- 🔴 **CA-16**
+  - **Dado** um cadastro,
+  - **quando** o campo tem 151 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 150 caracteres.
+
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-12**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo não é informado,
+  - **então** a pessoa é cadastrada sem ele.
+- 🟢 **CA-13**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo é "␣␣␣",
+  - **então** a pessoa é cadastrada e o campo fica como não informado.
+- 🟢 **CA-14**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo é "␣Mercadinho␣␣do␣Zé␣",
+  - **então** ele é guardado como "Mercadinho do Zé".
+- 🟢 **CA-15**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo tem 150 caracteres,
+  - **então** a pessoa é cadastrada.
+
+<hr style="margin: 18px 0;">
+<h3 id="rn-04" style="margin: 18px 0;">RN-04 — RG ou inscrição estadual</h3>
+<hr style="margin: 18px 0;">
+
+*[Referência] [Decisão 2026-12-09]*
+
+- **Quem usa:** Contabilidade *[Referência]*.
+- **Para quê:** emitir notas fiscais para empresas, com a inscrição estadual
+  *[Referência]*; identificar a pessoa física pelo RG *[Decisão 2026-12-30]*.
+- **Combinado:** RG (pessoa física) ou inscrição estadual (pessoa jurídica),
+  **opcional**, com a normalização da RN-02 e no máximo 25 caracteres. Vazio após a
+  normalização é considerado não informado.
+- **Problema evitado:** a nota fiscal de uma empresa emitida sem a inscrição estadual
+  *[Decisão 2026-12-30]*.
+
+#### 🔴 Verificações — Recusada
+
+- 🔴 **CA-21**
+  - **Dado** um cadastro,
+  - **quando** o campo tem 26 caracteres,
+  - **então** o cadastro é recusado com a mensagem de que o máximo é 25 caracteres.
+
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-17**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo não é informado,
+  - **então** a pessoa é cadastrada sem ele.
+- 🟢 **CA-18**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo é "␣␣␣",
+  - **então** a pessoa é cadastrada e o campo fica como não informado.
+- 🟢 **CA-19**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o RG é "␣12.345.678-9␣",
+  - **então** ele é guardado como "12.345.678-9".
+- 🟢 **CA-20**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o campo tem 25 caracteres,
+  - **então** a pessoa é cadastrada.
 
 **RN-05 — Isenção de inscrição estadual** *[Referência] [Decisão 2026-12-29]* \
 Indicador **opcional**, desmarcado por padrão, disponível para os dois tipos de pessoa.
@@ -271,22 +322,50 @@ Critérios:
   o RG ou inscrição estadual é "ISENTO␣IE", então a pessoa é cadastrada com o campo
   "ISENTO␣IE".
 
-**RN-06 — Data de nascimento ou fundação** *[Referência] [Decisão 2026-12-21]* \
-Data de nascimento (pessoa física) ou de fundação (pessoa jurídica), **opcional**. Quando
-informada, fica entre 01/01/1800 e a data atual, inclusive; a data atual é a do horário de
-Brasília.
+<hr style="margin: 18px 0;">
+<h3 id="rn-06" style="margin: 18px 0;">RN-06 — Data de nascimento ou fundação</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-25** — Dado um cadastro com os demais dados válidos, quando a data não é informada,
-  então a pessoa é cadastrada sem data.
-- **CA-26** — Dado um cadastro com os demais dados válidos, quando é informada uma data
-  válida, então a pessoa é cadastrada com essa data.
-- **CA-470** — Dado um cadastro com os demais dados válidos, quando a data é igual à data
-  atual, então a pessoa é cadastrada com essa data.
-- **CA-471** — Dado um cadastro, quando a data é o dia seguinte à data atual, então o
-  cadastro é recusado.
-- **CA-472** — Dado um cadastro com os demais dados válidos, quando a data é 01/01/1800,
-  então a pessoa é cadastrada com essa data.
-- **CA-473** — Dado um cadastro, quando a data é 31/12/1799, então o cadastro é recusado.
+*[Referência] [Decisão 2026-12-21]*
+
+- **Quem usa:** Vendas *[Decisão 2026-12-30]*.
+- **Para quê:** conhecer a idade da pessoa física ou o tempo de existência da empresa no
+  relacionamento comercial *[Decisão 2026-12-30]*.
+- **Combinado:** Data de nascimento (pessoa física) ou de fundação (pessoa jurídica),
+  **opcional**. Quando informada, fica entre 01/01/1800 e a data atual, inclusive; a data
+  atual é a do horário de Brasília.
+- **Problema evitado:** uma data impossível no cadastro, como uma data futura
+  *[Decisão 2026-12-30]*.
+
+#### 🔴 Verificações — Recusada
+
+- 🔴 **CA-471**
+  - **Dado** um cadastro,
+  - **quando** a data é o dia seguinte à data atual,
+  - **então** o cadastro é recusado.
+- 🔴 **CA-473**
+  - **Dado** um cadastro,
+  - **quando** a data é 31/12/1799,
+  - **então** o cadastro é recusado.
+
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-25**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** a data não é informada,
+  - **então** a pessoa é cadastrada sem data.
+- 🟢 **CA-26**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** é informada uma data válida,
+  - **então** a pessoa é cadastrada com essa data.
+- 🟢 **CA-470**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** a data é igual à data atual,
+  - **então** a pessoa é cadastrada com essa data.
+- 🟢 **CA-472**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** a data é 01/01/1800,
+  - **então** a pessoa é cadastrada com essa data.
 
 **Contato**
 
@@ -467,25 +546,52 @@ Brasília.
   - **quando** o celular ou o telefone é "(␣)␣-",
   - **então** ele fica como não informado.
 
-#### Dados gerais
+**Dados gerais**
 
-**RN-08 — Foto** *[Referência] [Decisão 2026-12-21]* \
-Imagem **opcional**, nos formatos PNG, JPEG (extensões .jpg e .jpeg) ou WEBP, com no
-máximo 2 MB (2.097.152 bytes). O formato é verificado pelo conteúdo do arquivo, e não
-apenas pelo nome ou pela extensão.
+<hr style="margin: 18px 0;">
+<h3 id="rn-08" style="margin: 18px 0;">RN-08 — Foto</h3>
+<hr style="margin: 18px 0;">
 
-- **CA-34** — Dado um cadastro com os demais dados válidos, quando a foto não é enviada,
-  então a pessoa é cadastrada sem foto.
-- **CA-35** — Dado um cadastro, quando é enviada uma imagem PNG, JPEG (.jpg ou .jpeg) ou
-  WEBP, então ela é aceita.
-- **CA-36** — Dado um cadastro, quando é enviado outro formato (por exemplo, PDF), então o
-  envio é recusado.
-- **CA-464** — Dado um cadastro com os demais dados válidos, quando é enviada uma foto PNG
-  com 2.097.152 bytes, então ela é aceita.
-- **CA-465** — Dado um cadastro, quando é enviada uma foto PNG com 2.097.153 bytes, então
-  o envio é recusado.
-- **CA-466** — Dado um cadastro, quando é enviado um arquivo PDF renomeado para
-  "foto.png", então o envio é recusado.
+*[Referência] [Decisão 2026-12-21]*
+
+- **Quem usa:** Vendas *[Decisão 2026-12-30]*.
+- **Para quê:** reconhecer visualmente a pessoa, ou a marca da empresa, no atendimento
+  *[Decisão 2026-12-30]*.
+- **Combinado:** Imagem **opcional**, nos formatos PNG, JPEG (extensões .jpg e .jpeg) ou
+  WEBP, com no máximo 2 MB (2.097.152 bytes). O formato é verificado pelo conteúdo do
+  arquivo, e não apenas pelo nome ou pela extensão.
+- **Problema evitado:** um arquivo que não é imagem, ou grande demais, guardado como foto
+  da pessoa *[Decisão 2026-12-30]*.
+
+#### 🔴 Verificações — Recusada
+
+- 🔴 **CA-36**
+  - **Dado** um cadastro,
+  - **quando** é enviado outro formato (por exemplo, PDF),
+  - **então** o envio é recusado.
+- 🔴 **CA-465**
+  - **Dado** um cadastro,
+  - **quando** é enviada uma foto PNG com 2.097.153 bytes,
+  - **então** o envio é recusado.
+- 🔴 **CA-466**
+  - **Dado** um cadastro,
+  - **quando** é enviado um arquivo PDF renomeado para "foto.png",
+  - **então** o envio é recusado.
+
+#### 🟢 Verificações — Aceita
+
+- 🟢 **CA-34**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** a foto não é enviada,
+  - **então** a pessoa é cadastrada sem foto.
+- 🟢 **CA-35**
+  - **Dado** um cadastro,
+  - **quando** é enviada uma imagem PNG, JPEG (.jpg ou .jpeg) ou WEBP,
+  - **então** ela é aceita.
+- 🟢 **CA-464**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** é enviada uma foto PNG com 2.097.152 bytes,
+  - **então** ela é aceita.
 
 **RF-01 — Pré-visualização da foto** *[Referência]* \
 Ao selecionar uma imagem, ela é exibida antes de salvar.
