@@ -1003,6 +1003,7 @@ Etapa 01 e aos testes de isolamento entre empresas.
   com os critérios novos.
 - ADR 0006 — Formato das recusas da API.
 - ADR 0007 — Armazenamento da foto da pessoa.
+- ADR 0008 — Conexão só por HTTPS, incluído em 2026-12-30, na atividade 6.4.
 - Ajustes do domínio: a recusa do texto "ISENTO" com a isenção desmarcada e a operação que
   desfaz o vínculo guardado de clientes na exclusão definitiva.
 - Casos de uso na `ERP.Pessoas.Application`: cadastro e edição (conforme a PENDÊNCIA-01),
@@ -1181,10 +1182,14 @@ a Application a usa na exclusão definitiva, na atividade 6.6.
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
 
-**Ponto da atividade 6.4:** o [ADR 0006](adr/0006-formato-das-recusas-da-api.md)
-registra o formato das recusas da API, com o tipo e o campo do erro no
-`ERP.SharedKernel` e a conversão única na `ERP.Api`, usada também pela Identidade; foi
-aceito em 2026-12-29, antes do código.
+**Pontos da atividade 6.4:**
+
+- O [ADR 0006](adr/0006-formato-das-recusas-da-api.md) registra o formato das recusas da
+  API, com o tipo e o campo do erro no `ERP.SharedKernel` e a conversão única na
+  `ERP.Api`, usada também pela Identidade; foi aceito em 2026-12-29, antes do código.
+- O [ADR 0008](adr/0008-conexao-so-por-https.md) registra a recusa, com 400 no formato
+  único, de toda requisição sem HTTPS, sem redirecionamento, em todos os módulos e no
+  `/health` (RNF-02 e CA-442 dos requisitos); foi aceito em 2026-12-30, antes do código.
 
 **Definition of Done** (aprovada em 2026-12-29):
 
@@ -1195,7 +1200,7 @@ aceito em 2026-12-29, antes do código.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
-- [ ] ADRs 0006 e 0007 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
+- [ ] ADRs 0006, 0007 e 0008 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
   atualizada.
 - [ ] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
   "Resolvidas".
