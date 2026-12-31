@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.8 — Listagem
+- **Próxima atividade:** 6.9 — OpenAPI
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -1139,15 +1139,16 @@ na atividade 6.4):
 - [x] **6.6** — Exclusão, restauração e exclusão definitiva · Concluída em 2026-12-31
 - [x] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29 · Concluída em
   2026-12-31
-- [ ] **6.8** — Listagem
+- [x] **6.8** — Listagem · Concluída em 2026-12-31
 - [ ] **6.9** — OpenAPI
 - [ ] **6.10** — Desempenho e PENDÊNCIA-17
 - [ ] **6.11** — Fechamento
 
-Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-26) são verificados nas
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-27) são verificados nas
 atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
-CA-E06-19, em 2026-12-31, na atividade 6.6; e os CA-E06-20 a CA-E06-26, em 2026-12-31, na
-atividade 6.7. Na atividade 6.4, em 2026-12-30, foram validados:
+CA-E06-19, em 2026-12-31, na atividade 6.6; os CA-E06-20 a CA-E06-26, em 2026-12-31, na
+atividade 6.7; e o CA-E06-27, em 2026-12-31, na atividade 6.8. Na atividade 6.4, em
+2026-12-30, foram validados:
 
 - **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
   da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
@@ -1262,6 +1263,36 @@ Os 6 critérios dos requisitos classificados para a atividade (CA-34 a CA-36 e C
 CA-466) têm `Trait` e existem nos requisitos; os CA-34, CA-35, CA-36 e CA-465 têm também o
 `Trait` na Api. O CA-37 (pré-visualização da foto no formulário) fica para a Etapa 08.
 
+Na atividade 6.8, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com a rota da listagem:** o `GET` de `api/pessoas` entrou no teste pela
+  tabela de rotas, sem mudança no teste; a action declarada anônima, de forma
+  descartável, fez o teste falhar.
+- **CA-E06-12:** com 25 pessoas, a listagem sem parâmetros traz 10 itens, `pagina` 1,
+  `totalPaginas` 3 e `totalItens` 25; a página 7 devolve a página 3, com 5 itens e
+  `pagina` 3; `tamanho=50` é ignorado; `situacao=Fantasma` e `pagina=0` recebem 400 no
+  formato do CA-E06-01, com o `campo`; `pagina=abc` recebe a recusa da leitura, com o
+  `campo` `pagina`; a busca sem resultados traz `itens` vazio, `pagina` 1 e
+  `totalPaginas` 0.
+- **CA-E06-13:** a pessoa bloqueada e excluída aparece com o filtro `Excluidas`, com o
+  documento sem máscara e o tipo, o celular e o telefone em campos separados e sem
+  máscara, o e-mail, `situacao` `Bloqueada` e `excluida` verdadeiro, sem nenhum campo de
+  empresa na resposta.
+- **CA-E06-27:** `situacao=1`, `situacao=Ativas,Bloqueadas` e `papel=Gerente` recebem 400,
+  com o `campo` `situacao` ou `papel`; `situacao=ativas&papel=cliente` devolve a mesma
+  resposta de `Ativas` e `Cliente`.
+- **TESTE-03:** a listagem da empresa B, sem filtros, com a busca, com o papel e com os
+  três juntos, nas duas páginas, traz exatamente as 12 pessoas de B, com 2 páginas e 12
+  no total, ao lado de 15 pessoas da empresa A com o mesmo termo; a pessoa excluída da
+  empresa A não aparece no filtro `Excluidas` da empresa B.
+
+Os 37 critérios dos requisitos classificados para a atividade (CA-374, CA-375, CA-383 a
+CA-387, CA-391 a CA-403, CA-406 a CA-417, CA-419, CA-421 a CA-423 e a listagem e a
+busca do CA-443) têm `Trait` e existem nos requisitos; o filtro, a busca e a ordem são
+provados no LocalDB, a regra da página na Application, e o CA-443 também na Api. Ficam
+para a Etapa 08 os CA-376 a CA-382, CA-388 a CA-390, CA-404, CA-405, CA-418 e CA-420 e
+a navegação entre as páginas dos CA-415 a CA-417.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
@@ -1342,12 +1373,18 @@ padrão do servidor HTTP do ASP.NET Core) recebe 413 do próprio servidor, sem o
 byte além do limite da RN-08, e a recusa vem do domínio. O limite do servidor foi mantido
 para protegê-lo de corpos enormes.
 
+**Ponto da atividade 6.8:** os filtros `situacao` e `papel` chegam como texto e aceitam
+só o nome de uma opção, sem diferença de maiúsculas; o número, a combinação de opções e
+o nome desconhecido são recusados com o `campo` (CA-E06-27). Por isso, o documento
+OpenAPI (atividade 6.9) precisa listar as opções de cada filtro e dizer que o `papel`
+ausente vale "Todos os papéis", sem uma opção `Todos`.
+
 **Definition of Done** (aprovada em 2026-12-29):
 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] CA-E06-01 a CA-E06-26 validados, com a evidência registrada.
+- [ ] CA-E06-01 a CA-E06-27 validados, com a evidência registrada.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
