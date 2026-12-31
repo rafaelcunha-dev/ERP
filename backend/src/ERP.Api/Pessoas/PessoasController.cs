@@ -1,9 +1,11 @@
+using ERP.BuildingBlocks.Application;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Application.Cadastro;
 using ERP.Pessoas.Application.Consulta;
 using ERP.Pessoas.Application.Exclusao;
 using ERP.Pessoas.Application.ExclusaoDefinitiva;
+using ERP.Pessoas.Application.Listagem;
 using ERP.Pessoas.Application.Restauracao;
 using ERP.Pessoas.Domain;
 using ERP.SharedKernel;
@@ -12,7 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ERP.Api.Pessoas;
 
 /// <summary>
-/// Cadastro, consulta por id (RF-01 e RF-10), alteração do estado completo e ciclo de vida (exclusão, restauração e exclusão
+/// Cadastro, listagem (RF-04 a RF-09), consulta por id (RF-01 e RF-10), alteração do estado completo e ciclo de vida (exclusão, restauração e exclusão
 /// definitiva, RN-26 a RN-28) da pessoa do Cadastro de Pessoas, sob a política padrão: token com empresa válida (ADR 0005,
 /// seção 4). A empresa vem só do token (ADR 0003, seção 2.2), e as recusas saem no formato único (ADR 0006).
 /// </summary>
@@ -20,6 +22,7 @@ namespace ERP.Api.Pessoas;
 [Route("api/pessoas")]
 public sealed class PessoasController(
     CadastrarPessoaHandler cadastrarPessoaHandler,
+    ListarPessoasHandler listarPessoasHandler,
     ObterPessoaPorIdHandler obterPessoaPorIdHandler,
     AlterarPessoaHandler alterarPessoaHandler,
     ExcluirPessoaHandler excluirPessoaHandler,
@@ -37,6 +40,15 @@ public sealed class PessoasController(
         return resultado.IsSuccess
             ? CreatedAtAction(nameof(ObterPorId), new { id = resultado.Value.Id }, resultado.Value)
             : RespostasDeErro.Recusa(resultado.Errors);
+    }
+
+    /// <summary>Uma página da listagem (D13 da atividade 6.1), com os parâmetros da query; um parâmetro desconhecido, como tamanho, é ignorado (D14).</summary>
+    [HttpGet]
+    public async Task<IActionResult> Listar([FromQuery] ListarPessoasQuery query, CancellationToken cancellationToken)
+    {
+        Result<PagedResult<PessoaDaListagemDto>> resultado = await listarPessoasHandler.ExecutarAsync(query, cancellationToken);
+
+        return resultado.IsSuccess ? Ok(resultado.Value) : RespostasDeErro.Recusa(resultado.Errors);
     }
 
     /// <summary>A pessoa excluída vem só para leitura; a inexistente e a de outra empresa recebem o mesmo 404 (RF-10 e TESTE-02).</summary>
