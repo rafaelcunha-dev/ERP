@@ -407,7 +407,7 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "Nome", "Id")
                         .HasFilter("[Excluida] = 0");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Nome", "Id"), new[] { "Tipo", "NomeFantasia", "Documento", "Celular", "Telefone", "Email", "Situacao", "Excluida" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Nome", "Id"), new[] { "Tipo", "NomeFantasia", "Documento", "Celular", "Telefone", "Email", "Situacao", "Excluida", "TextoDeBusca" });
 
                     b.ToTable("Pessoas", "pessoas");
                 });
