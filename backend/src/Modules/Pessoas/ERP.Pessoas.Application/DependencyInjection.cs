@@ -4,6 +4,7 @@ using ERP.Pessoas.Application.Consulta;
 using ERP.Pessoas.Application.Exclusao;
 using ERP.Pessoas.Application.ExclusaoDefinitiva;
 using ERP.Pessoas.Application.FotoDaPessoa;
+using ERP.Pessoas.Application.Listagem;
 using ERP.Pessoas.Application.Restauracao;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,7 @@ public static class DependencyInjection
     public static IServiceCollection AddPessoasApplication(this IServiceCollection services)
     {
         services.AddScoped<CadastrarPessoaHandler>();
+        services.AddScoped<ListarPessoasHandler>();
         services.AddScoped<ObterPessoaPorIdHandler>();
         services.AddScoped<AlterarPessoaHandler>();
         services.AddScoped<ExcluirPessoaHandler>();

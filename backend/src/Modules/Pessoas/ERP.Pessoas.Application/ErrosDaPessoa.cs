@@ -1,4 +1,5 @@
 using ERP.Pessoas.Application.Alteracao;
+using ERP.Pessoas.Application.Listagem;
 using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Application;
@@ -27,4 +28,20 @@ internal static class ErrosDaPessoa
     /// <summary>O mesmo endereço ou contato veio mais de uma vez na alteração (D5 da atividade 6.1); 400 no campo do segundo item.</summary>
     public static readonly Error ItemRepetido =
         new("Pessoa.ItemRepetido", "O mesmo endereço ou contato foi enviado mais de uma vez.");
+
+    /// <summary>Página menor que 1 na listagem (D13 da atividade 6.1); 400 no campo da página.</summary>
+    public static readonly Error PaginaInvalida = new(
+        "Pessoa.Listagem.Pagina.Invalida", "A página deve ser 1 ou maior.", field: nameof(ListarPessoasQuery.Pagina));
+
+    /// <summary>Situação fora das opções da listagem, inclusive número ou combinação (D1 e D8 da atividade 6.8); 400 no campo da situação.</summary>
+    public static readonly Error SituacaoDaListagemInvalida = new(
+        "Pessoa.Listagem.Situacao.Invalida",
+        "A situação deve ser Todas, Ativas, Bloqueadas ou Excluidas.",
+        field: nameof(ListarPessoasQuery.Situacao));
+
+    /// <summary>Papel fora das opções da listagem, inclusive "Todos", número ou combinação (D1 e D8 da atividade 6.8); 400 no campo do papel.</summary>
+    public static readonly Error PapelDaListagemInvalido = new(
+        "Pessoa.Listagem.Papel.Invalido",
+        "O papel deve ser Cliente, Fornecedor, Vendedor, Transportadora ou Colaborador.",
+        field: nameof(ListarPessoasQuery.Papel));
 }
