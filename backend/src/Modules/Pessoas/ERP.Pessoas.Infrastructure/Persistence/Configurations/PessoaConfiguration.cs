@@ -54,8 +54,21 @@ internal sealed class PessoaConfiguration : IEntityTypeConfiguration<Pessoa>
 
         builder.Property<byte[]>(RowVersionProperty).IsRowVersion();
 
-        // D3: busca e ordenação pelo nome, com desempate pelo Id.
-        builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Nome), nameof(Pessoa.Id));
+        // D3: busca e ordenação pelo nome, com desempate pelo Id. Só as não excluídas, com as colunas da listagem, para a página
+        // percorrer só o índice (RNF-04, CA-452; D35 da atividade 6.10); a Excluida entra para o índice filtrado cobrir a consulta.
+        builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Nome), nameof(Pessoa.Id))
+            .HasFilter("[Excluida] = 0")
+            .IncludeProperties(p => new
+            {
+                p.Tipo,
+                p.NomeFantasia,
+                p.Documento,
+                p.Celular,
+                p.Telefone,
+                p.Email,
+                p.Situacao,
+                p.Excluida,
+            });
 
         // D4: documento e e-mail únicos na empresa, sem as pessoas excluídas (RN-07 e RN-14).
         builder.HasIndex(TenantDbContext.TenantIdProperty, nameof(Pessoa.Documento))

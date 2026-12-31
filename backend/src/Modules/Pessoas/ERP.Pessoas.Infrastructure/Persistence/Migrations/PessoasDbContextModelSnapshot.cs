@@ -398,7 +398,10 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[Excluida] = 0");
 
-                    b.HasIndex("TenantId", "Nome", "Id");
+                    b.HasIndex("TenantId", "Nome", "Id")
+                        .HasFilter("[Excluida] = 0");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "Nome", "Id"), new[] { "Tipo", "NomeFantasia", "Documento", "Celular", "Telefone", "Email", "Situacao", "Excluida" });
 
                     b.ToTable("Pessoas", "pessoas");
                 });
