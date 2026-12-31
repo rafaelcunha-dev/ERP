@@ -210,5 +210,11 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
 
         public Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
             consultas.PossuiOutrosClientesVinculadosAsync(vendedorId, cancellationToken);
+
+        public Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+            consultas.VendedorExercePapelAsync(pessoaId, cancellationToken);
+
+        public Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+            consultas.PossuiClientesComVinculoGuardadoAsync(vendedorId, cancellationToken);
     }
 }

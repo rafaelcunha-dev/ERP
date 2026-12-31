@@ -23,4 +23,10 @@ public interface IPessoaConsultas
 
     /// <summary>Se outra pessoa da empresa atual, não excluída, com o papel Cliente exercido, tem a pessoa como vendedor responsável (RN-16); a própria pessoa não conta, porque o domínio trata o vínculo consigo mesma (CA-355).</summary>
     Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken);
+
+    /// <summary>Se a pessoa é da empresa atual, não excluída, e exerce o papel Vendedor, sem retirada, em qualquer situação da pessoa e do vendedor (RN-27: o vínculo do cliente restaurado é preservado).</summary>
+    Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken);
+
+    /// <summary>Se outra pessoa da empresa atual, excluída ou com o papel Cliente retirado, tem a pessoa como vendedor responsável guardado (RN-28: o aviso da exclusão definitiva); a própria pessoa não conta.</summary>
+    Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken);
 }

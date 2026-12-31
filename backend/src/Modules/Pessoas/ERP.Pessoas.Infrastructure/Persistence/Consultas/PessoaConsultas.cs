@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
@@ -130,6 +131,25 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
                 && !p.Cliente.Retirado
                 && p.Cliente.VendedorResponsavelId == vendedorId,
             cancellationToken);
+
+    // O vendedor inativo e a pessoa bloqueada continuam exercendo o papel (CA-363); a excluída não é vista pelo filtro (CA-362).
+    public Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+        contexto.Pessoas.AnyAsync(
+            p => p.Id == pessoaId && p.Vendedor != null && !p.Vendedor.Retirado,
+            cancellationToken);
+
+    // Só o filtro de exclusão é desligado: o cliente excluído também guarda o vínculo (RN-28); o de empresa continua (ADR 0003).
+    public Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+        contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .AnyAsync(ComVinculoGuardado(vendedorId), cancellationToken);
+
+    /// <summary>Outra pessoa, excluída ou com o papel Cliente retirado, que guarda o vendedor como responsável (RN-28); a própria pessoa não conta. Usada também pelo repositório, na exclusão definitiva.</summary>
+    internal static Expression<Func<Pessoa, bool>> ComVinculoGuardado(Guid vendedorId) =>
+        p => p.Id != vendedorId
+            && p.Cliente != null
+            && p.Cliente.VendedorResponsavelId == vendedorId
+            && (p.Excluida || p.Cliente.Retirado);
 
     // Na alteração, a própria pessoa não conta (RN-24); o filtro só entra no SQL quando há id.
     private IQueryable<Pessoa> OutrasPessoas(Guid? pessoaIgnoradaId) =>

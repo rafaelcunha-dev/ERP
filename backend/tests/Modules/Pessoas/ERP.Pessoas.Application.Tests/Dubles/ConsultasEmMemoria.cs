@@ -20,6 +20,10 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
 
     public HashSet<Guid> VendedoresComOutrosClientes { get; } = [];
 
+    public HashSet<Guid> VendedoresQueExercemOPapel { get; } = [];
+
+    public HashSet<Guid> VendedoresComVinculosGuardados { get; } = [];
+
     /// <summary>Verificações do cadastro, na ordem em que foram pedidas, como "Email ana@empresa.com".</summary>
     public List<string> Verificacoes { get; } = [];
 
@@ -43,6 +47,12 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
 
     public Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
         VerificarAsync($"ClientesVinculados {vendedorId}", VendedoresComOutrosClientes.Contains(vendedorId));
+
+    public Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+        VerificarAsync($"ExercePapel {pessoaId}", VendedoresQueExercemOPapel.Contains(pessoaId));
+
+    public Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+        VerificarAsync($"VinculosGuardados {vendedorId}", VendedoresComVinculosGuardados.Contains(vendedorId));
 
     // Com a pessoa ignorada, a verificação ganha o sufixo, como "Email ana@empresa.com sem <id>"; no cadastro, o texto atual.
     private static string Verificacao(string procurado, Guid? pessoaIgnoradaId) =>

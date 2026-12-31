@@ -1,10 +1,11 @@
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.Pessoas.Infrastructure.Persistence.Consultas;
+using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
-/// <summary>Consultas da unicidade e do vendedor responsável no LocalDB (passo 6a da D12; grupos A e B da D4).</summary>
+/// <summary>Consultas da unicidade e do vendedor responsável no LocalDB (passo 6a da D12; grupos A e B da D4); restauração e vínculos guardados (D5 da atividade 6.6).</summary>
 public class PessoaConsultasTests(BancoDeTeste banco)
 {
     private static CancellationToken Cancelamento => TestContext.Current.CancellationToken;
@@ -462,6 +463,257 @@ public class PessoaConsultasTests(BancoDeTeste banco)
         Assert.False(await ConsultarAsync(
             BancoDeTeste.NovaEmpresa(), c => c.PossuiOutrosClientesVinculadosAsync(vendedora.Id, Cancelamento)));
     }
+
+    // Restauração (RN-27): a pessoa A, excluída, e a pessoa B, cadastrada depois com o mesmo valor; a resposta da consulta para os valores de A.
+
+    [Theory]
+    [Trait("CA", "CA-304")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Na_restauracao_o_email_alterado_ou_de_pessoa_excluida_nao_esta_em_uso(bool bExcluida)
+    {
+        Pessoa a = NovaPessoa(email: "ana@empresa.com");
+        Pessoa b = NovaPessoa(email: "ana@empresa.com");
+        Guid empresa = await GravarAExcluidaEBAsync(a, b);
+
+        await AlterarAsync(empresa, b.Id, p => Assert.True(
+            (bExcluida ? p.Excluir(possuiClientesVinculados: false) : AlterarDadosComuns(p, "bia@empresa.com", cpf: null)).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", a.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-327")]
+    public async Task Na_restauracao_o_email_de_outra_pessoa_em_outra_caixa_esta_em_uso()
+    {
+        Pessoa a = NovaPessoa(email: "ana@empresa.com");
+        Guid empresa = await GravarAExcluidaEBAsync(a, NovaPessoa(email: "Ana@Empresa.com"));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.EmailEmUsoAsync("ana@empresa.com", a.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-305")]
+    [InlineData("alterado")]
+    [InlineData("removido")]
+    [InlineData("excluida")]
+    public async Task Na_restauracao_o_cpf_alterado_removido_ou_de_pessoa_excluida_nao_esta_em_uso(string mudanca)
+    {
+        Pessoa a = NovaPessoa(cpf: "12345678909");
+        Pessoa b = NovaPessoa(email: "bia@empresa.com", cpf: "12345678909");
+        Guid empresa = await GravarAExcluidaEBAsync(a, b);
+
+        await AlterarAsync(empresa, b.Id, p => Assert.True((mudanca switch
+        {
+            "alterado" => AlterarDadosComuns(p, "bia@empresa.com", "529.982.247-25"),
+            "removido" => AlterarDadosComuns(p, "bia@empresa.com", cpf: null),
+            _ => p.Excluir(possuiClientesVinculados: false),
+        }).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.DocumentoEmUsoAsync("12345678909", a.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-306")]
+    [InlineData("alterado")]
+    [InlineData("removido")]
+    [InlineData("excluida")]
+    public async Task Na_restauracao_o_codigo_alterado_removido_ou_de_pessoa_excluida_nao_esta_em_uso(string mudanca)
+    {
+        Pessoa a = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Pessoa b = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarAExcluidaEBAsync(a, b);
+
+        await AlterarAsync(empresa, b.Id, p => Assert.True((mudanca switch
+        {
+            "alterado" => p.AlterarVendedor(new DadosVendedor { Codigo = "V02" }, PessoasDeTeste.Hoje, codigoEmUso: false),
+            "removido" => p.AlterarVendedor(new DadosVendedor(), PessoasDeTeste.Hoje, codigoEmUso: false),
+            _ => p.Excluir(possuiClientesVinculados: false),
+        }).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", a.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-324")]
+    public async Task Na_restauracao_o_codigo_do_papel_vendedor_retirado_de_outra_pessoa_nao_esta_em_uso()
+    {
+        Pessoa a = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Pessoa b = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarAExcluidaEBAsync(a, b);
+
+        await AlterarAsync(empresa, b.Id, p => Assert.True(p.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", a.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-326")]
+    public async Task Na_restauracao_o_codigo_de_outro_vendedor_em_outra_caixa_esta_em_uso()
+    {
+        Pessoa a = NovaPessoa(vendedor: new DadosVendedor { Codigo = "V01" });
+        Guid empresa = await GravarAExcluidaEBAsync(a, NovaPessoa(vendedor: new DadosVendedor { Codigo = "v01" }));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.CodigoVendedorEmUsoAsync("V01", a.Id, Cancelamento)));
+    }
+
+    // Vendedor responsável na restauração (RN-27): a pessoa não excluída que exerce o papel Vendedor, em qualquer situação.
+
+    [Fact]
+    public async Task O_vendedor_ativo_exerce_o_papel()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        Assert.True(await ConsultarAsync(empresa, c => c.VendedorExercePapelAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-363")]
+    [InlineData(false, SituacaoPessoa.Ativa)]
+    [InlineData(true, SituacaoPessoa.Bloqueada)]
+    public async Task O_vendedor_inativo_ou_da_pessoa_bloqueada_exerce_o_papel(bool vendedorAtivo, SituacaoPessoa situacao)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor { Ativo = vendedorAtivo }, situacao: situacao);
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        Assert.True(await ConsultarAsync(empresa, c => c.VendedorExercePapelAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-362")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task O_vendedor_com_o_papel_retirado_ou_excluido_nao_exerce_o_papel(bool excluida)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True((excluida
+            ? p.Excluir(possuiClientesVinculados: false)
+            : p.RetirarVendedor(possuiOutrosClientesVinculados: false)).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.VendedorExercePapelAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-366")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task O_vendedor_reincluido_ou_restaurado_volta_a_exercer_o_papel(bool restaurada)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True((restaurada
+            ? p.Excluir(possuiClientesVinculados: false)
+            : p.RetirarVendedor(possuiOutrosClientesVinculados: false)).IsSuccess));
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True((restaurada
+            ? p.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false)
+            : p.IncluirVendedor(new DadosVendedor(), PessoasDeTeste.Hoje, codigoEmUso: false)).IsSuccess));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.VendedorExercePapelAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task A_pessoa_sem_o_papel_vendedor_nao_exerce_o_papel()
+    {
+        Pessoa pessoa = NovaPessoa();
+        Guid empresa = await GravarEmEmpresaNovaAsync(pessoa);
+
+        Assert.False(await ConsultarAsync(empresa, c => c.VendedorExercePapelAsync(pessoa.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task O_vendedor_de_outra_empresa_nao_exerce_o_papel()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        await GravarEmEmpresaNovaAsync(vendedora);
+
+        Assert.False(
+            await ConsultarAsync(BancoDeTeste.NovaEmpresa(), c => c.VendedorExercePapelAsync(vendedora.Id, Cancelamento)));
+    }
+
+    // Vínculos guardados (RN-28): outra pessoa, excluída ou com o papel Cliente retirado, que guarda o vendedor como responsável.
+
+    [Theory]
+    [Trait("CA", "CA-368")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task O_cliente_excluido_ou_com_o_papel_retirado_guarda_o_vinculo(bool excluido)
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        Pessoa cliente = ClienteDe(vendedora.Id);
+        await GravarAsync(empresa, cliente);
+
+        await AlterarAsync(empresa, cliente.Id, p => Assert.True(
+            (excluido ? p.Excluir(possuiClientesVinculados: false) : p.RetirarCliente()).IsSuccess));
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
+
+        Assert.True(await ConsultarAsync(empresa, c => c.PossuiClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-369")]
+    public async Task Sem_cliente_com_vinculo_nao_ha_vinculo_guardado()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task O_cliente_em_atividade_nao_e_vinculo_guardado()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await GravarAsync(empresa, ClienteDe(vendedora.Id));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task A_propria_pessoa_nao_conta_como_vinculo_guardado()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Assert.True(vendedora.IncluirCliente(new DadosCliente { VendedorResponsavelId = vendedora.Id }).IsSuccess);
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        await AlterarAsync(empresa, vendedora.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
+
+        Assert.False(await ConsultarAsync(empresa, c => c.PossuiClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento)));
+    }
+
+    [Fact]
+    public async Task O_vinculo_guardado_de_outra_empresa_nao_conta()
+    {
+        Pessoa vendedora = NovaPessoa(vendedor: new DadosVendedor());
+        Guid empresa = await GravarEmEmpresaNovaAsync(vendedora);
+        Pessoa cliente = ClienteDe(vendedora.Id);
+        await GravarAsync(empresa, cliente);
+        await AlterarAsync(empresa, cliente.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
+
+        Assert.False(await ConsultarAsync(
+            BancoDeTeste.NovaEmpresa(), c => c.PossuiClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento)));
+    }
+
+    // Grava A, exclui A e só então grava B: com A excluída, o valor fica livre para B (RN-26).
+    private async Task<Guid> GravarAExcluidaEBAsync(Pessoa a, Pessoa b)
+    {
+        Guid empresa = await GravarEmEmpresaNovaAsync(a);
+        await AlterarAsync(empresa, a.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
+        await GravarAsync(empresa, b);
+        return empresa;
+    }
+
+    // Os dados comuns de NovaPessoa, com o e-mail e o CPF informados (RN-24: a alteração substitui todos os dados comuns).
+    private static Result AlterarDadosComuns(Pessoa pessoa, string email, string? cpf) =>
+        pessoa.Alterar(
+            new DadosComunsPessoa { Tipo = TipoPessoa.Fisica, Nome = "Pessoa da Consulta", Email = email, Documento = cpf },
+            PessoasDeTeste.Hoje,
+            VerificacoesDoCadastro.SemValoresEmUso);
 
     // O cliente com a pessoa vendedora como responsável, já apta: a aptidão é verificada pela Application, não aqui.
     private static Pessoa ClienteDe(Guid vendedorId, SituacaoPessoa situacao = SituacaoPessoa.Ativa) =>
