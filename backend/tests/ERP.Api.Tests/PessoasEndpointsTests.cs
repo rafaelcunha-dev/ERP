@@ -14,7 +14,8 @@ namespace ERP.Api.Tests;
 /// Alteração (passos 5a e 5b da atividade 6.5): a presença dos campos (CA-E06-03), a comparação (CA-E06-07), a versão (CA-E06-09),
 /// a parte de outra pessoa (CA-E06-08), o TESTE-02 e o TESTE-04 da alteração, as recusas reunidas e o conflito de edição.
 /// Ciclo de vida (parte 7a da D10 da atividade 6.6): a exclusão, a restauração, a exclusão definitiva e a consulta prévia, com os
-/// códigos e as respostas da D10 e da D11 da atividade 6.1 (CA-E06-10 e CA-E06-11).
+/// códigos e as respostas da D10 e da D11 da atividade 6.1 (CA-E06-10 e CA-E06-11); na parte 7b, o TESTE-02 nas quatro operações,
+/// os valores em uso na restauração e a alteração aberta antes da exclusão.
 /// Cada teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
 /// </summary>
 public class PessoasEndpointsTests(ApiDeTeste api)
@@ -1103,6 +1104,102 @@ public class PessoasEndpointsTests(ApiDeTeste api)
         AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, NaoExcluidaNaExclusaoDefinitiva);
     }
 
+    // Recusas, isolamento e conflito do ciclo de vida (parte 7b da D10 da atividade 6.6): o TESTE-02 nas quatro operações, com a
+    // pessoa de outra empresa excluída ou não, e a inexistente.
+
+    [Theory]
+    [Trait("CA", "CA-295")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_exclusao_da_pessoa_de_outra_empresa_e_recusada_como_a_inexistente_e_ela_continua_intacta(bool excluida) =>
+        await AssertIsoladaAsync(HttpMethod.Delete, "", excluida);
+
+    [Fact]
+    [Trait("CA", "CA-296")]
+    public async Task A_exclusao_da_pessoa_que_nao_existe_e_recusada_como_nao_encontrada() =>
+        await AssertInexistenteAsync(HttpMethod.Delete, "");
+
+    [Theory]
+    [Trait("CA", "CA-307")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_restauracao_da_pessoa_de_outra_empresa_e_recusada_como_a_inexistente_e_ela_continua_intacta(bool excluida) =>
+        await AssertIsoladaAsync(HttpMethod.Post, "/restauracao", excluida);
+
+    [Fact]
+    [Trait("CA", "CA-308")]
+    public async Task A_restauracao_da_pessoa_que_nao_existe_e_recusada_como_nao_encontrada() =>
+        await AssertInexistenteAsync(HttpMethod.Post, "/restauracao");
+
+    [Theory]
+    [Trait("CA", "CA-312")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_exclusao_definitiva_da_pessoa_de_outra_empresa_e_recusada_como_a_inexistente_e_ela_continua_intacta(
+        bool excluida) =>
+        await AssertIsoladaAsync(HttpMethod.Post, "/exclusao-definitiva", excluida);
+
+    [Fact]
+    [Trait("CA", "CA-313")]
+    public async Task A_exclusao_definitiva_da_pessoa_que_nao_existe_e_recusada_como_nao_encontrada() =>
+        await AssertInexistenteAsync(HttpMethod.Post, "/exclusao-definitiva");
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_consulta_previa_da_pessoa_de_outra_empresa_e_recusada_como_a_inexistente_e_ela_continua_intacta(bool excluida) =>
+        await AssertIsoladaAsync(HttpMethod.Get, "/exclusao-definitiva", excluida);
+
+    [Fact]
+    public async Task A_consulta_previa_da_pessoa_que_nao_existe_e_recusada_como_nao_encontrada() =>
+        await AssertInexistenteAsync(HttpMethod.Get, "/exclusao-definitiva");
+
+    [Fact]
+    [Trait("CA", "CA-508")]
+    public async Task A_restauracao_com_o_email_e_o_cpf_de_outra_pessoa_e_recusada_com_os_dois_motivos_nessa_ordem()
+    {
+        string token = api.MontarToken();
+        Guid idDeA = await CadastrarAsync(token, """
+            {"tipo": "Fisica", "nome": "Ana Souza", "email": "ana@empresa.com", "documento": "123.456.789-09"}
+            """);
+        await ExcluirAsync(token, idDeA);
+        await CadastrarAsync(token, """
+            {"tipo": "Fisica", "nome": "Beatriz Lima", "email": "ana@empresa.com", "documento": "123.456.789-09"}
+            """);
+        JsonNode antes = await ConsultarAsync(token, idDeA);
+
+        using HttpResponseMessage resposta = await RestaurarAsync(token, idDeA);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, """
+            [
+              {"codigo": "Pessoa.Email.JaCadastrado", "mensagem": "O e-mail já pertence a outra pessoa.", "campo": "email"},
+              {"codigo": "Pessoa.Documento.JaCadastrado", "mensagem": "O CPF já pertence a outra pessoa.", "campo": "documento"}
+            ]
+            """);
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, idDeA)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-447")]
+    public async Task A_alteracao_aberta_antes_da_exclusao_por_outro_usuario_e_recusada_e_a_pessoa_continua_excluida()
+    {
+        Guid empresa = Guid.CreateVersion7();
+        string usuarioX = TokenDaEmpresa(empresa);
+        string usuarioY = TokenDaEmpresa(empresa);
+        Guid id = await CadastrarAsync(usuarioX, PessoaJuridicaCliente);
+        JsonNode abertaPorY = await ConsultarAsync(usuarioY, id);
+        await ExcluirAsync(usuarioX, id);
+        JsonNode excluida = await ConsultarAsync(usuarioX, id);
+        abertaPorY["nome"] = "Comercial Alterado Ltda";
+
+        using HttpResponseMessage resposta = await AlterarAsync(usuarioY, id, abertaPorY);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.Conflict, ConflitoDeEdicao);
+        JsonNode depois = await ConsultarAsync(usuarioY, id);
+        Assert.True(JsonNode.DeepEquals(excluida, depois));
+        Assert.True(depois["excluida"]!.GetValue<bool>());
+    }
+
     // A recusa traz só o formato do ADR 0006, sem nenhum dado da pessoa (CA-434), igual para a inexistente e a de outra empresa.
     private static async Task AssertNaoEncontradaAsync(HttpResponseMessage resposta)
     {
@@ -1176,6 +1273,32 @@ public class PessoasEndpointsTests(ApiDeTeste api)
             {"tipo": "Fisica", "nome": "Ana Souza", "email": "ana@exemplo.com.br", "cliente": {"vendedorResponsavelId": "{{{idDeB}}}"}}
             """);
         return (idDeA, idDeB);
+    }
+
+    // TESTE-02: a operação pedida com o token de outra empresa recebe o 404 da inexistente, e a pessoa continua igual na sua empresa.
+    private async Task AssertIsoladaAsync(HttpMethod metodo, string sufixo, bool excluida)
+    {
+        string tokenDaOutraEmpresa = api.MontarToken();
+        Guid id = await CadastrarAsync(tokenDaOutraEmpresa, PessoaJuridicaCliente);
+        if (excluida)
+        {
+            await ExcluirAsync(tokenDaOutraEmpresa, id);
+        }
+
+        JsonNode antes = await ConsultarAsync(tokenDaOutraEmpresa, id);
+
+        using HttpResponseMessage resposta = await EnviarAsync(metodo, $"{Rota}/{id}{sufixo}", api.MontarToken());
+
+        await AssertNaoEncontradaAsync(resposta);
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(tokenDaOutraEmpresa, id)));
+    }
+
+    private async Task AssertInexistenteAsync(HttpMethod metodo, string sufixo)
+    {
+        using HttpResponseMessage resposta =
+            await EnviarAsync(metodo, $"{Rota}/{Guid.CreateVersion7()}{sufixo}", api.MontarToken());
+
+        await AssertNaoEncontradaAsync(resposta);
     }
 
     // A exclusão e a restauração só mudam a marca de excluída e a versão; o resto da consulta continua igual.
