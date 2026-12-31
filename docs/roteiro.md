@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.5 — Alteração
+- **Próxima atividade:** 6.6 — Exclusão, restauração e exclusão definitiva
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -1135,7 +1135,7 @@ na atividade 6.4):
 - [x] **6.3** — Ajustes do domínio com TDD · Concluída em 2026-12-29
 - [x] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código ·
   Concluída em 2026-12-30
-- [ ] **6.5** — Alteração
+- [x] **6.5** — Alteração · Concluída em 2026-12-30
 - [ ] **6.6** — Exclusão, restauração e exclusão definitiva
 - [ ] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29
 - [ ] **6.8** — Listagem
@@ -1174,6 +1174,31 @@ atividade 6.4, em 2026-12-30, foram validados:
 Os 50 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
 requisitos.
 
+Na atividade 6.5, em 2026-12-30, foram validados:
+
+- **CA-E06-03, a parte da alteração:** a alteração sem a `situacao`, a `versao`, um campo
+  dos dados de um papel ou o `id` de um endereço recebe 400 no formato do CA-E06-01, com o
+  `campo` do que faltou, sem nada gravado.
+- **CA-E06-06, com a rota da alteração:** o `PUT` de `api/pessoas/{id}` entrou no teste
+  pela tabela de rotas, sem mudança no teste.
+- **CA-E06-07:** a alteração altera o endereço enviado com o `id`, remove o outro, inclui
+  o novo com um `id` gerado, remove o contato e retira o Fornecedor, com os dados
+  guardados em `papeisRetirados`; a alteração seguinte reinclui o Fornecedor com os dados
+  enviados; cada resposta traz os `id` atuais e uma versão nova.
+- **CA-E06-08:** o `id` de um endereço da pessoa B enviado na alteração da pessoa A recebe
+  400 com o `campo` do endereço, sem nada gravado em A nem em B.
+- **CA-E06-09:** das duas alterações com a mesma versão, a primeira é gravada com uma
+  versão nova, e a segunda recebe 409 com a mensagem do RNF-03, sem nada gravado; a
+  `versao` que não é Base64 válido recebe 400 com o `campo` `versao`.
+- **TESTE-02, na alteração:** a alteração da pessoa de outra empresa, excluída ou não,
+  recebe o mesmo 404 da inexistente, e a pessoa continua intacta.
+- **TESTE-04, na alteração:** a empresa enviada no corpo e no cabeçalho é ignorada, e a
+  pessoa continua na empresa do token.
+
+Os 42 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos. O CA-450 (indicação do vendedor responsável simultânea à exclusão da pessoa
+vendedora) passou para a atividade 6.6, que cria a exclusão.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
@@ -1186,7 +1211,8 @@ medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, foi decid
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
 a pessoa. Avaliar o mesmo para os demais campos com padrão (indicador de contribuinte e
-consumidor final).
+consumidor final). Desde a atividade 6.5, o contrato da alteração exige todos os campos,
+inclusive a situação, o indicador de contribuinte e o consumidor final (CA-E06-03).
 
 **Pontos da atividade 3.8** (`/code-review` da Etapa 03):
 
@@ -1204,7 +1230,12 @@ consumidor final).
 - A exclusão definitiva limpa a referência dos clientes ao vendedor removido na mesma
   gravação (CA-365 e CA-372).
 - A regra entre pessoas da RN-16 sob operações simultâneas (CA-450 e CA-451) pode usar a
-  versão da pessoa vendedora.
+  versão da pessoa vendedora. Desde a atividade 6.5, o cadastro e a alteração que criam
+  um vínculo novo gravam a pessoa vendedora junto, sem mudar os seus dados, com a
+  condição de versão; o conflito nela repete a operação uma vez, com a recusa da RN-16 se
+  o vendedor deixou de ser apto (CA-451). A exclusão da pessoa vendedora, na atividade
+  6.6, também grava com a condição de versão, e o mesmo mecanismo deve cobrir o CA-450, a
+  confirmar na própria atividade.
 
 **Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
 `ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
@@ -1228,6 +1259,16 @@ Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas 
 - O [ADR 0008](adr/0008-conexao-so-por-https.md) registra a recusa, com 400 no formato
   único, de toda requisição sem HTTPS, sem redirecionamento, em todos os módulos e no
   `/health` (RNF-02 e CA-442 dos requisitos); foi aceito em 2026-12-30, antes do código.
+
+**Pontos da atividade 6.5**, a decidir até o fechamento da etapa (atividade 6.11):
+
+- Pela ordem das operações da alteração, uma pessoa só cliente que, na mesma alteração,
+  inclui o papel Vendedor e se indica como vendedor responsável é recusada, porque ainda
+  não é vendedora quando o Cliente é aplicado; nenhum critério cobre o caso, e a RN-16 não
+  diz se a indicação vale na mesma operação.
+- Um item nulo dentro de uma lista do corpo (por exemplo, `"enderecos": [null]`) responde
+  500 no cadastro e na alteração; a correção, comum aos dois contratos, decide se a recusa
+  fica no contrato ou no domínio.
 
 **Definition of Done** (aprovada em 2026-12-29):
 
