@@ -5,5 +5,10 @@ if (args is ["gerar"])
     return await ERP.Desempenho.GeracaoDaBase.ExecutarAsync();
 }
 
+if (args is ["medir"])
+{
+    return await ERP.Desempenho.MedicaoDasOperacoes.ExecutarAsync();
+}
+
 Console.Error.WriteLine("Uso: dotnet run --project backend/tools/ERP.Desempenho -- <gerar|medir>");
 return 1;
