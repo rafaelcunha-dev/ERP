@@ -16,6 +16,7 @@ namespace ERP.Api.Identidade;
 [ApiController]
 [AllowAnonymous]
 [Route("api/identidade")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, DocumentoOpenApi.TipoDaRecusa)] // Todas: leitura e HTTPS.
 public sealed class SessoesController(
     FazerLoginHandler fazerLoginHandler,
     RenovarSessaoHandler renovarSessaoHandler,
@@ -24,15 +25,23 @@ public sealed class SessoesController(
     /// <summary>Até 10 tentativas por minuto para cada origem (RNF-ID-01).</summary>
     [HttpPost("login")]
     [EnableRateLimiting(LimiteDeLogin.Politica)]
+    [ProducesResponseType<AcessoConcedidoDto>(StatusCodes.Status200OK, DocumentoOpenApi.TipoDoJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, DocumentoOpenApi.TipoDaRecusa)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, DocumentoOpenApi.TipoDaRecusa)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, DocumentoOpenApi.TipoDaRecusa)]
     public async Task<IActionResult> Login(FazerLoginCommand command, CancellationToken cancellationToken) =>
         Resposta(await fazerLoginHandler.ExecutarAsync(command, cancellationToken));
 
     [HttpPost("renovacao")]
+    [ProducesResponseType<AcessoConcedidoDto>(StatusCodes.Status200OK, DocumentoOpenApi.TipoDoJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, DocumentoOpenApi.TipoDaRecusa)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, DocumentoOpenApi.TipoDaRecusa)]
     public async Task<IActionResult> Renovacao(RenovarSessaoCommand command, CancellationToken cancellationToken) =>
         Resposta(await renovarSessaoHandler.ExecutarAsync(command, cancellationToken));
 
     /// <summary>Sempre 204 (RF-ID-03).</summary>
     [HttpPost("saida")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Saida(SairCommand command, CancellationToken cancellationToken)
     {
         await sairHandler.ExecutarAsync(command, cancellationToken);

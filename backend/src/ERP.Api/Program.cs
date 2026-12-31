@@ -42,6 +42,9 @@ builder.Services.AddControllers(opcoes =>
     .ConfigureApiBehaviorOptions(opcoes => opcoes.InvalidModelStateResponseFactory = RespostasDeErro.LeituraRecusada);
 builder.Services.AddHealthChecks();
 
+// Decisão OpenAPI da Etapa 06: o documento descreve as rotas, o token e as recusas; os complementos ficam em DocumentoOpenApi.
+builder.Services.AddOpenApi(DocumentoOpenApi.Configurar);
+
 // D13 da atividade 5.7: a empresa dos módulos vem só do token da requisição (ADR 0003, seção 2.2).
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenantContext, TenantContextDoToken>();
@@ -128,6 +131,12 @@ app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous(); // Sem token: monitoramento (ponto da 5.6).
+
+// CA-E06-14: o documento (/openapi/v1.json) só existe em desenvolvimento, sem token; fora dele, a rota não é mapeada.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
 
 app.Run();
 return 0;

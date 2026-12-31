@@ -17,6 +17,7 @@ O método de trabalho com apoio de IA está descrito em [`docs/metodologia.md`](
 | Banco de dados | SQL Server 2022 |
 | Frontend | Angular 22, TypeScript |
 | Testes | xUnit (backend), Vitest (frontend) |
+| Documentação da API | OpenAPI 3.1, gerado pelo `Microsoft.AspNetCore.OpenApi` 10.0.16, só em desenvolvimento |
 
 ## Arquitetura
 
@@ -82,7 +83,8 @@ dotnet build backend/ERP.slnx
 # Executa os testes (executor Microsoft.Testing.Platform, definido em global.json)
 dotnet test --solution backend/ERP.slnx
 
-# Inicia a API; o endereço aparece no console e o health check responde em /health
+# Inicia a API; o endereço aparece no console, o health check responde em /health e, em desenvolvimento, o documento
+# OpenAPI em /openapi/v1.json, sem token
 dotnet run --project backend/src/ERP.Api
 ```
 

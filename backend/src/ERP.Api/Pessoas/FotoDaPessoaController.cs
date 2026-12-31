@@ -12,6 +12,8 @@ namespace ERP.Api.Pessoas;
 /// </summary>
 [ApiController]
 [Route("api/pessoas/{id}/foto")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, DocumentoOpenApi.TipoDaRecusa)] // Todas: regra, leitura e HTTPS.
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, DocumentoOpenApi.TipoDaRecusa)] // Todas: pessoa; no Obter, também a foto.
 public sealed class FotoDaPessoaController(
     EnviarFotoHandler enviarFotoHandler,
     ObterFotoHandler obterFotoHandler,
@@ -19,6 +21,8 @@ public sealed class FotoDaPessoaController(
 {
     /// <summary>204; o tipo guardado é o do conteúdo, e o Content-Type não é lido (D6); recusada para a pessoa excluída (D3).</summary>
     [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, DocumentoOpenApi.TipoDaRecusa)]
     public async Task<IActionResult> Enviar(Guid id, CancellationToken cancellationToken)
     {
         byte[] conteudo = await LerCorpoAsync(cancellationToken);
@@ -30,6 +34,7 @@ public sealed class FotoDaPessoaController(
 
     /// <summary>200 com os bytes e o tipo guardado, também da pessoa excluída (D3); sem foto, 404 com código próprio (D2 e D19).</summary>
     [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)] // Os tipos da imagem vêm do DocumentoOpenApi, pelo TipoMime.
     public async Task<IActionResult> Obter(Guid id, CancellationToken cancellationToken)
     {
         Result<FotoDto> resultado = await obterFotoHandler.ExecutarAsync(new ObterFotoQuery(id), cancellationToken);
@@ -41,6 +46,8 @@ public sealed class FotoDaPessoaController(
 
     /// <summary>204, também sem foto (D2); recusada para a pessoa excluída (D3).</summary>
     [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, DocumentoOpenApi.TipoDaRecusa)]
     public async Task<IActionResult> Remover(Guid id, CancellationToken cancellationToken)
     {
         Result resultado = await removerFotoHandler.ExecutarAsync(new RemoverFotoCommand(id), cancellationToken);
@@ -68,7 +75,8 @@ public sealed class FotoDaPessoaController(
         return lidos[..total];
     }
 
-    private static string TipoMime(TipoFoto tipo) => tipo switch
+    /// <summary>Tipo MIME de cada formato da RN-08; o documento OpenAPI lista os mesmos no envio e na leitura (D6 da atividade 6.9).</summary>
+    internal static string TipoMime(TipoFoto tipo) => tipo switch
     {
         TipoFoto.Png => "image/png",
         TipoFoto.Jpeg => "image/jpeg",
