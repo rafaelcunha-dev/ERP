@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.9 — OpenAPI
+- **Próxima atividade:** 6.10 — Desempenho e PENDÊNCIA-17
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -1140,15 +1140,17 @@ na atividade 6.4):
 - [x] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29 · Concluída em
   2026-12-31
 - [x] **6.8** — Listagem · Concluída em 2026-12-31
-- [ ] **6.9** — OpenAPI
+- [x] **6.9** — OpenAPI · Concluída em 2026-12-31
 - [ ] **6.10** — Desempenho e PENDÊNCIA-17
 - [ ] **6.11** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-27) são verificados nas
 atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
 CA-E06-19, em 2026-12-31, na atividade 6.6; os CA-E06-20 a CA-E06-26, em 2026-12-31, na
-atividade 6.7; e o CA-E06-27, em 2026-12-31, na atividade 6.8. Na atividade 6.4, em
-2026-12-30, foram validados:
+atividade 6.7; e o CA-E06-27, em 2026-12-31, na atividade 6.8. O CA-E06-14 foi ajustado em
+2026-12-31, na atividade 6.9: em Production, a rota do documento responde 404 com um token
+válido e 401 sem token, como qualquer rota inexistente, pela política de fallback (ADR
+0005). Na atividade 6.4, em 2026-12-30, foram validados:
 
 - **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
   da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
@@ -1293,6 +1295,22 @@ provados no LocalDB, a regra da página na Application, e o CA-443 também na Ap
 para a Etapa 08 os CA-376 a CA-382, CA-388 a CA-390, CA-404, CA-405, CA-418 e CA-420 e
 a navegação entre as páginas dos CA-415 a CA-417.
 
+Na atividade 6.9, em 2026-12-31, foram validados:
+
+- **CA-E06-14:** em Development, o documento `/openapi/v1.json` é devolvido sem token, com
+  todas as rotas de `api/pessoas` e de `api/identidade`, lidas da tabela de rotas, o esquema
+  `Bearer`, exigido só nas rotas de Pessoas, e as recusas em `application/problem+json`, com
+  o `ProblemDetails` e a extensão `erros`; em Production, a rota responde 404 com um token
+  válido e 401 sem token, sem corpo; o documento mapeado também em Production, de forma
+  descartável, fez o teste falhar.
+- **Descrição do contrato:** os códigos de resposta de cada rota; o sucesso com corpo só em
+  `application/json`; os parâmetros `pagina`, `situacao`, `papel` e `busca`, com as opções
+  do RF-05 e do RF-07; e a foto binária em `image/png`, `image/jpeg` e `image/webp`, no
+  envio e na leitura.
+
+Nenhum critério dos requisitos foi classificado para a atividade: eles não tratam do
+documento OpenAPI.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
@@ -1377,7 +1395,9 @@ para protegê-lo de corpos enormes.
 só o nome de uma opção, sem diferença de maiúsculas; o número, a combinação de opções e
 o nome desconhecido são recusados com o `campo` (CA-E06-27). Por isso, o documento
 OpenAPI (atividade 6.9) precisa listar as opções de cada filtro e dizer que o `papel`
-ausente vale "Todos os papéis", sem uma opção `Todos`.
+ausente vale "Todos os papéis", sem uma opção `Todos`. Desde a atividade 6.9, o documento
+lista as opções de `situacao` e `papel`, lidas dos enums que a Application usa para
+aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 
 **Definition of Done** (aprovada em 2026-12-29):
 
