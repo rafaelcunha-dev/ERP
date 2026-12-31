@@ -16,9 +16,10 @@ namespace ERP.Api.Tests;
 /// Ciclo de vida (parte 7a da D10 da atividade 6.6): a exclusão, a restauração, a exclusão definitiva e a consulta prévia, com os
 /// códigos e as respostas da D10 e da D11 da atividade 6.1 (CA-E06-10 e CA-E06-11); na parte 7b, o TESTE-02 nas quatro operações,
 /// os valores em uso na restauração e a alteração aberta antes da exclusão.
+/// Foto da pessoa (passo 5 da atividade 6.7): em PessoasEndpointsTests.Foto.cs, com os mesmos auxiliares (D27).
 /// Cada teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
 /// </summary>
-public class PessoasEndpointsTests(ApiDeTeste api)
+public partial class PessoasEndpointsTests(ApiDeTeste api)
 {
     private const string Rota = "/api/pessoas";
 

@@ -49,6 +49,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Registros técnicos (logs) da Api, capturados com os níveis da configuração (CA-439).</summary>
     public RegistroTecnicoDeTeste RegistroTecnico { get; } = new();
 
+    /// <summary>Bytes lidos do corpo pela Api, nas requisições com o cabeçalho de contagem (D26 da atividade 6.7).</summary>
+    public LeituraDoCorpoDeTeste LeituraDoCorpo { get; } = new();
+
     /// <summary>Os clientes usam HTTPS (ADR 0008); o teste do CA-442 monta o seu cliente HTTP.</summary>
     public ApiDeTeste() => ClientOptions.BaseAddress = new Uri("https://localhost");
 
@@ -196,6 +199,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.Configure<LimiteDeLogin>(limite => limite.Janela = JanelaDoLimite);
             services.AddSingleton<IStartupFilter, OrigemDeTeste>();
+            services.AddSingleton<IStartupFilter>(LeituraDoCorpo);
             services.AddControllers().AddApplicationPart(typeof(EndpointDeTeste).Assembly); // D8 da atividade 5.7.
             services.AddSingleton<ILoggerProvider>(RegistroTecnico);
         });
