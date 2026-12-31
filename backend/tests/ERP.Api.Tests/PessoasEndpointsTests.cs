@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -10,6 +11,7 @@ namespace ERP.Api.Tests;
 /// Cadastro e consulta por id pela Api (passos 7a e 7b da D12): o contrato JSON, as respostas (CA-E06-05), os padrões do cadastro
 /// (CA-E06-03, última cláusula), a consulta do RF-10, inclusive a pessoa de outra empresa (TESTE-02, parte da consulta), e as
 /// recusas do cadastro no formato único, com a empresa só do token (TESTE-04) e o documento repetido por empresa (TESTE-06).
+/// Alteração (passo 5a da atividade 6.5): a presença dos campos (CA-E06-03), a comparação (CA-E06-07) e a versão (CA-E06-09).
 /// Cada teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
 /// </summary>
 public class PessoasEndpointsTests(ApiDeTeste api)
@@ -456,6 +458,155 @@ public class PessoasEndpointsTests(ApiDeTeste api)
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
     }
 
+    // Alteração pela Api (passo 5a da atividade 6.5): o corpo é o da consulta, editado como a interface faria.
+
+    [Fact]
+    public async Task A_alteracao_devolvida_como_veio_da_consulta_responde_200_com_a_versao_nova()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode corpo = await ConsultarAsync(token, id);
+        string versaoAnterior = corpo["versao"]!.GetValue<string>();
+        corpo["nome"] = "Comercial Exemplo Renomeada Ltda";
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        JsonNode alterada = await CorpoAsync(resposta);
+        Assert.Equal("Comercial Exemplo Renomeada Ltda", alterada["nome"]!.GetValue<string>());
+        Assert.NotEqual(versaoAnterior, alterada["versao"]!.GetValue<string>());
+        Assert.True(JsonNode.DeepEquals(alterada, await ConsultarAsync(token, id)));
+    }
+
+    [Fact]
+    public async Task A_alteracao_compara_os_enderecos_os_contatos_e_os_papeis()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, """
+            {
+              "tipo": "Juridica", "nome": "Comercial Exemplo Ltda", "email": "contato@exemplo.com.br",
+              "cliente": { "limiteCredito": 1500.00 }, "fornecedor": { "prazoEntregaDias": 7 },
+              "enderecos": [
+                {
+                  "nomeLocal": "Matriz", "cep": "01001-000", "logradouro": "Praça da Sé", "numero": "100",
+                  "bairro": "Sé", "cidade": "São Paulo", "uf": "SP", "principal": true
+                },
+                {
+                  "nomeLocal": "Depósito", "cep": "01002-000", "logradouro": "Rua Direita", "numero": "20",
+                  "bairro": "Sé", "cidade": "São Paulo", "uf": "SP"
+                }
+              ],
+              "contatos": [ { "nome": "Ana Souza", "email": "ana@exemplo.com.br" } ]
+            }
+            """);
+        JsonNode corpo = await ConsultarAsync(token, id);
+        JsonNode primeiro = corpo["enderecos"]![0]!.DeepClone();
+        Guid idDoPrimeiro = primeiro["id"]!.GetValue<Guid>();
+        primeiro["numero"] = "200";
+        JsonNode novo = primeiro.DeepClone();
+        novo["id"] = null;
+        novo["nomeLocal"] = "Entrega";
+        novo["principal"] = false;
+        corpo["enderecos"] = new JsonArray(primeiro, novo);
+        corpo["contatos"] = new JsonArray();
+        corpo["fornecedor"] = null;
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        JsonNode alterada = await CorpoAsync(resposta);
+        JsonArray enderecos = alterada["enderecos"]!.AsArray();
+        Assert.Equal(2, enderecos.Count);
+        JsonNode alterado = Assert.Single(enderecos, e => e!["id"]!.GetValue<Guid>() == idDoPrimeiro)!;
+        Assert.Equal("200", alterado["numero"]!.GetValue<string>());
+        JsonNode incluido = Assert.Single(enderecos, e => e!["id"]!.GetValue<Guid>() != idDoPrimeiro)!;
+        Assert.Equal("Entrega", incluido["nomeLocal"]!.GetValue<string>());
+        Assert.NotEqual(Guid.Empty, incluido["id"]!.GetValue<Guid>());
+        Assert.Empty(alterada["contatos"]!.AsArray());
+        Assert.Null(alterada["fornecedor"]);
+        Assert.Equal(7, alterada["papeisRetirados"]!["fornecedor"]!["prazoEntregaDias"]!.GetValue<int>());
+        Assert.NotEqual(corpo["versao"]!.GetValue<string>(), alterada["versao"]!.GetValue<string>());
+
+        alterada["fornecedor"] = JsonNode.Parse("""
+            { "prazoEntregaDias": 10, "pedidoMinimo": 0, "fretePadrao": "Nenhum", "chavePix": null }
+            """);
+        using HttpResponseMessage reinclusao = await AlterarAsync(token, id, alterada);
+
+        Assert.Equal(HttpStatusCode.OK, reinclusao.StatusCode);
+        JsonNode reincluida = await CorpoAsync(reinclusao);
+        Assert.Equal(10, reincluida["fornecedor"]!["prazoEntregaDias"]!.GetValue<int>());
+        Assert.Null(reincluida["papeisRetirados"]!["fornecedor"]);
+        Assert.NotEqual(alterada["versao"]!.GetValue<string>(), reincluida["versao"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task A_segunda_alteracao_com_a_mesma_versao_responde_409()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode corpo = await ConsultarAsync(token, id);
+        corpo["nome"] = "Primeira Alteração Ltda";
+        using HttpResponseMessage primeira = await AlterarAsync(token, id, corpo);
+        Assert.Equal(HttpStatusCode.OK, primeira.StatusCode);
+        JsonNode gravada = await CorpoAsync(primeira);
+        corpo["nome"] = "Segunda Alteração Ltda";
+
+        using HttpResponseMessage segunda = await AlterarAsync(token, id, corpo);
+
+        JsonNode recusa = await CorpoAsync(segunda);
+        AssertErros(segunda.StatusCode, recusa, HttpStatusCode.Conflict, """
+            [{"codigo": "Pessoa.ConflitoDeEdicao", "mensagem": "A pessoa foi alterada por outro usuário e precisa ser aberta de novo."}]
+            """);
+        Assert.Equal("application/problem+json", segunda.Content.Headers.ContentType?.MediaType);
+        Assert.True(JsonNode.DeepEquals(gravada, await ConsultarAsync(token, id)));
+    }
+
+    [Fact]
+    public async Task A_versao_que_nao_e_Base64_responde_400_no_campo_versao()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+        JsonNode corpo = antes.DeepClone();
+        corpo["versao"] = "não é Base64";
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Versao.Invalida", "mensagem": "A versão da pessoa não é válida.", "campo": "versao"}]""");
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
+    }
+
+    [Theory]
+    [InlineData("situacao")]
+    [InlineData("versao")]
+    [InlineData("cliente.limiteCredito")]
+    [InlineData("enderecos[0].id")]
+    public async Task O_campo_ausente_na_alteracao_responde_400_com_o_caminho(string campo)
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, SemOCampo(antes.DeepClone(), campo));
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            $$"""[{"codigo": "Requisicao.CampoObrigatorio", "mensagem": "O campo é obrigatório.", "campo": "{{campo}}"}]""");
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
+    }
+
+    [Fact]
+    public async Task A_alteracao_de_id_que_nao_e_um_Guid_responde_400_com_o_campo_id()
+    {
+        string token = api.MontarToken();
+        JsonNode corpo = await ConsultarAsync(token, await CadastrarAsync(token, PessoaJuridicaCliente));
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Put, $"{Rota}/abc", token, corpo.ToJsonString());
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            """[{"codigo": "Requisicao.ValorInvalido", "mensagem": "O valor informado não é válido para este campo.", "campo": "id"}]""");
+    }
+
     // A recusa traz só o formato do ADR 0006, sem nenhum dado da pessoa (CA-434), igual para a inexistente e a de outra empresa.
     private static async Task AssertNaoEncontradaAsync(HttpResponseMessage resposta)
     {
@@ -500,6 +651,26 @@ public class PessoasEndpointsTests(ApiDeTeste api)
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         return await CorpoAsync(resposta);
+    }
+
+    private async Task<HttpResponseMessage> AlterarAsync(string token, Guid id, JsonNode corpo) =>
+        await EnviarAsync(HttpMethod.Put, $"{Rota}/{id}", token, corpo.ToJsonString());
+
+    // Tira a propriedade do caminho dado ("cliente.limiteCredito", "enderecos[0].id"), para provar a ausência.
+    private static JsonNode SemOCampo(JsonNode corpo, string caminho)
+    {
+        JsonNode pai = corpo;
+        string[] partes = caminho.Split('.');
+        foreach (string parte in partes[..^1])
+        {
+            int colchete = parte.IndexOf('[', StringComparison.Ordinal);
+            pai = colchete < 0
+                ? pai[parte]!
+                : pai[parte[..colchete]]![int.Parse(parte[(colchete + 1)..^1], CultureInfo.InvariantCulture)]!;
+        }
+
+        Assert.True(pai.AsObject().Remove(partes[^1]), caminho);
+        return corpo;
     }
 
     private async Task PrepararAsync(string token, Guid id, string operacao)

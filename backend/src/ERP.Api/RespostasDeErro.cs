@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 using ERP.SharedKernel;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ namespace ERP.Api;
 /// Conversão única das recusas em ProblemDetails, para todos os módulos (ADR 0006, seções 1 a 5): o código HTTP vem do tipo do
 /// primeiro erro, o title é a primeira mensagem, e a extensão erros traz todos, com o campo quando houver.
 /// </summary>
-internal static class RespostasDeErro
+internal static partial class RespostasDeErro
 {
     /// <summary>Corpo ausente, sem o tipo JSON, JSON malformado ou que não é um objeto (ADR 0006, seção 4).</summary>
     internal static Error CorpoInvalido { get; } =
@@ -52,6 +53,10 @@ internal static class RespostasDeErro
     internal static Error ValorInvalido(string campo) =>
         new("Requisicao.ValorInvalido", "O valor informado não é válido para este campo.", ErrorType.Validation, campo);
 
+    /// <summary>Campo obrigatório ausente no contrato, com o caminho do que faltou (ADR 0006, seção 4; D19 da atividade 6.5).</summary>
+    internal static Error CampoObrigatorio(string campo) =>
+        new("Requisicao.CampoObrigatorio", "O campo é obrigatório.", ErrorType.Validation, campo);
+
     public static ProblemDetails Problema(int status, IReadOnlyList<Error> erros) => new()
     {
         Status = status,
@@ -59,19 +64,30 @@ internal static class RespostasDeErro
         Extensions = { ["erros"] = erros.Select(e => new ErroDaResposta(e.Code, e.Message, Campo(e.Field))).ToArray() },
     };
 
-    // Sem JsonException: corpo ausente ou sem o tipo JSON (chave vazia). Exceção do leitor (JsonReaderException, interna) ou
-    // caminho na raiz: JSON malformado ou que não é um objeto. Nos demais, o caminho do valor recusado: $.enderecos[1].numero →
-    // enderecos[1].numero.
+    // Sem JsonException: corpo ausente ou sem o tipo JSON (chave vazia). Campo required ausente: o caminho do que faltou. Exceção
+    // do leitor (JsonReaderException, interna) ou caminho na raiz: JSON malformado ou que não é um objeto. Nos demais, o caminho
+    // do valor recusado: $.enderecos[1].numero → enderecos[1].numero.
     private static Error ErroDoCorpo(JsonException? excecao) =>
-        excecao is null || excecao.InnerException is JsonException || excecao.Path is null or "$"
-            ? CorpoInvalido
-            : ValorInvalido(excecao.Path[2..]);
+        CampoAusente(excecao) is { } campo ? CampoObrigatorio(campo)
+        : excecao is null || excecao.InnerException is JsonException || excecao.Path is null or "$" ? CorpoInvalido
+        : ValorInvalido(excecao.Path[2..]);
 
-    // Conflict entra com o primeiro endpoint que o devolve (6.5); até lá, a exceção vira 500.
+    // A ausência de um campo required só traz o nome na mensagem, em inglês e sem tradução no .NET (D19 da atividade 6.5); o
+    // teste do CA-E06-03 avisa se uma versão nova mudar o texto. $ e versao → versao; $.cliente e limiteCredito →
+    // cliente.limiteCredito; $.enderecos[0] e id → enderecos[0].id.
+    private static string? CampoAusente(JsonException? excecao) =>
+        excecao is { Path: { } caminho } && CampoAusenteNaMensagem().Match(excecao.Message) is { Success: true } achado
+            ? caminho == "$" ? achado.Groups[1].Value : $"{caminho[2..]}.{achado.Groups[1].Value}"
+            : null;
+
+    [GeneratedRegex("missing required properties including: '([^']+)'", RegexOptions.CultureInvariant)]
+    private static partial Regex CampoAusenteNaMensagem();
+
     private static int Status(Error erro) => erro.Type switch
     {
         ErrorType.Validation => StatusCodes.Status400BadRequest,
         ErrorType.NotFound => StatusCodes.Status404NotFound,
+        ErrorType.Conflict => StatusCodes.Status409Conflict,
         ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
         ErrorType.Forbidden => StatusCodes.Status403Forbidden,
         _ => throw new InvalidOperationException($"O tipo {erro.Type} do erro {erro.Code} ainda não tem código HTTP definido."),

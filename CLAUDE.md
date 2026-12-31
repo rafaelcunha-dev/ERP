@@ -156,6 +156,9 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
   (só lê), e o executor, em `Handler`. Os dados que o handler devolve, e os tipos dentro
   deles, terminam em `Dto` (`PessoaDto`, `EnderecoDto`). Um retorno sem tipo próprio,
   como o id, usa o tipo direto (`Result<Guid>`).
+- Contratos da Api: o tipo que uma action recebe no corpo, quando não é o próprio comando
+  ou os dados do domínio, termina em `Request` (`AlterarPessoaRequest`, `ClienteRequest`)
+  e monta o comando no método `ParaComando`. É `public`, porque a action pública o recebe.
 - Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
   `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
   `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).
