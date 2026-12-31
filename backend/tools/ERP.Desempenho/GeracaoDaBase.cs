@@ -74,7 +74,7 @@ internal static class GeracaoDaBase
 
         SqlConnection conexao = (SqlConnection)contexto.Database.GetDbConnection();
         Dictionary<(string Tabela, Guid Empresa), long> gravado = await ContarAsync(conexao, cancellationToken);
-        long tamanho = await TamanhoDosDadosAsync(conexao, cancellationToken);
+        long tamanho = await EstadoDosIndices.TamanhoDosDadosAsync(conexao, cancellationToken);
 
         int divergencias = 0;
         foreach ((string tabela, Guid empresa) in esperado.Keys.Union(gravado.Keys).Order())
@@ -143,13 +143,5 @@ internal static class GeracaoDaBase
         }
 
         return gravado;
-    }
-
-    // Tamanho alocado do arquivo de dados (páginas de 8 KB), o que o Express limita.
-    private static async Task<long> TamanhoDosDadosAsync(SqlConnection conexao, CancellationToken cancellationToken)
-    {
-        await using SqlCommand comando = new(
-            "SELECT SUM(CAST([size] AS bigint)) * 8192 FROM sys.database_files WHERE [type] = 0", conexao);
-        return (long)(await comando.ExecuteScalarAsync(cancellationToken))!;
     }
 }
