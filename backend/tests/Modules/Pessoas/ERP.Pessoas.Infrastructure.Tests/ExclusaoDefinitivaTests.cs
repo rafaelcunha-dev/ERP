@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
-/// <summary>Exclusão definitiva no banco (CA-E04-10, RN-28, D4 da Etapa 04): cascata nas partes e referência do vendedor responsável sem cascata; leitura dos vínculos guardados e remoção pelo repositório (D5 da atividade 6.6).</summary>
+/// <summary>Exclusão definitiva no banco (CA-E04-10, RN-28, D4 da Etapa 04): cascata nas partes e na foto e referência do vendedor responsável sem cascata; leitura dos vínculos guardados e remoção pelo repositório (D5 da atividade 6.6).</summary>
 public class ExclusaoDefinitivaTests(BancoDeTeste banco)
 {
     private const string FkVendedorResponsavel = "FK_Clientes_Pessoas_TenantId_VendedorResponsavelId";
@@ -143,6 +143,41 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
         Assert.Equal(0, await ContarPartesAsync<Cliente>(leitura, vendedora.Id));
     }
 
+    // Foto (CA-E06-24; D5 e D18 da atividade 6.7): a cascata do banco apaga a foto junto com a pessoa, ou nada é apagado.
+
+    [Fact]
+    public async Task A_remocao_pelo_repositorio_apaga_tambem_a_foto()
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
+        Pessoa pessoa = ClienteDe(vendedorId: null);
+        await GravarAsync(empresa, pessoa);
+        await GravarFotoAsync(empresa, pessoa.Id);
+        await AlterarAsync(empresa, pessoa.Id, p => p.Excluir(possuiClientesVinculados: false));
+
+        await RemoverPeloRepositorioAsync(empresa, pessoa.Id);
+
+        await using PessoasDbContext leitura = banco.CriarContexto(empresa);
+        Assert.False(await ExisteAsync(leitura, pessoa.Id));
+        Assert.False(await leitura.Set<FotoPessoa>().AnyAsync(f => f.Id == pessoa.Id, Cancelamento));
+    }
+
+    [Fact]
+    public async Task Com_a_remocao_da_pessoa_recusada_pelo_banco_a_foto_continua()
+    {
+        (Guid empresa, _, Pessoa b) = await GravarCenarioAsync();
+        await GravarFotoAsync(empresa, b.Id);
+
+        await using (PessoasDbContext remocao = banco.CriarContexto(empresa))
+        {
+            remocao.Pessoas.Remove(await CarregarParaRemoverAsync(remocao, b.Id));
+            await Assert.ThrowsAsync<DbUpdateException>(() => remocao.SaveChangesAsync(Cancelamento));
+        }
+
+        await using PessoasDbContext leitura = banco.CriarContexto(empresa);
+        Assert.True(await ExisteAsync(leitura, b.Id));
+        Assert.True(await leitura.Set<FotoPessoa>().AnyAsync(f => f.Id == b.Id, Cancelamento));
+    }
+
     // A, cliente de B, excluída ou com o papel Cliente retirado; B excluída, com o papel Vendedor retirado antes, se pedido.
     private async Task AssertVinculoDesfeitoNaRemocaoAsync(bool clienteExcluido, bool vendedorRetirado)
     {
@@ -226,6 +261,14 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
     {
         await using PessoasDbContext contexto = banco.CriarContexto(empresa);
         contexto.Pessoas.AddRange(pessoas);
+        await contexto.SaveChangesAsync(Cancelamento);
+    }
+
+    // Direto no contexto, como o repositório da foto fará (passo 4); a pessoa já existe no banco.
+    private async Task GravarFotoAsync(Guid empresa, Guid pessoaId)
+    {
+        await using PessoasDbContext contexto = banco.CriarContexto(empresa);
+        contexto.Add(FotoPessoa.Criar(pessoaId, Foto.Criar([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]).Value));
         await contexto.SaveChangesAsync(Cancelamento);
     }
 

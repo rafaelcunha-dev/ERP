@@ -17,7 +17,8 @@ public sealed class Foto
     private static readonly Error _tamanho =
         new("Foto.Tamanho", "A foto deve ter no máximo 2 MB (2.097.152 bytes).");
 
-    private Foto(TipoFoto tipo, byte[] conteudo)
+    // Também usado pelo EF Core na leitura: os parâmetros têm o nome e o tipo das propriedades.
+    private Foto(TipoFoto tipo, ReadOnlyMemory<byte> conteudo)
     {
         Tipo = tipo;
         Conteudo = conteudo;
@@ -39,7 +40,7 @@ public sealed class Foto
 
         if (tipo is { } reconhecido && !acimaDoLimite)
         {
-            return Result<Foto>.Success(new Foto(reconhecido, [.. bytes]));
+            return Result<Foto>.Success(new Foto(reconhecido, bytes.AsSpan().ToArray()));
         }
 
         List<Error> erros = [];

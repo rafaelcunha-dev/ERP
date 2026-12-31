@@ -85,6 +85,7 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         modelBuilder.ApplyConfiguration(new ColaboradorConfiguration());
         modelBuilder.ApplyConfiguration(new EnderecoConfiguration());
         modelBuilder.ApplyConfiguration(new ContatoConfiguration());
+        modelBuilder.ApplyConfiguration(new FotoPessoaConfiguration());
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

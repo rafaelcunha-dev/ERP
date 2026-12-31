@@ -71,7 +71,7 @@ public class RegrasDoModeloTests(BancoDeTeste banco)
     {
         using var contexto = banco.CriarContexto(BancoDeTeste.NovaEmpresa());
         List<IEntityType> entidades = [.. contexto.GetService<IDesignTimeModel>().Model.GetEntityTypes()];
-        Assert.Equal(8, entidades.Count); // Pessoa, cinco papéis, endereço e contato: o teste não passa vazio.
+        Assert.Equal(9, entidades.Count); // Pessoa, cinco papéis, endereço, contato e foto: o teste não passa vazio.
         return entidades;
     }
 

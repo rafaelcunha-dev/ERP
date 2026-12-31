@@ -8,6 +8,9 @@ public sealed class FotoPessoa : Entity, ITenantOwned
     private FotoPessoa(Guid pessoaId, Foto foto)
         : base(pessoaId) => Foto = foto;
 
+    // Para o EF Core, que preenche o Id e a Foto ao ler do banco.
+    private FotoPessoa() => Foto = null!;
+
     public Foto Foto { get; private set; }
 
     /// <exception cref="ArgumentException">Id da pessoa vazio.</exception>
