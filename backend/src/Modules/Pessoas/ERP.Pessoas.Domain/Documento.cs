@@ -52,6 +52,7 @@ public sealed record Documento
         return Result<Documento>.Success(new Documento(numero));
     }
 
-    private static string TirarMascara(string texto) =>
+    /// <summary>Tira a máscara do documento (pontos, barra, hífen e espaços), como ele é guardado (RN-14); usada também pela busca (RF-06).</summary>
+    internal static string TirarMascara(string texto) =>
         string.Concat(texto.Where(c => c is not ('.' or '/' or '-' or ' ')));
 }
