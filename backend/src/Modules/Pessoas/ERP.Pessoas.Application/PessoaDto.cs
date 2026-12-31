@@ -3,8 +3,9 @@ using ERP.Pessoas.Domain;
 namespace ERP.Pessoas.Application;
 
 /// <summary>
-/// Pessoa no formato do contrato de alteração, com o id, a versão, a marca de excluída e os papéis retirados (D16 da atividade
-/// 6.1; RF-10). Devolvida pela consulta, pelo cadastro e pela alteração; a pessoa excluída vem só para leitura.
+/// Pessoa no formato do contrato de alteração, com o id, a versão, a marca de excluída, a indicação de foto e os papéis retirados
+/// (D16 da atividade 6.1; RF-10; D4 da atividade 6.7). Devolvida pela consulta, pelo cadastro e pela alteração; a pessoa excluída
+/// vem só para leitura.
 /// </summary>
 public sealed record PessoaDto
 {
@@ -14,6 +15,9 @@ public sealed record PessoaDto
     public required string Versao { get; init; }
 
     public required bool Excluida { get; init; }
+
+    /// <summary>Se a pessoa tem foto (D4 da atividade 6.7): o cliente sabe se pede a foto sem baixar os bytes.</summary>
+    public required bool TemFoto { get; init; }
 
     public required TipoPessoa Tipo { get; init; }
 

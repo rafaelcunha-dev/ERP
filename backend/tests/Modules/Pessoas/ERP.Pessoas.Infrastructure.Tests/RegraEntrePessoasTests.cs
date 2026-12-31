@@ -2,6 +2,7 @@ using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Application.Exclusao;
+using ERP.Pessoas.Application.FotoDaPessoa;
 using ERP.Pessoas.Application.Restauracao;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
@@ -421,6 +422,12 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
 
         public Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
             consultas.PossuiClientesComVinculoGuardadoAsync(vendedorId, cancellationToken);
+
+        public Task<FotoDto?> ObterFotoAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+            consultas.ObterFotoAsync(pessoaId, cancellationToken);
+
+        public Task<bool> PessoaExisteAsync(Guid id, CancellationToken cancellationToken) =>
+            consultas.PessoaExisteAsync(id, cancellationToken);
 
         // A outra operação é gravada uma vez, logo depois da primeira chamada da consulta escolhida.
         private async Task<bool> DepoisDaConsultaAsync(string consulta, bool resposta)

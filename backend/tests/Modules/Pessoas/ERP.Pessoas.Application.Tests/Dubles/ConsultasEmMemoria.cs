@@ -1,4 +1,5 @@
 using ERP.Pessoas.Application.Abstractions;
+using ERP.Pessoas.Application.FotoDaPessoa;
 
 namespace ERP.Pessoas.Application.Tests.Dubles;
 
@@ -9,6 +10,9 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
     public List<PessoaDto> Pessoas { get; } = [];
 
     public List<Guid> IdsProcurados { get; } = [];
+
+    /// <summary>Fotos guardadas pelo id da pessoa, como a projeção da Infrastructure as entrega (D19 da atividade 6.7).</summary>
+    public Dictionary<Guid, FotoDto> Fotos { get; } = [];
 
     public HashSet<string> EmailsEmUso { get; } = [];
 
@@ -32,6 +36,12 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
         IdsProcurados.Add(id);
         return Task.FromResult(Pessoas.SingleOrDefault(p => p.Id == id));
     }
+
+    public Task<FotoDto?> ObterFotoAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+        Task.FromResult(Fotos.GetValueOrDefault(pessoaId));
+
+    public Task<bool> PessoaExisteAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Pessoas.Exists(p => p.Id == id));
 
     public Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
         VerificarAsync(Verificacao($"Email {email}", pessoaIgnoradaId), EmailsEmUso.Contains(email));

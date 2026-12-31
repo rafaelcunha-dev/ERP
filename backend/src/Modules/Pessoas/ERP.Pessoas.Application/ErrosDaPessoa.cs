@@ -10,6 +10,10 @@ internal static class ErrosDaPessoa
     public static readonly Error NaoEncontrada =
         new("Pessoa.NaoEncontrada", "A pessoa não foi encontrada.", ErrorType.NotFound);
 
+    /// <summary>A pessoa existe, mas não tem foto (D2 e D19 da atividade 6.7): 404 com código próprio, para o cliente separar da pessoa não encontrada.</summary>
+    public static readonly Error FotoNaoEncontrada =
+        new("Pessoa.Foto.NaoEncontrada", "A pessoa não tem foto.", ErrorType.NotFound);
+
     /// <summary>A versão enviada está vazia ou não é Base64 válido (CA-E06-09); 400 no campo da versão.</summary>
     public static readonly Error VersaoInvalida =
         new("Pessoa.Versao.Invalida", "A versão da pessoa não é válida.", field: nameof(AlterarPessoaCommand.Versao));

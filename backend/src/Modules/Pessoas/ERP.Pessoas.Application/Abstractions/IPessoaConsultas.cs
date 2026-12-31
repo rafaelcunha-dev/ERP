@@ -1,3 +1,5 @@
+using ERP.Pessoas.Application.FotoDaPessoa;
+
 namespace ERP.Pessoas.Application.Abstractions;
 
 /// <summary>Porta de leitura do Cadastro de Pessoas (ADR 0002, seções 3 e 4): projeta direto para DTO, sem carregar o agregado.</summary>
@@ -5,6 +7,12 @@ public interface IPessoaConsultas
 {
     /// <summary>A pessoa da empresa atual com o id, inclusive a excluída (RF-10), ou null; a de outra empresa não é encontrada.</summary>
     Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>A foto da pessoa da empresa atual, inclusive da excluída (D3 da atividade 6.7), ou null quando não há foto ou a pessoa não é encontrada.</summary>
+    Task<FotoDto?> ObterFotoAsync(Guid pessoaId, CancellationToken cancellationToken);
+
+    /// <summary>Se a pessoa é da empresa atual, inclusive a excluída (RF-10): separa a pessoa sem foto da não encontrada (D2 da atividade 6.7).</summary>
+    Task<bool> PessoaExisteAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>Se outra pessoa da empresa atual, não excluída, já tem o e-mail, sem diferença de maiúsculas (RN-07 e RN-14).</summary>
     /// <param name="pessoaIgnoradaId">A pessoa em alteração, que não conta (RN-24); null no cadastro.</param>

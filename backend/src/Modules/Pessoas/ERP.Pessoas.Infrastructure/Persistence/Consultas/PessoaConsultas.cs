@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
+using ERP.Pessoas.Application.FotoDaPessoa;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,9 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
                     Id = p.Id,
                     Versao = Convert.ToBase64String(EF.Property<byte[]>(p, PessoaConfiguration.RowVersionProperty)),
                     Excluida = p.Excluida,
+
+                    // Subconsulta EXISTS na tabela da foto, sem os bytes (D4 e D23 da atividade 6.7; CA-E06-25).
+                    TemFoto = contexto.Set<FotoPessoa>().Any(f => f.Id == p.Id),
                     Tipo = p.Tipo,
                     Nome = p.Nome,
                     NomeFantasia = p.NomeFantasia,
@@ -97,6 +101,20 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
 
         return leitura?.ComOsPapeisRetiradosSeparados();
     }
+
+    // A única consulta que seleciona os bytes (D5 da atividade 6.7). A foto só tem o filtro de empresa, e por isso a da pessoa
+    // excluída também é lida (D3), sem desligar filtro nenhum.
+    public Task<FotoDto?> ObterFotoAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+        contexto.Set<FotoPessoa>()
+            .Where(f => f.Id == pessoaId)
+            .Select(f => new FotoDto(f.Foto.Tipo, f.Foto.Conteudo))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    // A pessoa excluída também existe (RF-10): só o filtro de exclusão é desligado, e o de empresa continua (ADR 0003).
+    public Task<bool> PessoaExisteAsync(Guid id, CancellationToken cancellationToken) =>
+        contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .AnyAsync(p => p.Id == id, cancellationToken);
 
     // A comparação sem diferença de caixa vem da collation da coluna (D7 da atividade 4.7).
     public Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>

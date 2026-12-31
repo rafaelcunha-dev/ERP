@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<ConsultarExclusaoDefinitivaHandler>();
         services.AddScoped<EnviarFotoHandler>();
         services.AddScoped<RemoverFotoHandler>();
+        services.AddScoped<ObterFotoHandler>();
 
         return services;
     }

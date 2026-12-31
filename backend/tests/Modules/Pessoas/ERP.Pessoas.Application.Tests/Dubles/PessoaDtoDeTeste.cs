@@ -10,6 +10,7 @@ internal static class PessoaDtoDeTeste
         Id = id,
         Versao = "AAAAAAAAB9E=",
         Excluida = false,
+        TemFoto = false,
         Tipo = TipoPessoa.Fisica,
         Nome = "Ana Souza",
         Email = "ana@empresa.com",
