@@ -146,6 +146,7 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
     // Foto (CA-E06-24; D5 e D18 da atividade 6.7): a cascata do banco apaga a foto junto com a pessoa, ou nada é apagado.
 
     [Fact]
+    [Trait("CA", "CA-E06-24")]
     public async Task A_remocao_pelo_repositorio_apaga_tambem_a_foto()
     {
         Guid empresa = BancoDeTeste.NovaEmpresa();
@@ -162,6 +163,7 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
     }
 
     [Fact]
+    [Trait("CA", "CA-E06-24")]
     public async Task Com_a_remocao_da_pessoa_recusada_pelo_banco_a_foto_continua()
     {
         (Guid empresa, _, Pessoa b) = await GravarCenarioAsync();
@@ -264,7 +266,7 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
         await contexto.SaveChangesAsync(Cancelamento);
     }
 
-    // Direto no contexto, como o repositório da foto fará (passo 4); a pessoa já existe no banco.
+    // Direto no contexto, sem o repositório da foto: o teste é só da cascata do banco; a pessoa já existe no banco.
     private async Task GravarFotoAsync(Guid empresa, Guid pessoaId)
     {
         await using PessoasDbContext contexto = banco.CriarContexto(empresa);
