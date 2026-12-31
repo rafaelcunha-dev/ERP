@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.6 — Exclusão, restauração e exclusão definitiva
+- **Próxima atividade:** 6.7 — Foto da pessoa (PENDÊNCIA-23)
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -36,7 +36,7 @@
   depois da integração da Etapa 06 na `main`
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-30
+- **Última atualização:** 2026-12-31
 
 ---
 
@@ -1136,16 +1136,17 @@ na atividade 6.4):
 - [x] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código ·
   Concluída em 2026-12-30
 - [x] **6.5** — Alteração · Concluída em 2026-12-30
-- [ ] **6.6** — Exclusão, restauração e exclusão definitiva
+- [x] **6.6** — Exclusão, restauração e exclusão definitiva · Concluída em 2026-12-31
 - [ ] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29
 - [ ] **6.8** — Listagem
 - [ ] **6.9** — OpenAPI
 - [ ] **6.10** — Desempenho e PENDÊNCIA-17
 - [ ] **6.11** — Fechamento
 
-Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-18) são verificados nas
-atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4. Na
-atividade 6.4, em 2026-12-30, foram validados:
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-19) são verificados nas
+atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4, e o
+CA-E06-19, em 2026-12-31, na atividade 6.6. Na atividade 6.4, em 2026-12-30, foram
+validados:
 
 - **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
   da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
@@ -1199,6 +1200,37 @@ Os 42 critérios dos requisitos classificados para a atividade têm `Trait` e ex
 requisitos. O CA-450 (indicação do vendedor responsável simultânea à exclusão da pessoa
 vendedora) passou para a atividade 6.6, que cria a exclusão.
 
+Na atividade 6.6, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com as rotas do ciclo de vida:** o `DELETE` de `api/pessoas/{id}`, os
+  `POST` de `api/pessoas/{id}/restauracao` e de `api/pessoas/{id}/exclusao-definitiva` e
+  o `GET` de `api/pessoas/{id}/exclusao-definitiva` entraram no teste pela tabela de
+  rotas, sem mudança no teste; uma dessas rotas declarada anônima, de forma descartável,
+  fez o teste falhar.
+- **CA-E06-10:** a exclusão, a exclusão repetida, a restauração, a restauração repetida e
+  a exclusão definitiva depois de outra exclusão respondem 204, 400, 200, 400 e 204, com
+  as recusas no formato único; a restauração responde com a lista `avisos`, vazia quando
+  não há aviso; a exclusão definitiva da pessoa não excluída recebe 400.
+- **CA-E06-11:** a consulta prévia diz sim para a pessoa vendedora excluída com um
+  cliente de vínculo guardado e não para a sem cliente, só com esse dado e sem alterar
+  nada; a pessoa não excluída recebe 400, e a de outra empresa e a inexistente, 404.
+- **CA-E06-19** (vendedor responsável protegido na restauração): no LocalDB, com dois
+  contextos intercalados, a restauração do cliente que encontra a pessoa vendedora
+  excluída ou sem o papel depois da leitura volta sem vendedor responsável, com o aviso;
+  a exclusão que perde para a restauração é recusada porque a pessoa vendedora possui
+  clientes vinculados, e a retirada do papel Vendedor, pelo conflito de edição; na
+  Application, uma segunda mudança na pessoa vendedora recusa a restauração com o
+  conflito de edição.
+- **TESTE-02, completo:** a exclusão, a restauração, a exclusão definitiva e a consulta
+  prévia da pessoa de outra empresa, excluída ou não, recebem o mesmo 404 da inexistente,
+  e a pessoa continua intacta.
+
+Os 45 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos; os CA-312 e CA-313 têm também o `Trait` na Api, pelo TESTE-02. Ficam para a
+Etapa 08 os CA-292 e CA-310 (confirmação, que a API não recebe) e o texto do aviso dos
+CA-368 e CA-369; a listagem e a busca do CA-443, para a atividade 6.8; o CA-456, para a
+atividade 6.10.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
@@ -1222,6 +1254,7 @@ inclusive a situação, o indicador de contribuinte e o consumidor final (CA-E06
   Application carrega os dados guardados (RN-29).
 - Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
   o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
+  Desde a atividade 6.6, a restauração devolve o aviso na lista `avisos`.
 
 **Pontos do planejamento da Etapa 04:**
 
@@ -1233,9 +1266,10 @@ inclusive a situação, o indicador de contribuinte e o consumidor final (CA-E06
   versão da pessoa vendedora. Desde a atividade 6.5, o cadastro e a alteração que criam
   um vínculo novo gravam a pessoa vendedora junto, sem mudar os seus dados, com a
   condição de versão; o conflito nela repete a operação uma vez, com a recusa da RN-16 se
-  o vendedor deixou de ser apto (CA-451). A exclusão da pessoa vendedora, na atividade
-  6.6, também grava com a condição de versão, e o mesmo mecanismo deve cobrir o CA-450, a
-  confirmar na própria atividade.
+  o vendedor deixou de ser apto (CA-451). Desde a atividade 6.6, a exclusão da pessoa
+  vendedora também grava com a condição de versão, e a restauração de um cliente protege
+  a pessoa vendedora da mesma forma; o conflito repete a operação uma vez, o que cobre o
+  CA-450 e o CA-E06-19.
 
 **Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
 `ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
@@ -1243,8 +1277,8 @@ módulo consome.
 
 **Ponto da atividade 4.5:** a exclusão definitiva precisa de uma operação do domínio que
 desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28).
-Desde a atividade 6.3, a operação existe (`Pessoa.DesfazerVinculoGuardadoComVendedor`), e
-a Application a usa na exclusão definitiva, na atividade 6.6.
+Desde a atividade 6.3, a operação existe (`Pessoa.DesfazerVinculoGuardadoComVendedor`), e,
+desde a atividade 6.6, a Application a usa na exclusão definitiva.
 
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
@@ -1275,7 +1309,7 @@ Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] CA-E06-01 a CA-E06-18 validados, com a evidência registrada.
+- [ ] CA-E06-01 a CA-E06-19 validados, com a evidência registrada.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
