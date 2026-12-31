@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.10 — Desempenho e PENDÊNCIA-17
+- **Próxima atividade:** 6.11 — Fechamento
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -536,7 +536,10 @@ aplicado tanto na leitura quanto na escrita.
   banco da PENDÊNCIA-06.
 - **Busca e ordenação:** collation `Latin1_General_100_CI_AI` só nas colunas de nome e
   nome fantasia; desempate pelo `Id`; paginação por offset. É o mecanismo da
-  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06.
+  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06. Desde a atividade 6.10, a
+  busca compara o termo com um texto de busca gravado com a pessoa, já sem maiúsculas e
+  sem acentos, numa coluna de collation binária; a ordenação continua pela collation do
+  nome.
 - **Exclusão:** filtro nomeado sobre a marca de excluída, sem interceptor de exclusão
   lógica; a exclusão definitiva remove a pessoa com cascata nos papéis, endereços e
   contatos; a referência ao vendedor responsável fica sem cascata e é limpa pela própria
@@ -1141,7 +1144,7 @@ na atividade 6.4):
   2026-12-31
 - [x] **6.8** — Listagem · Concluída em 2026-12-31
 - [x] **6.9** — OpenAPI · Concluída em 2026-12-31
-- [ ] **6.10** — Desempenho e PENDÊNCIA-17
+- [x] **6.10** — Desempenho e PENDÊNCIA-17 · Concluída em 2026-12-31
 - [ ] **6.11** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-27) são verificados nas
@@ -1311,15 +1314,48 @@ Na atividade 6.9, em 2026-12-31, foram validados:
 Nenhum critério dos requisitos foi classificado para a atividade: eles não tratam do
 documento OpenAPI.
 
+Na atividade 6.10, em 2026-12-31, os CA-452 a CA-456 (RNF-04) foram medidos pelo executor
+de desempenho (README, "Medição de desempenho"), sobre a base de referência gerada do zero
+e conferida por tabela e por empresa (1.000.000 de pessoas, 100.000 delas excluídas;
+3,95 GB de dados), com os índices como ficam depois da carga, a API em memória em
+Production e o SQL Server 2022 Express local. Percentil 95 da medição final:
+
+- **CA-452:** 41,2 ms na página 1 e 94,4 ms na última página; atendido.
+- **CA-453:** 90,3 ms na página 1 e 157,3 ms na última página; atendido.
+- **CA-454:** 6,8 ms; atendido.
+- **CA-455:** 23,9 ms no cadastro e 14,9 ms na alteração; atendido.
+- **CA-456:** 16,0 ms na exclusão, 24,4 ms na restauração e 18,8 ms na exclusão
+  definitiva; atendido.
+
+A primeira medição, com o código da atividade 6.8, não atendeu o CA-452 (560,7 ms na
+última página) nem o CA-453 (655,4 ms na página 1 e 4.568,6 ms na última). Com os índices
+reconstruídos, sem fragmentação, os dois continuaram fora do limite (995,7 ms e
+3.743,2 ms na última página): a fragmentação não era a causa (PENDÊNCIA-17). As correções
+entraram na própria atividade:
+
+- **Listagem:** o índice do nome passou a ter só as pessoas não excluídas e as colunas da
+  listagem incluídas, e a página é lida só no índice, sem ir à tabela.
+- **Busca:** a pessoa grava um texto de busca, calculado pelo domínio, com o nome e o
+  apelido sem maiúsculas, sem acentos e sem cedilha, separados para que um termo não junte
+  os dois; o termo é tratado da mesma forma e comparado numa coluna de collation binária,
+  incluída no índice da listagem. O documento só entra na comparação quando o termo, sem a
+  máscara, tem só dígitos, como o documento guardado (RN-14). Os testes de busca da
+  Infrastructure, que já existiam, não mudaram e continuam verdes: o resultado do RF-06 é
+  o mesmo. Diferença aceita: letras que a collation iguala e a decomposição Unicode não,
+  como "ß" e "ss".
+
+Os CA-452 a CA-456 são verificados pelo executor, fora do `dotnet test`, e não têm
+`Trait`. O CA-456, deixado para esta atividade pela 6.6, está entre eles.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
 [requisitos](requisitos/cadastro-pessoas.md) na atividade 6.2, em 2026-12-29. A
 PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
-PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.10, pela
-medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, foi decidida em
-2026-12-29 e está em "Resolvidas"; o código entrou na atividade 6.7, concluída em
-2026-12-31.
+PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 foi resolvida pela medição em
+2026-12-31, na atividade 6.10, e está em "Resolvidas". A PENDÊNCIA-23 (foto da pessoa),
+surgida na atividade 6.4, foi decidida em 2026-12-29 e está em "Resolvidas"; o código
+entrou na atividade 6.7, concluída em 2026-12-31.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -1511,23 +1547,6 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapa 06 — Casos de uso e API
-
-**PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
-
-- **Descrição:** a pessoa é clusterizada por `(TenantId, Id)` e as tabelas filhas por
-  `(TenantId, PessoaId, Id)`. O `Guid` versão 7 cresce no tempo na ordem do .NET, mas o
-  SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
-  na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
-  nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
-- **Resolução:** Etapa 06, na atividade 6.10, pela medição do teste de desempenho (RNF-04
-  dos requisitos; decisões técnicas da Etapa 06, "Chave clusterizada").
-- **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
-  trocar a chave clusterizada.
-- **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
-  descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
-  Server.
-
 ### Etapa 07 — Frontend
 
 **PENDÊNCIA-10 — Biblioteca de componentes de interface**
@@ -1696,6 +1715,17 @@ registrada:
   serviço de armazenamento, coluna na tabela da pessoa, Base64 no JSON e o código ainda na
   atividade 6.4. Custo aceito: o banco cresce com as fotos, e o cadastro com foto faz duas
   requisições.
+- **PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7:** resolvida em 2026-12-31,
+  na atividade 6.10, pela medição (decisões técnicas da Etapa 06, "Chave clusterizada"): a
+  chave atual foi mantida, com a pessoa clusterizada por `(TenantId, Id)` e as tabelas
+  filhas por `(TenantId, PessoaId, Id)`. Na base gerada, os índices clusterizados ficam
+  com cerca de 99% de fragmentação e de 60% a 70% de ocupação das páginas, e os limites do
+  RNF-04 foram atendidos assim. Com os índices reconstruídos, a listagem e a busca
+  continuaram fora do limite; as correções foram nos índices e na busca, sem trocar a
+  chave (atividade 6.10). Alternativas descartadas: gerar o `Id` na ordem do SQL Server e
+  trocar a chave clusterizada. Custo aceito: as tabelas ocupam mais páginas do que
+  ocupariam com inserções no fim do índice; na primeira medição, o índice clusterizado da
+  pessoa tinha 47.448 páginas como gerado e 30.838 reconstruído.
 
 ---
 
