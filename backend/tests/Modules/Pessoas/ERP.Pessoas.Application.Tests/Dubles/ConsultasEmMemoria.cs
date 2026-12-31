@@ -1,5 +1,6 @@
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.FotoDaPessoa;
+using ERP.Pessoas.Application.Listagem;
 
 namespace ERP.Pessoas.Application.Tests.Dubles;
 
@@ -13,6 +14,15 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
 
     /// <summary>Fotos guardadas pelo id da pessoa, como a projeção da Infrastructure as entrega (D19 da atividade 6.7).</summary>
     public Dictionary<Guid, FotoDto> Fotos { get; } = [];
+
+    /// <summary>O resultado da listagem, já filtrado e na ordem da consulta real: o dublê só corta a fatia (filtro, busca e ordem são provados no LocalDB).</summary>
+    public List<PessoaDaListagemDto> PessoasDaListagem { get; } = [];
+
+    /// <summary>Os filtros recebidos pela contagem e pela leitura, na ordem das chamadas, para o teste conferir a conversão do handler.</summary>
+    public List<FiltroDaListagem> FiltrosRecebidos { get; } = [];
+
+    /// <summary>As fatias pedidas pela leitura, na ordem das chamadas.</summary>
+    public List<(int Pular, int Quantidade)> FatiasPedidas { get; } = [];
 
     public HashSet<string> EmailsEmUso { get; } = [];
 
@@ -30,6 +40,20 @@ internal sealed class ConsultasEmMemoria : IPessoaConsultas
 
     /// <summary>Verificações do cadastro, na ordem em que foram pedidas, como "Email ana@empresa.com".</summary>
     public List<string> Verificacoes { get; } = [];
+
+    public Task<int> ContarAsync(FiltroDaListagem filtro, CancellationToken cancellationToken)
+    {
+        FiltrosRecebidos.Add(filtro);
+        return Task.FromResult(PessoasDaListagem.Count);
+    }
+
+    public Task<IReadOnlyList<PessoaDaListagemDto>> ListarAsync(
+        FiltroDaListagem filtro, int pular, int quantidade, CancellationToken cancellationToken)
+    {
+        FiltrosRecebidos.Add(filtro);
+        FatiasPedidas.Add((pular, quantidade));
+        return Task.FromResult<IReadOnlyList<PessoaDaListagemDto>>([.. PessoasDaListagem.Skip(pular).Take(quantidade)]);
+    }
 
     public Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken)
     {

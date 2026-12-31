@@ -1,10 +1,20 @@
 using ERP.Pessoas.Application.FotoDaPessoa;
+using ERP.Pessoas.Application.Listagem;
 
 namespace ERP.Pessoas.Application.Abstractions;
 
 /// <summary>Porta de leitura do Cadastro de Pessoas (ADR 0002, seções 3 e 4): projeta direto para DTO, sem carregar o agregado.</summary>
 public interface IPessoaConsultas
 {
+    /// <summary>Quantas pessoas da empresa atual atendem ao filtro (RF-05 a RF-07): o total da listagem, de que sai o total de páginas (RF-08).</summary>
+    Task<int> ContarAsync(FiltroDaListagem filtro, CancellationToken cancellationToken);
+
+    /// <summary>As pessoas da empresa atual que atendem ao filtro, ordenadas pelo nome, sem diferença de maiúsculas nem de acentos, com desempate pelo id (RF-09).</summary>
+    /// <param name="pular">Quantas pessoas da ordem pular antes da fatia, zero ou mais.</param>
+    /// <param name="quantidade">Quantas pessoas ler, no máximo.</param>
+    Task<IReadOnlyList<PessoaDaListagemDto>> ListarAsync(
+        FiltroDaListagem filtro, int pular, int quantidade, CancellationToken cancellationToken);
+
     /// <summary>A pessoa da empresa atual com o id, inclusive a excluída (RF-10), ou null; a de outra empresa não é encontrada.</summary>
     Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken);
 

@@ -3,6 +3,7 @@ using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.FotoDaPessoa;
+using ERP.Pessoas.Application.Listagem;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,32 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Consultas;
 /// <summary>Porta de leitura no PessoasDbContext: os filtros de empresa e de exclusão valem em todas as perguntas (ADR 0003 e ADR 0004).</summary>
 internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsultas
 {
+    public Task<int> ContarAsync(FiltroDaListagem filtro, CancellationToken cancellationToken) =>
+        DaListagem(filtro).CountAsync(cancellationToken);
+
+    // Ordem do RF-09: o nome, pela collation sem acento, e o Id no desempate (decisões técnicas da Etapa 04).
+    public async Task<IReadOnlyList<PessoaDaListagemDto>> ListarAsync(
+        FiltroDaListagem filtro, int pular, int quantidade, CancellationToken cancellationToken) =>
+        await DaListagem(filtro)
+            .OrderBy(p => p.Nome)
+            .ThenBy(p => p.Id)
+            .Skip(pular)
+            .Take(quantidade)
+            .Select(p => new PessoaDaListagemDto
+            {
+                Id = p.Id,
+                Tipo = p.Tipo,
+                Nome = p.Nome,
+                NomeFantasia = p.NomeFantasia,
+                Documento = p.Documento == null ? null : p.Documento.Numero,
+                Celular = p.Celular,
+                Telefone = p.Telefone,
+                Email = p.Email,
+                Situacao = p.Situacao,
+                Excluida = p.Excluida,
+            })
+            .ToListAsync(cancellationToken);
+
     // A pessoa excluída também é lida, só para leitura (RF-10): só o filtro de exclusão é desligado, e o de empresa continua (ADR 0003).
     // O endereço principal vem primeiro, e o resto das listas numa ordem fixa, porque a ordem de inclusão não é gravada.
     public async Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken)
@@ -168,6 +195,52 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
             && p.Cliente != null
             && p.Cliente.VendedorResponsavelId == vendedorId
             && (p.Excluida || p.Cliente.Retirado);
+
+    // Situação, papel e busca juntos (RF-06 e RF-07, "Combinação"); o filtro de empresa vale sempre (ADR 0003).
+    private IQueryable<Pessoa> DaListagem(FiltroDaListagem filtro)
+    {
+        // A excluída só aparece em Excluidas, qualquer que seja a situação guardada (RN-25): só aí o filtro de exclusão é desligado.
+        IQueryable<Pessoa> pessoas = filtro.Situacao switch
+        {
+            SituacaoDaListagem.Todas => contexto.Pessoas,
+            SituacaoDaListagem.Ativas => contexto.Pessoas.Where(p => p.Situacao == SituacaoPessoa.Ativa),
+            SituacaoDaListagem.Bloqueadas => contexto.Pessoas.Where(p => p.Situacao == SituacaoPessoa.Bloqueada),
+            SituacaoDaListagem.Excluidas => contexto.Pessoas
+                .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+                .Where(p => p.Excluida),
+            _ => throw new ArgumentOutOfRangeException(nameof(filtro), filtro.Situacao, "Situação da listagem sem filtro definido."),
+        };
+
+        // O papel retirado não conta (RN-29); o vendedor inativo conta (RN-18); na excluída, vale o papel de quando foi excluída (RN-26).
+        pessoas = filtro.Papel switch
+        {
+            null => pessoas,
+            PapelDaListagem.Cliente => pessoas.Where(p => p.Cliente != null && !p.Cliente.Retirado),
+            PapelDaListagem.Fornecedor => pessoas.Where(p => p.Fornecedor != null && !p.Fornecedor.Retirado),
+            PapelDaListagem.Vendedor => pessoas.Where(p => p.Vendedor != null && !p.Vendedor.Retirado),
+            PapelDaListagem.Transportadora => pessoas.Where(p => p.Transportadora != null && !p.Transportadora.Retirado),
+            PapelDaListagem.Colaborador => pessoas.Where(p => p.Colaborador != null && !p.Colaborador.Retirado),
+            _ => throw new ArgumentOutOfRangeException(nameof(filtro), filtro.Papel, "Papel da listagem sem filtro definido."),
+        };
+
+        if (filtro.Termo is not { } termo)
+        {
+            return pessoas;
+        }
+
+        // O termo inteiro, em qualquer parte do nome ou do apelido; o documento só entra com o termo sem a máscara (RF-06).
+        string texto = termo.Texto;
+        if (termo.Documento is not { } documento)
+        {
+            return pessoas.Where(p => p.Nome.Contains(texto) || (p.NomeFantasia != null && p.NomeFantasia.Contains(texto)));
+        }
+
+        // A conversão dupla faz o EF Core ler a coluna do documento como o texto guardado, sem o conversor (risco técnico do passo 5.5).
+        return pessoas.Where(p =>
+            p.Nome.Contains(texto)
+            || (p.NomeFantasia != null && p.NomeFantasia.Contains(texto))
+            || (p.Documento != null && ((string)(object)p.Documento).Contains(documento)));
+    }
 
     // Na alteração, a própria pessoa não conta (RN-24); o filtro só entra no SQL quando há id.
     private IQueryable<Pessoa> OutrasPessoas(Guid? pessoaIgnoradaId) =>

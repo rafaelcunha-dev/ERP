@@ -3,6 +3,7 @@ using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Application.Exclusao;
 using ERP.Pessoas.Application.FotoDaPessoa;
+using ERP.Pessoas.Application.Listagem;
 using ERP.Pessoas.Application.Restauracao;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
@@ -428,6 +429,13 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
 
         public Task<bool> PessoaExisteAsync(Guid id, CancellationToken cancellationToken) =>
             consultas.PessoaExisteAsync(id, cancellationToken);
+
+        public Task<int> ContarAsync(FiltroDaListagem filtro, CancellationToken cancellationToken) =>
+            consultas.ContarAsync(filtro, cancellationToken);
+
+        public Task<IReadOnlyList<PessoaDaListagemDto>> ListarAsync(
+            FiltroDaListagem filtro, int pular, int quantidade, CancellationToken cancellationToken) =>
+            consultas.ListarAsync(filtro, pular, quantidade, cancellationToken);
 
         // A outra operação é gravada uma vez, logo depois da primeira chamada da consulta escolhida.
         private async Task<bool> DepoisDaConsultaAsync(string consulta, bool resposta)
