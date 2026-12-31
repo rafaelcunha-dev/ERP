@@ -28,7 +28,13 @@ internal sealed class ApiEmMemoria : WebApplicationFactory<PessoasController>
     private readonly string _chave = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
     /// <summary>Os clientes usam HTTPS (ADR 0008).</summary>
-    public ApiEmMemoria() => ClientOptions.BaseAddress = new Uri("https://localhost");
+    public ApiEmMemoria()
+    {
+        // Raiz de conteúdo na saída do executor, que tem o appsettings.json da Api: sem ela, a fábrica monta a pasta pela solução
+        // (backend\ERP.Api, que não existe) quando o dotnet run parte de outra pasta que não a de saída.
+        Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_ERP_API", AppContext.BaseDirectory);
+        ClientOptions.BaseAddress = new Uri("https://localhost");
+    }
 
     /// <summary>O PessoasDbContext (internal), alcançado pela unidade de trabalho, como nos testes da Api.</summary>
     public static DbContext ContextoDePessoas(AsyncServiceScope escopo) =>

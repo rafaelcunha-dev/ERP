@@ -83,6 +83,7 @@ internal sealed class DadosDaBase
 
     private DadosEndereco Endereco(bool principal) => new()
     {
+        NomeLocal = principal ? "Sede" : "Entrega",
         Cep = $"{_sorteio.Next(1_000_000, 100_000_000):D8}",
         Logradouro = $"Rua {Sortear(_sobrenomes)}",
         Numero = $"{_sorteio.Next(1, 3000)}",
