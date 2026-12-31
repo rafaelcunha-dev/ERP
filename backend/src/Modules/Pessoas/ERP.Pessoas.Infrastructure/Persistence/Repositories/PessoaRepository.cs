@@ -2,6 +2,7 @@ using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
+using ERP.Pessoas.Infrastructure.Persistence.Consultas;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Persistence.Repositories;
@@ -11,20 +12,15 @@ internal sealed class PessoaRepository(PessoasDbContext contexto) : IPessoaRepos
 {
     public void Adicionar(Pessoa pessoa) => contexto.Pessoas.Add(pessoa);
 
-    // Só o filtro de exclusão é desligado: a pessoa excluída é lida para o domínio recusar a operação, e o de empresa continua (ADR 0003 e ADR 0004).
-    // AsSingleQuery: com duas coleções, o EF Core avisa sobre a consulta cartesiana, e o aviso vira exceção.
     public Task<Pessoa?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
-        contexto.Pessoas
-            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
-            .Include(p => p.Cliente)
-            .Include(p => p.Fornecedor)
-            .Include(p => p.Vendedor)
-            .Include(p => p.Transportadora)
-            .Include(p => p.Colaborador)
-            .Include(p => p.Enderecos)
-            .Include(p => p.Contatos)
-            .AsSingleQuery()
-            .SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+        PessoasInteiras().SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    // A mesma condição da consulta prévia (PessoaConsultas), para o aviso e a operação verem os mesmos clientes.
+    public async Task<IReadOnlyList<Pessoa>> ObterClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+        await PessoasInteiras().Where(PessoaConsultas.ComVinculoGuardado(vendedorId)).ToListAsync(cancellationToken);
+
+    // Com as partes carregadas, o EF Core as apaga antes da pessoa, na mesma transação; a cascata do banco cobre o que não estiver carregado (ADR 0004).
+    public void Remover(Pessoa pessoa) => contexto.Pessoas.Remove(pessoa);
 
     // A versão lida é também o valor que a gravação confere no WHERE da rowversion.
     public bool VersaoConfere(Pessoa pessoa, byte[] versao) =>
@@ -43,4 +39,18 @@ internal sealed class PessoaRepository(PessoasDbContext contexto) : IPessoaRepos
             contexto.Entry(vendedor).Property(p => p.Situacao).IsModified = true;
         }
     }
+
+    // Só o filtro de exclusão é desligado: a pessoa excluída é lida para o domínio recusar ou permitir a operação, e o de empresa continua (ADR 0003 e ADR 0004).
+    // AsSingleQuery: com duas coleções, o EF Core avisa sobre a consulta cartesiana, e o aviso vira exceção.
+    private IQueryable<Pessoa> PessoasInteiras() =>
+        contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .Include(p => p.Cliente)
+            .Include(p => p.Fornecedor)
+            .Include(p => p.Vendedor)
+            .Include(p => p.Transportadora)
+            .Include(p => p.Colaborador)
+            .Include(p => p.Enderecos)
+            .Include(p => p.Contatos)
+            .AsSingleQuery();
 }

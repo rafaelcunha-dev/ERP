@@ -2,12 +2,14 @@ using ERP.BuildingBlocks.Infrastructure;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
+using ERP.Pessoas.Infrastructure.Persistence.Repositories;
+using ERP.SharedKernel;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
-/// <summary>Exclusão definitiva no banco (CA-E04-10, RN-28, D4 da Etapa 04): cascata nas partes e referência do vendedor responsável sem cascata.</summary>
+/// <summary>Exclusão definitiva no banco (CA-E04-10, RN-28, D4 da Etapa 04): cascata nas partes e referência do vendedor responsável sem cascata; leitura dos vínculos guardados e remoção pelo repositório (D5 da atividade 6.6).</summary>
 public class ExclusaoDefinitivaTests(BancoDeTeste banco)
 {
     private const string FkVendedorResponsavel = "FK_Clientes_Pessoas_TenantId_VendedorResponsavelId";
@@ -70,6 +72,175 @@ public class ExclusaoDefinitivaTests(BancoDeTeste banco)
         Pessoa aGravada = await PessoasDeTeste.CarregarAsync(leitura, a.Id);
         Assert.Null(aGravada.Cliente!.VendedorResponsavelId);
     }
+
+    // Repositório (D5 da atividade 6.6): a leitura dos clientes com vínculo guardado e a remoção, como o handler as usará.
+
+    [Fact]
+    public async Task A_leitura_traz_inteiros_os_clientes_excluidos_ou_com_o_papel_retirado_e_so_eles()
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
+        Pessoa vendedora = Vendedora();
+        Assert.True(vendedora.IncluirCliente(new DadosCliente { VendedorResponsavelId = vendedora.Id }).IsSuccess);
+        Pessoa excluido = ClienteDe(vendedora.Id);
+        Pessoa retirado = ClienteDe(vendedora.Id);
+        Pessoa emAtividade = ClienteDe(vendedora.Id);
+        await GravarAsync(empresa, vendedora, excluido, retirado, emAtividade);
+        await AlterarAsync(empresa, excluido.Id, p => p.Excluir(possuiClientesVinculados: false));
+        await AlterarAsync(empresa, retirado.Id, p => p.RetirarCliente());
+
+        await using PessoasDbContext contexto = banco.CriarContexto(empresa);
+        IReadOnlyList<Pessoa> clientes =
+            await new PessoaRepository(contexto).ObterClientesComVinculoGuardadoAsync(vendedora.Id, Cancelamento);
+
+        Assert.Equal(new[] { excluido.Id, retirado.Id }.Order(), clientes.Select(c => c.Id).Order());
+        Assert.All(clientes, c => Assert.Single(c.Enderecos));
+        Assert.All(clientes, c => Assert.Single(c.Contatos));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-309")]
+    public async Task A_remocao_pelo_repositorio_apaga_a_pessoa_o_papel_o_endereco_e_o_contato()
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
+        Pessoa pessoa = ClienteDe(vendedorId: null);
+        await GravarAsync(empresa, pessoa);
+        await AlterarAsync(empresa, pessoa.Id, p => p.Excluir(possuiClientesVinculados: false));
+
+        await RemoverPeloRepositorioAsync(empresa, pessoa.Id);
+
+        await using PessoasDbContext leitura = banco.CriarContexto(empresa);
+        Assert.False(await ExisteAsync(leitura, pessoa.Id));
+        Assert.Equal(0, await ContarPartesAsync<Cliente>(leitura, pessoa.Id));
+        Assert.Equal(0, await ContarPartesAsync<Endereco>(leitura, pessoa.Id));
+        Assert.Equal(0, await ContarPartesAsync<Contato>(leitura, pessoa.Id));
+    }
+
+    [Theory]
+    [Trait("CA", "CA-365")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Os_vinculos_guardados_sao_desfeitos_na_mesma_gravacao_da_remocao(bool clienteExcluido) =>
+        await AssertVinculoDesfeitoNaRemocaoAsync(clienteExcluido, vendedorRetirado: false);
+
+    [Fact]
+    [Trait("CA", "CA-372")]
+    public async Task Os_vinculos_guardados_sao_desfeitos_tambem_com_o_papel_vendedor_ja_retirado() =>
+        await AssertVinculoDesfeitoNaRemocaoAsync(clienteExcluido: true, vendedorRetirado: true);
+
+    [Fact]
+    public async Task A_propria_vendedora_e_removida_sem_a_recusa_da_chave_do_vendedor_responsavel()
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
+        Pessoa vendedora = Vendedora();
+        Assert.True(vendedora.IncluirCliente(new DadosCliente { VendedorResponsavelId = vendedora.Id }).IsSuccess);
+        await GravarAsync(empresa, vendedora);
+        await AlterarAsync(empresa, vendedora.Id, p => p.Excluir(possuiClientesVinculados: false));
+
+        await RemoverPeloRepositorioAsync(empresa, vendedora.Id);
+
+        await using PessoasDbContext leitura = banco.CriarContexto(empresa);
+        Assert.False(await ExisteAsync(leitura, vendedora.Id));
+        Assert.Equal(0, await ContarPartesAsync<Cliente>(leitura, vendedora.Id));
+    }
+
+    // A, cliente de B, excluída ou com o papel Cliente retirado; B excluída, com o papel Vendedor retirado antes, se pedido.
+    private async Task AssertVinculoDesfeitoNaRemocaoAsync(bool clienteExcluido, bool vendedorRetirado)
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
+        Pessoa b = Vendedora();
+        Pessoa a = ClienteDe(b.Id);
+        await GravarAsync(empresa, b, a);
+        await AlterarAsync(
+            empresa, a.Id, p => clienteExcluido ? p.Excluir(possuiClientesVinculados: false) : p.RetirarCliente());
+        if (vendedorRetirado)
+        {
+            await AlterarAsync(empresa, b.Id, p => p.RetirarVendedor(possuiOutrosClientesVinculados: false));
+        }
+
+        await AlterarAsync(empresa, b.Id, p => p.Excluir(possuiClientesVinculados: false));
+
+        await using (PessoasDbContext remocao = banco.CriarContexto(empresa))
+        {
+            PessoaRepository repositorio = new(remocao);
+            foreach (Pessoa cliente in await repositorio.ObterClientesComVinculoGuardadoAsync(b.Id, Cancelamento))
+            {
+                Assert.True(cliente.DesfazerVinculoGuardadoComVendedor(b.Id).IsSuccess);
+            }
+
+            Pessoa vendedora = Assert.IsType<Pessoa>(await repositorio.ObterPorIdAsync(b.Id, Cancelamento));
+            Assert.True(vendedora.VerificarExclusaoDefinitiva().IsSuccess);
+            repositorio.Remover(vendedora);
+            await remocao.SaveChangesAsync(Cancelamento);
+        }
+
+        await using PessoasDbContext leitura = banco.CriarContexto(empresa);
+        Assert.False(await ExisteAsync(leitura, b.Id));
+        Pessoa aGravada = await PessoasDeTeste.CarregarAsync(leitura, a.Id);
+        Assert.NotNull(aGravada.Cliente);
+        Assert.Null(aGravada.Cliente.VendedorResponsavelId);
+    }
+
+    // Como o handler fará: a pessoa lida inteira pelo repositório, verificada pelo domínio e removida.
+    private async Task RemoverPeloRepositorioAsync(Guid empresa, Guid pessoaId)
+    {
+        await using PessoasDbContext remocao = banco.CriarContexto(empresa);
+        PessoaRepository repositorio = new(remocao);
+        Pessoa pessoa = Assert.IsType<Pessoa>(await repositorio.ObterPorIdAsync(pessoaId, Cancelamento));
+        Assert.True(pessoa.VerificarExclusaoDefinitiva().IsSuccess);
+        repositorio.Remover(pessoa);
+        await remocao.SaveChangesAsync(Cancelamento);
+    }
+
+    private static Pessoa Vendedora() => PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
+    {
+        Tipo = TipoPessoa.Fisica,
+        Nome = "Vendedora",
+        Email = $"{Guid.CreateVersion7():N}@teste.com",
+        Vendedor = new DadosVendedor(),
+    });
+
+    // Cliente com um endereço e um contato; o vendedor responsável já apto, verificado pela Application, não aqui.
+    private static Pessoa ClienteDe(Guid? vendedorId) => PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
+    {
+        Tipo = TipoPessoa.Fisica,
+        Nome = "Cliente",
+        Email = $"{Guid.CreateVersion7():N}@teste.com",
+        Cliente = new DadosCliente { VendedorResponsavelId = vendedorId, VendedorResponsavelApto = vendedorId is not null },
+        Enderecos =
+        [
+            new DadosEndereco
+            {
+                NomeLocal = "Casa",
+                Cep = "01001-000",
+                Logradouro = "Praça da Sé",
+                Numero = "1",
+                Bairro = "Sé",
+                Cidade = "São Paulo",
+                Uf = "SP",
+            },
+        ],
+        Contatos = [new DadosContato { Nome = "Contato" }],
+    });
+
+    private async Task GravarAsync(Guid empresa, params Pessoa[] pessoas)
+    {
+        await using PessoasDbContext contexto = banco.CriarContexto(empresa);
+        contexto.Pessoas.AddRange(pessoas);
+        await contexto.SaveChangesAsync(Cancelamento);
+    }
+
+    // Como na operação real: a pessoa é carregada com as partes, alterada pelo domínio, que precisa aceitar, e gravada.
+    private async Task AlterarAsync(Guid empresa, Guid pessoaId, Func<Pessoa, Result> operacao)
+    {
+        await using PessoasDbContext contexto = banco.CriarContexto(empresa);
+        Assert.True(operacao(await PessoasDeTeste.CarregarAsync(contexto, pessoaId)).IsSuccess);
+        await contexto.SaveChangesAsync(Cancelamento);
+    }
+
+    private static Task<bool> ExisteAsync(PessoasDbContext contexto, Guid pessoaId) =>
+        contexto.Pessoas
+            .IgnoreQueryFilters([TenantDbContext.SoftDeleteFilter])
+            .AnyAsync(p => p.Id == pessoaId, Cancelamento);
 
     // B, vendedora com papel, endereço e contato; A, cliente de B. As duas são excluídas, como na operação real:
     // com A excluída, B não tem clientes vinculados e pode ser excluída (RN-26).

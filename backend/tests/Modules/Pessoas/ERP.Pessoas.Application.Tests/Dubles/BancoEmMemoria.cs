@@ -8,7 +8,12 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
 {
     private readonly List<Pessoa> _pendentes = [];
 
+    private readonly List<Pessoa> _remocoesPendentes = [];
+
     public List<Pessoa> Pessoas { get; } = [];
+
+    /// <summary>Pessoas removidas pelas gravações aceitas, na ordem das remoções.</summary>
+    public List<Pessoa> Removidas { get; } = [];
 
     public int Gravacoes { get; private set; }
 
@@ -51,25 +56,50 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
 
     public bool VersaoConfere(Pessoa pessoa, byte[] versao) => !ComVersaoDiferente.Contains(pessoa.Id);
 
+    // A mesma condição da Infrastructure: outra pessoa, excluída ou com o papel Cliente retirado, que guarda o vendedor (RN-28).
+    public Task<IReadOnlyList<Pessoa>> ObterClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Pessoa>>(
+        [
+            .. Pessoas.Where(p => p.Id != vendedorId
+                && p.Cliente?.VendedorResponsavelId == vendedorId
+                && (p.Excluida || p.Cliente.Retirado)),
+        ]);
+
+    // A remoção só vale na gravação aceita, como no banco; a recusada a descarta.
+    public void Remover(Pessoa pessoa) => _remocoesPendentes.Add(pessoa);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         Gravacoes++;
         if (ConflitosNaGravacao.TryDequeue(out Guid pessoaId))
         {
             AoConflitar?.Invoke();
-            _pendentes.Clear();
+            DescartarPendentes();
             throw new ConflitoDeEdicaoException([pessoaId], new InvalidOperationException("Versão do banco em memória."));
         }
 
         if (ValorGravadoPorOutraOperacao is { } valor)
         {
-            _pendentes.Clear();
+            DescartarPendentes();
             throw new ValorUnicoEmUsoException(valor, new InvalidOperationException("Índice único do banco em memória."));
         }
 
         Pessoas.AddRange(_pendentes);
         consultas.Pessoas.AddRange(_pendentes.Select(pessoa => PessoaDtoDeTeste.Minima(pessoa.Id)));
-        _pendentes.Clear();
+        foreach (Pessoa removida in _remocoesPendentes)
+        {
+            Pessoas.Remove(removida);
+            consultas.Pessoas.RemoveAll(p => p.Id == removida.Id);
+            Removidas.Add(removida);
+        }
+
+        DescartarPendentes();
         return Task.CompletedTask;
+    }
+
+    private void DescartarPendentes()
+    {
+        _pendentes.Clear();
+        _remocoesPendentes.Clear();
     }
 }

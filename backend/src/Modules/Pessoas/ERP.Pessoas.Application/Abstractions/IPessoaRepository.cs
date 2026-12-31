@@ -22,4 +22,10 @@ public interface IPessoaRepository
     /// <see cref="ConflitoDeEdicaoException"/> com o id dela. Sem pessoa encontrada, não faz nada: a consulta da aptidão recusa.
     /// </summary>
     Task ProtegerVendedorAsync(Guid vendedorId, CancellationToken cancellationToken);
+
+    /// <summary>Os clientes da empresa atual com vínculo guardado com a pessoa vendedora (RN-28): excluídos ou com o papel Cliente retirado, inteiros, para a exclusão definitiva desfazer o vínculo na mesma gravação; a própria pessoa não entra.</summary>
+    Task<IReadOnlyList<Pessoa>> ObterClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken);
+
+    /// <summary>Remove a pessoa, com as suas partes, no próximo <see cref="IUnitOfWork.SaveChangesAsync"/> (ADR 0004: a remoção é a exclusão definitiva, e quem a permite é o domínio).</summary>
+    void Remover(Pessoa pessoa);
 }
