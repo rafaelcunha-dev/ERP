@@ -1,6 +1,8 @@
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
 using ERP.Pessoas.Application.Alteracao;
+using ERP.Pessoas.Application.Exclusao;
+using ERP.Pessoas.Application.Restauracao;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.Pessoas.Infrastructure.Persistence.Consultas;
@@ -10,9 +12,10 @@ using ERP.SharedKernel;
 namespace ERP.Pessoas.Infrastructure.Tests;
 
 /// <summary>
-/// Regra entre pessoas sob operações simultâneas (RNF-03 e RN-16; D23 e D24 da atividade 6.5): a indicação de um vendedor novo
-/// protege a pessoa vendedora, e a indicação e a retirada do papel Vendedor disputam a mesma versão. A corrida é feita à mão,
-/// com dois contextos intercalados, para ser determinística.
+/// Regra entre pessoas e situação da pessoa sob operações simultâneas (RNF-03, RN-16, RN-26 e RN-27; D23 e D24 da atividade 6.5;
+/// D9 da atividade 6.6): a indicação de um vendedor novo e a restauração de um cliente protegem a pessoa vendedora, e elas, a
+/// exclusão e a retirada do papel Vendedor disputam a mesma versão; duas exclusões disputam a versão da própria pessoa. A corrida
+/// é feita à mão, com dois contextos intercalados, para ser determinística.
 /// </summary>
 public class RegraEntrePessoasTests(BancoDeTeste banco)
 {
@@ -75,7 +78,8 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
         PessoaDto consultaDeA = await ConsultarAsync(empresa, idDeA);
         await using PessoasDbContext indicacao = banco.CriarContexto(empresa);
         await using PessoasDbContext retirada = banco.CriarContexto(empresa);
-        ConsultasComOperacaoNoMeio consultas = new(new PessoaConsultas(indicacao), () => RetirarVendedorAsync(retirada, idDeB));
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(indicacao), nameof(IPessoaConsultas.VendedorAptoAsync), () => RetirarVendedorAsync(retirada, idDeB));
         AlterarPessoaHandler handler = new(new PessoaRepository(indicacao), indicacao, consultas, TimeProvider.System);
         DadosAlteracaoPessoa dados = new()
         {
@@ -89,6 +93,166 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
         Assert.Equal(1, consultas.OperacoesNoMeio);
         Assert.Null((await LerAsync(empresa, idDeA)).Cliente!.VendedorResponsavelId);
         Assert.True((await LerAsync(empresa, idDeB)).Vendedor!.Retirado);
+    }
+
+    // Exclusão e restauração (D9 da atividade 6.6): o handler real de quem perde a corrida, com a operação de quem ganha gravada
+    // por outro contexto logo depois da primeira chamada de uma consulta; a nova tentativa relê o estado gravado.
+
+    [Fact]
+    [Trait("CA", "CA-448")]
+    public async Task A_exclusao_que_perde_a_corrida_para_outra_exclusao_e_recusada_por_ja_excluida()
+    {
+        (Guid empresa, Guid idDeA, _) = await GravarClienteEVendedorAsync();
+        await using PessoasDbContext exclusao = banco.CriarContexto(empresa);
+        await using PessoasDbContext outraExclusao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(exclusao), nameof(IPessoaConsultas.PossuiOutrosClientesVinculadosAsync),
+            () => ExcluirAsync(outraExclusao, idDeA));
+
+        Result resultado = await new ExcluirPessoaHandler(new PessoaRepository(exclusao), exclusao, consultas)
+            .ExecutarAsync(new ExcluirPessoaCommand(idDeA), Cancelamento);
+
+        Assert.Equal("Pessoa.Exclusao.JaExcluida", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Assert.True((await LerAsync(empresa, idDeA)).Excluida);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-450")]
+    public async Task A_exclusao_do_vendedor_que_perde_a_corrida_para_a_indicacao_e_recusada_pelos_clientes_vinculados()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteEVendedorAsync();
+        await using PessoasDbContext exclusao = banco.CriarContexto(empresa);
+        await using PessoasDbContext indicacao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(exclusao), nameof(IPessoaConsultas.PossuiOutrosClientesVinculadosAsync),
+            () => IndicarVendedorAsync(indicacao, idDeA, idDeB));
+
+        Result resultado = await new ExcluirPessoaHandler(new PessoaRepository(exclusao), exclusao, consultas)
+            .ExecutarAsync(new ExcluirPessoaCommand(idDeB), Cancelamento);
+
+        Assert.Equal("Vendedor.ClientesVinculados", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Assert.Equal(idDeB, (await LerAsync(empresa, idDeA)).Cliente!.VendedorResponsavelId);
+        Assert.False((await LerAsync(empresa, idDeB)).Excluida);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-450")]
+    public async Task A_indicacao_que_perde_a_corrida_para_a_exclusao_do_vendedor_e_recusada_pela_aptidao()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteEVendedorAsync();
+        PessoaDto consultaDeA = await ConsultarAsync(empresa, idDeA);
+        await using PessoasDbContext indicacao = banco.CriarContexto(empresa);
+        await using PessoasDbContext exclusao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(indicacao), nameof(IPessoaConsultas.VendedorAptoAsync), () => ExcluirAsync(exclusao, idDeB));
+        AlterarPessoaHandler handler = new(new PessoaRepository(indicacao), indicacao, consultas, TimeProvider.System);
+        DadosAlteracaoPessoa dados = new()
+        {
+            Comuns = new DadosComunsPessoa { Tipo = consultaDeA.Tipo, Nome = consultaDeA.Nome, Email = consultaDeA.Email },
+            Cliente = new DadosCliente { VendedorResponsavelId = idDeB },
+        };
+
+        Result<PessoaDto> resultado = await handler.ExecutarAsync(new AlterarPessoaCommand(idDeA, consultaDeA.Versao, dados), Cancelamento);
+
+        Assert.Equal("Cliente.VendedorResponsavel.Inapto", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Assert.Null((await LerAsync(empresa, idDeA)).Cliente!.VendedorResponsavelId);
+        Assert.True((await LerAsync(empresa, idDeB)).Excluida);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-E06-19")]
+    public async Task A_restauracao_que_perde_a_corrida_para_a_exclusao_do_vendedor_desfaz_o_vinculo_com_o_aviso()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteExcluidoDoVendedorAsync();
+        await using PessoasDbContext restauracao = banco.CriarContexto(empresa);
+        await using PessoasDbContext exclusao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(restauracao), nameof(IPessoaConsultas.VendedorExercePapelAsync), () => ExcluirAsync(exclusao, idDeB));
+
+        Result<RestauracaoDto> resultado = await new RestaurarPessoaHandler(new PessoaRepository(restauracao), restauracao, consultas)
+            .ExecutarAsync(new RestaurarPessoaCommand(idDeA), Cancelamento);
+
+        Assert.Equal("Cliente.VendedorResponsavel.Desfeito", Assert.Single(resultado.Value.Avisos).Codigo);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Pessoa a = await LerAsync(empresa, idDeA);
+        Assert.False(a.Excluida);
+        Assert.Null(a.Cliente!.VendedorResponsavelId);
+        Assert.True((await LerAsync(empresa, idDeB)).Excluida);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-E06-19")]
+    public async Task A_exclusao_do_vendedor_que_perde_a_corrida_para_a_restauracao_e_recusada_pelos_clientes_vinculados()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteExcluidoDoVendedorAsync();
+        await using PessoasDbContext exclusao = banco.CriarContexto(empresa);
+        await using PessoasDbContext restauracao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(exclusao), nameof(IPessoaConsultas.PossuiOutrosClientesVinculadosAsync),
+            () => RestaurarAsync(restauracao, idDeA));
+
+        Result resultado = await new ExcluirPessoaHandler(new PessoaRepository(exclusao), exclusao, consultas)
+            .ExecutarAsync(new ExcluirPessoaCommand(idDeB), Cancelamento);
+
+        Assert.Equal("Vendedor.ClientesVinculados", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Pessoa a = await LerAsync(empresa, idDeA);
+        Assert.False(a.Excluida);
+        Assert.Equal(idDeB, a.Cliente!.VendedorResponsavelId);
+        Assert.False((await LerAsync(empresa, idDeB)).Excluida);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-E06-19")]
+    public async Task A_restauracao_que_perde_a_corrida_para_a_retirada_do_vendedor_desfaz_o_vinculo_com_o_aviso()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteExcluidoDoVendedorAsync();
+        await using PessoasDbContext restauracao = banco.CriarContexto(empresa);
+        await using PessoasDbContext retirada = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(restauracao), nameof(IPessoaConsultas.VendedorExercePapelAsync),
+            () => RetirarVendedorAsync(retirada, idDeB));
+
+        Result<RestauracaoDto> resultado = await new RestaurarPessoaHandler(new PessoaRepository(restauracao), restauracao, consultas)
+            .ExecutarAsync(new RestaurarPessoaCommand(idDeA), Cancelamento);
+
+        Assert.Equal("Cliente.VendedorResponsavel.Desfeito", Assert.Single(resultado.Value.Avisos).Codigo);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Pessoa a = await LerAsync(empresa, idDeA);
+        Assert.False(a.Excluida);
+        Assert.Null(a.Cliente!.VendedorResponsavelId);
+        Assert.True((await LerAsync(empresa, idDeB)).Vendedor!.Retirado);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-E06-19")]
+    public async Task A_retirada_do_vendedor_que_perde_a_corrida_para_a_restauracao_e_recusada_pelo_conflito_de_edicao()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteExcluidoDoVendedorAsync();
+        PessoaDto consultaDeB = await ConsultarAsync(empresa, idDeB);
+        await using PessoasDbContext retirada = banco.CriarContexto(empresa);
+        await using PessoasDbContext restauracao = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(
+            new PessoaConsultas(retirada), nameof(IPessoaConsultas.PossuiOutrosClientesVinculadosAsync),
+            () => RestaurarAsync(restauracao, idDeA));
+        AlterarPessoaHandler handler = new(new PessoaRepository(retirada), retirada, consultas, TimeProvider.System);
+        DadosAlteracaoPessoa semVendedor = new()
+        {
+            Comuns = new DadosComunsPessoa { Tipo = consultaDeB.Tipo, Nome = consultaDeB.Nome, Email = consultaDeB.Email },
+        };
+
+        Result<PessoaDto> resultado = await handler.ExecutarAsync(
+            new AlterarPessoaCommand(idDeB, consultaDeB.Versao, semVendedor), Cancelamento);
+
+        Assert.Equal("Pessoa.ConflitoDeEdicao", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Pessoa a = await LerAsync(empresa, idDeA);
+        Assert.False(a.Excluida);
+        Assert.Equal(idDeB, a.Cliente!.VendedorResponsavelId);
+        Assert.False((await LerAsync(empresa, idDeB)).Vendedor!.Retirado);
     }
 
     [Fact]
@@ -130,26 +294,72 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
     // O cliente A, sem vendedor responsável, e o vendedor B, ativo e sem clientes, na mesma empresa nova.
     private async Task<(Guid Empresa, Guid IdDeA, Guid IdDeB)> GravarClienteEVendedorAsync()
     {
-        Guid empresa = BancoDeTeste.NovaEmpresa();
-        Pessoa a = PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
-        {
-            Tipo = TipoPessoa.Fisica,
-            Nome = "Ana Cliente",
-            Email = $"{Guid.CreateVersion7():N}@teste.com",
-            Cliente = new DadosCliente(),
-        });
-        Pessoa b = PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
-        {
-            Tipo = TipoPessoa.Fisica,
-            Nome = "Bruno Vendedor",
-            Email = $"{Guid.CreateVersion7():N}@teste.com",
-            Vendedor = new DadosVendedor { Codigo = "V01" },
-        });
+        Pessoa a = Cliente(new DadosCliente());
+        Pessoa b = Vendedor();
+        return (await GravarAsync(a, b), a.Id, b.Id);
+    }
 
+    // O vendedor B, ativo, e o cliente A, excluído, com B como vendedor responsável, na mesma empresa nova (CA-E06-19).
+    private async Task<(Guid Empresa, Guid IdDeA, Guid IdDeB)> GravarClienteExcluidoDoVendedorAsync()
+    {
+        Pessoa b = Vendedor();
+        Pessoa a = Cliente(new DadosCliente { VendedorResponsavelId = b.Id, VendedorResponsavelApto = true });
+        Assert.True(a.Excluir(possuiClientesVinculados: false).IsSuccess);
+        return (await GravarAsync(b, a), a.Id, b.Id);
+    }
+
+    private static Pessoa Cliente(DadosCliente cliente) => PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
+    {
+        Tipo = TipoPessoa.Fisica,
+        Nome = "Ana Cliente",
+        Email = $"{Guid.CreateVersion7():N}@teste.com",
+        Cliente = cliente,
+    });
+
+    private static Pessoa Vendedor() => PessoasDeTeste.Cadastrar(new DadosCadastroPessoa
+    {
+        Tipo = TipoPessoa.Fisica,
+        Nome = "Bruno Vendedor",
+        Email = $"{Guid.CreateVersion7():N}@teste.com",
+        Vendedor = new DadosVendedor { Codigo = "V01" },
+    });
+
+    private async Task<Guid> GravarAsync(params Pessoa[] pessoas)
+    {
+        Guid empresa = BancoDeTeste.NovaEmpresa();
         await using PessoasDbContext contexto = banco.CriarContexto(empresa);
-        contexto.Pessoas.AddRange(a, b);
+        contexto.Pessoas.AddRange(pessoas);
         await contexto.SaveChangesAsync(Cancelamento);
-        return (empresa, a.Id, b.Id);
+        return empresa;
+    }
+
+    // A indicação inteira, na ordem do handler: carrega o cliente, protege a pessoa vendedora, consulta a aptidão, indica e grava.
+    private static async Task IndicarVendedorAsync(PessoasDbContext contexto, Guid clienteId, Guid vendedorId)
+    {
+        PessoaRepository repositorio = new(contexto);
+        Pessoa cliente = Assert.IsType<Pessoa>(await repositorio.ObterPorIdAsync(clienteId, Cancelamento));
+        await repositorio.ProtegerVendedorAsync(vendedorId, Cancelamento);
+        Assert.True(await new PessoaConsultas(contexto).VendedorAptoAsync(vendedorId, Cancelamento));
+        IndicarVendedor(cliente, vendedorId);
+        await ((IUnitOfWork)contexto).SaveChangesAsync(Cancelamento);
+    }
+
+    // A exclusão inteira, pelo handler real, aceita.
+    private static async Task ExcluirAsync(PessoasDbContext contexto, Guid pessoaId)
+    {
+        Result resultado = await new ExcluirPessoaHandler(new PessoaRepository(contexto), contexto, new PessoaConsultas(contexto))
+            .ExecutarAsync(new ExcluirPessoaCommand(pessoaId), Cancelamento);
+        Assert.True(resultado.IsSuccess);
+    }
+
+    // A restauração inteira, pelo handler real, aceita com o vínculo mantido, sem aviso.
+    private static async Task RestaurarAsync(PessoasDbContext contexto, Guid pessoaId)
+    {
+        Result<RestauracaoDto> resultado = await new RestaurarPessoaHandler(
+            new PessoaRepository(contexto), contexto, new PessoaConsultas(contexto))
+            .ExecutarAsync(new RestaurarPessoaCommand(pessoaId), Cancelamento);
+        Assert.True(resultado.IsSuccess);
+        Assert.Empty(resultado.Value.Avisos);
     }
 
     // A retirada inteira, na ordem do handler: carrega a pessoa, consulta os clientes vinculados, retira e grava.
@@ -178,23 +388,24 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
         return Assert.IsType<PessoaDto>(await new PessoaConsultas(contexto).ObterPorIdAsync(pessoaId, Cancelamento));
     }
 
-    // As consultas reais, com outra operação gravada logo depois da primeira consulta da aptidão: entre a proteção e a gravação do
-    // handler, como numa corrida real; na nova tentativa, a consulta já vê o estado gravado.
-    private sealed class ConsultasComOperacaoNoMeio(IPessoaConsultas consultas, Func<Task> operacao) : IPessoaConsultas
+    // As consultas reais, com outra operação gravada logo depois da primeira chamada da consulta escolhida: entre a leitura e a
+    // gravação do handler, como numa corrida real; na nova tentativa, a consulta já vê o estado gravado.
+    private sealed class ConsultasComOperacaoNoMeio(IPessoaConsultas consultas, string consultaDoMeio, Func<Task> operacao)
+        : IPessoaConsultas
     {
         public int OperacoesNoMeio { get; private set; }
 
-        public async Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken)
-        {
-            bool apto = await consultas.VendedorAptoAsync(pessoaId, cancellationToken);
-            if (OperacoesNoMeio == 0)
-            {
-                OperacoesNoMeio++;
-                await operacao();
-            }
+        public async Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+            await DepoisDaConsultaAsync(nameof(VendedorAptoAsync), await consultas.VendedorAptoAsync(pessoaId, cancellationToken));
 
-            return apto;
-        }
+        public async Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+            await DepoisDaConsultaAsync(
+                nameof(PossuiOutrosClientesVinculadosAsync),
+                await consultas.PossuiOutrosClientesVinculadosAsync(vendedorId, cancellationToken));
+
+        public async Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+            await DepoisDaConsultaAsync(
+                nameof(VendedorExercePapelAsync), await consultas.VendedorExercePapelAsync(pessoaId, cancellationToken));
 
         public Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
             consultas.ObterPorIdAsync(id, cancellationToken);
@@ -208,13 +419,19 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
         public Task<bool> CodigoVendedorEmUsoAsync(string codigo, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
             consultas.CodigoVendedorEmUsoAsync(codigo, pessoaIgnoradaId, cancellationToken);
 
-        public Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
-            consultas.PossuiOutrosClientesVinculadosAsync(vendedorId, cancellationToken);
-
-        public Task<bool> VendedorExercePapelAsync(Guid pessoaId, CancellationToken cancellationToken) =>
-            consultas.VendedorExercePapelAsync(pessoaId, cancellationToken);
-
         public Task<bool> PossuiClientesComVinculoGuardadoAsync(Guid vendedorId, CancellationToken cancellationToken) =>
             consultas.PossuiClientesComVinculoGuardadoAsync(vendedorId, cancellationToken);
+
+        // A outra operação é gravada uma vez, logo depois da primeira chamada da consulta escolhida.
+        private async Task<bool> DepoisDaConsultaAsync(string consulta, bool resposta)
+        {
+            if (consulta == consultaDoMeio && OperacoesNoMeio == 0)
+            {
+                OperacoesNoMeio++;
+                await operacao();
+            }
+
+            return resposta;
+        }
     }
 }
