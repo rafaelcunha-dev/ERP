@@ -2,6 +2,7 @@ using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Application.Cadastro;
 using ERP.Pessoas.Application.Consulta;
 using ERP.Pessoas.Application.Exclusao;
+using ERP.Pessoas.Application.ExclusaoDefinitiva;
 using ERP.Pessoas.Application.Restauracao;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<AlterarPessoaHandler>();
         services.AddScoped<ExcluirPessoaHandler>();
         services.AddScoped<RestaurarPessoaHandler>();
+        services.AddScoped<ExcluirPessoaDefinitivamenteHandler>();
 
         return services;
     }
