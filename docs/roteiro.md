@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
 - **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
 - **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.7 — Foto da pessoa (PENDÊNCIA-23)
+- **Próxima atividade:** 6.8 — Listagem
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
@@ -1137,16 +1137,17 @@ na atividade 6.4):
   Concluída em 2026-12-30
 - [x] **6.5** — Alteração · Concluída em 2026-12-30
 - [x] **6.6** — Exclusão, restauração e exclusão definitiva · Concluída em 2026-12-31
-- [ ] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29
+- [x] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29 · Concluída em
+  2026-12-31
 - [ ] **6.8** — Listagem
 - [ ] **6.9** — OpenAPI
 - [ ] **6.10** — Desempenho e PENDÊNCIA-17
 - [ ] **6.11** — Fechamento
 
-Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-19) são verificados nas
-atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4, e o
-CA-E06-19, em 2026-12-31, na atividade 6.6. Na atividade 6.4, em 2026-12-30, foram
-validados:
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-26) são verificados nas
+atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
+CA-E06-19, em 2026-12-31, na atividade 6.6; e os CA-E06-20 a CA-E06-26, em 2026-12-31, na
+atividade 6.7. Na atividade 6.4, em 2026-12-30, foram validados:
 
 - **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
   da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
@@ -1231,6 +1232,36 @@ Etapa 08 os CA-292 e CA-310 (confirmação, que a API não recebe) e o texto do 
 CA-368 e CA-369; a listagem e a busca do CA-443, para a atividade 6.8; o CA-456, para a
 atividade 6.10.
 
+Na atividade 6.7, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com as rotas da foto:** o `PUT`, o `GET` e o `DELETE` de
+  `api/pessoas/{id}/foto` entraram no teste pela tabela de rotas, sem mudança no teste; o
+  controller da foto declarado anônimo, de forma descartável, fez o teste falhar.
+- **CA-E06-20:** o envio de uma imagem PNG e a troca por uma JPEG respondem 204, e o `GET`
+  da foto devolve os mesmos bytes com `image/png` e, depois, `image/jpeg`; a consulta traz
+  `temFoto` verdadeiro depois do envio e falso depois das duas remoções, que respondem 204;
+  o `GET` da foto então responde 404 com o código da foto ausente, diferente do da pessoa
+  não encontrada.
+- **CA-E06-21:** a imagem PNG enviada com o `Content-Type` `image/jpeg` e sem
+  `Content-Type` é aceita e lida como `image/png`.
+- **CA-E06-22:** o corpo de 10 MB recebe 400 com a recusa de tamanho da RN-08, no formato
+  único, com 2.097.153 bytes lidos pela Api, contados no servidor, e nada gravado; o corpo
+  vazio recebe 400 com a recusa de formato.
+- **CA-E06-23:** a foto da pessoa excluída é lida; o envio e a remoção recebem 400 com a
+  recusa da pessoa excluída, e a foto continua a mesma.
+- **CA-E06-24:** no LocalDB, a exclusão definitiva apaga a foto em cascata; com a remoção
+  da pessoa recusada pelo banco, a foto continua guardada.
+- **CA-E06-25:** no LocalDB, nenhum comando SQL da consulta por id seleciona o conteúdo da
+  foto, e a resposta traz `temFoto` verdadeiro.
+- **CA-E06-26:** no LocalDB, com dois contextos intercalados, o envio da foto que perde
+  para a exclusão definitiva recebe o 404 da pessoa, e nenhuma foto fica guardada.
+- **TESTE-02, na foto:** o envio, a leitura e a remoção da foto da pessoa de outra
+  empresa, excluída ou não, recebem o mesmo 404 da inexistente, e a foto continua a mesma.
+
+Os 6 critérios dos requisitos classificados para a atividade (CA-34 a CA-36 e CA-464 a
+CA-466) têm `Trait` e existem nos requisitos; os CA-34, CA-35, CA-36 e CA-465 têm também o
+`Trait` na Api. O CA-37 (pré-visualização da foto no formulário) fica para a Etapa 08.
+
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
 técnicas); as respostas às questões foram registradas nos
@@ -1238,7 +1269,8 @@ técnicas); as respostas às questões foram registradas nos
 PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
 PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 é resolvida na atividade 6.10, pela
 medição. A PENDÊNCIA-23 (foto da pessoa), surgida na atividade 6.4, foi decidida em
-2026-12-29 e está em "Resolvidas"; o código entra na atividade 6.7.
+2026-12-29 e está em "Resolvidas"; o código entrou na atividade 6.7, concluída em
+2026-12-31.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
@@ -1304,12 +1336,18 @@ Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas 
   500 no cadastro e na alteração; a correção, comum aos dois contratos, decide se a recusa
   fica no contrato ou no domínio.
 
+**Ponto da atividade 6.7:** o corpo do envio da foto com mais de 30.000.000 bytes (limite
+padrão do servidor HTTP do ASP.NET Core) recebe 413 do próprio servidor, sem o formato do
+[ADR 0006](adr/0006-formato-das-recusas-da-api.md); abaixo disso, a Api lê no máximo um
+byte além do limite da RN-08, e a recusa vem do domínio. O limite do servidor foi mantido
+para protegê-lo de corpos enormes.
+
 **Definition of Done** (aprovada em 2026-12-29):
 
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] CA-E06-01 a CA-E06-19 validados, com a evidência registrada.
+- [ ] CA-E06-01 a CA-E06-26 validados, com a evidência registrada.
 - [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
 - [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
@@ -1595,8 +1633,9 @@ registrada:
   [ADR 0007](adr/0007-armazenamento-da-foto-da-pessoa.md): a foto fica no banco do
   módulo, numa tabela própria; é enviada, lida e removida por rotas próprias, com o corpo
   binário, fora do JSON do cadastro; e o formato e o tamanho são verificados no domínio,
-  pela assinatura do arquivo. O código entra na atividade 6.7, incluída na Etapa 06, e os
-  CA-34 a CA-36 e CA-464 a CA-466 são cobertos nela. Alternativas descartadas: disco ou
+  pela assinatura do arquivo. O código entrou na atividade 6.7, incluída na Etapa 06 e
+  concluída em 2026-12-31, que cobriu os CA-34 a CA-36 e CA-464 a CA-466. Alternativas
+  descartadas: disco ou
   serviço de armazenamento, coluna na tabela da pessoa, Base64 no JSON e o código ainda na
   atividade 6.4. Custo aceito: o banco cresce com as fotos, e o cadastro com foto faz duas
   requisições.
