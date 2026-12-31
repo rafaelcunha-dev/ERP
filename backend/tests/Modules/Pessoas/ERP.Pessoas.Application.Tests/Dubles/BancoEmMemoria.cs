@@ -31,8 +31,11 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     /// </summary>
     public Queue<Guid> ConflitosNaGravacao { get; } = [];
 
-    /// <summary>O que outra operação fez antes do conflito, como retirar o papel Vendedor: roda antes de a gravação ser recusada.</summary>
+    /// <summary>O que outra operação fez antes do conflito ou do valor único em uso, como retirar o papel Vendedor: roda antes de a gravação ser recusada.</summary>
     public Action? AoConflitar { get; set; }
+
+    /// <summary>Uma falha qualquer da próxima gravação, que não é conflito nem valor único (CA-371): lançada sem gravar nada.</summary>
+    public Exception? FalhaNaGravacao { get; set; }
 
     /// <summary>Pessoas vendedoras protegidas, na ordem das chamadas.</summary>
     public List<Guid> Protegidos { get; } = [];
@@ -80,8 +83,16 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
 
         if (ValorGravadoPorOutraOperacao is { } valor)
         {
+            AoConflitar?.Invoke();
             DescartarPendentes();
             throw new ValorUnicoEmUsoException(valor, new InvalidOperationException("Índice único do banco em memória."));
+        }
+
+        if (FalhaNaGravacao is { } falha)
+        {
+            FalhaNaGravacao = null;
+            DescartarPendentes();
+            throw falha;
         }
 
         Pessoas.AddRange(_pendentes);
