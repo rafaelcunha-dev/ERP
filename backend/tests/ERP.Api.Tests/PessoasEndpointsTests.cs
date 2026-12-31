@@ -13,6 +13,8 @@ namespace ERP.Api.Tests;
 /// recusas do cadastro no formato único, com a empresa só do token (TESTE-04) e o documento repetido por empresa (TESTE-06).
 /// Alteração (passos 5a e 5b da atividade 6.5): a presença dos campos (CA-E06-03), a comparação (CA-E06-07), a versão (CA-E06-09),
 /// a parte de outra pessoa (CA-E06-08), o TESTE-02 e o TESTE-04 da alteração, as recusas reunidas e o conflito de edição.
+/// Ciclo de vida (parte 7a da D10 da atividade 6.6): a exclusão, a restauração, a exclusão definitiva e a consulta prévia, com os
+/// códigos e as respostas da D10 e da D11 da atividade 6.1 (CA-E06-10 e CA-E06-11).
 /// Cada teste usa uma empresa nova, pelo token: os dados de um não aparecem no outro.
 /// </summary>
 public class PessoasEndpointsTests(ApiDeTeste api)
@@ -43,6 +45,14 @@ public class PessoasEndpointsTests(ApiDeTeste api)
     /// <summary>Recusa da alteração gravada por outra operação depois da leitura (RNF-03).</summary>
     private const string ConflitoDeEdicao =
         """[{"codigo": "Pessoa.ConflitoDeEdicao", "mensagem": "A pessoa foi alterada por outro usuário e precisa ser aberta de novo."}]""";
+
+    /// <summary>Pessoa vendedora sem clientes (CA-362, CA-368 e CA-369).</summary>
+    private const string Vendedor =
+        """{"tipo": "Fisica", "nome": "Bruno Costa", "email": "bruno@exemplo.com.br", "vendedor": {"codigo": "V1"}}""";
+
+    /// <summary>Recusa da exclusão definitiva e da consulta prévia da pessoa não excluída (RN-28 e D11 da atividade 6.1).</summary>
+    private const string NaoExcluidaNaExclusaoDefinitiva =
+        """[{"codigo": "Pessoa.ExclusaoDefinitiva.NaoExcluida", "mensagem": "A pessoa precisa ser excluída antes."}]""";
 
     private readonly HttpClient _cliente = api.Cliente(ApiDeTeste.NovaOrigem());
 
@@ -158,7 +168,7 @@ public class PessoasEndpointsTests(ApiDeTeste api)
     {
         string token = api.MontarToken();
         Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
-        await PrepararAsync(token, id, "exclusao");
+        await ExcluirAsync(token, id);
 
         JsonNode pessoa = await ConsultarAsync(token, id);
 
@@ -209,7 +219,7 @@ public class PessoasEndpointsTests(ApiDeTeste api)
     {
         string tokenDaOutraEmpresa = api.MontarToken();
         Guid id = await CadastrarAsync(tokenDaOutraEmpresa, PessoaJuridicaCliente);
-        await PrepararAsync(tokenDaOutraEmpresa, id, "exclusao");
+        await ExcluirAsync(tokenDaOutraEmpresa, id);
         JsonNode antes = await ConsultarAsync(tokenDaOutraEmpresa, id);
         Assert.True(antes["excluida"]!.GetValue<bool>());
 
@@ -225,7 +235,7 @@ public class PessoasEndpointsTests(ApiDeTeste api)
     {
         string token = api.MontarToken();
         Guid id = await CadastrarAsync(token, PessoaBloqueada);
-        await PrepararAsync(token, id, "exclusao");
+        await ExcluirAsync(token, id);
 
         JsonNode pessoa = await ConsultarAsync(token, id);
 
@@ -676,7 +686,7 @@ public class PessoasEndpointsTests(ApiDeTeste api)
     {
         string tokenDaOutraEmpresa = api.MontarToken();
         Guid id = await CadastrarAsync(tokenDaOutraEmpresa, PessoaJuridicaCliente);
-        await PrepararAsync(tokenDaOutraEmpresa, id, "exclusao");
+        await ExcluirAsync(tokenDaOutraEmpresa, id);
         JsonNode antes = await ConsultarAsync(tokenDaOutraEmpresa, id);
 
         using HttpResponseMessage resposta = await AlterarAsync(api.MontarToken(), id, antes);
@@ -885,6 +895,214 @@ public class PessoasEndpointsTests(ApiDeTeste api)
         Assert.Equal("Maria Silva", depois["nome"]!.GetValue<string>());
     }
 
+    // Ciclo de vida pela Api (parte 7a da D10 da atividade 6.6): as rotas da D10 e da D11 da atividade 6.1, sem corpo na
+    // requisição, e a resposta de cada operação.
+
+    [Fact]
+    [Trait("CA", "CA-297")]
+    [Trait("CA", "CA-300")]
+    public async Task O_ciclo_de_vida_responde_204_400_200_400_e_204_com_as_recusas_no_formato_unico()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+
+        await ExcluirAsync(token, id);
+        using HttpResponseMessage exclusaoRepetida = await EnviarAsync(HttpMethod.Delete, $"{Rota}/{id}", token);
+        AssertErros(exclusaoRepetida.StatusCode, await CorpoAsync(exclusaoRepetida), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Exclusao.JaExcluida", "mensagem": "A pessoa já está excluída."}]""");
+        Assert.Equal("application/problem+json", exclusaoRepetida.Content.Headers.ContentType?.MediaType);
+
+        using HttpResponseMessage restauracao = await RestaurarAsync(token, id);
+        Assert.Equal(HttpStatusCode.OK, restauracao.StatusCode);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"avisos": []}"""), await CorpoAsync(restauracao)));
+        using HttpResponseMessage restauracaoRepetida = await RestaurarAsync(token, id);
+        AssertErros(restauracaoRepetida.StatusCode, await CorpoAsync(restauracaoRepetida), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Restauracao.NaoExcluida", "mensagem": "A pessoa não está excluída."}]""");
+        Assert.Equal("application/problem+json", restauracaoRepetida.Content.Headers.ContentType?.MediaType);
+
+        await ExcluirAsync(token, id);
+        using HttpResponseMessage exclusaoDefinitiva = await ExcluirDefinitivamenteAsync(token, id);
+        Assert.Equal(HttpStatusCode.NoContent, exclusaoDefinitiva.StatusCode);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-291")]
+    [Trait("CA", "CA-293")]
+    public async Task A_exclusao_responde_204_sem_corpo_e_preserva_o_papel_o_endereco_e_o_contato()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Delete, $"{Rota}/{id}", token);
+
+        Assert.Equal(HttpStatusCode.NoContent, resposta.StatusCode);
+        Assert.Empty(await resposta.Content.ReadAsStringAsync(Cancelamento));
+        AssertIgualComOutraVersao(antes, await ConsultarAsync(token, id), excluida: true);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-294")]
+    public async Task A_exclusao_da_pessoa_bloqueada_preserva_a_situacao()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaBloqueada);
+        JsonNode antes = await ConsultarAsync(token, id);
+
+        await ExcluirAsync(token, id);
+
+        JsonNode depois = await ConsultarAsync(token, id);
+        Assert.Equal("Bloqueada", depois["situacao"]!.GetValue<string>());
+        AssertIgualComOutraVersao(antes, depois, excluida: true);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-298")]
+    public async Task A_restauracao_responde_200_sem_aviso_e_devolve_a_situacao_o_papel_o_endereco_e_o_contato()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+        await ExcluirAsync(token, id);
+
+        using HttpResponseMessage resposta = await RestaurarAsync(token, id);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"avisos": []}"""), await CorpoAsync(resposta)));
+        JsonNode depois = await ConsultarAsync(token, id);
+        Assert.Equal("Ativa", depois["situacao"]!.GetValue<string>());
+        AssertIgualComOutraVersao(antes, depois, excluida: false);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-299")]
+    public async Task A_restauracao_da_pessoa_bloqueada_a_mantem_bloqueada()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaBloqueada);
+        await ExcluirAsync(token, id);
+
+        using HttpResponseMessage resposta = await RestaurarAsync(token, id);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        JsonNode depois = await ConsultarAsync(token, id);
+        Assert.False(depois["excluida"]!.GetValue<bool>());
+        Assert.Equal("Bloqueada", depois["situacao"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [Trait("CA", "CA-362")]
+    public async Task A_restauracao_com_o_vendedor_responsavel_excluido_traz_o_aviso_e_desfaz_o_vinculo()
+    {
+        string token = api.MontarToken();
+        (Guid idDeA, Guid idDeB) = await CadastrarClienteDoVendedorAsync(token);
+        await ExcluirAsync(token, idDeA);
+        await ExcluirAsync(token, idDeB);
+
+        using HttpResponseMessage resposta = await RestaurarAsync(token, idDeA);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""
+            {"avisos": [{"codigo": "Cliente.VendedorResponsavel.Desfeito", "mensagem": "O cliente ficou sem vendedor responsável."}]}
+            """), await CorpoAsync(resposta)));
+        JsonNode a = await ConsultarAsync(token, idDeA);
+        Assert.False(a["excluida"]!.GetValue<bool>());
+        Assert.Null(a["cliente"]!["vendedorResponsavelId"]);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-309")]
+    [Trait("CA", "CA-443")]
+    public async Task A_exclusao_definitiva_responde_204_e_a_pessoa_nao_e_mais_encontrada_nem_restaurada()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, """
+            {
+              "tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", "documento": "123.456.789-09",
+              "cliente": {},
+              "enderecos": [
+                {
+                  "nomeLocal": "Casa", "cep": "01001-000", "logradouro": "Praça da Sé", "numero": "100",
+                  "bairro": "Sé", "cidade": "São Paulo", "uf": "SP", "principal": true
+                }
+              ],
+              "contatos": [ { "nome": "João Silva", "email": "joao@exemplo.com.br" } ]
+            }
+            """);
+        await ExcluirAsync(token, id);
+
+        using HttpResponseMessage resposta = await ExcluirDefinitivamenteAsync(token, id);
+
+        Assert.Equal(HttpStatusCode.NoContent, resposta.StatusCode);
+        Assert.Empty(await resposta.Content.ReadAsStringAsync(Cancelamento));
+        using HttpResponseMessage consulta = await EnviarAsync(HttpMethod.Get, $"{Rota}/{id}", token);
+        await AssertNaoEncontradaAsync(consulta);
+        using HttpResponseMessage restauracao = await RestaurarAsync(token, id);
+        await AssertNaoEncontradaAsync(restauracao);
+    }
+
+    [Theory]
+    [Trait("CA", "CA-311")]
+    [InlineData(PessoaJuridicaCliente)]
+    [InlineData(PessoaBloqueada)]
+    public async Task A_exclusao_definitiva_da_pessoa_nao_excluida_responde_400_e_nada_muda(string pessoa)
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, pessoa);
+        JsonNode antes = await ConsultarAsync(token, id);
+
+        using HttpResponseMessage resposta = await ExcluirDefinitivamenteAsync(token, id);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, NaoExcluidaNaExclusaoDefinitiva);
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-368")]
+    public async Task A_consulta_previa_do_vendedor_com_cliente_de_vinculo_guardado_diz_sim_sem_alterar_nada()
+    {
+        string token = api.MontarToken();
+        (Guid idDeA, Guid idDeB) = await CadastrarClienteDoVendedorAsync(token);
+        await ExcluirAsync(token, idDeA);
+        await ExcluirAsync(token, idDeB);
+        JsonNode antesDeA = await ConsultarAsync(token, idDeA);
+        JsonNode antesDeB = await ConsultarAsync(token, idDeB);
+
+        using HttpResponseMessage resposta = await ConsultarExclusaoDefinitivaAsync(token, idDeB);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"possuiClientesComVinculoGuardado": true}"""), await CorpoAsync(resposta)));
+        Assert.True(JsonNode.DeepEquals(antesDeA, await ConsultarAsync(token, idDeA)));
+        Assert.True(JsonNode.DeepEquals(antesDeB, await ConsultarAsync(token, idDeB)));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-369")]
+    public async Task A_consulta_previa_do_vendedor_sem_cliente_de_vinculo_guardado_diz_nao_sem_alterar_nada()
+    {
+        string token = api.MontarToken();
+        Guid idDeB = await CadastrarAsync(token, Vendedor);
+        await ExcluirAsync(token, idDeB);
+        JsonNode antes = await ConsultarAsync(token, idDeB);
+
+        using HttpResponseMessage resposta = await ConsultarExclusaoDefinitivaAsync(token, idDeB);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"possuiClientesComVinculoGuardado": false}"""), await CorpoAsync(resposta)));
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, idDeB)));
+    }
+
+    [Fact]
+    public async Task A_consulta_previa_da_pessoa_nao_excluida_responde_400_como_a_exclusao_definitiva()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, Vendedor);
+
+        using HttpResponseMessage resposta = await ConsultarExclusaoDefinitivaAsync(token, id);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, NaoExcluidaNaExclusaoDefinitiva);
+    }
+
     // A recusa traz só o formato do ADR 0006, sem nenhum dado da pessoa (CA-434), igual para a inexistente e a de outra empresa.
     private static async Task AssertNaoEncontradaAsync(HttpResponseMessage resposta)
     {
@@ -933,6 +1151,43 @@ public class PessoasEndpointsTests(ApiDeTeste api)
 
     private async Task<HttpResponseMessage> AlterarAsync(string token, Guid id, JsonNode corpo) =>
         await EnviarAsync(HttpMethod.Put, $"{Rota}/{id}", token, corpo.ToJsonString());
+
+    private async Task ExcluirAsync(string token, Guid id)
+    {
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Delete, $"{Rota}/{id}", token);
+
+        Assert.Equal(HttpStatusCode.NoContent, resposta.StatusCode);
+    }
+
+    private async Task<HttpResponseMessage> RestaurarAsync(string token, Guid id) =>
+        await EnviarAsync(HttpMethod.Post, $"{Rota}/{id}/restauracao", token);
+
+    private async Task<HttpResponseMessage> ExcluirDefinitivamenteAsync(string token, Guid id) =>
+        await EnviarAsync(HttpMethod.Post, $"{Rota}/{id}/exclusao-definitiva", token);
+
+    private async Task<HttpResponseMessage> ConsultarExclusaoDefinitivaAsync(string token, Guid id) =>
+        await EnviarAsync(HttpMethod.Get, $"{Rota}/{id}/exclusao-definitiva", token);
+
+    // A vendedora B e o cliente A, com B como vendedor responsável, na empresa do token.
+    private async Task<(Guid IdDeA, Guid IdDeB)> CadastrarClienteDoVendedorAsync(string token)
+    {
+        Guid idDeB = await CadastrarAsync(token, Vendedor);
+        Guid idDeA = await CadastrarAsync(token, $$$"""
+            {"tipo": "Fisica", "nome": "Ana Souza", "email": "ana@exemplo.com.br", "cliente": {"vendedorResponsavelId": "{{{idDeB}}}"}}
+            """);
+        return (idDeA, idDeB);
+    }
+
+    // A exclusão e a restauração só mudam a marca de excluída e a versão; o resto da consulta continua igual.
+    private static void AssertIgualComOutraVersao(JsonNode antes, JsonNode depois, bool excluida)
+    {
+        Assert.Equal(excluida, depois["excluida"]!.GetValue<bool>());
+        Assert.NotEqual(antes["versao"]!.GetValue<string>(), depois["versao"]!.GetValue<string>());
+        JsonNode esperado = antes.DeepClone();
+        esperado["excluida"] = excluida;
+        esperado["versao"] = depois["versao"]!.GetValue<string>();
+        Assert.True(JsonNode.DeepEquals(esperado, depois), depois.ToJsonString());
+    }
 
     // Tira a propriedade do caminho dado ("cliente.limiteCredito", "enderecos[0].id"), para provar a ausência.
     private static JsonNode SemOCampo(JsonNode corpo, string caminho)

@@ -7,19 +7,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ERP.Api.Tests;
 
 /// <summary>
-/// Endpoint só de teste (D8 da atividade 5.7), sob a política padrão: põe uma pessoa da empresa do token nos estados que a Api
-/// ainda não oferece, a excluída (6.6) e a com o papel Cliente retirado (6.5), pelas operações do domínio (passo 7a da D12), e
-/// conta as pessoas da empresa, para provar que uma recusa não gravou nada (passo 7b).
+/// Endpoint só de teste (D8 da atividade 5.7), sob a política padrão: põe uma pessoa da empresa do token num estado sem rota
+/// própria, a com o papel Cliente retirado (6.5), pela operação do domínio (passo 7a da D12), e conta as pessoas da empresa, para
+/// provar que uma recusa não gravou nada (passo 7b). A exclusão usa a rota real desde a atividade 6.6 (D10).
 /// </summary>
 [ApiController]
 [Route(Rota)]
 public sealed class PreparacaoDePessoas : ControllerBase
 {
     public const string Rota = "api/teste/pessoas";
-
-    [HttpPost("{id}/exclusao")]
-    public Task<IActionResult> Excluir(Guid id, CancellationToken cancellationToken) =>
-        AlterarAsync(id, pessoa => pessoa.Excluir(possuiClientesVinculados: false), cancellationToken);
 
     [HttpPost("{id}/retirada-do-cliente")]
     public Task<IActionResult> RetirarCliente(Guid id, CancellationToken cancellationToken) =>
@@ -29,13 +25,11 @@ public sealed class PreparacaoDePessoas : ControllerBase
     [HttpGet("quantidade")]
     public Task<int> Quantidade(CancellationToken cancellationToken) => Contexto().Set<Pessoa>().CountAsync(cancellationToken);
 
-    // A exclusão exige o papel Vendedor carregado, que recebe a cópia da marca (D6 da Etapa 04).
     private async Task<IActionResult> AlterarAsync(Guid id, Func<Pessoa, Result> alteracao, CancellationToken cancellationToken)
     {
         DbContext contexto = Contexto();
         Pessoa pessoa = await contexto.Set<Pessoa>()
             .Include(p => p.Cliente)
-            .Include(p => p.Vendedor)
             .SingleAsync(p => p.Id == id, cancellationToken);
 
         Result resultado = alteracao(pessoa);

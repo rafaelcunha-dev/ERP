@@ -86,8 +86,8 @@ public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
-    // CA-E06-06: as rotas vêm da tabela de rotas, e uma rota nova de api/pessoas entra sem mudar o teste. A recusa sem corpo é da
-    // política: a action não leu a requisição (o POST sem corpo seria CorpoInvalido) nem respondeu (ela sempre responde com corpo).
+    // CA-E06-06: as rotas vêm da tabela de rotas, e uma rota nova de api/pessoas entra sem mudar o teste. O 401 ou o 403 sem corpo
+    // é da política: nenhuma action responde assim (ela aceita com 2xx ou recusa com 400, 404 ou 409, sempre com corpo).
     [Fact]
     [Trait("CA", "CA-437")]
     [Trait("CA", "CA-438")]
