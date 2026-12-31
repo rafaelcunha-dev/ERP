@@ -347,6 +347,10 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ? Result.Success()
             : Result.Failure(new Error("Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes."));
 
+    /// <summary>Verifica se a foto da pessoa pode ser enviada, trocada ou removida (ADR 0007): recusada para a pessoa excluída, que precisa ser restaurada antes; a mudança é feita pelo repositório da foto.</summary>
+    public Result VerificarMudancaDeFoto() =>
+        Excluida ? Result.Failure(_pessoaExcluida) : Result.Success();
+
     /// <summary>Na exclusão definitiva da pessoa vendedora (RN-28), desfaz o vínculo guardado deste cliente com ela: só para a pessoa excluída ou com o papel Cliente retirado; o vínculo em uso impede a exclusão da vendedora (RN-16); uma recusa não altera a pessoa.</summary>
     /// <param name="vendedorId">Id da pessoa vendedora que será excluída definitivamente.</param>
     public Result DesfazerVinculoGuardadoComVendedor(Guid vendedorId)
