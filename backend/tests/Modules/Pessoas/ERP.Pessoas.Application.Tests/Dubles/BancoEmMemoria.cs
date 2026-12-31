@@ -20,10 +20,24 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     /// <summary>Pessoas cuja versão não confere, como se outra operação as tivesse gravado depois da consulta (RNF-03).</summary>
     public HashSet<Guid> ComVersaoDiferente { get; } = [];
 
-    /// <summary>Outra operação gravou a pessoa entre a leitura e a gravação: a gravação é recusada, como pela rowversion do banco (RNF-03).</summary>
-    public bool ConflitoNaGravacao { get; set; }
+    /// <summary>
+    /// Outra operação gravou a pessoa entre a leitura e a gravação: cada gravação tira um id da fila e é recusada com ele, como pela
+    /// rowversion do banco (RNF-03); a fila vazia grava. O id é o da pessoa alterada ou o da pessoa vendedora protegida (D23).
+    /// </summary>
+    public Queue<Guid> ConflitosNaGravacao { get; } = [];
+
+    /// <summary>Pessoas vendedoras protegidas, na ordem das chamadas.</summary>
+    public List<Guid> Protegidos { get; } = [];
 
     public void Adicionar(Pessoa pessoa) => _pendentes.Add(pessoa);
+
+    // Registrada também nas verificações das consultas, para provar a ordem "proteção antes da consulta da aptidão" (D23).
+    public Task ProtegerVendedorAsync(Guid vendedorId, CancellationToken cancellationToken)
+    {
+        Protegidos.Add(vendedorId);
+        consultas.Verificacoes.Add($"Proteção {vendedorId}");
+        return Task.CompletedTask;
+    }
 
     // A releitura devolve a mesma instância, já alterada em memória; o banco real devolve o estado gravado, com o rastreamento limpo (passo 3 da atividade 6.5).
     public Task<Pessoa?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken)
@@ -37,10 +51,10 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         Gravacoes++;
-        if (ConflitoNaGravacao)
+        if (ConflitosNaGravacao.TryDequeue(out Guid pessoaId))
         {
             _pendentes.Clear();
-            throw new ConflitoDeEdicaoException(new InvalidOperationException("Versão do banco em memória."));
+            throw new ConflitoDeEdicaoException([pessoaId], new InvalidOperationException("Versão do banco em memória."));
         }
 
         if (ValorGravadoPorOutraOperacao is { } valor)

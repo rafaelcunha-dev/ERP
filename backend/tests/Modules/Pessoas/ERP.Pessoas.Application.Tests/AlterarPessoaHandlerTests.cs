@@ -468,7 +468,7 @@ public class AlterarPessoaHandlerTests
     public async Task O_conflito_na_gravacao_vira_a_mesma_recusa()
     {
         Pessoa pessoa = Guardar(Cadastro());
-        _banco.ConflitoNaGravacao = true;
+        _banco.ConflitosNaGravacao.Enqueue(pessoa.Id);
 
         Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao(Comuns() with { Nome = "Maria Souza" }));
 

@@ -30,4 +30,17 @@ internal sealed class PessoaRepository(PessoasDbContext contexto) : IPessoaRepos
     public bool VersaoConfere(Pessoa pessoa, byte[] versao) =>
         contexto.Entry(pessoa).Property<byte[]>(PessoaConfiguration.RowVersionProperty).OriginalValue
             .AsSpan().SequenceEqual(versao);
+
+    // Só a raiz, sem as partes: a versão é a da pessoa (D5 da Etapa 04). A mesma instância é usada se a pessoa já estiver carregada.
+    // Uma propriedade marcada sem mudar o valor gera o UPDATE com a condição da rowversion; a entidade inteira marcaria a exclusão.
+    // Os filtros de empresa e de exclusão valem: a pessoa de outra empresa e a excluída não são encontradas (ADR 0003 e ADR 0004).
+    public async Task ProtegerVendedorAsync(Guid vendedorId, CancellationToken cancellationToken)
+    {
+        Pessoa? vendedor = contexto.Pessoas.Local.SingleOrDefault(p => p.Id == vendedorId)
+            ?? await contexto.Pessoas.SingleOrDefaultAsync(p => p.Id == vendedorId, cancellationToken);
+        if (vendedor is not null)
+        {
+            contexto.Entry(vendedor).Property(p => p.Situacao).IsModified = true;
+        }
+    }
 }

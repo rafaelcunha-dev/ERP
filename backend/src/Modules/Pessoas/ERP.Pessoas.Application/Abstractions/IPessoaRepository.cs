@@ -14,4 +14,12 @@ public interface IPessoaRepository
     /// <summary>Se a versão enviada pelo usuário é a da pessoa lida por <see cref="ObterPorIdAsync"/> (RNF-03): diferente quando outra operação gravou a pessoa desde que o usuário a abriu.</summary>
     /// <remarks>A gravação feita entre a leitura e o <see cref="IUnitOfWork.SaveChangesAsync"/> é recusada pela própria gravação, com a <see cref="ConflitoDeEdicaoException"/>.</remarks>
     bool VersaoConfere(Pessoa pessoa, byte[] versao);
+
+    /// <summary>
+    /// Protege o vínculo novo com a pessoa vendedora (RN-16 e RNF-03; D23 da atividade 6.5): lê a versão da pessoa da empresa atual
+    /// e não excluída e a grava junto no próximo <see cref="IUnitOfWork.SaveChangesAsync"/>, sem mudar os seus dados. Chamado antes
+    /// da consulta da aptidão; se outra operação gravar a pessoa nesse meio-tempo, a gravação lança a
+    /// <see cref="ConflitoDeEdicaoException"/> com o id dela. Sem pessoa encontrada, não faz nada: a consulta da aptidão recusa.
+    /// </summary>
+    Task ProtegerVendedorAsync(Guid vendedorId, CancellationToken cancellationToken);
 }

@@ -41,9 +41,10 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         }
         catch (DbUpdateConcurrencyException erro)
         {
-            // A rowversion mudou entre a leitura e a gravação (RNF-03): nada é gravado.
+            // A rowversion mudou entre a leitura e a gravação (RNF-03): nada é gravado. Os ids saem antes da limpeza do rastreamento.
+            Guid[] pessoaIds = [.. erro.Entries.Select(PessoaDaEntrada).Distinct()];
             ChangeTracker.Clear();
-            throw new ConflitoDeEdicaoException(erro);
+            throw new ConflitoDeEdicaoException(pessoaIds, erro);
         }
         catch (DbUpdateException erro) when (ValorDoIndiceViolado(erro) is { } valor)
         {
@@ -65,6 +66,10 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
             .Select(indice => (ValorUnico?)indice.Valor)
             .FirstOrDefault();
     }
+
+    // A própria pessoa ou a dona da parte (papel, endereço ou contato).
+    private static Guid PessoaDaEntrada(EntityEntry entrada) =>
+        entrada.Entity is Pessoa pessoa ? pessoa.Id : (Guid)entrada.Property(PessoaConfiguration.PessoaIdProperty).CurrentValue!;
 
     /// <summary>Raiz do agregado: papéis, endereços e contatos são lidos e gravados pela Pessoa.</summary>
     public DbSet<Pessoa> Pessoas => Set<Pessoa>();
