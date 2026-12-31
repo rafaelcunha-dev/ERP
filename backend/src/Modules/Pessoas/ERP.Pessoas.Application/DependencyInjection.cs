@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ExcluirPessoaHandler>();
         services.AddScoped<RestaurarPessoaHandler>();
         services.AddScoped<ExcluirPessoaDefinitivamenteHandler>();
+        services.AddScoped<ConsultarExclusaoDefinitivaHandler>();
 
         return services;
     }
