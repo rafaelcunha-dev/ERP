@@ -116,6 +116,14 @@ public sealed class Vendedor : Papel
         return ValidarCodigo(codigo) is null ? codigo : null;
     }
 
+    /// <summary>O código guardado que a restauração verifica (RN-27): null com o papel retirado ou sem código (CA-325).</summary>
+    internal string? CodigoParaRestaurar => Retirado ? null : Codigo;
+
+    /// <summary>Na restauração (RN-27), recusa o código guardado que já pertence a outro vendedor; o papel retirado e o código não informado não são verificados (CA-325).</summary>
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18) para o <see cref="CodigoParaRestaurar"/>.</param>
+    internal Error? VerificarCodigoNaRestauracao(bool codigoEmUso) =>
+        CodigoParaRestaurar is not null && codigoEmUso ? _codigoJaCadastrado : null;
+
     private static Error? ValidarCodigo(string? codigo) =>
         Verificacao.TamanhoMaximo(
             codigo, 30, nameof(DadosVendedor.Codigo),

@@ -368,13 +368,34 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel.</summary>
+    /// <summary>Primeira fase da unicidade na restauração (RN-27): os valores guardados que a Application consulta antes do <see cref="Restaurar"/>; o código do papel Vendedor retirado não entra (CA-325).</summary>
+    public ValoresUnicos ValoresParaRestaurar() =>
+        new(Email, Documento?.Numero, Vendedor?.CodigoParaRestaurar);
+
+    /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel; com um valor único em uso, recusa com todos os motivos, sem alterar a pessoa.</summary>
+    /// <param name="verificacoes">Segunda fase da unicidade: as respostas da Application para os valores de <see cref="ValoresParaRestaurar"/>.</param>
     /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
-    public Result Restaurar(bool vendedorResponsavelExercePapel)
+    public Result Restaurar(VerificacoesDoCadastro verificacoes, bool vendedorResponsavelExercePapel)
     {
+        ArgumentNullException.ThrowIfNull(verificacoes);
+
         if (!Excluida)
         {
             return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
+        }
+
+        // Os motivos na ordem dos campos do contrato (CA-508), antes de qualquer mudança: a recusa mantém o vínculo guardado.
+        Error?[] conflitos =
+        [
+            verificacoes.EmailEmUso ? _emailJaCadastrado : null,
+            Documento is not null && verificacoes.DocumentoEmUso ? DocumentoJaCadastrado(Tipo) : null,
+            Vendedor?.VerificarCodigoNaRestauracao(verificacoes.CodigoVendedorEmUso)
+                ?.ForProperty(nameof(DadosCadastroPessoa.Vendedor)),
+        ];
+        Error[] erros = [.. conflitos.OfType<Error>()];
+        if (erros.Length > 0)
+        {
+            return Result.Failure(erros);
         }
 
         // O vínculo consigo mesma é mantido (CA-364): enquanto excluída, a pessoa não passaria na verificação da Application.

@@ -176,7 +176,7 @@ public class PessoaVendedorCicloDeVidaTests
         Pessoa pessoa = VendedorRetirado();
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: true).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: true).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.True(pessoa.Vendedor!.Retirado);

@@ -116,7 +116,7 @@ public class PessoaRetiradaDePapelTests
         Assert.True(pessoa.RetirarCliente().IsSuccess);
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: false).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.True(pessoa.Cliente!.Retirado);

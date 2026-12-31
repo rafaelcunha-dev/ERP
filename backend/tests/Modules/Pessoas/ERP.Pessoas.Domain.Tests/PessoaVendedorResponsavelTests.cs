@@ -197,7 +197,7 @@ public class PessoaVendedorResponsavelTests
         Pessoa pessoa = ProprioVendedor();
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: false).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.Equal(pessoa.Id, pessoa.Cliente!.VendedorResponsavelId);
