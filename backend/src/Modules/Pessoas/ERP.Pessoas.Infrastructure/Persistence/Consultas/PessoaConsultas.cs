@@ -228,17 +228,17 @@ internal sealed class PessoaConsultas(PessoasDbContext contexto) : IPessoaConsul
             return pessoas;
         }
 
-        // O termo inteiro, em qualquer parte do nome ou do apelido; o documento só entra com o termo sem a máscara (RF-06).
+        // O termo inteiro, em qualquer parte do nome ou do apelido, no texto de busca já normalizado, com comparação binária (RF-06;
+        // D41 a D43 da atividade 6.10); o documento só entra com o termo sem a máscara e só de dígitos (RN-14; D36).
         string texto = termo.Texto;
         if (termo.Documento is not { } documento)
         {
-            return pessoas.Where(p => p.Nome.Contains(texto) || (p.NomeFantasia != null && p.NomeFantasia.Contains(texto)));
+            return pessoas.Where(p => p.TextoDeBusca.Contains(texto));
         }
 
         // A conversão dupla faz o EF Core ler a coluna do documento como o texto guardado, sem o conversor (risco técnico do passo 5.5).
         return pessoas.Where(p =>
-            p.Nome.Contains(texto)
-            || (p.NomeFantasia != null && p.NomeFantasia.Contains(texto))
+            p.TextoDeBusca.Contains(texto)
             || (p.Documento != null && ((string)(object)p.Documento).Contains(documento)));
     }
 

@@ -145,6 +145,15 @@ public class PessoaConsultasListagemTests(BancoDeTeste banco)
     }
 
     [Fact]
+    public async Task O_termo_nao_junta_o_fim_do_nome_com_o_inicio_do_apelido()
+    {
+        Guid empresa = await GravarEmEmpresaNovaAsync(
+            NovaPessoa("Mercado Silva Ltda", nomeFantasia: "Mercadinho do Zé", cnpj: "12345678000190"));
+
+        Assert.Empty(await NomesAsync(empresa, Filtro(busca: "ltda mercadinho")));
+    }
+
+    [Fact]
     [Trait("CA", "CA-396")]
     public async Task Os_espacos_do_termo_sao_normalizados()
     {
