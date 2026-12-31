@@ -43,6 +43,9 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     /// <summary>Nome fantasia (pessoa jurídica) ou apelido (pessoa física).</summary>
     public string? NomeFantasia { get; private set; }
 
+    /// <summary>Nome e apelido normalizados para a busca (RF-06; D41 a D43 da atividade 6.10), gravados com eles.</summary>
+    public string TextoDeBusca { get; private set; } = string.Empty;
+
     /// <summary>RG (pessoa física) ou inscrição estadual (pessoa jurídica); "ISENTO" quando há isenção.</summary>
     public string? RgInscricaoEstadual { get; private set; }
 
@@ -257,6 +260,7 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!, email!)
         {
             NomeFantasia = nomeFantasia,
+            TextoDeBusca = Normalizacao.TextoDeBusca(nome!, nomeFantasia),
             RgInscricaoEstadual = rgInscricaoEstadual,
             IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
             DataNascimentoFundacao = dados.DataNascimentoFundacao,
@@ -730,6 +734,7 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         Tipo = origem.Tipo;
         Nome = origem.Nome;
         NomeFantasia = origem.NomeFantasia;
+        TextoDeBusca = origem.TextoDeBusca;
         RgInscricaoEstadual = origem.RgInscricaoEstadual;
         IsentoInscricaoEstadual = origem.IsentoInscricaoEstadual;
         DataNascimentoFundacao = origem.DataNascimentoFundacao;

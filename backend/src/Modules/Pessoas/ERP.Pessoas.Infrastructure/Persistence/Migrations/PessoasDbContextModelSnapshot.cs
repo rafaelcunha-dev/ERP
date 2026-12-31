@@ -379,6 +379,12 @@ namespace ERP.Pessoas.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("TextoDeBusca")
+                        .IsRequired()
+                        .HasMaxLength(301)
+                        .HasColumnType("nvarchar(301)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
 

@@ -21,12 +21,22 @@ public class TermoDeBuscaTests
         Assert.Equal("maria silva", termo.Texto);
     }
 
-    [Fact]
-    public void Texto_mantem_maiusculas_e_acentos_porque_a_comparacao_e_do_banco()
-    {
-        TermoDeBusca termo = Criar("José Conceição");
+    // Texto para a busca: minúsculas, sem acento e sem cedilha, como o texto de busca da pessoa (D43 da atividade 6.10).
 
-        Assert.Equal("José Conceição", termo.Texto);
+    [Fact]
+    public void Texto_em_minusculas_sem_acentos_e_sem_cedilha()
+    {
+        TermoDeBusca termo = Criar("José CONCEIÇÃO");
+
+        Assert.Equal("jose conceicao", termo.Texto);
+    }
+
+    [Fact]
+    public void Caractere_de_controle_do_termo_vira_espaco()
+    {
+        TermoDeBusca termo = Criar("ana\ncomercio");
+
+        Assert.Equal("ana comercio", termo.Texto);
     }
 
     // Documento: o termo sem a máscara do RN-14 (CA-398).
@@ -48,6 +58,14 @@ public class TermoDeBuscaTests
         Assert.Equal(".-", termo.Texto);
         Assert.Null(termo.Documento);
     }
+
+    // Termo com letras: o documento guardado só tem dígitos (RN-14) e não entra na comparação (D36 da atividade 6.10).
+
+    [Theory]
+    [InlineData("silva")]
+    [InlineData("123.456 a")]
+    public void Termo_com_letras_deixa_o_documento_de_fora(string busca) =>
+        Assert.Null(Criar(busca).Documento);
 
     private static TermoDeBusca Criar(string busca) =>
         TermoDeBusca.Criar(busca) ?? throw new InvalidOperationException("O termo deveria existir.");
