@@ -26,6 +26,9 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     /// </summary>
     public Queue<Guid> ConflitosNaGravacao { get; } = [];
 
+    /// <summary>O que outra operação fez antes do conflito, como retirar o papel Vendedor: roda antes de a gravação ser recusada.</summary>
+    public Action? AoConflitar { get; set; }
+
     /// <summary>Pessoas vendedoras protegidas, na ordem das chamadas.</summary>
     public List<Guid> Protegidos { get; } = [];
 
@@ -53,6 +56,7 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
         Gravacoes++;
         if (ConflitosNaGravacao.TryDequeue(out Guid pessoaId))
         {
+            AoConflitar?.Invoke();
             _pendentes.Clear();
             throw new ConflitoDeEdicaoException([pessoaId], new InvalidOperationException("Versão do banco em memória."));
         }

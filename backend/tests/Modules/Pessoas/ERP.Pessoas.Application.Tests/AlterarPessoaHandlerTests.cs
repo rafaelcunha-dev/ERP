@@ -353,6 +353,116 @@ public class AlterarPessoaHandlerTests
         Assert.Equal(0, _banco.Gravacoes);
     }
 
+    // Regra entre pessoas sob operações simultâneas (RNF-03; D23 e D24): o vínculo novo protege a pessoa vendedora antes da consulta.
+    // A recusa pela aptidão na nova tentativa é provada no LocalDB, porque o dublê relê a mesma instância, já vinculada.
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_vendedor_novo_e_protegido_antes_da_consulta_da_aptidao()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = new DadosCliente() });
+        _consultas.VendedoresAptos.Add(_vendedorB);
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([_vendedorB], _banco.Protegidos);
+        Assert.True(
+            _consultas.Verificacoes.IndexOf($"Proteção {_vendedorB}") < _consultas.Verificacoes.IndexOf($"Vendedor {_vendedorB}"));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_vendedor_mantido_nao_e_protegido()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = ClienteDe(_vendedorB) });
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Empty(_banco.Protegidos);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task A_autoindicacao_nao_protege_a_propria_pessoa()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = new DadosCliente(), Vendedor = new DadosVendedor() });
+
+        await AlterarAsync(
+            pessoa.Id,
+            Alteracao() with
+            {
+                Cliente = new DadosCliente { VendedorResponsavelId = pessoa.Id },
+                Vendedor = new DadosVendedor(),
+            });
+
+        Assert.Empty(_banco.Protegidos);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task A_troca_de_vendedor_protege_so_o_novo()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = ClienteDe(_vendedorC) });
+        _consultas.VendedoresAptos.Add(_vendedorB);
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([_vendedorB], _banco.Protegidos);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task A_reinclusao_do_cliente_com_o_vendedor_guardado_protege_o_vendedor()
+    {
+        Pessoa pessoa = ClienteRetiradoComB();
+        _consultas.VendedoresAptos.Add(_vendedorB);
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([_vendedorB], _banco.Protegidos);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_conflito_no_vendedor_ainda_apto_grava_na_nova_tentativa()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = new DadosCliente() });
+        _consultas.VendedoresAptos.Add(_vendedorB);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorB);
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal(_vendedorB, pessoa.Cliente?.VendedorResponsavelId);
+        Assert.Equal(2, _banco.Leituras);
+        Assert.Equal(2, _banco.Gravacoes);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_segundo_conflito_no_vendedor_vira_o_conflito_de_edicao()
+    {
+        Pessoa pessoa = Guardar(Cadastro() with { Cliente = new DadosCliente() });
+        _consultas.VendedoresAptos.Add(_vendedorB);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorB);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorB);
+
+        Result<PessoaDto> resultado = await AlterarAsync(
+            pessoa.Id, Alteracao() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorB } });
+
+        Assert.Equal([_conflito], resultado.Errors);
+        Assert.Equal(2, _banco.Gravacoes);
+    }
+
     // Pessoa não encontrada (RF-10 e TESTE-02): a de outra empresa, a excluída de outra empresa e a inexistente chegam iguais do repositório.
 
     [Fact]

@@ -250,6 +250,69 @@ public class CadastrarPessoaHandlerTests
         Assert.Equal(0, _banco.Gravacoes);
     }
 
+    // Regra entre pessoas sob operações simultâneas (RNF-03; D23 e D24): o vendedor indicado é protegido antes da consulta.
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_cadastro_com_vendedor_protege_o_vendedor_antes_da_consulta()
+    {
+        _consultas.VendedoresAptos.Add(_vendedorId);
+
+        Result<PessoaDto> resultado =
+            await CadastrarAsync(Dados() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorId } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal([_vendedorId], _banco.Protegidos);
+        Assert.True(
+            _consultas.Verificacoes.IndexOf($"Proteção {_vendedorId}") < _consultas.Verificacoes.IndexOf($"Vendedor {_vendedorId}"));
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_conflito_no_vendedor_no_cadastro_recusa_pela_aptidao()
+    {
+        _consultas.VendedoresAptos.Add(_vendedorId);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorId);
+        _banco.AoConflitar = () => _consultas.VendedoresAptos.Remove(_vendedorId); // O papel Vendedor foi retirado nesse meio-tempo.
+
+        Result<PessoaDto> resultado =
+            await CadastrarAsync(Dados() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorId } });
+
+        Assert.Equal([_vendedorInapto], resultado.Errors);
+        Assert.Empty(_banco.Pessoas);
+        Assert.Equal(1, _banco.Gravacoes);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_conflito_no_vendedor_ainda_apto_cadastra_na_nova_tentativa()
+    {
+        _consultas.VendedoresAptos.Add(_vendedorId);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorId);
+
+        Result<PessoaDto> resultado =
+            await CadastrarAsync(Dados() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorId } });
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal(_vendedorId, Assert.Single(_banco.Pessoas).Cliente?.VendedorResponsavelId);
+        Assert.Equal(2, _banco.Gravacoes);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task O_segundo_conflito_no_vendedor_no_cadastro_vira_o_conflito_de_edicao()
+    {
+        _consultas.VendedoresAptos.Add(_vendedorId);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorId);
+        _banco.ConflitosNaGravacao.Enqueue(_vendedorId);
+
+        Result<PessoaDto> resultado =
+            await CadastrarAsync(Dados() with { Cliente = new DadosCliente { VendedorResponsavelId = _vendedorId } });
+
+        Assert.Equal("Pessoa.ConflitoDeEdicao", Assert.Single(resultado.Errors).Code);
+        Assert.Empty(_banco.Pessoas);
+    }
+
     // Operações simultâneas (RNF-03): o índice único recusa a gravação, e o domínio cria a mesma recusa de sem a corrida.
 
     [Theory]

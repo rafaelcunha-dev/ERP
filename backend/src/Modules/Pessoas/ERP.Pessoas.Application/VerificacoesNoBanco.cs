@@ -21,12 +21,20 @@ internal static class VerificacoesNoBanco
 
     // A aptidão do vendedor é a resposta da consulta, nunca a do pedido (RN-16); sem indicação, não há consulta (CA-94).
     // Manter o vendedor guardado e a autoindicação são decididos pelo domínio (CA-344 e CA-95).
+    // O vínculo novo protege a pessoa vendedora antes da consulta (D23 e D24 da atividade 6.5): quem a retirar ou excluir depois da
+    // proteção faz esta gravação falhar. O vendedor já vinculado e a própria pessoa não são protegidos: o vínculo já está gravado.
     public static async Task<DadosCliente?> ComAptidaoDoVendedorAsync(
-        this IPessoaConsultas pessoaConsultas, DadosCliente? cliente, CancellationToken cancellationToken)
+        this IPessoaConsultas pessoaConsultas, IPessoaRepository pessoaRepository, DadosCliente? cliente,
+        IReadOnlyCollection<Guid> jaVinculados, CancellationToken cancellationToken)
     {
         if (cliente is null)
         {
             return null;
+        }
+
+        if (cliente.VendedorResponsavelId is Guid novo && !jaVinculados.Contains(novo))
+        {
+            await pessoaRepository.ProtegerVendedorAsync(novo, cancellationToken);
         }
 
         bool apto = cliente.VendedorResponsavelId is Guid vendedorId

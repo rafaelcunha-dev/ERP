@@ -23,41 +23,51 @@ public sealed class AlterarPessoaHandler(
             return Result<PessoaDto>.Failure(ErrosDaPessoa.VersaoInvalida);
         }
 
-        Pessoa? pessoa = await pessoaRepository.ObterPorIdAsync(command.Id, cancellationToken);
-        if (pessoa is null)
-        {
-            return Result<PessoaDto>.Failure(ErrosDaPessoa.NaoEncontrada);
-        }
-
-        if (!pessoaRepository.VersaoConfere(pessoa, versao))
-        {
-            return Result<PessoaDto>.Failure(ErrosDaPessoa.ConflitoDeEdicao);
-        }
-
         DateOnly dataAtual = HorarioDeBrasilia.DataAtual(relogio);
-        List<Error> recusas = await AplicarAsync(pessoa, command.Dados, dataAtual, valorEmUso: null, cancellationToken);
-        if (recusas.Count > 0)
-        {
-            return Result<PessoaDto>.Failure(recusas);
-        }
 
-        try
+        // A nova tentativa só acontece quando a pessoa vendedora protegida foi gravada por outra operação (D24).
+        for (int tentativa = 1; ; tentativa++)
         {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-        catch (ConflitoDeEdicaoException)
-        {
-            return Result<PessoaDto>.Failure(ErrosDaPessoa.ConflitoDeEdicao);
-        }
-        catch (ValorUnicoEmUsoException emUso)
-        {
-            return await RecusaPelaGravacaoSimultaneaAsync(command, dataAtual, emUso.Valor, cancellationToken);
-        }
+            Pessoa? pessoa = await pessoaRepository.ObterPorIdAsync(command.Id, cancellationToken);
+            if (pessoa is null)
+            {
+                return Result<PessoaDto>.Failure(ErrosDaPessoa.NaoEncontrada);
+            }
 
-        // A versão nova nasce na gravação: a resposta é lida depois dela.
-        PessoaDto resposta = await pessoaConsultas.ObterPorIdAsync(pessoa.Id, cancellationToken)
-            ?? throw new InvalidOperationException("A pessoa gravada não foi encontrada pela consulta.");
-        return Result<PessoaDto>.Success(resposta);
+            if (!pessoaRepository.VersaoConfere(pessoa, versao))
+            {
+                return Result<PessoaDto>.Failure(ErrosDaPessoa.ConflitoDeEdicao);
+            }
+
+            List<Error> recusas = await AplicarAsync(pessoa, command.Dados, dataAtual, valorEmUso: null, cancellationToken);
+            if (recusas.Count > 0)
+            {
+                return Result<PessoaDto>.Failure(recusas);
+            }
+
+            try
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (ConflitoDeEdicaoException conflito) when (tentativa == 1 && !conflito.PessoaIds.Contains(command.Id))
+            {
+                // A pessoa vendedora mudou depois da proteção (D23): de novo, com o estado gravado e as consultas refeitas.
+                continue;
+            }
+            catch (ConflitoDeEdicaoException)
+            {
+                return Result<PessoaDto>.Failure(ErrosDaPessoa.ConflitoDeEdicao);
+            }
+            catch (ValorUnicoEmUsoException emUso)
+            {
+                return await RecusaPelaGravacaoSimultaneaAsync(command, dataAtual, emUso.Valor, cancellationToken);
+            }
+
+            // A versão nova nasce na gravação: a resposta é lida depois dela.
+            PessoaDto resposta = await pessoaConsultas.ObterPorIdAsync(pessoa.Id, cancellationToken)
+                ?? throw new InvalidOperationException("A pessoa gravada não foi encontrada pela consulta.");
+            return Result<PessoaDto>.Success(resposta);
+        }
     }
 
     // Outra operação gravou o valor depois da consulta (D10): a alteração é aplicada de novo sobre a pessoa gravada, com o valor em uso, e nada é gravado.
@@ -94,7 +104,10 @@ public sealed class AlterarPessoaHandler(
             unicidade = unicidade.ComOValorEmUso(valor);
         }
 
-        DadosCliente? cliente = await pessoaConsultas.ComAptidaoDoVendedorAsync(dados.Cliente, cancellationToken);
+        // Já vinculados: a própria pessoa e o vendedor do Cliente exercido; o do Cliente retirado não, porque a reinclusão cria o vínculo de novo.
+        Guid[] jaVinculados = pessoa.Cliente is { Retirado: false, VendedorResponsavelId: Guid atual } ? [pessoa.Id, atual] : [pessoa.Id];
+        DadosCliente? cliente = await pessoaConsultas.ComAptidaoDoVendedorAsync(
+            pessoaRepository, dados.Cliente, jaVinculados, cancellationToken);
 
         // Só a retirada do Vendedor pergunta pelos outros clientes; o vínculo consigo mesma é decidido pelo domínio (CA-355 e CA-356).
         bool possuiOutrosClientesVinculados = dados.Vendedor is null

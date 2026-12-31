@@ -1,9 +1,11 @@
 using ERP.Pessoas.Application;
 using ERP.Pessoas.Application.Abstractions;
+using ERP.Pessoas.Application.Alteracao;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.Pessoas.Infrastructure.Persistence.Consultas;
 using ERP.Pessoas.Infrastructure.Persistence.Repositories;
+using ERP.SharedKernel;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
@@ -63,6 +65,30 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
         Assert.Equal([idDeB], conflito.PessoaIds);
         Assert.Equal(idDeB, (await LerAsync(empresa, idDeA)).Cliente!.VendedorResponsavelId);
         Assert.False((await LerAsync(empresa, idDeB)).Vendedor!.Retirado);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-451")]
+    public async Task A_indicacao_que_perde_a_corrida_e_recusada_pela_aptidao_na_nova_tentativa()
+    {
+        (Guid empresa, Guid idDeA, Guid idDeB) = await GravarClienteEVendedorAsync();
+        PessoaDto consultaDeA = await ConsultarAsync(empresa, idDeA);
+        await using PessoasDbContext indicacao = banco.CriarContexto(empresa);
+        await using PessoasDbContext retirada = banco.CriarContexto(empresa);
+        ConsultasComOperacaoNoMeio consultas = new(new PessoaConsultas(indicacao), () => RetirarVendedorAsync(retirada, idDeB));
+        AlterarPessoaHandler handler = new(new PessoaRepository(indicacao), indicacao, consultas, TimeProvider.System);
+        DadosAlteracaoPessoa dados = new()
+        {
+            Comuns = new DadosComunsPessoa { Tipo = consultaDeA.Tipo, Nome = consultaDeA.Nome, Email = consultaDeA.Email },
+            Cliente = new DadosCliente { VendedorResponsavelId = idDeB },
+        };
+
+        Result<PessoaDto> resultado = await handler.ExecutarAsync(new AlterarPessoaCommand(idDeA, consultaDeA.Versao, dados), Cancelamento);
+
+        Assert.Equal("Cliente.VendedorResponsavel.Inapto", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, consultas.OperacoesNoMeio);
+        Assert.Null((await LerAsync(empresa, idDeA)).Cliente!.VendedorResponsavelId);
+        Assert.True((await LerAsync(empresa, idDeB)).Vendedor!.Retirado);
     }
 
     [Fact]
@@ -150,5 +176,39 @@ public class RegraEntrePessoasTests(BancoDeTeste banco)
     {
         await using PessoasDbContext contexto = banco.CriarContexto(empresa);
         return Assert.IsType<PessoaDto>(await new PessoaConsultas(contexto).ObterPorIdAsync(pessoaId, Cancelamento));
+    }
+
+    // As consultas reais, com outra operação gravada logo depois da primeira consulta da aptidão: entre a proteção e a gravação do
+    // handler, como numa corrida real; na nova tentativa, a consulta já vê o estado gravado.
+    private sealed class ConsultasComOperacaoNoMeio(IPessoaConsultas consultas, Func<Task> operacao) : IPessoaConsultas
+    {
+        public int OperacoesNoMeio { get; private set; }
+
+        public async Task<bool> VendedorAptoAsync(Guid pessoaId, CancellationToken cancellationToken)
+        {
+            bool apto = await consultas.VendedorAptoAsync(pessoaId, cancellationToken);
+            if (OperacoesNoMeio == 0)
+            {
+                OperacoesNoMeio++;
+                await operacao();
+            }
+
+            return apto;
+        }
+
+        public Task<PessoaDto?> ObterPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+            consultas.ObterPorIdAsync(id, cancellationToken);
+
+        public Task<bool> EmailEmUsoAsync(string email, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+            consultas.EmailEmUsoAsync(email, pessoaIgnoradaId, cancellationToken);
+
+        public Task<bool> DocumentoEmUsoAsync(string documento, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+            consultas.DocumentoEmUsoAsync(documento, pessoaIgnoradaId, cancellationToken);
+
+        public Task<bool> CodigoVendedorEmUsoAsync(string codigo, Guid? pessoaIgnoradaId, CancellationToken cancellationToken) =>
+            consultas.CodigoVendedorEmUsoAsync(codigo, pessoaIgnoradaId, cancellationToken);
+
+        public Task<bool> PossuiOutrosClientesVinculadosAsync(Guid vendedorId, CancellationToken cancellationToken) =>
+            consultas.PossuiOutrosClientesVinculadosAsync(vendedorId, cancellationToken);
     }
 }
