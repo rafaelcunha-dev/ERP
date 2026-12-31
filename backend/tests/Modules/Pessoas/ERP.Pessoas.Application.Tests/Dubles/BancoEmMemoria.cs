@@ -3,14 +3,21 @@ using ERP.Pessoas.Domain;
 
 namespace ERP.Pessoas.Application.Tests.Dubles;
 
-/// <summary>Repositório e unidade de trabalho em memória: o que é adicionado só fica gravado, e visível às consultas, no SaveChangesAsync.</summary>
-internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepository, IUnitOfWork
+/// <summary>Repositórios da pessoa e da foto e unidade de trabalho em memória: o que é adicionado ou removido só vale, e fica visível às consultas, no SaveChangesAsync.</summary>
+internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepository, IFotoPessoaRepository, IUnitOfWork
 {
     private readonly List<Pessoa> _pendentes = [];
 
     private readonly List<Pessoa> _remocoesPendentes = [];
 
+    private readonly List<FotoPessoa> _fotosPendentes = [];
+
+    private readonly List<FotoPessoa> _remocoesDeFotoPendentes = [];
+
     public List<Pessoa> Pessoas { get; } = [];
+
+    /// <summary>Fotos gravadas, pelo id da pessoa (D14 da atividade 6.7); a troca muda a instância guardada, como a pessoa alterada em memória.</summary>
+    public Dictionary<Guid, FotoPessoa> Fotos { get; } = [];
 
     /// <summary>Pessoas removidas pelas gravações aceitas, na ordem das remoções.</summary>
     public List<Pessoa> Removidas { get; } = [];
@@ -71,6 +78,14 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     // A remoção só vale na gravação aceita, como no banco; a recusada a descarta.
     public void Remover(Pessoa pessoa) => _remocoesPendentes.Add(pessoa);
 
+    public Task<FotoPessoa?> ObterAsync(Guid pessoaId, CancellationToken cancellationToken) =>
+        Task.FromResult(Fotos.GetValueOrDefault(pessoaId));
+
+    // A inclusão e a remoção da foto também só valem na gravação aceita.
+    public void Adicionar(FotoPessoa foto) => _fotosPendentes.Add(foto);
+
+    public void Remover(FotoPessoa foto) => _remocoesDeFotoPendentes.Add(foto);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         Gravacoes++;
@@ -102,6 +117,20 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
             Pessoas.Remove(removida);
             consultas.Pessoas.RemoveAll(p => p.Id == removida.Id);
             Removidas.Add(removida);
+
+            // A cascata do banco (D5 da atividade 6.7).
+            Fotos.Remove(removida.Id);
+        }
+
+        // Add lança na foto repetida, como a chave primária do banco.
+        foreach (FotoPessoa foto in _fotosPendentes)
+        {
+            Fotos.Add(foto.Id, foto);
+        }
+
+        foreach (FotoPessoa removida in _remocoesDeFotoPendentes)
+        {
+            Fotos.Remove(removida.Id);
         }
 
         DescartarPendentes();
@@ -112,5 +141,7 @@ internal sealed class BancoEmMemoria(ConsultasEmMemoria consultas) : IPessoaRepo
     {
         _pendentes.Clear();
         _remocoesPendentes.Clear();
+        _fotosPendentes.Clear();
+        _remocoesDeFotoPendentes.Clear();
     }
 }

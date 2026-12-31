@@ -27,6 +27,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork>(provedor => provedor.GetRequiredService<PessoasDbContext>());
         services.AddScoped<IPessoaRepository, PessoaRepository>();
+        services.AddScoped<IFotoPessoaRepository, FotoPessoaRepository>();
         services.AddScoped<IPessoaConsultas, PessoaConsultas>();
 
         // TryAdd: a Identidade, um teste ou outro registro anterior pode já ter registrado o relógio.

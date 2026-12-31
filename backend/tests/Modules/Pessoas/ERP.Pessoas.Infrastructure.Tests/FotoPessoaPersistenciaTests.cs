@@ -1,11 +1,21 @@
+using ERP.Pessoas.Application.Abstractions;
+using ERP.Pessoas.Application.Exclusao;
+using ERP.Pessoas.Application.ExclusaoDefinitiva;
+using ERP.Pessoas.Application.FotoDaPessoa;
 using ERP.Pessoas.Domain;
 using ERP.Pessoas.Infrastructure.Persistence;
 using ERP.Pessoas.Infrastructure.Persistence.Configurations;
+using ERP.Pessoas.Infrastructure.Persistence.Consultas;
+using ERP.Pessoas.Infrastructure.Persistence.Repositories;
+using ERP.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP.Pessoas.Infrastructure.Tests;
 
-/// <summary>Gravação da foto da pessoa (D5, D7 e D14 a D17 da atividade 6.7): tabela própria, com o Id da pessoa, isolada por empresa e sem mudar a versão da pessoa.</summary>
+/// <summary>
+/// Gravação da foto da pessoa (D5, D7, D14 a D17 e D20 da atividade 6.7): tabela própria, com o Id da pessoa, isolada por empresa e
+/// sem mudar a versão da pessoa; o envio e a remoção pelos handlers reais, com as recusas do banco levadas à nova tentativa.
+/// </summary>
 public class FotoPessoaPersistenciaTests(BancoDeTeste banco)
 {
     private static readonly byte[] _png = Imagem(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A);
@@ -76,6 +86,89 @@ public class FotoPessoaPersistenciaTests(BancoDeTeste banco)
         Assert.Null(await LerFotoAsync(empresa, pessoa.Id));
     }
 
+    // Envio e remoção pelos handlers reais (D7 e D20): a outra operação é gravada por outro contexto logo depois da primeira leitura
+    // da foto, entre a leitura e a gravação do handler; a recusa do banco vira o conflito, e a nova tentativa relê o estado gravado.
+
+    [Fact]
+    [Trait("CA", "CA-E06-26")]
+    public async Task O_envio_que_perde_para_a_exclusao_definitiva_recebe_o_404_da_pessoa_sem_foto_guardada()
+    {
+        (Guid empresa, Pessoa pessoa) = await GravarPessoaAsync();
+        await using PessoasDbContext envio = banco.CriarContexto(empresa);
+        FotosComOperacaoNoMeio fotos = new(new FotoPessoaRepository(envio), () => ExcluirDefinitivamenteAsync(empresa, pessoa.Id));
+
+        Result resultado = await EnviarAsync(envio, fotos, pessoa.Id, _png);
+
+        Assert.Equal("Pessoa.NaoEncontrada", Assert.Single(resultado.Errors).Code);
+        Assert.Equal(1, fotos.OperacoesNoMeio);
+        Assert.Null(await LerFotoAsync(empresa, pessoa.Id));
+    }
+
+    [Fact]
+    public async Task O_envio_que_perde_para_outro_envio_troca_a_foto_que_ele_gravou()
+    {
+        (Guid empresa, Pessoa pessoa) = await GravarPessoaAsync();
+        await using PessoasDbContext envio = banco.CriarContexto(empresa);
+        FotosComOperacaoNoMeio fotos = new(new FotoPessoaRepository(envio), () => GravarFotoAsync(empresa, pessoa.Id, _jpeg));
+
+        Result resultado = await EnviarAsync(envio, fotos, pessoa.Id, _png);
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal(1, fotos.OperacoesNoMeio);
+        AssertFoto(await LerFotoAsync(empresa, pessoa.Id), TipoFoto.Png, _png);
+    }
+
+    [Fact]
+    public async Task O_envio_que_perde_para_a_remocao_inclui_a_foto_de_novo()
+    {
+        (Guid empresa, Pessoa pessoa) = await GravarPessoaAsync();
+        await GravarFotoAsync(empresa, pessoa.Id, _png);
+        await using PessoasDbContext envio = banco.CriarContexto(empresa);
+        FotosComOperacaoNoMeio fotos = new(new FotoPessoaRepository(envio), () => RemoverFotoAsync(empresa, pessoa.Id));
+
+        Result resultado = await EnviarAsync(envio, fotos, pessoa.Id, _jpeg);
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal(1, fotos.OperacoesNoMeio);
+        AssertFoto(await LerFotoAsync(empresa, pessoa.Id), TipoFoto.Jpeg, _jpeg);
+    }
+
+    [Fact]
+    public async Task A_remocao_que_perde_para_outra_remocao_tem_sucesso_sem_foto_guardada()
+    {
+        (Guid empresa, Pessoa pessoa) = await GravarPessoaAsync();
+        await GravarFotoAsync(empresa, pessoa.Id, _png);
+        await using PessoasDbContext remocao = banco.CriarContexto(empresa);
+        FotosComOperacaoNoMeio fotos = new(new FotoPessoaRepository(remocao), () => RemoverFotoAsync(empresa, pessoa.Id));
+
+        Result resultado = await RemoverPeloHandlerAsync(remocao, fotos, pessoa.Id);
+
+        Assert.True(resultado.IsSuccess);
+        Assert.Equal(1, fotos.OperacoesNoMeio);
+        Assert.Null(await LerFotoAsync(empresa, pessoa.Id));
+    }
+
+    [Fact]
+    public async Task O_envio_a_troca_e_a_remocao_pelos_handlers_nao_mudam_a_versao_da_pessoa()
+    {
+        (Guid empresa, Pessoa pessoa) = await GravarPessoaAsync();
+        byte[] versao = await VersaoAsync(empresa, pessoa.Id);
+
+        foreach (byte[] bytes in new[] { _png, _jpeg })
+        {
+            await using PessoasDbContext envio = banco.CriarContexto(empresa);
+            Assert.True((await EnviarAsync(envio, new FotoPessoaRepository(envio), pessoa.Id, bytes)).IsSuccess);
+        }
+
+        await using (PessoasDbContext remocao = banco.CriarContexto(empresa))
+        {
+            Assert.True((await RemoverPeloHandlerAsync(remocao, new FotoPessoaRepository(remocao), pessoa.Id)).IsSuccess);
+        }
+
+        Assert.Equal(versao, await VersaoAsync(empresa, pessoa.Id));
+        Assert.Null(await LerFotoAsync(empresa, pessoa.Id));
+    }
+
     private async Task<(Guid Empresa, Pessoa Pessoa)> GravarPessoaAsync()
     {
         Guid empresa = BancoDeTeste.NovaEmpresa();
@@ -123,6 +216,38 @@ public class FotoPessoaPersistenciaTests(BancoDeTeste banco)
             .SingleAsync(Cancelamento);
     }
 
+    private static Task<Result> EnviarAsync(PessoasDbContext contexto, IFotoPessoaRepository fotos, Guid pessoaId, byte[] bytes) =>
+        new EnviarFotoHandler(new PessoaRepository(contexto), fotos, contexto)
+            .ExecutarAsync(new EnviarFotoCommand(pessoaId, bytes), Cancelamento);
+
+    private static Task<Result> RemoverPeloHandlerAsync(PessoasDbContext contexto, IFotoPessoaRepository fotos, Guid pessoaId) =>
+        new RemoverFotoHandler(new PessoaRepository(contexto), fotos, contexto)
+            .ExecutarAsync(new RemoverFotoCommand(pessoaId), Cancelamento);
+
+    // A exclusão e a exclusão definitiva inteiras, pelos handlers reais, aceitas, cada uma no seu contexto: a pessoa lida pelo envio
+    // ainda não estava excluída, e por isso a verificação do domínio (D13) deixou o envio seguir.
+    private async Task ExcluirDefinitivamenteAsync(Guid empresa, Guid pessoaId)
+    {
+        await using (PessoasDbContext exclusao = banco.CriarContexto(empresa))
+        {
+            Result excluida = await new ExcluirPessoaHandler(new PessoaRepository(exclusao), exclusao, new PessoaConsultas(exclusao))
+                .ExecutarAsync(new ExcluirPessoaCommand(pessoaId), Cancelamento);
+            Assert.True(excluida.IsSuccess);
+        }
+
+        await using PessoasDbContext remocao = banco.CriarContexto(empresa);
+        Result removida = await new ExcluirPessoaDefinitivamenteHandler(new PessoaRepository(remocao), remocao)
+            .ExecutarAsync(new ExcluirPessoaDefinitivamenteCommand(pessoaId), Cancelamento);
+        Assert.True(removida.IsSuccess);
+    }
+
+    private static void AssertFoto(FotoPessoa? foto, TipoFoto tipo, byte[] bytes)
+    {
+        Assert.NotNull(foto);
+        Assert.Equal(tipo, foto.Foto.Tipo);
+        Assert.Equal(bytes, foto.Foto.Conteudo.ToArray());
+    }
+
     // Assinatura do formato e, depois dela, bytes diferentes de zero, para a comparação valer o conteúdo todo.
     private static byte[] Imagem(params byte[] assinatura)
     {
@@ -134,5 +259,28 @@ public class FotoPessoaPersistenciaTests(BancoDeTeste banco)
         }
 
         return bytes;
+    }
+
+    // O repositório real, com outra operação gravada logo depois da primeira leitura da foto: entre a leitura e a gravação do
+    // handler, como numa corrida real; na nova tentativa, a leitura já vê o estado gravado.
+    private sealed class FotosComOperacaoNoMeio(IFotoPessoaRepository fotos, Func<Task> operacao) : IFotoPessoaRepository
+    {
+        public int OperacoesNoMeio { get; private set; }
+
+        public async Task<FotoPessoa?> ObterAsync(Guid pessoaId, CancellationToken cancellationToken)
+        {
+            FotoPessoa? foto = await fotos.ObterAsync(pessoaId, cancellationToken);
+            if (OperacoesNoMeio == 0)
+            {
+                OperacoesNoMeio++;
+                await operacao();
+            }
+
+            return foto;
+        }
+
+        public void Adicionar(FotoPessoa foto) => fotos.Adicionar(foto);
+
+        public void Remover(FotoPessoa foto) => fotos.Remover(foto);
     }
 }

@@ -32,7 +32,19 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         ("'IX_Vendedores_TenantId_Codigo'", ValorUnico.CodigoVendedor),
     ];
 
-    /// <summary>Traduz a violação de um índice único para a Application (D22; CA-449) e descarta as alterações pendentes, como a Identidade (D17 da atividade 5.6).</summary>
+    // Restrições da tabela da foto (D20 da atividade 6.7), com as aspas com que o SQL Server as cita: a chave estrangeira recusa a
+    // foto da pessoa apagada depois da leitura (D7), e a chave primária e o índice único, a foto que outro envio incluiu antes.
+    private static readonly string[] _restricoesDaFoto =
+    [
+        "\"FK_Fotos_Pessoas_TenantId_Id\"",
+        "'PK_Fotos'",
+        "'IX_Fotos_TenantId_Id'",
+    ];
+
+    /// <summary>
+    /// Traduz a violação de um índice único para a Application (D22; CA-449) e as recusas da foto para o conflito de edição (D20 da
+    /// atividade 6.7), e descarta as alterações pendentes, como a Identidade (D17 da atividade 5.6).
+    /// </summary>
     async Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken)
     {
         try
@@ -41,7 +53,8 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
         }
         catch (DbUpdateConcurrencyException erro)
         {
-            // A rowversion mudou entre a leitura e a gravação (RNF-03): nada é gravado. Os ids saem antes da limpeza do rastreamento.
+            // A rowversion mudou entre a leitura e a gravação (RNF-03), ou a foto lida já não existe (D20 da atividade 6.7): nada é
+            // gravado. Os ids saem antes da limpeza do rastreamento.
             Guid[] pessoaIds = [.. erro.Entries.Select(PessoaDaEntrada).Distinct()];
             ChangeTracker.Clear();
             throw new ConflitoDeEdicaoException(pessoaIds, erro);
@@ -51,11 +64,16 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
             ChangeTracker.Clear();
             throw new ValorUnicoEmUsoException(valor, erro);
         }
+        catch (DbUpdateException erro) when (PessoaDaFotoRecusada(erro) is { } pessoaId)
+        {
+            ChangeTracker.Clear();
+            throw new ConflitoDeEdicaoException([pessoaId], erro);
+        }
     }
 
     // Pelo texto, sem o SqlException, que o TESTE-08 proíbe fora da lista permitida; o nome do índice vem em qualquer idioma.
     // O valor duplicado vem depois do nome e pode citar outro índice (o código aceita qualquer caractere): vale o primeiro.
-    // Outra recusa do banco (FK, por exemplo) não cita esses índices e segue sem tradução.
+    // Outra recusa do banco não cita esses índices: a da foto é traduzida por PessoaDaFotoRecusada, e as demais seguem sem tradução.
     private static ValorUnico? ValorDoIndiceViolado(DbUpdateException erro)
     {
         string mensagem = erro.InnerException?.Message ?? string.Empty;
@@ -67,9 +85,22 @@ internal sealed class PessoasDbContext(DbContextOptions<PessoasDbContext> option
             .FirstOrDefault();
     }
 
-    // A própria pessoa ou a dona da parte (papel, endereço ou contato).
-    private static Guid PessoaDaEntrada(EntityEntry entrada) =>
-        entrada.Entity is Pessoa pessoa ? pessoa.Id : (Guid)entrada.Property(PessoaConfiguration.PessoaIdProperty).CurrentValue!;
+    // Pelo texto, como os índices únicos; o id vem da foto que estava sendo gravada, que é o da pessoa (D14 da atividade 6.7).
+    private static Guid? PessoaDaFotoRecusada(DbUpdateException erro)
+    {
+        string mensagem = erro.InnerException?.Message ?? string.Empty;
+        return _restricoesDaFoto.Any(restricao => mensagem.Contains(restricao, StringComparison.Ordinal))
+            ? erro.Entries.Select(entrada => entrada.Entity).OfType<FotoPessoa>().Select(foto => (Guid?)foto.Id).FirstOrDefault()
+            : null;
+    }
+
+    // A própria pessoa, a dona da parte (papel, endereço ou contato) ou a da foto, cujo Id é o da pessoa (D14 da atividade 6.7).
+    private static Guid PessoaDaEntrada(EntityEntry entrada) => entrada.Entity switch
+    {
+        Pessoa pessoa => pessoa.Id,
+        FotoPessoa foto => foto.Id,
+        _ => (Guid)entrada.Property(PessoaConfiguration.PessoaIdProperty).CurrentValue!,
+    };
 
     /// <summary>Raiz do agregado: papéis, endereços e contatos são lidos e gravados pela Pessoa.</summary>
     public DbSet<Pessoa> Pessoas => Set<Pessoa>();
