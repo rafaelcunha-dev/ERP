@@ -65,7 +65,7 @@ public class PessoaTransportadoraTests
     public void Contato_responsavel_com_101_caracteres_e_recusado() =>
         AssertRecusado(
             ComTransportadora(new DadosTransportadora { ContatoResponsavel = new string('a', 101) }),
-            "Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres.");
+            "Transportadora.ContatoResponsavel.TamanhoMaximo", "O contato responsável tem no máximo 100 caracteres.", "Transportadora.ContatoResponsavel");
 
     // Site de rastreio (RN-19): só os espaços das pontas são removidos.
 
@@ -97,7 +97,7 @@ public class PessoaTransportadoraTests
     public void Site_com_151_caracteres_e_recusado() =>
         AssertRecusado(
             ComTransportadora(new DadosTransportadora { SiteRastreio = new string('a', 151) }),
-            "Transportadora.SiteRastreio.TamanhoMaximo", "O site de rastreio tem no máximo 150 caracteres.");
+            "Transportadora.SiteRastreio.TamanhoMaximo", "O site de rastreio tem no máximo 150 caracteres.", "Transportadora.SiteRastreio");
 
     [Fact]
     [Trait("CA", "CA-140")]

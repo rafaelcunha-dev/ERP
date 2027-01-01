@@ -5,6 +5,8 @@ namespace ERP.Pessoas.Domain.Tests;
 
 public class PessoaExclusaoTests
 {
+    private static readonly Guid _vendedorB = Guid.CreateVersion7();
+
     // Exclusão lógica (RN-26) e exclusão definitiva (RN-28); a pessoa excluída não pode ser alterada (RN-24).
 
     [Fact]
@@ -62,7 +64,7 @@ public class PessoaExclusaoTests
 
         AssertRecusado(
             pessoa.Excluir(possuiClientesVinculados: false),
-            "Pessoa.Exclusao.JaExcluida", "A pessoa já está excluída.");
+            "Pessoa.Exclusao.JaExcluida", "A pessoa já está excluída.", campo: null);
     }
 
     [Fact]
@@ -74,7 +76,8 @@ public class PessoaExclusaoTests
         AssertRecusado(
             pessoa.Excluir(possuiClientesVinculados: true),
             "Vendedor.ClientesVinculados",
-            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
+            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.",
+            campo: null);
         Assert.False(pessoa.Excluida);
     }
 
@@ -100,7 +103,7 @@ public class PessoaExclusaoTests
 
         AssertRecusado(
             pessoa.VerificarExclusaoDefinitiva(),
-            "Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes.");
+            "Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes.", campo: null);
     }
 
     [Fact]
@@ -112,6 +115,69 @@ public class PessoaExclusaoTests
         Assert.True(pessoa.VerificarExclusaoDefinitiva().IsSuccess);
     }
 
+    // Vínculo guardado na exclusão definitiva da pessoa vendedora B (RN-28): a Application chama a operação para cada cliente afetado.
+
+    [Theory]
+    [Trait("CA", "CA-365")]
+    [Trait("CA", "CA-372")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Exclusao_definitiva_do_vendedor_desfaz_o_vinculo_guardado_do_cliente(bool clienteExcluido)
+    {
+        Pessoa cliente = CadastrarClienteDe(_vendedorB);
+        if (clienteExcluido)
+        {
+            Excluir(cliente);
+        }
+        else
+        {
+            Assert.True(cliente.RetirarCliente().IsSuccess);
+        }
+
+        Assert.True(cliente.DesfazerVinculoGuardadoComVendedor(_vendedorB).IsSuccess);
+
+        Assert.Null(cliente.Cliente!.VendedorResponsavelId);
+        Assert.Equal(clienteExcluido, cliente.Excluida);
+        Assert.Equal(!clienteExcluido, cliente.Cliente.Retirado);
+    }
+
+    [Fact]
+    public void Vinculo_em_uso_nao_e_desfeito()
+    {
+        Pessoa cliente = CadastrarClienteDe(_vendedorB);
+
+        AssertRecusado(
+            cliente.DesfazerVinculoGuardadoComVendedor(_vendedorB),
+            "Cliente.VinculoGuardado.EmUso",
+            "O vínculo com o vendedor só é desfeito com o cliente excluído ou com o papel Cliente retirado.",
+            campo: null);
+        Assert.Equal(_vendedorB, cliente.Cliente!.VendedorResponsavelId);
+    }
+
+    [Theory]
+    [InlineData("SemPapelCliente")]
+    [InlineData("SemVendedor")]
+    [InlineData("OutroVendedor")]
+    public void Cliente_sem_vinculo_guardado_com_o_vendedor_e_recusado(string caso)
+    {
+        Guid outroVendedor = Guid.CreateVersion7();
+        Pessoa cliente = caso switch
+        {
+            "SemPapelCliente" => Cadastrar(DadosPessoaValidos.Criar()),
+            "SemVendedor" => Cadastrar(DadosPessoaValidos.Criar() with { Cliente = new DadosCliente() }),
+            "OutroVendedor" => CadastrarClienteDe(outroVendedor),
+            _ => throw new ArgumentOutOfRangeException(nameof(caso)),
+        };
+        Excluir(cliente);
+
+        AssertRecusado(
+            cliente.DesfazerVinculoGuardadoComVendedor(_vendedorB),
+            "Cliente.VinculoGuardado.NaoEncontrado",
+            "O cliente não tem vínculo guardado com o vendedor.",
+            campo: null);
+        Assert.Equal(caso == "OutroVendedor" ? outroVendedor : (Guid?)null, cliente.Cliente?.VendedorResponsavelId);
+    }
+
     [Fact]
     [Trait("CA", "CA-257")]
     public void Alteracao_de_pessoa_excluida_e_recusada()
@@ -120,9 +186,9 @@ public class PessoaExclusaoTests
         Excluir(pessoa);
 
         Result resultado = pessoa.Alterar(
-            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza" }, DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza" }, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
-        AssertRecusado(resultado, "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+        AssertRecusado(resultado, "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.Equal("Maria Silva", pessoa.Nome);
     }
 
@@ -155,10 +221,16 @@ public class PessoaExclusaoTests
             _ => throw new ArgumentOutOfRangeException(nameof(operacao)),
         };
 
-        AssertRecusado(resultado, "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+        AssertRecusado(resultado, "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.Equal([endereco], pessoa.Enderecos);
         Assert.Equal("100", endereco.Numero);
         Assert.Equal([contato], pessoa.Contatos);
         Assert.Equal("Carlos Silva", contato.Nome);
     }
+
+    private static Pessoa CadastrarClienteDe(Guid vendedorId) =>
+        Cadastrar(DadosPessoaValidos.Criar() with
+        {
+            Cliente = new DadosCliente { VendedorResponsavelId = vendedorId, VendedorResponsavelApto = true },
+        });
 }

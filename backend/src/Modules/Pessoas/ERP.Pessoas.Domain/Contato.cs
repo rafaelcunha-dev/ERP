@@ -39,14 +39,14 @@ public sealed class Contato : Entity, ITenantOwned
         [
             ValidarNome(nome),
             Verificacao.TamanhoMaximo(
-                departamento, 50,
+                departamento, 50, nameof(DadosContato.Departamento),
                 "Contato.Departamento.TamanhoMaximo", "O departamento tem no máximo 50 caracteres."),
             ValidarEmail(email),
             Verificacao.TamanhoMaximo(
-                celular, 15,
+                celular, 15, nameof(DadosContato.Celular),
                 "Contato.Celular.TamanhoMaximo", "O celular do contato tem no máximo 15 caracteres."),
             Verificacao.TamanhoMaximo(
-                telefone, 20,
+                telefone, 20, nameof(DadosContato.Telefone),
                 "Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres."),
         ];
 
@@ -82,8 +82,11 @@ public sealed class Contato : Entity, ITenantOwned
 
     private static Error? ValidarNome(string? nome) => nome switch
     {
-        null => new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório."),
-        { Length: > 100 } => new Error("Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres."),
+        null => new Error(
+            "Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.", field: nameof(DadosContato.Nome)),
+        { Length: > 100 } => new Error(
+            "Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres.",
+            field: nameof(DadosContato.Nome)),
         _ => null,
     };
 
@@ -92,9 +95,11 @@ public sealed class Contato : Entity, ITenantOwned
     {
         null => null,
         { Length: > 100 } => new Error(
-            "Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres."),
+            "Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres.",
+            field: nameof(DadosContato.Email)),
         { } texto when !FormatoEmail.EhValido(texto) => new Error(
-            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido."),
+            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.",
+            field: nameof(DadosContato.Email)),
         _ => null,
     };
 }

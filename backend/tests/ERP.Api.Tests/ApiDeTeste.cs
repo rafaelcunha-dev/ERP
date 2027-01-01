@@ -9,9 +9,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -43,6 +45,15 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     /// que o teste do HS512 (CA-E05-11) use o mesmo segredo e seja recusado pelo algoritmo, e não pela assinatura.
     /// </summary>
     public string Chave { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+    /// <summary>Registros técnicos (logs) da Api, capturados com os níveis da configuração (CA-439).</summary>
+    public RegistroTecnicoDeTeste RegistroTecnico { get; } = new();
+
+    /// <summary>Bytes lidos do corpo pela Api, nas requisições com o cabeçalho de contagem (D26 da atividade 6.7).</summary>
+    public LeituraDoCorpoDeTeste LeituraDoCorpo { get; } = new();
+
+    /// <summary>Os clientes usam HTTPS (ADR 0008); o teste do CA-442 monta o seu cliente HTTP.</summary>
+    public ApiDeTeste() => ClientOptions.BaseAddress = new Uri("https://localhost");
 
     /// <summary>Origem nova: cada teste tem a sua contagem no limite de login.</summary>
     public static string NovaOrigem() => new IPAddress(RandomNumberGenerator.GetBytes(16)).ToString();
@@ -130,12 +141,40 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         return await cliente.SendAsync(requisicao, cancellationToken);
     }
 
+    /// <summary>
+    /// Rotas de api/pessoas lidas da tabela de rotas da Api (D21 da atividade 6.1), com cada parâmetro trocado pelo id dado; a
+    /// rota só de teste (api/teste/pessoas) fica de fora. Um endpoint sem método declarado aceita qualquer um, e o GET o representa.
+    /// </summary>
+    public IReadOnlyList<(HttpMethod Metodo, string Caminho)> RotasDePessoas(Guid id)
+    {
+        List<(HttpMethod Metodo, string Caminho)> rotas = [];
+        foreach (RouteEndpoint endpoint in Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>())
+        {
+            string modelo = endpoint.RoutePattern.RawText?.TrimStart('/') ?? "";
+            if (modelo != "api/pessoas" && !modelo.StartsWith("api/pessoas/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string caminho = "/" + string.Join('/', modelo.Split('/').Select(parte => parte.StartsWith('{') ? id.ToString() : parte));
+            foreach (string metodo in endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
+            {
+                rotas.Add((new HttpMethod(metodo), caminho));
+            }
+        }
+
+        return rotas;
+    }
+
     public async ValueTask InitializeAsync()
     {
         await using AsyncServiceScope escopo = Services.CreateAsyncScope();
         DbContext contexto = Contexto(escopo);
         await contexto.Database.EnsureDeletedAsync(); // Resto de uma execução interrompida.
         await contexto.Database.MigrateAsync();
+
+        // O schema pessoas, com o histórico próprio (passo 7a da D12): o banco é o mesmo, e a remoção no fim apaga os dois.
+        await ContextoDePessoas(escopo).Database.MigrateAsync();
     }
 
     public override async ValueTask DisposeAsync()
@@ -146,6 +185,7 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         }
 
         await base.DisposeAsync();
+        RegistroTecnico.Dispose();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -159,7 +199,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.Configure<LimiteDeLogin>(limite => limite.Janela = JanelaDoLimite);
             services.AddSingleton<IStartupFilter, OrigemDeTeste>();
+            services.AddSingleton<IStartupFilter>(LeituraDoCorpo);
             services.AddControllers().AddApplicationPart(typeof(EndpointDeTeste).Assembly); // D8 da atividade 5.7.
+            services.AddSingleton<ILoggerProvider>(RegistroTecnico);
         });
     }
 
@@ -167,6 +209,10 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
     // tipo público do EF Core, sem InternalsVisibleTo da Infrastructure. Se a unidade de trabalho mudar, a conversão falha aqui.
     private static DbContext Contexto(AsyncServiceScope escopo) =>
         (DbContext)escopo.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+    // O PessoasDbContext (internal) é a unidade de trabalho de Pessoas, alcançado do mesmo modo que o da Identidade.
+    private static DbContext ContextoDePessoas(AsyncServiceScope escopo) =>
+        (DbContext)escopo.ServiceProvider.GetRequiredService<ERP.Pessoas.Application.Abstractions.IUnitOfWork>();
 
     /// <summary>Middleware só de teste, antes de todos: a origem vem do cabeçalho, como se fosse o endereço de rede.</summary>
     private sealed class OrigemDeTeste : IStartupFilter

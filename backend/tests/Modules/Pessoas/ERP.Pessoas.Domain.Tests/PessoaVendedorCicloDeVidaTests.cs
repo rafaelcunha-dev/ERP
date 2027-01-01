@@ -15,7 +15,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = ComVendedor(new DadosVendedor());
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.False(pessoa.Vendedor!.Ativo);
         Assert.Null(pessoa.Vendedor.DataInativacao);
@@ -28,7 +28,7 @@ public class PessoaVendedorCicloDeVidaTests
         var data = new DateOnly(2026, 3, 10);
         Pessoa pessoa = ComVendedor(new DadosVendedor { Ativo = false, DataInativacao = data });
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = true, DataInativacao = data }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = true, DataInativacao = data }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.True(pessoa.Vendedor!.Ativo);
         Assert.Equal(data, pessoa.Vendedor.DataInativacao);
@@ -42,7 +42,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = ComVendedor(new DadosVendedor());
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { DataInativacao = new DateOnly(ano, mes, dia) }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { DataInativacao = new DateOnly(ano, mes, dia) }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.True(pessoa.Vendedor!.Ativo);
     }
@@ -55,7 +55,7 @@ public class PessoaVendedorCicloDeVidaTests
         Pessoa pessoa = ComVendedor(dados);
         Vendedor vendedor = pessoa.Vendedor!;
 
-        Assert.True(pessoa.AlterarVendedor(dados with { Ativo = false }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(dados with { Ativo = false }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.Same(vendedor, pessoa.Vendedor);
         Assert.False(vendedor.Retirado);
@@ -70,7 +70,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = ComVendedor(new DadosVendedor { Codigo = "V01" });
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Codigo = "V01", MetaMensal = 1000.00m }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Codigo = "V01", MetaMensal = 1000.00m }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.Equal("V01", pessoa.Vendedor!.Codigo);
         Assert.Equal(1000.00m, pessoa.Vendedor.MetaMensal);
@@ -82,7 +82,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = VendedorRetirado();
 
-        Assert.True(pessoa.IncluirVendedor(new DadosVendedor { Codigo = "V01" }, _hoje).IsSuccess);
+        Assert.True(pessoa.IncluirVendedor(new DadosVendedor { Codigo = "V01" }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.Equal("V01", pessoa.Vendedor.Codigo);
@@ -94,7 +94,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = VendedorRetirado();
 
-        Assert.True(pessoa.IncluirVendedor(new DadosVendedor { Codigo = "V02" }, _hoje).IsSuccess);
+        Assert.True(pessoa.IncluirVendedor(new DadosVendedor { Codigo = "V02" }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.Equal("V02", pessoa.Vendedor.Codigo);
@@ -106,7 +106,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = VendedorRetirado();
 
-        Assert.True(pessoa.IncluirVendedor(new DadosVendedor(), _hoje).IsSuccess);
+        Assert.True(pessoa.IncluirVendedor(new DadosVendedor(), _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.Null(pessoa.Vendedor.Codigo);
@@ -122,7 +122,7 @@ public class PessoaVendedorCicloDeVidaTests
             Vendedor = new DadosVendedor { Ativo = false },
         });
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = true }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = true }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.True(pessoa.Vendedor!.Ativo);
         Assert.Equal(SituacaoPessoa.Bloqueada, pessoa.Situacao);
@@ -134,7 +134,7 @@ public class PessoaVendedorCicloDeVidaTests
     {
         Pessoa pessoa = ComVendedor(new DadosVendedor());
 
-        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje).IsSuccess);
+        Assert.True(pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje, codigoEmUso: false).IsSuccess);
 
         Assert.False(pessoa.Vendedor!.Ativo);
         Assert.Equal(SituacaoPessoa.Ativa, pessoa.Situacao);
@@ -152,7 +152,8 @@ public class PessoaVendedorCicloDeVidaTests
         AssertRecusado(
             pessoa.RetirarVendedor(possuiOutrosClientesVinculados: true),
             "Vendedor.ClientesVinculados",
-            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
+            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.",
+            campo: null);
         Assert.False(pessoa.Vendedor!.Retirado);
     }
 
@@ -175,7 +176,7 @@ public class PessoaVendedorCicloDeVidaTests
         Pessoa pessoa = VendedorRetirado();
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: true).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: true).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.True(pessoa.Vendedor!.Retirado);
@@ -187,8 +188,8 @@ public class PessoaVendedorCicloDeVidaTests
     [Fact]
     public void Inclusao_do_vendedor_ja_exercido_e_recusada() =>
         AssertRecusado(
-            ComVendedor(new DadosVendedor()).IncluirVendedor(new DadosVendedor(), _hoje),
-            "Vendedor.JaExercido", "A pessoa já é vendedora.");
+            ComVendedor(new DadosVendedor()).IncluirVendedor(new DadosVendedor(), _hoje, codigoEmUso: false),
+            "Vendedor.JaExercido", "A pessoa já é vendedora.", campo: null);
 
     [Theory]
     [InlineData("AlterarVendedor")]
@@ -196,7 +197,7 @@ public class PessoaVendedorCicloDeVidaTests
     public void Alteracao_ou_retirada_do_vendedor_nao_exercido_e_recusada(string operacao) =>
         AssertRecusado(
             Operar(Cadastrar(DadosPessoaValidos.Criar()), operacao),
-            "Vendedor.NaoExercido", "A pessoa não é vendedora.");
+            "Vendedor.NaoExercido", "A pessoa não é vendedora.", campo: null);
 
     [Theory]
     [InlineData("IncluirVendedor")]
@@ -208,7 +209,7 @@ public class PessoaVendedorCicloDeVidaTests
         Excluir(pessoa);
 
         AssertRecusado(
-            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.True(pessoa.Vendedor.Ativo);
     }
@@ -225,8 +226,8 @@ public class PessoaVendedorCicloDeVidaTests
 
     private static Result Operar(Pessoa pessoa, string operacao) => operacao switch
     {
-        "IncluirVendedor" => pessoa.IncluirVendedor(new DadosVendedor(), _hoje),
-        "AlterarVendedor" => pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje),
+        "IncluirVendedor" => pessoa.IncluirVendedor(new DadosVendedor(), _hoje, codigoEmUso: false),
+        "AlterarVendedor" => pessoa.AlterarVendedor(new DadosVendedor { Ativo = false }, _hoje, codigoEmUso: false),
         "RetirarVendedor" => pessoa.RetirarVendedor(possuiOutrosClientesVinculados: false),
         _ => throw new ArgumentOutOfRangeException(nameof(operacao)),
     };

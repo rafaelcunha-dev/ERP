@@ -9,7 +9,8 @@ public sealed class Sessao : Entity
     private static readonly TimeSpan _duracao = TimeSpan.FromHours(12);
 
     /// <summary>Recusa da renovação (RN-ID-13): o mesmo erro para o token desconhecido, trocado, vencido ou de sessão encerrada.</summary>
-    public static readonly Error ErroEncerrada = new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.");
+    public static readonly Error ErroEncerrada =
+        new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.", ErrorType.Unauthorized);
 
     // Hashes dos tokens já trocados nesta sessão: até 48 em 12 horas (D6); persistidos na 5.5.
     private readonly List<string> _hashesTrocados = [];

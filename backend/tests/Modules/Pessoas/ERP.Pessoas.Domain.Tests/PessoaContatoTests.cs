@@ -15,7 +15,7 @@ public class PessoaContatoTests
     public void Email_nao_informado_ou_so_com_espacos_e_recusado(string? email) =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Email = email },
-            "Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.");
+            "Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.", "Email");
 
     [Theory]
     [Trait("CA", "CA-29")]
@@ -38,7 +38,7 @@ public class PessoaContatoTests
     public void Email_com_81_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Email = EmailCom(81) },
-            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.");
+            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.", "Email");
 
     [Fact]
     [Trait("CA", "CA-495")]
@@ -68,13 +68,13 @@ public class PessoaContatoTests
     public void Email_fora_do_formato_e_recusado(string email) =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Email = email },
-            "Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido.");
+            "Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido.", "Email");
 
     [Fact]
     public void Email_longo_e_fora_do_formato_traz_so_o_erro_de_tamanho() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Email = new string('a', 81) },
-            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.");
+            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.", "Email");
 
     // Celular e telefone (RN-07).
 
@@ -117,7 +117,7 @@ public class PessoaContatoTests
     public void Celular_com_16_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Celular = "(98) 99999-12345" },
-            "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres.");
+            "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres.", "Celular");
 
     [Theory]
     [Trait("CA", "CA-41")]
@@ -134,7 +134,7 @@ public class PessoaContatoTests
     public void Telefone_com_21_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Telefone = new string('1', 21) },
-            "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres.");
+            "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres.", "Telefone");
 
     [Theory]
     [InlineData("(98) 3333-4444")]
@@ -149,12 +149,12 @@ public class PessoaContatoTests
     {
         Result<Pessoa> resultado = Pessoa.Cadastrar(
             DadosPessoaValidos.Criar() with { Email = null, Documento = "123" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [
-                new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório."),
-                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos."),
+                new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.", field: "Email"),
+                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos.", field: "Documento"),
             ],
             resultado.Errors);
     }

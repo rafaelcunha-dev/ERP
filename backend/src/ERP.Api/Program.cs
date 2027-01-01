@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using ERP.Api;
 using ERP.Api.Identidade;
 using ERP.BuildingBlocks.Application;
 using ERP.Identidade.Application;
@@ -7,6 +9,7 @@ using ERP.Pessoas.Application;
 using ERP.Pessoas.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -20,8 +23,27 @@ if (modoComando)
     builder.Logging.AddFilter(category: null, LogLevel.Warning);
 }
 
-builder.Services.AddControllers();
+// ADR 0006, seção 4: as falhas de leitura saem no formato único. Sem as mensagens do System.Text.Json no ModelState, a exceção
+// fica guardada e separa o JSON malformado do valor de tipo errado; a mensagem não chega ao cliente, que recebe a da Api.
+builder.Services.AddControllers(opcoes =>
+    {
+        // O corpo sem o tipo JSON fica no ModelState e sai como CorpoInvalido, em vez do 415 do ASP.NET Core. O Single para a Api
+        // na partida se uma versão nova deixar de registrar o filtro.
+        opcoes.Filters.Remove(opcoes.Filters.OfType<UnsupportedContentTypeFilter>().Single());
+    })
+    .AddJsonOptions(opcoes =>
+    {
+        opcoes.AllowInputFormatterExceptionMessages = false;
+
+        // Enums pelo nome da opção, como os parâmetros da listagem (Todas, Ativas); o número é recusado como ValorInvalido, para
+        // o contrato ter uma forma só (passo 7a da D12).
+        opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
+    })
+    .ConfigureApiBehaviorOptions(opcoes => opcoes.InvalidModelStateResponseFactory = RespostasDeErro.LeituraRecusada);
 builder.Services.AddHealthChecks();
+
+// Decisão OpenAPI da Etapa 06: o documento descreve as rotas, o token e as recusas; os complementos ficam em DocumentoOpenApi.
+builder.Services.AddOpenApi(DocumentoOpenApi.Configurar);
 
 // D13 da atividade 5.7: a empresa dos módulos vem só do token da requisição (ADR 0003, seção 2.2).
 builder.Services.AddHttpContextAccessor();
@@ -69,7 +91,7 @@ builder.Services.AddRateLimiter(limitador =>
         HttpResponse resposta = rejeicao.HttpContext.Response;
         resposta.StatusCode = StatusCodes.Status429TooManyRequests;
         await resposta.WriteAsJsonAsync(
-            RespostasDeErro.Problema(StatusCodes.Status429TooManyRequests, [RespostasDeErro.LimiteDeTentativas]),
+            RespostasDeErro.Problema(StatusCodes.Status429TooManyRequests, [LimiteDeLogin.ErroExcedido]),
             options: null,
             contentType: "application/problem+json",
             cancellationToken);
@@ -83,7 +105,23 @@ if (modoComando)
     return await ComandosDeAdministracao.ExecutarAsync(app.Services, args, new TerminalDoConsole(), CancellationToken.None);
 }
 
-app.UseHttpsRedirection();
+// ADR 0008: a requisição sem HTTPS é recusada antes da autenticação, do limite de tentativas e dos controllers, sem
+// redirecionamento: nenhuma operação é executada e nenhum dado é devolvido (CA-442).
+app.Use(async (HttpContext contexto, RequestDelegate proximo) =>
+{
+    if (contexto.Request.IsHttps)
+    {
+        await proximo(contexto);
+        return;
+    }
+
+    contexto.Response.StatusCode = StatusCodes.Status400BadRequest;
+    await contexto.Response.WriteAsJsonAsync(
+        RespostasDeErro.Problema(StatusCodes.Status400BadRequest, [RespostasDeErro.ConexaoSemHttps]),
+        options: null,
+        contentType: "application/problem+json",
+        contexto.RequestAborted);
+});
 
 // Explícitos: sem eles, o ASP.NET Core os acrescentaria numa posição que não aparece no código.
 app.UseAuthentication();
@@ -93,6 +131,12 @@ app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous(); // Sem token: monitoramento (ponto da 5.6).
+
+// CA-E06-14: o documento (/openapi/v1.json) só existe em desenvolvimento, sem token; fora dele, a rota não é mapeada.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
 
 app.Run();
 return 0;

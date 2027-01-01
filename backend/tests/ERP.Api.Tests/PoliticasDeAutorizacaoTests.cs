@@ -7,8 +7,8 @@ namespace ERP.Api.Tests;
 
 /// <summary>
 /// TESTE-01 (ADR 0003, seção 4; D10 a D12 da atividade 5.7): no endpoint sob a política padrão, sem token, com assinatura
-/// inválida ou vencido, 401 sem o motivo da recusa; token válido sem uma empresa válida, 403. Teste técnico, sem Trait; a
-/// extensão aos endpoints de Pessoas é da Etapa 06.
+/// inválida ou vencido, 401 sem o motivo da recusa; token válido sem uma empresa válida, 403. Testes técnicos, sem Trait, salvo
+/// a extensão às rotas de Pessoas (CA-E06-06, CA-437 e CA-438), lidas da tabela de rotas da Api (D21 da atividade 6.1).
 /// </summary>
 public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
 {
@@ -84,6 +84,56 @@ public class PoliticasDeAutorizacaoTests(ApiDeTeste api)
         using HttpResponseMessage resposta = await UsarAsync(api.MontarToken(claims: claims));
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+    }
+
+    // CA-E06-06: as rotas vêm da tabela de rotas, e uma rota nova de api/pessoas entra sem mudar o teste. O 401 ou o 403 sem corpo
+    // é da política: nenhuma action responde assim (ela aceita com 2xx ou recusa com 400, 404 ou 409, sempre com corpo).
+    [Fact]
+    [Trait("CA", "CA-437")]
+    [Trait("CA", "CA-438")]
+    public async Task Cada_rota_de_pessoas_recusa_sem_token_e_sem_empresa_valida_antes_da_operacao()
+    {
+        IReadOnlyList<(HttpMethod Metodo, string Caminho)> rotas = api.RotasDePessoas(Guid.CreateVersion7());
+        Assert.NotEmpty(rotas);
+
+        (string Caso, string? Token, HttpStatusCode Esperado)[] casos =
+        [
+            ("sem token", null, HttpStatusCode.Unauthorized),
+            ("assinatura inválida", api.MontarToken(chave: Convert.ToBase64String(RandomNumberGenerator.GetBytes(64))),
+                HttpStatusCode.Unauthorized),
+            ("vencido", api.MontarToken(emitidoEm: DateTimeOffset.UtcNow.AddMinutes(-16)), HttpStatusCode.Unauthorized),
+            ("sem empresa", api.MontarToken(claims: new Dictionary<string, object>
+            {
+                [ClaimsDoToken.Usuario] = Guid.CreateVersion7().ToString(),
+            }), HttpStatusCode.Forbidden),
+            ("empresa inválida", api.MontarToken(claims: new Dictionary<string, object>
+            {
+                [ClaimsDoToken.Usuario] = Guid.CreateVersion7().ToString(),
+                [ClaimsDoToken.Empresa] = "empresa-a",
+            }), HttpStatusCode.Forbidden),
+        ];
+
+        List<string> falhas = [];
+        foreach ((HttpMethod metodo, string caminho) in rotas)
+        {
+            foreach ((string caso, string? token, HttpStatusCode esperado) in casos)
+            {
+                using HttpRequestMessage requisicao = new(metodo, caminho);
+                if (token is not null)
+                {
+                    requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                }
+
+                using HttpResponseMessage resposta = await _cliente.SendAsync(requisicao, Cancelamento);
+                string corpo = await resposta.Content.ReadAsStringAsync(Cancelamento);
+                if (resposta.StatusCode != esperado || corpo.Length > 0)
+                {
+                    falhas.Add($"{metodo} {caminho}, {caso}: {(int)resposta.StatusCode} {corpo}");
+                }
+            }
+        }
+
+        Assert.Empty(falhas);
     }
 
     // D12: só o esquema Bearer, sem error nem error_description.

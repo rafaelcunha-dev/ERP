@@ -33,11 +33,14 @@ public sealed class Fornecedor : Papel
                 dados.PedidoMinimo, Verificacao.ValorMaximoEmReais,
                 new Error(
                     "Fornecedor.PedidoMinimo.ForaDoIntervalo",
-                    "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Fornecedor.PedidoMinimo.CasasDecimais", "O pedido mínimo tem no máximo 2 casas decimais.")),
+                    "O pedido mínimo deve estar entre 0,00 e 9.999.999.999.999,99.",
+                    field: nameof(DadosFornecedor.PedidoMinimo)),
+                new Error(
+                    "Fornecedor.PedidoMinimo.CasasDecimais", "O pedido mínimo tem no máximo 2 casas decimais.",
+                    field: nameof(DadosFornecedor.PedidoMinimo))),
             ValidarFretePadrao(dados.FretePadrao),
             Verificacao.TamanhoMaximo(
-                chavePix, 150,
+                chavePix, 150, nameof(DadosFornecedor.ChavePix),
                 "Fornecedor.ChavePix.TamanhoMaximo", "A chave PIX tem no máximo 150 caracteres."),
         ];
 
@@ -71,12 +74,16 @@ public sealed class Fornecedor : Papel
     // O máximo (2.147.483.647) é o limite do int: um valor maior não chega ao domínio (CA-102, Etapa 06).
     private static Error? ValidarPrazoEntrega(int prazo) =>
         prazo < 0
-            ? new Error("Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.")
+            ? new Error(
+                "Fornecedor.PrazoEntrega.ForaDoIntervalo", "O prazo de entrega deve estar entre 0 e 2.147.483.647 dias.",
+                field: nameof(DadosFornecedor.PrazoEntregaDias))
             : null;
 
     // Não informado (0) não é erro: vale o padrão, nenhum (RN-17).
     private static Error? ValidarFretePadrao(TipoFrete frete) =>
         frete != 0 && !Enum.IsDefined(frete)
-            ? new Error("Fornecedor.FretePadrao.Invalido", "O frete padrão é inválido.")
+            ? new Error(
+                "Fornecedor.FretePadrao.Invalido", "O frete padrão é inválido.",
+                field: nameof(DadosFornecedor.FretePadrao))
             : null;
 }

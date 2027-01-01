@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Executor do teste de desempenho (RNF-04): console fora do dotnet test, sem xUnit (D19 da atividade 6.1). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <!-- Api em memória, sem a rede (RNF-04, "Condições de medição"). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <!-- A Api traz o domínio, o modelo do EF Core com as migrations (D2) e o Microsoft.Data.SqlClient do SqlBulkCopy. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ERP.Api\ERP.Api.csproj" />
+  </ItemGroup>
+
+</Project>

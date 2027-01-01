@@ -48,7 +48,7 @@ public class PessoaVendedorResponsavelTests
             Assert.True(pessoa.RetirarVendedor(possuiOutrosClientesVinculados: false).IsSuccess);
         }
 
-        AssertRecusado(pessoa.AlterarCliente(Indicando(pessoa.Id, apto: true)), CodigoInapto, MensagemInapto);
+        AssertRecusado(pessoa.AlterarCliente(Indicando(pessoa.Id, apto: true)), CodigoInapto, MensagemInapto, "VendedorResponsavelId");
         Assert.Null(pessoa.Cliente!.VendedorResponsavelId);
     }
 
@@ -59,7 +59,7 @@ public class PessoaVendedorResponsavelTests
     {
         Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { Cliente = new DadosCliente() });
 
-        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto);
+        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto, "VendedorResponsavelId");
         Assert.Null(pessoa.Cliente!.VendedorResponsavelId);
     }
 
@@ -71,7 +71,7 @@ public class PessoaVendedorResponsavelTests
     {
         Pessoa pessoa = ClienteRetiradoComVendedorB();
 
-        AssertRecusado(pessoa.IncluirCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto);
+        AssertRecusado(pessoa.IncluirCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto, "VendedorResponsavelId");
         Assert.True(pessoa.Cliente!.Retirado);
         Assert.Equal(_vendedorB, pessoa.Cliente.VendedorResponsavelId);
     }
@@ -106,7 +106,7 @@ public class PessoaVendedorResponsavelTests
     {
         Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { Cliente = Indicando(_vendedorC, apto: true) });
 
-        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto);
+        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorB, apto: false)), CodigoInapto, MensagemInapto, "VendedorResponsavelId");
         Assert.Equal(_vendedorC, pessoa.Cliente!.VendedorResponsavelId);
     }
 
@@ -132,7 +132,8 @@ public class PessoaVendedorResponsavelTests
         AssertRecusado(
             pessoa.RetirarVendedor(possuiOutrosClientesVinculados: false),
             "Vendedor.ClientesVinculados",
-            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
+            "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.",
+            campo: null);
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.Equal(pessoa.Id, pessoa.Cliente!.VendedorResponsavelId);
     }
@@ -171,7 +172,7 @@ public class PessoaVendedorResponsavelTests
     {
         Pessoa pessoa = ProprioVendedor();
 
-        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorC, apto: false)), CodigoInapto, MensagemInapto);
+        AssertRecusado(pessoa.AlterarCliente(Indicando(_vendedorC, apto: false)), CodigoInapto, MensagemInapto, "VendedorResponsavelId");
 
         Assert.False(pessoa.Vendedor!.Retirado);
         Assert.Equal(pessoa.Id, pessoa.Cliente!.VendedorResponsavelId);
@@ -196,7 +197,7 @@ public class PessoaVendedorResponsavelTests
         Pessoa pessoa = ProprioVendedor();
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: false).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.Equal(pessoa.Id, pessoa.Cliente!.VendedorResponsavelId);

@@ -96,7 +96,7 @@ public class UnicidadesTests(BancoDeTeste banco)
         Pessoa restaurada = NovaPessoa(codigo: Codigo);
         Guid empresa = await GravarEmEmpresaNovaAsync(restaurada);
         await AlterarAsync(empresa, restaurada.Id, p => Assert.True(p.Excluir(possuiClientesVinculados: false).IsSuccess));
-        await AlterarAsync(empresa, restaurada.Id, p => Assert.True(p.Restaurar(vendedorResponsavelExercePapel: false).IsSuccess));
+        await AlterarAsync(empresa, restaurada.Id, p => Assert.True(p.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false).IsSuccess));
 
         await AssertRecusadoAsync(empresa, NovaPessoa(codigo: Codigo), IndiceCodigo);
     }

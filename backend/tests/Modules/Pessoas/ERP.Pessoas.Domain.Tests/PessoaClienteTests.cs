@@ -49,7 +49,7 @@ public class PessoaClienteTests
     public void Limite_de_credito_negativo_e_recusado() =>
         AssertRecusado(
             ComCliente(new DadosCliente { LimiteCredito = -0.01m }),
-            "Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.", "Cliente.LimiteCredito");
 
     [Fact]
     [Trait("CA", "CA-88")]
@@ -63,13 +63,13 @@ public class PessoaClienteTests
     public void Limite_de_credito_acima_do_maximo_e_recusado() =>
         AssertRecusado(
             ComCliente(new DadosCliente { LimiteCredito = 10_000_000_000_000.00m }),
-            "Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.", "Cliente.LimiteCredito");
 
     [Fact]
     public void Limite_de_credito_com_mais_de_2_casas_decimais_e_recusado() =>
         AssertRecusado(
             ComCliente(new DadosCliente { LimiteCredito = 1500.555m }),
-            "Cliente.LimiteCredito.CasasDecimais", "O limite de crédito tem no máximo 2 casas decimais.");
+            "Cliente.LimiteCredito.CasasDecimais", "O limite de crédito tem no máximo 2 casas decimais.", "Cliente.LimiteCredito");
 
     [Fact]
     public void Limite_de_credito_com_zeros_a_direita_alem_de_2_casas_e_aceito() =>
@@ -91,17 +91,17 @@ public class PessoaClienteTests
     {
         AssertRecusado(
             ComCliente(new DadosCliente { DescontoFixo = -0.01m }),
-            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.");
+            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.", "Cliente.DescontoFixo");
         AssertRecusado(
             ComCliente(new DadosCliente { DescontoFixo = 100.01m }),
-            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.");
+            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.", "Cliente.DescontoFixo");
     }
 
     [Fact]
     public void Desconto_fixo_com_mais_de_2_casas_decimais_e_recusado() =>
         AssertRecusado(
             ComCliente(new DadosCliente { DescontoFixo = 5.555m }),
-            "Cliente.DescontoFixo.CasasDecimais", "O desconto fixo tem no máximo 2 casas decimais.");
+            "Cliente.DescontoFixo.CasasDecimais", "O desconto fixo tem no máximo 2 casas decimais.", "Cliente.DescontoFixo");
 
     // Vendedor responsável (RN-16): o domínio recebe o resultado da verificação feita pela Application.
 
@@ -129,7 +129,8 @@ public class PessoaClienteTests
         AssertRecusado(
             ComCliente(new DadosCliente { VendedorResponsavelId = _vendedorId, VendedorResponsavelApto = false }),
             "Cliente.VendedorResponsavel.Inapto",
-            "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.");
+            "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.",
+            "Cliente.VendedorResponsavelId");
 
     // Ordem dos erros entre campos.
 
@@ -147,16 +148,16 @@ public class PessoaClienteTests
                     VendedorResponsavelId = _vendedorId,
                 },
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [
-                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos."),
-                new Error("Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00."),
+                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos.", field: "Documento"),
+                new Error("Cliente.LimiteCredito.ForaDoIntervalo", "O limite de crédito deve estar entre 0,00 e 9.999.999.999.999,99.", field: "Cliente.LimiteCredito"),
+                new Error("Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.", field: "Cliente.DescontoFixo"),
                 new Error(
                     "Cliente.VendedorResponsavel.Inapto",
-                    "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo."),
+                    "O vendedor responsável deve ser uma pessoa ativa da mesma empresa, com o papel Vendedor ativo.", field: "Cliente.VendedorResponsavelId"),
             ],
             resultado.Errors);
     }

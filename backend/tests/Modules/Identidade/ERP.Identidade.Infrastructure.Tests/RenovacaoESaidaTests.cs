@@ -27,7 +27,7 @@ public class RenovacaoESaidaTests(BancoDeTeste banco) : IAsyncDisposable
     public async Task A_renovacao_troca_o_token_e_o_reuso_do_anterior_encerra_a_sessao_no_banco()
     {
         (Usuario usuario, string r1) = await EntrarAsync();
-        Result<AcessoConcedido> renovacao = await RenovarAsync(r1);
+        Result<AcessoConcedidoDto> renovacao = await RenovarAsync(r1);
         Assert.True(renovacao.IsSuccess);
         string r2 = renovacao.Value.TokenDeRenovacao;
         Assert.NotEqual(r1, r2);
@@ -127,12 +127,12 @@ public class RenovacaoESaidaTests(BancoDeTeste banco) : IAsyncDisposable
     {
         (_, Usuario usuario) = await LoginTests.GravarAsync(_provedor);
         await using AsyncServiceScope escopo = _provedor.CreateAsyncScope();
-        Result<AcessoConcedido> login = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
+        Result<AcessoConcedidoDto> login = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
             .ExecutarAsync(new FazerLoginCommand(usuario.Email, LoginTests.Senha), Cancelamento);
         return (usuario, login.Value.TokenDeRenovacao);
     }
 
-    private async Task<Result<AcessoConcedido>> RenovarAsync(string token)
+    private async Task<Result<AcessoConcedidoDto>> RenovarAsync(string token)
     {
         await using AsyncServiceScope escopo = _provedor.CreateAsyncScope();
         return await escopo.ServiceProvider.GetRequiredService<RenovarSessaoHandler>()
@@ -170,7 +170,7 @@ public class RenovacaoESaidaTests(BancoDeTeste banco) : IAsyncDisposable
         return await contexto.Sessoes.SingleAsync(s => s.UsuarioId == usuario.Id, Cancelamento);
     }
 
-    private static void AssertSessaoEncerrada(Result<AcessoConcedido> resultado) =>
+    private static void AssertSessaoEncerrada(Result<AcessoConcedidoDto> resultado) =>
         Assert.Equal(SessaoEncerrada, Assert.Single(resultado.Errors).Message);
 
     /// <summary>As próximas gravações lançam o conflito do EF Core sem gravar, como se outra operação tivesse gravado antes (D6 da atividade 5.9).</summary>

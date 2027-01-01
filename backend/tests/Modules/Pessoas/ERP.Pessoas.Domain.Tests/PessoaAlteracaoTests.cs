@@ -25,9 +25,9 @@ public class PessoaAlteracaoTests
         Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar());
 
         Result resultado = pessoa.Alterar(
-            DadosPessoaValidos.CriarComuns() with { Nome = "Al" }, DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.CriarComuns() with { Nome = "Al" }, DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
-        AssertRecusado(resultado, "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.");
+        AssertRecusado(resultado, "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.", "Nome");
         Assert.Equal("Maria Silva", pessoa.Nome);
     }
 
@@ -38,7 +38,7 @@ public class PessoaAlteracaoTests
 
         Result resultado = pessoa.Alterar(
             DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza", Telefone = "1133334444", Email = "invalido" },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.True(resultado.IsFailure);
         Assert.Equal("Maria Silva", pessoa.Nome);
@@ -81,5 +81,25 @@ public class PessoaAlteracaoTests
 
         Assert.False(pessoa.IsentoInscricaoEstadual);
         Assert.Null(pessoa.RgInscricaoEstadual);
+    }
+
+    [Fact]
+    [Trait("CA", "CA-512")]
+    public void Alteracao_do_rg_para_isento_com_a_isencao_desmarcada_e_recusada()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with { RgInscricaoEstadual = "12.345.678-9" });
+
+        Result resultado = pessoa.Alterar(
+            DadosPessoaValidos.CriarComuns() with { Nome = "Maria Souza", RgInscricaoEstadual = "ISENTO" },
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
+
+        AssertRecusado(
+            resultado,
+            "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
+            "A isenção deve ser indicada pela caixa de isenção.",
+            "RgInscricaoEstadual");
+        Assert.False(pessoa.IsentoInscricaoEstadual);
+        Assert.Equal("12.345.678-9", pessoa.RgInscricaoEstadual);
+        Assert.Equal("Maria Silva", pessoa.Nome);
     }
 }

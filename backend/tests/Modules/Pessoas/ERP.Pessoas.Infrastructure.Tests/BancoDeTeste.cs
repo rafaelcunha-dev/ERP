@@ -29,6 +29,12 @@ public sealed class BancoDeTeste : IAsyncLifetime
     /// <remarks>internal: o PessoasDbContext é internal, e a classe precisa ser pública para a fixture do xUnit.</remarks>
     internal PessoasDbContext CriarContexto(Guid? tenantId) => new(_options, new Empresa(tenantId));
 
+    /// <summary>Contexto da empresa com um interceptor a mais, nas mesmas opções (D22 da atividade 6.7): o teste vê os comandos enviados ao banco.</summary>
+    internal PessoasDbContext CriarContexto(Guid? tenantId, IInterceptor interceptor) =>
+        new(
+            new DbContextOptionsBuilder<PessoasDbContext>(_options).AddInterceptors(interceptor).Options,
+            new Empresa(tenantId));
+
     /// <summary>Empresa nova: cada teste usa as suas, sem limpeza entre testes.</summary>
     public static Guid NovaEmpresa() => Guid.CreateVersion7();
 

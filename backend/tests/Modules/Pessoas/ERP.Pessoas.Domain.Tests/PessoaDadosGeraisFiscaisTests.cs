@@ -39,7 +39,7 @@ public class PessoaDadosGeraisFiscaisTests
             {
                 Observacoes = new string(' ', espacosAntes) + new string('a', letras) + new string(' ', espacosDepois),
             },
-            "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres.");
+            "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres.", "Observacoes");
 
     // Responsável (RN-13).
 
@@ -70,7 +70,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Responsavel_com_81_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { Responsavel = new string('a', 81) },
-            "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres.");
+            "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres.", "Responsavel");
 
     // Indicador de contribuinte (RN-10).
 
@@ -96,7 +96,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Indicador_fora_do_enum_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { IndicadorContribuinte = (IndicadorContribuinte)99 },
-            "Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.");
+            "Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.", "IndicadorContribuinte");
 
     // Consumidor final (RN-11).
 
@@ -145,7 +145,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Inscricao_municipal_com_31_caracteres_e_recusada() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { InscricaoMunicipal = new string('1', 31) },
-            "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres.");
+            "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres.", "InscricaoMunicipal");
 
     [Fact]
     [Trait("CA", "CA-50")]
@@ -160,7 +160,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Inscricao_suframa_com_21_caracteres_e_recusada() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { InscricaoSuframa = new string('1', 21) },
-            "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres.");
+            "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres.", "InscricaoSuframa");
 
     [Fact]
     [Trait("CA", "CA-51")]
@@ -175,7 +175,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Email_nota_fiscal_com_101_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { EmailNotaFiscal = EmailCom(101) },
-            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres.");
+            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres.", "EmailNotaFiscal");
 
     [Theory]
     [Trait("CA", "CA-52")]
@@ -185,7 +185,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Email_nota_fiscal_fora_do_formato_e_recusado(string email) =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { EmailNotaFiscal = email },
-            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido.");
+            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido.", "EmailNotaFiscal");
 
     [Fact]
     public void Email_nota_fiscal_e_guardado_normalizado() =>
@@ -206,7 +206,7 @@ public class PessoaDadosGeraisFiscaisTests
     public void Id_estrangeiro_com_21_caracteres_e_recusado() =>
         AssertRecusado(
             DadosPessoaValidos.Criar() with { IdEstrangeiro = new string('A', 21) },
-            "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres.");
+            "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres.", "IdEstrangeiro");
 
     // Ordem dos erros entre campos.
 
@@ -222,15 +222,15 @@ public class PessoaDadosGeraisFiscaisTests
                 IdEstrangeiro = new string('A', 21),
                 Documento = "123",
             },
-            DadosPessoaValidos.Hoje);
+            DadosPessoaValidos.Hoje, VerificacoesDoCadastro.SemValoresEmUso);
 
         Assert.Equal(
             [
-                new Error("Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres."),
-                new Error("Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres."),
-                new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido."),
-                new Error("Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
-                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos."),
+                new Error("Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres.", field: "Observacoes"),
+                new Error("Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres.", field: "Responsavel"),
+                new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.", field: "IndicadorContribuinte"),
+                new Error("Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres.", field: "IdEstrangeiro"),
+                new Error("Documento.QuantidadeDeDigitos", "O CPF deve ter 11 dígitos.", field: "Documento"),
             ],
             resultado.Errors);
     }

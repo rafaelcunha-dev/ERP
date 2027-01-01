@@ -21,6 +21,9 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         "Vendedor.ClientesVinculados",
         "O vendedor possui clientes vinculados; substitua ou remova o vendedor responsável desses clientes antes.");
 
+    private static readonly Error _emailJaCadastrado = new(
+        "Pessoa.Email.JaCadastrado", "O e-mail já pertence a outra pessoa.", field: nameof(DadosComunsPessoa.Email));
+
     private readonly List<Endereco> _enderecos = [];
 
     private readonly List<Contato> _contatos = [];
@@ -39,6 +42,9 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 
     /// <summary>Nome fantasia (pessoa jurídica) ou apelido (pessoa física).</summary>
     public string? NomeFantasia { get; private set; }
+
+    /// <summary>Nome e apelido normalizados para a busca (RF-06; D41 a D43 da atividade 6.10), gravados com eles.</summary>
+    public string TextoDeBusca { get; private set; } = string.Empty;
 
     /// <summary>RG (pessoa física) ou inscrição estadual (pessoa jurídica); "ISENTO" quando há isenção.</summary>
     public string? RgInscricaoEstadual { get; private set; }
@@ -106,16 +112,42 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     /// <summary>Contatos da pessoa, na ordem de inclusão; não há contato principal (RN-23).</summary>
     public IReadOnlyList<Contato> Contatos => _contatos.AsReadOnly();
 
-    /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
-    /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
-    public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual)
+    /// <summary>Primeira fase da unicidade (RN-07, RN-14 e RN-18): os valores que a Application consulta antes do <see cref="Cadastrar"/>.</summary>
+    public static ValoresUnicos ValoresParaVerificar(DadosCadastroPessoa dados)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
-        Result<Pessoa> comuns = CriarComDadosComuns(ParaDadosComuns(dados), dataAtual);
+        return ValoresParaVerificar(ParaDadosComuns(dados), dados.Vendedor);
+    }
+
+    /// <summary>Primeira fase da unicidade na alteração (RN-24): os valores que a Application consulta antes do <see cref="Alterar"/> e das operações do papel Vendedor.</summary>
+    /// <param name="vendedor">Dados do papel Vendedor enviados; null quando a pessoa não será vendedora.</param>
+    public static ValoresUnicos ValoresParaVerificar(DadosComunsPessoa dados, DadosVendedor? vendedor)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        string? email = Normalizacao.Normalizar(dados.Email);
+        (Documento? documento, _) = CriarDocumento(dados.Tipo, dados.Documento);
+
+        return new ValoresUnicos(
+            ValidarEmail(email) is null ? email : null,
+            documento?.Numero,
+            vendedor is null ? null : Vendedor.CodigoParaVerificar(vendedor));
+    }
+
+    /// <summary>Cadastra uma pessoa: normaliza e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
+    /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
+    /// <param name="verificacoes">Segunda fase da unicidade: as respostas da Application para os valores de <see cref="ValoresParaVerificar"/>.</param>
+    public static Result<Pessoa> Cadastrar(DadosCadastroPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro verificacoes)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+        ArgumentNullException.ThrowIfNull(verificacoes);
+
+        Result<Pessoa> comuns = CriarComDadosComuns(ParaDadosComuns(dados), dataAtual, verificacoes);
         Result<Cliente>? cliente = dados.Cliente is null ? null : Cliente.Criar(dados.Cliente);
         Result<Fornecedor>? fornecedor = dados.Fornecedor is null ? null : Fornecedor.Criar(dados.Fornecedor);
-        Result<Vendedor>? vendedor = dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual);
+        Result<Vendedor>? vendedor =
+            dados.Vendedor is null ? null : Vendedor.Criar(dados.Vendedor, dataAtual, verificacoes.CodigoVendedorEmUso);
         Result<Transportadora>? transportadora =
             dados.Transportadora is null ? null : Transportadora.Criar(dados.Transportadora);
         Result<Colaborador>? colaborador =
@@ -124,16 +156,19 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         Result<Contato>[] contatos = [.. (dados.Contatos ?? []).Select(Contato.Criar)];
 
         // Os erros dos papéis e depois os dos endereços e os dos contatos vêm após os dados comuns e o documento, na ordem dos requisitos (seções 5.3 e 5.4).
+        // O campo de cada erro passa a ser o caminho nos dados do cadastro: o papel (Cliente.LimiteCredito) ou a posição na lista (Enderecos[1].Cep).
         Error[] erros =
         [
             .. comuns.Errors,
-            .. cliente?.Errors ?? [],
-            .. fornecedor?.Errors ?? [],
-            .. vendedor?.Errors ?? [],
-            .. transportadora?.Errors ?? [],
-            .. colaborador?.Errors ?? [],
-            .. enderecos.SelectMany(endereco => endereco.Errors),
-            .. contatos.SelectMany(contato => contato.Errors),
+            .. cliente?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Cliente))) ?? [],
+            .. fornecedor?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Fornecedor))) ?? [],
+            .. vendedor?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Vendedor))) ?? [],
+            .. transportadora?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Transportadora))) ?? [],
+            .. colaborador?.Errors.Select(erro => erro.ForProperty(nameof(DadosCadastroPessoa.Colaborador))) ?? [],
+            .. enderecos.SelectMany((endereco, i) =>
+                endereco.Errors.Select(erro => erro.ForItem(nameof(DadosCadastroPessoa.Enderecos), i))),
+            .. contatos.SelectMany((contato, i) =>
+                contato.Errors.Select(erro => erro.ForItem(nameof(DadosCadastroPessoa.Contatos), i))),
         ];
         if (erros.Length > 0)
         {
@@ -158,7 +193,8 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     }
 
     /// <summary>Normaliza e valida os dados comuns, com o primeiro erro de cada campo na ordem dos requisitos; o cadastro e a alteração usam a mesma validação (RN-24).</summary>
-    private static Result<Pessoa> CriarComDadosComuns(DadosComunsPessoa dados, DateOnly dataAtual)
+    private static Result<Pessoa> CriarComDadosComuns(
+        DadosComunsPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro unicidade)
     {
         string? nome = Normalizacao.Normalizar(dados.Nome);
         string? nomeFantasia = Normalizacao.Normalizar(dados.NomeFantasia);
@@ -180,39 +216,38 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ValidarTipo(dados.Tipo),
             ValidarNome(nome),
             Verificacao.TamanhoMaximo(
-                nomeFantasia, 150,
+                nomeFantasia, 150, nameof(DadosComunsPessoa.NomeFantasia),
                 "Pessoa.NomeFantasia.TamanhoMaximo", "O nome fantasia ou apelido tem no máximo 150 caracteres."),
-            dados.IsentoInscricaoEstadual
-                ? null
-                : Verificacao.TamanhoMaximo(
-                    rgInscricaoEstadual, 25,
-                    "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres."),
+            dados.IsentoInscricaoEstadual ? null : ValidarRgInscricaoEstadual(rgInscricaoEstadual),
             ValidarDataNascimentoFundacao(dados.DataNascimentoFundacao, dataAtual),
-            ValidarEmail(email),
+            // A unicidade é a última regra do campo, só para o valor informado e válido (RN-14 e CA-279).
+            ValidarEmail(email) ?? (unicidade.EmailEmUso ? _emailJaCadastrado : null),
             Verificacao.TamanhoMaximo(
-                celular, 15,
+                celular, 15, nameof(DadosComunsPessoa.Celular),
                 "Pessoa.Celular.TamanhoMaximo", "O celular tem no máximo 15 caracteres."),
             Verificacao.TamanhoMaximo(
-                telefone, 20,
+                telefone, 20, nameof(DadosComunsPessoa.Telefone),
                 "Pessoa.Telefone.TamanhoMaximo", "O telefone tem no máximo 20 caracteres."),
             Verificacao.TamanhoMaximo(
-                dados.Observacoes, 2000,
+                dados.Observacoes, 2000, nameof(DadosComunsPessoa.Observacoes),
                 "Pessoa.Observacoes.TamanhoMaximo", "As observações têm no máximo 2.000 caracteres."),
             Verificacao.TamanhoMaximo(
-                responsavel, 80,
+                responsavel, 80, nameof(DadosComunsPessoa.Responsavel),
                 "Pessoa.Responsavel.TamanhoMaximo", "O responsável tem no máximo 80 caracteres."),
             ValidarIndicadorContribuinte(dados.IndicadorContribuinte),
             Verificacao.TamanhoMaximo(
-                inscricaoMunicipal, 30,
+                inscricaoMunicipal, 30, nameof(DadosComunsPessoa.InscricaoMunicipal),
                 "Pessoa.InscricaoMunicipal.TamanhoMaximo", "A inscrição municipal tem no máximo 30 caracteres."),
             Verificacao.TamanhoMaximo(
-                inscricaoSuframa, 20,
+                inscricaoSuframa, 20, nameof(DadosComunsPessoa.InscricaoSuframa),
                 "Pessoa.InscricaoSuframa.TamanhoMaximo", "A inscrição SUFRAMA tem no máximo 20 caracteres."),
             ValidarEmailNotaFiscal(emailNotaFiscal),
             Verificacao.TamanhoMaximo(
-                idEstrangeiro, 20,
+                idEstrangeiro, 20, nameof(DadosComunsPessoa.IdEstrangeiro),
                 "Pessoa.IdEstrangeiro.TamanhoMaximo", "O ID estrangeiro tem no máximo 20 caracteres."),
-            erroDocumento,
+            erroDocumento ?? (documento is not null && unicidade.DocumentoEmUso
+                ? DocumentoJaCadastrado(dados.Tipo)
+                : null),
             ValidarSituacao(dados.Situacao),
         ];
 
@@ -225,6 +260,7 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         return Result<Pessoa>.Success(new Pessoa(dados.Tipo, nome!, email!)
         {
             NomeFantasia = nomeFantasia,
+            TextoDeBusca = Normalizacao.TextoDeBusca(nome!, nomeFantasia),
             RgInscricaoEstadual = rgInscricaoEstadual,
             IsentoInscricaoEstadual = dados.IsentoInscricaoEstadual,
             DataNascimentoFundacao = dados.DataNascimentoFundacao,
@@ -270,16 +306,18 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 
     /// <summary>Altera os dados comuns com as mesmas regras do cadastro (RN-24) e substitui os dados; papéis, endereços e contatos são preservados; uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília (RN-06), calculada por quem chama.</param>
-    public Result Alterar(DadosComunsPessoa dados, DateOnly dataAtual)
+    /// <param name="verificacoes">Segunda fase da unicidade: as respostas da Application, sem a própria pessoa, para os valores de <see cref="ValoresParaVerificar(DadosComunsPessoa, DadosVendedor?)"/>; a resposta do código de vendedor é ignorada aqui e vale nas operações do papel Vendedor.</param>
+    public Result Alterar(DadosComunsPessoa dados, DateOnly dataAtual, VerificacoesDoCadastro verificacoes)
     {
         ArgumentNullException.ThrowIfNull(dados);
+        ArgumentNullException.ThrowIfNull(verificacoes);
 
         if (Excluida)
         {
             return Result.Failure(_pessoaExcluida);
         }
 
-        Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual);
+        Result<Pessoa> novosDados = CriarComDadosComuns(dados, dataAtual, verificacoes);
         if (novosDados.IsFailure)
         {
             return Result.Failure([.. novosDados.Errors]);
@@ -313,13 +351,59 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ? Result.Success()
             : Result.Failure(new Error("Pessoa.ExclusaoDefinitiva.NaoExcluida", "A pessoa precisa ser excluída antes."));
 
-    /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel.</summary>
-    /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
-    public Result Restaurar(bool vendedorResponsavelExercePapel)
+    /// <summary>Verifica se a foto da pessoa pode ser enviada, trocada ou removida (ADR 0007): recusada para a pessoa excluída, que precisa ser restaurada antes; a mudança é feita pelo repositório da foto.</summary>
+    public Result VerificarMudancaDeFoto() =>
+        Excluida ? Result.Failure(_pessoaExcluida) : Result.Success();
+
+    /// <summary>Na exclusão definitiva da pessoa vendedora (RN-28), desfaz o vínculo guardado deste cliente com ela: só para a pessoa excluída ou com o papel Cliente retirado; o vínculo em uso impede a exclusão da vendedora (RN-16); uma recusa não altera a pessoa.</summary>
+    /// <param name="vendedorId">Id da pessoa vendedora que será excluída definitivamente.</param>
+    public Result DesfazerVinculoGuardadoComVendedor(Guid vendedorId)
     {
+        if (Cliente?.VendedorResponsavelId != vendedorId)
+        {
+            return Result.Failure(new Error(
+                "Cliente.VinculoGuardado.NaoEncontrado", "O cliente não tem vínculo guardado com o vendedor."));
+        }
+
+        if (!Excluida && !Cliente.Retirado)
+        {
+            return Result.Failure(new Error(
+                "Cliente.VinculoGuardado.EmUso",
+                "O vínculo com o vendedor só é desfeito com o cliente excluído ou com o papel Cliente retirado."));
+        }
+
+        Cliente.DesfazerVinculoComVendedor();
+        return Result.Success();
+    }
+
+    /// <summary>Primeira fase da unicidade na restauração (RN-27): os valores guardados que a Application consulta antes do <see cref="Restaurar"/>; o código do papel Vendedor retirado não entra (CA-325).</summary>
+    public ValoresUnicos ValoresParaRestaurar() =>
+        new(Email, Documento?.Numero, Vendedor?.CodigoParaRestaurar);
+
+    /// <summary>Restaura a pessoa excluída (RN-27) como estava; com o papel Cliente, desfaz o vínculo com o vendedor responsável que não exerce mais o papel; com um valor único em uso, recusa com todos os motivos, sem alterar a pessoa.</summary>
+    /// <param name="verificacoes">Segunda fase da unicidade: as respostas da Application para os valores de <see cref="ValoresParaRestaurar"/>.</param>
+    /// <param name="vendedorResponsavelExercePapel">Resultado da verificação feita pela Application: o vendedor responsável guardado exerce o papel Vendedor e não está excluído, mesmo inativo ou com a pessoa bloqueada.</param>
+    public Result Restaurar(VerificacoesDoCadastro verificacoes, bool vendedorResponsavelExercePapel)
+    {
+        ArgumentNullException.ThrowIfNull(verificacoes);
+
         if (!Excluida)
         {
             return Result.Failure(new Error("Pessoa.Restauracao.NaoExcluida", "A pessoa não está excluída."));
+        }
+
+        // Os motivos na ordem dos campos do contrato (CA-508), antes de qualquer mudança: a recusa mantém o vínculo guardado.
+        Error?[] conflitos =
+        [
+            verificacoes.EmailEmUso ? _emailJaCadastrado : null,
+            Documento is not null && verificacoes.DocumentoEmUso ? DocumentoJaCadastrado(Tipo) : null,
+            Vendedor?.VerificarCodigoNaRestauracao(verificacoes.CodigoVendedorEmUso)
+                ?.ForProperty(nameof(DadosCadastroPessoa.Vendedor)),
+        ];
+        Error[] erros = [.. conflitos.OfType<Error>()];
+        if (erros.Length > 0)
+        {
+            return Result.Failure(erros);
         }
 
         // O vínculo consigo mesma é mantido (CA-364): enquanto excluída, a pessoa não passaria na verificação da Application.
@@ -434,25 +518,28 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
     /// <summary>Retira o papel Colaborador (RN-29): a pessoa deixa de ser colaboradora e os dados do papel ficam guardados.</summary>
     public Result RetirarColaborador() => RetirarPapel(Colaborador, NaoExercido("Colaborador", "colaboradora"));
 
-    /// <summary>Inclui o papel Vendedor (RN-18) ou o reinclui com os dados enviados (RN-29); uma recusa não altera a pessoa.</summary>
+    /// <summary>Inclui o papel Vendedor (RN-18) ou o reinclui com os dados enviados (RN-29), com a unicidade do código; uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    public Result IncluirVendedor(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18), sem a própria pessoa; ignorado sem código.</param>
+    public Result IncluirVendedor(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
         return IncluirPapel(
-            Vendedor, () => Vendedor.Criar(dados, dataAtual), novo => Vendedor = novo,
+            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso), novo => Vendedor = novo,
             (guardado, novo) => guardado.CopiarDadosDe(novo), JaExercido("Vendedor", "vendedora"));
     }
 
-    /// <summary>Altera os dados do papel Vendedor exercido, mantendo o mesmo papel; a situação do vendedor é independente da situação da pessoa (RN-25); uma recusa não altera a pessoa.</summary>
+    /// <summary>Altera os dados do papel Vendedor exercido, mantendo o mesmo papel, com a unicidade do código; a situação do vendedor é independente da situação da pessoa (RN-25); uma recusa não altera a pessoa.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    public Result AlterarVendedor(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18), sem a própria pessoa; ignorado sem código.</param>
+    public Result AlterarVendedor(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
         return AlterarPapel(
-            Vendedor, () => Vendedor.Criar(dados, dataAtual), (guardado, novo) => guardado.CopiarDadosDe(novo),
+            Vendedor, () => Vendedor.Criar(dados, dataAtual, codigoEmUso),
+            (guardado, novo) => guardado.CopiarDadosDe(novo),
             NaoExercido("Vendedor", "vendedora"));
     }
 
@@ -647,6 +734,7 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         Tipo = origem.Tipo;
         Nome = origem.Nome;
         NomeFantasia = origem.NomeFantasia;
+        TextoDeBusca = origem.TextoDeBusca;
         RgInscricaoEstadual = origem.RgInscricaoEstadual;
         IsentoInscricaoEstadual = origem.IsentoInscricaoEstadual;
         DataNascimentoFundacao = origem.DataNascimentoFundacao;
@@ -766,10 +854,13 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
         !endereco.Principal || marcadoComoPrincipal
             ? null
             : _enderecos.Count == 1
-                ? new Error("Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.")
+                ? new Error(
+                    "Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.",
+                    field: nameof(DadosEndereco.Principal))
                 : new Error(
                     "Endereco.Principal.DefinirOutro",
-                    "Para retirar a marca de principal, defina outro endereço como principal.");
+                    "Para retirar a marca de principal, defina outro endereço como principal.",
+                    field: nameof(DadosEndereco.Principal));
 
     private static Error JaExercido(string papel, string descricao) =>
         new($"{papel}.JaExercido", $"A pessoa já é {descricao}.");
@@ -779,57 +870,94 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
 
     private static Error? ValidarTipo(TipoPessoa tipo) => tipo switch
     {
-        _ when tipo == 0 => new Error("Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório."),
-        _ when !Enum.IsDefined(tipo) => new Error("Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido."),
+        _ when tipo == 0 => new Error(
+            "Pessoa.Tipo.Obrigatorio", "O tipo de pessoa é obrigatório.",
+            field: nameof(DadosComunsPessoa.Tipo)),
+        _ when !Enum.IsDefined(tipo) => new Error(
+            "Pessoa.Tipo.Invalido", "O tipo de pessoa é inválido.",
+            field: nameof(DadosComunsPessoa.Tipo)),
         _ => null,
     };
 
     private static Error? ValidarNome(string? nome) => nome switch
     {
-        null => new Error("Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório."),
-        { Length: < 3 } => new Error("Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres."),
-        { Length: > 150 } => new Error("Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres."),
+        null => new Error(
+            "Pessoa.Nome.Obrigatorio", "O nome ou razão social é obrigatório.",
+            field: nameof(DadosComunsPessoa.Nome)),
+        { Length: < 3 } => new Error(
+            "Pessoa.Nome.TamanhoMinimo", "O nome ou razão social tem no mínimo 3 caracteres.",
+            field: nameof(DadosComunsPessoa.Nome)),
+        { Length: > 150 } => new Error(
+            "Pessoa.Nome.TamanhoMaximo", "O nome ou razão social tem no máximo 150 caracteres.",
+            field: nameof(DadosComunsPessoa.Nome)),
         _ => null,
     };
+
+    // "ISENTO" só vale pela marca de isenção (RN-05; QUESTÃO-15); o texto já vem normalizado pela RN-02.
+    private static Error? ValidarRgInscricaoEstadual(string? rgInscricaoEstadual) =>
+        string.Equals(rgInscricaoEstadual, Isento, StringComparison.OrdinalIgnoreCase)
+            ? new Error(
+                "Pessoa.RgInscricaoEstadual.IsentoSemIndicacao",
+                "A isenção deve ser indicada pela caixa de isenção.",
+                field: nameof(DadosComunsPessoa.RgInscricaoEstadual))
+            : Verificacao.TamanhoMaximo(
+                rgInscricaoEstadual, 25, nameof(DadosComunsPessoa.RgInscricaoEstadual),
+                "Pessoa.RgInscricaoEstadual.TamanhoMaximo", "O RG ou inscrição estadual tem no máximo 25 caracteres.");
 
     // Data não informada (null) não entra nas comparações: ambas resultam em false.
     private static Error? ValidarDataNascimentoFundacao(DateOnly? data, DateOnly dataAtual) =>
         data < _dataMinima || data > dataAtual
             ? new Error(
                 "Pessoa.DataNascimentoFundacao.ForaDoIntervalo",
-                "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.")
+                "A data de nascimento ou fundação deve estar entre 01/01/1800 e a data atual.",
+                field: nameof(DadosComunsPessoa.DataNascimentoFundacao))
             : null;
 
     private static Error? ValidarEmail(string? email) => email switch
     {
-        null => new Error("Pessoa.Email.Obrigatorio", "O e-mail é obrigatório."),
-        { Length: > 80 } => new Error("Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres."),
+        null => new Error(
+            "Pessoa.Email.Obrigatorio", "O e-mail é obrigatório.",
+            field: nameof(DadosComunsPessoa.Email)),
+        { Length: > 80 } => new Error(
+            "Pessoa.Email.TamanhoMaximo", "O e-mail tem no máximo 80 caracteres.",
+            field: nameof(DadosComunsPessoa.Email)),
         { } texto when !FormatoEmail.EhValido(texto) =>
-            new Error("Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido."),
+            new Error(
+                "Pessoa.Email.FormatoInvalido", "O e-mail não está num formato válido.",
+                field: nameof(DadosComunsPessoa.Email)),
         _ => null,
     };
 
     // Não informado (0) não é erro: vale o padrão, não contribuinte (RN-10).
     private static Error? ValidarIndicadorContribuinte(IndicadorContribuinte indicador) =>
         indicador != 0 && !Enum.IsDefined(indicador)
-            ? new Error("Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.")
+            ? new Error(
+                "Pessoa.IndicadorContribuinte.Invalido", "O indicador de contribuinte é inválido.",
+                field: nameof(DadosComunsPessoa.IndicadorContribuinte))
             : null;
 
     private static Error? ValidarEmailNotaFiscal(string? email) => email switch
     {
         null => null,
         { Length: > 100 } => new Error(
-            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres."),
+            "Pessoa.EmailNotaFiscal.TamanhoMaximo", "O e-mail para o XML da nota fiscal tem no máximo 100 caracteres.",
+            field: nameof(DadosComunsPessoa.EmailNotaFiscal)),
         { } texto when !FormatoEmail.EhValido(texto) => new Error(
-            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido."),
+            "Pessoa.EmailNotaFiscal.FormatoInvalido", "O e-mail para o XML da nota fiscal não está num formato válido.",
+            field: nameof(DadosComunsPessoa.EmailNotaFiscal)),
         _ => null,
     };
 
     // Não informada (0) não é erro: vale o padrão, ativa (RN-25).
     private static Error? ValidarSituacao(SituacaoPessoa situacao) =>
         situacao != 0 && !Enum.IsDefined(situacao)
-            ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.")
+            ? new Error("Pessoa.Situacao.Invalida", "A situação é inválida.", field: nameof(DadosComunsPessoa.Situacao))
             : null;
+
+    private static Error DocumentoJaCadastrado(TipoPessoa tipo) => new(
+        "Pessoa.Documento.JaCadastrado",
+        $"O {(tipo == TipoPessoa.Fisica ? "CPF" : "CNPJ")} já pertence a outra pessoa.",
+        field: nameof(DadosComunsPessoa.Documento));
 
     // Sem tipo válido não se sabe se o documento é CPF ou CNPJ: só o erro do tipo é informado.
     private static (Documento? Documento, Error? Erro) CriarDocumento(TipoPessoa tipo, string? texto)
@@ -843,6 +971,9 @@ public sealed class Pessoa : Entity, ITenantOwned, ISoftDeletable
             ? Documento.CriarCpf(texto!)
             : Documento.CriarCnpj(texto!);
 
-        return resultado.IsSuccess ? (resultado.Value, null) : (null, resultado.Errors[0]);
+        // O documento não sabe em que dado chegou: o campo é acrescentado aqui.
+        return resultado.IsSuccess
+            ? (resultado.Value, null)
+            : (null, resultado.Errors[0].ForProperty(nameof(DadosComunsPessoa.Documento)));
     }
 }

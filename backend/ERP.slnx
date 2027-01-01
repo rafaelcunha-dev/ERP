@@ -29,7 +29,11 @@
     <Project Path="tests/Modules/Identidade/ERP.Identidade.Infrastructure.Tests/ERP.Identidade.Infrastructure.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/Pessoas/">
+    <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Application.Tests/ERP.Pessoas.Application.Tests.csproj" />
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Domain.Tests/ERP.Pessoas.Domain.Tests.csproj" />
     <Project Path="tests/Modules/Pessoas/ERP.Pessoas.Infrastructure.Tests/ERP.Pessoas.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ERP.Desempenho/ERP.Desempenho.csproj" />
   </Folder>
 </Solution>

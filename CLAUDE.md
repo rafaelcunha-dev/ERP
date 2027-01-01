@@ -126,6 +126,9 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Multi-tenancy: isolamento, identidade e resolução da empresa, persistência, testes | 0003 |
 | Exclusão lógica sem interceptor (substitui em parte o ADR 0002, seção 6) | 0004 |
 | Identidade e autenticação (substitui em parte o ADR 0002, seção 1) | 0005 |
+| Formato das recusas da API: `ProblemDetails`, tipo e campo do erro | 0006 |
+| Foto da pessoa: armazenamento no banco, rotas próprias e verificação no domínio | 0007 |
+| Conexão só por HTTPS: recusa da requisição sem HTTPS, sem redirecionamento | 0008 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
@@ -149,6 +152,13 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Exemplos: `Pessoa`, `Cliente`, `Fornecedor`, `IPessoaRepository`, `PessoaRepository`,
   `CadastrarPessoaCommand`, `CadastrarPessoaHandler`, `ObterPessoaPorIdQuery`,
   `ObterPessoaPorIdHandler`, `CadastrarPessoaValidator`, `PessoasDbContext`.
+- Sufixos dos casos de uso: a entrada termina em `Command` (altera o estado) ou `Query`
+  (só lê), e o executor, em `Handler`. Os dados que o handler devolve, e os tipos dentro
+  deles, terminam em `Dto` (`PessoaDto`, `EnderecoDto`). Um retorno sem tipo próprio,
+  como o id, usa o tipo direto (`Result<Guid>`).
+- Contratos da Api: o tipo que uma action recebe no corpo, quando não é o próprio comando
+  ou os dados do domínio, termina em `Request` (`AlterarPessoaRequest`, `ClienteRequest`)
+  e monta o comando no método `ParaComando`. É `public`, porque a action pública o recebe.
 - Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
   `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
   `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).

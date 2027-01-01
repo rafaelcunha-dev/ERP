@@ -18,6 +18,11 @@
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
   </ItemGroup>
 
+  <!-- Documento OpenAPI só em desenvolvimento, sem tela (decisão OpenAPI da Etapa 06 no roteiro). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
   <!-- Acesso aos tipos internal só para o projeto de teste da Api (ADR 0002, seção 2): a janela do limite de login. -->
   <ItemGroup>
     <InternalsVisibleTo Include="ERP.Api.Tests" />

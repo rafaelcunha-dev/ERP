@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using ERP.Identidade.Application;
 using ERP.Identidade.Domain;
@@ -25,7 +26,7 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         using HttpResponseMessage resposta = await EntrarAsync(usuario.Email, ApiDeTeste.Senha);
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
-        AcessoConcedido acesso = await LerAcessoAsync(resposta);
+        AcessoConcedidoDto acesso = await LerAcessoAsync(resposta);
         Assert.Equal(empresa.Id.ToString(), new JsonWebToken(acesso.TokenDeAcesso).GetClaim(ClaimsDoToken.Empresa).Value);
         Assert.False(string.IsNullOrEmpty(acesso.TokenDeRenovacao));
         Assert.True(acesso.TokenDeAcessoExpiraEm > DateTimeOffset.UtcNow);
@@ -43,6 +44,19 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         Assert.Equal(
             ["Login.Email.Obrigatorio", "Login.Senha.Obrigatoria"],
             problema.GetProperty("erros").EnumerateArray().Select(e => e.GetProperty("codigo").GetString()));
+        Assert.All(problema.GetProperty("erros").EnumerateArray(), e => Assert.False(e.TryGetProperty("campo", out _)));
+    }
+
+    [Fact]
+    public async Task Com_o_JSON_malformado_o_login_responde_400_no_formato_unico()
+    {
+        using StringContent corpo = new("""{"email": """, Encoding.UTF8, "application/json");
+        using HttpResponseMessage resposta = await _cliente.PostAsync("/api/identidade/login", corpo, Cancelamento);
+
+        JsonElement problema = await LerProblemaAsync(resposta, HttpStatusCode.BadRequest);
+        Assert.Equal(
+            "Requisicao.CorpoInvalido",
+            Assert.Single(problema.GetProperty("erros").EnumerateArray()).GetProperty("codigo").GetString());
     }
 
     [Fact]
@@ -115,8 +129,8 @@ public class SessoesEndpointsTests(ApiDeTeste api)
         return (await LerAcessoAsync(resposta)).TokenDeRenovacao;
     }
 
-    private static async Task<AcessoConcedido> LerAcessoAsync(HttpResponseMessage resposta) =>
-        (await resposta.Content.ReadFromJsonAsync<AcessoConcedido>(JsonSerializerOptions.Web, Cancelamento))!;
+    private static async Task<AcessoConcedidoDto> LerAcessoAsync(HttpResponseMessage resposta) =>
+        (await resposta.Content.ReadFromJsonAsync<AcessoConcedidoDto>(JsonSerializerOptions.Web, Cancelamento))!;
 
     private static async Task<JsonElement> LerProblemaAsync(HttpResponseMessage resposta, HttpStatusCode status)
     {

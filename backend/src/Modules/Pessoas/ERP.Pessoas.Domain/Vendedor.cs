@@ -5,6 +5,10 @@ namespace ERP.Pessoas.Domain;
 /// <summary>Papel Vendedor (RN-18): quem representa a empresa comercialmente; entidade filha da Pessoa, com situação própria.</summary>
 public sealed class Vendedor : Papel
 {
+    private static readonly Error _codigoJaCadastrado = new(
+        "Vendedor.Codigo.JaCadastrado", "O código de vendedor já pertence a outro vendedor.",
+        field: nameof(DadosVendedor.Codigo));
+
     private Vendedor()
     {
     }
@@ -30,7 +34,8 @@ public sealed class Vendedor : Papel
 
     /// <summary>Cria o papel: trata e valida todos os dados e devolve o primeiro erro de cada campo, na ordem dos requisitos.</summary>
     /// <param name="dataAtual">Data atual no horário de Brasília, calculada por quem chama.</param>
-    internal static Result<Vendedor> Criar(DadosVendedor dados, DateOnly dataAtual)
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18); ignorado sem código.</param>
+    internal static Result<Vendedor> Criar(DadosVendedor dados, DateOnly dataAtual, bool codigoEmUso)
     {
         ArgumentNullException.ThrowIfNull(dados);
 
@@ -39,25 +44,33 @@ public sealed class Vendedor : Papel
 
         Error?[] verificacoes =
         [
+            // A unicidade é a última regra do código, só para o código informado e válido.
+            ValidarCodigo(codigo) ?? (codigo is not null && codigoEmUso ? _codigoJaCadastrado : null),
             Verificacao.TamanhoMaximo(
-                codigo, 30,
-                "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres."),
-            Verificacao.TamanhoMaximo(
-                nomeExibicao, 120,
+                nomeExibicao, 120, nameof(DadosVendedor.NomeExibicao),
                 "Vendedor.NomeExibicao.TamanhoMaximo", "O nome de exibição tem no máximo 120 caracteres."),
             Verificacao.Valor(
                 dados.ComissaoPadrao, 100m,
-                new Error("Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00."),
-                new Error("Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Vendedor.ComissaoPadrao.ForaDoIntervalo", "A comissão padrão deve estar entre 0,00 e 100,00.",
+                    field: nameof(DadosVendedor.ComissaoPadrao)),
+                new Error(
+                    "Vendedor.ComissaoPadrao.CasasDecimais", "A comissão padrão tem no máximo 2 casas decimais.",
+                    field: nameof(DadosVendedor.ComissaoPadrao))),
             Verificacao.Valor(
                 dados.MetaMensal, Verificacao.ValorMaximoEmReais,
-                new Error("Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99."),
-                new Error("Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.")),
+                new Error(
+                    "Vendedor.MetaMensal.ForaDoIntervalo", "A meta mensal deve estar entre 0,00 e 9.999.999.999.999,99.",
+                    field: nameof(DadosVendedor.MetaMensal)),
+                new Error(
+                    "Vendedor.MetaMensal.CasasDecimais", "A meta mensal tem no máximo 2 casas decimais.",
+                    field: nameof(DadosVendedor.MetaMensal))),
             Verificacao.DataDoPapel(
                 dados.DataAdmissao, dataAtual,
                 new Error(
                     "Vendedor.DataAdmissao.ForaDoIntervalo",
-                    "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.")),
+                    "A data de admissão do vendedor deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+                    field: nameof(DadosVendedor.DataAdmissao))),
             ValidarDataInativacao(dados.DataInativacao, dados.DataAdmissao, dataAtual),
         ];
 
@@ -94,14 +107,39 @@ public sealed class Vendedor : Papel
         DataInativacao = origem.DataInativacao;
     }
 
+    /// <summary>O código sem os espaços das pontas, se informado e válido pelas regras anteriores à unicidade.</summary>
+    internal static string? CodigoParaVerificar(DadosVendedor dados)
+    {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        string? codigo = Normalizacao.TirarEspacosDasPontas(dados.Codigo);
+        return ValidarCodigo(codigo) is null ? codigo : null;
+    }
+
+    /// <summary>O código guardado que a restauração verifica (RN-27): null com o papel retirado ou sem código (CA-325).</summary>
+    internal string? CodigoParaRestaurar => Retirado ? null : Codigo;
+
+    /// <summary>Na restauração (RN-27), recusa o código guardado que já pertence a outro vendedor; o papel retirado e o código não informado não são verificados (CA-325).</summary>
+    /// <param name="codigoEmUso">Resultado da consulta de unicidade da Application (RN-18) para o <see cref="CodigoParaRestaurar"/>.</param>
+    internal Error? VerificarCodigoNaRestauracao(bool codigoEmUso) =>
+        CodigoParaRestaurar is not null && codigoEmUso ? _codigoJaCadastrado : null;
+
+    private static Error? ValidarCodigo(string? codigo) =>
+        Verificacao.TamanhoMaximo(
+            codigo, 30, nameof(DadosVendedor.Codigo),
+            "Vendedor.Codigo.TamanhoMaximo", "O código de vendedor tem no máximo 30 caracteres.");
+
     // Primeiro a faixa, depois a ordem entre as datas; sem uma das datas (null), a comparação resulta em false.
     private static Error? ValidarDataInativacao(DateOnly? inativacao, DateOnly? admissao, DateOnly dataAtual) =>
         Verificacao.DataDoPapel(
             inativacao, dataAtual,
             new Error(
                 "Vendedor.DataInativacao.ForaDoIntervalo",
-                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual."))
+                "A data de inativação deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+                field: nameof(DadosVendedor.DataInativacao)))
         ?? (inativacao < admissao
-            ? new Error("Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.")
+            ? new Error(
+                "Vendedor.DataInativacao.AnteriorAdmissao", "A data de inativação não pode ser anterior à data de admissão.",
+                field: nameof(DadosVendedor.DataInativacao))
             : null);
 }

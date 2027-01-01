@@ -86,7 +86,7 @@ public class PessoaListaDeContatosTests
 
         AssertRecusado(
             pessoa.AlterarContato(a.Id, Dados("A") with { Email = "carlos@" }),
-            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.");
+            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.", "Email");
         Assert.Null(a.Email);
     }
 
@@ -125,7 +125,7 @@ public class PessoaListaDeContatosTests
 
         AssertRecusado(
             pessoa.AlterarContato(Guid.CreateVersion7(), new DadosContato()),
-            "Contato.NaoEncontrado", "O contato não foi encontrado.");
+            "Contato.NaoEncontrado", "O contato não foi encontrado.", campo: null);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public class PessoaListaDeContatosTests
 
         AssertRecusado(
             pessoa.RemoverContato(Guid.CreateVersion7()),
-            "Contato.NaoEncontrado", "O contato não foi encontrado.");
+            "Contato.NaoEncontrado", "O contato não foi encontrado.", campo: null);
         Assert.Equal([a, b], pessoa.Contatos);
     }
 
@@ -149,7 +149,7 @@ public class PessoaListaDeContatosTests
     public void Contato_sem_nome_e_recusado(string? nome) =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Nome = nome },
-            "Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.");
+            "Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.", "Nome");
 
     [Fact]
     [Trait("CA", "CA-224")]
@@ -169,7 +169,7 @@ public class PessoaListaDeContatosTests
     public void Nome_com_101_caracteres_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Nome = Texto(101) },
-            "Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres.");
+            "Contato.Nome.TamanhoMaximo", "O nome do contato tem no máximo 100 caracteres.", "Nome");
 
     // Departamento (RN-23): opcional, normalizado (RN-02), até 50 caracteres.
 
@@ -193,7 +193,7 @@ public class PessoaListaDeContatosTests
     public void Departamento_com_51_caracteres_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Departamento = Texto(51) },
-            "Contato.Departamento.TamanhoMaximo", "O departamento tem no máximo 50 caracteres.");
+            "Contato.Departamento.TamanhoMaximo", "O departamento tem no máximo 50 caracteres.", "Departamento");
 
     // E-mail (RN-23): opcional, normalizado (RN-02), até 100 caracteres, com formato; não é único.
 
@@ -219,14 +219,14 @@ public class PessoaListaDeContatosTests
     public void Email_com_101_caracteres_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Email = EmailCom(101) },
-            "Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres.");
+            "Contato.Email.TamanhoMaximo", "O e-mail do contato tem no máximo 100 caracteres.", "Email");
 
     [Fact]
     [Trait("CA", "CA-237")]
     public void Email_fora_do_formato_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Email = "carlos@" },
-            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.");
+            "Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.", "Email");
 
     [Fact]
     [Trait("CA", "CA-238")]
@@ -288,7 +288,7 @@ public class PessoaListaDeContatosTests
     public void Celular_com_16_caracteres_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Celular = new string('1', 16) },
-            "Contato.Celular.TamanhoMaximo", "O celular do contato tem no máximo 15 caracteres.");
+            "Contato.Celular.TamanhoMaximo", "O celular do contato tem no máximo 15 caracteres.", "Celular");
 
     [Theory]
     [Trait("CA", "CA-246")]
@@ -305,7 +305,7 @@ public class PessoaListaDeContatosTests
     public void Telefone_com_21_caracteres_e_recusado() =>
         AssertContatoRecusado(
             DadosContatoValidos.Criar() with { Telefone = new string('1', 21) },
-            "Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres.");
+            "Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres.", "Telefone");
 
     // Contato responsável da transportadora (RN-19): independente dos contatos.
 
@@ -346,11 +346,11 @@ public class PessoaListaDeContatosTests
 
         Assert.Equal(
             [
-                new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório."),
-                new Error("Contato.Departamento.TamanhoMaximo", "O departamento tem no máximo 50 caracteres."),
-                new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido."),
-                new Error("Contato.Celular.TamanhoMaximo", "O celular do contato tem no máximo 15 caracteres."),
-                new Error("Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres."),
+                new Error("Contato.Nome.Obrigatorio", "O nome do contato é obrigatório.", field: "Nome"),
+                new Error("Contato.Departamento.TamanhoMaximo", "O departamento tem no máximo 50 caracteres.", field: "Departamento"),
+                new Error("Contato.Email.FormatoInvalido", "O e-mail do contato não está num formato válido.", field: "Email"),
+                new Error("Contato.Celular.TamanhoMaximo", "O celular do contato tem no máximo 15 caracteres.", field: "Celular"),
+                new Error("Contato.Telefone.TamanhoMaximo", "O telefone do contato tem no máximo 20 caracteres.", field: "Telefone"),
             ],
             resultado.Errors);
     }
@@ -395,8 +395,8 @@ public class PessoaListaDeContatosTests
         return resultado.Value;
     }
 
-    private static void AssertContatoRecusado(DadosContato dados, string codigo, string mensagem) =>
-        AssertRecusado(Incluir(dados), codigo, mensagem);
+    private static void AssertContatoRecusado(DadosContato dados, string codigo, string mensagem, string? campo) =>
+        AssertRecusado(Incluir(dados), codigo, mensagem, campo);
 
     private static string Texto(int tamanho) => new('a', tamanho);
 

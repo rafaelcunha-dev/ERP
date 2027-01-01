@@ -17,6 +17,7 @@ O método de trabalho com apoio de IA está descrito em [`docs/metodologia.md`](
 | Banco de dados | SQL Server 2022 |
 | Frontend | Angular 22, TypeScript |
 | Testes | xUnit (backend), Vitest (frontend) |
+| Documentação da API | OpenAPI 3.1, gerado pelo `Microsoft.AspNetCore.OpenApi` 10.0.16, só em desenvolvimento |
 
 ## Arquitetura
 
@@ -82,7 +83,8 @@ dotnet build backend/ERP.slnx
 # Executa os testes (executor Microsoft.Testing.Platform, definido em global.json)
 dotnet test --solution backend/ERP.slnx
 
-# Inicia a API; o endereço aparece no console e o health check responde em /health
+# Inicia a API; o endereço aparece no console, o health check responde em /health e, em desenvolvimento, o documento
+# OpenAPI em /openapi/v1.json, sem token
 dotnet run --project backend/src/ERP.Api
 ```
 
@@ -115,6 +117,30 @@ dotnet run --project backend/src/ERP.Api -- identidade cadastrar-usuario --cnpj 
 - **Saída:** o resultado sai na saída padrão, e as recusas, na saída de erro, sem repetir o valor dos argumentos.
 - **Códigos de saída:** `0` quando o comando é aceito; `1` quando é recusado por um argumento ou por uma regra; `2`
   quando a configuração é inválida ou ocorre um erro inesperado. Nos códigos 1 e 2, nada é gravado.
+
+## Medição de desempenho
+
+O executor `backend/tools/ERP.Desempenho` mede as operações do RNF-04 sobre uma base de 1.000.000 de pessoas (10
+empresas com 100.000 cada, 10% excluídas). Ele usa o SQL Server Express local (`.\SQLEXPRESS`, autenticação do
+Windows) e o banco `ERP_Desempenho`, separado do banco de desenvolvimento. A Api roda em memória, em `Production`,
+sem servidor HTTP.
+
+```bash
+# Recria o banco ERP_Desempenho, aplica as migrations, grava a base e confere as contagens por tabela e por empresa
+# (cerca de 25 minutos e 4 GB)
+dotnet run --project backend/tools/ERP.Desempenho -c Release -- gerar
+
+# Mede cada operação (10 aquecimentos e 100 medições) e compara o percentil 95 com os limites (cerca de 2 minutos)
+dotnet run --project backend/tools/ERP.Desempenho -c Release -- medir
+```
+
+- **Destrutivo:** o `gerar` apaga o banco `ERP_Desempenho` e o cria de novo. O `medir` remove as pessoas que cria.
+- **Relatório:** o `medir` escreve na saída padrão a máquina, a versão do SQL Server, o estado dos índices e o p50, o
+  p95 e o máximo de cada operação.
+- **Códigos de saída:** `0` quando a base confere (`gerar`) ou quando todos os limites são atendidos (`medir`); `1`
+  quando a conferência diverge, a base passa de 10 GB, algum limite não é atendido ou o comando não é reconhecido. Um
+  erro inesperado, como uma resposta da Api diferente da esperada, encerra com a exceção e outro código diferente de
+  zero.
 
 ## Convenções
 

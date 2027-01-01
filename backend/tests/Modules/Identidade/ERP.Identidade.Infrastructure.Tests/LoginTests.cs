@@ -27,7 +27,7 @@ public class LoginTests(BancoDeTeste banco)
         (Empresa empresa, Usuario usuario) = await GravarAsync(provedor);
 
         await using AsyncServiceScope escopo = provedor.CreateAsyncScope();
-        Result<AcessoConcedido> resultado = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
+        Result<AcessoConcedidoDto> resultado = await escopo.ServiceProvider.GetRequiredService<FazerLoginHandler>()
             .ExecutarAsync(new FazerLoginCommand(usuario.Email, Senha), Cancelamento);
 
         Assert.True(resultado.IsSuccess);

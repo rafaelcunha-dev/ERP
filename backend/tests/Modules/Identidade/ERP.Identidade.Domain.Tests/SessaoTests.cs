@@ -6,7 +6,8 @@ public class SessaoTests
 {
     private static readonly DateTimeOffset _login = new(2026, 12, 28, 8, 0, 0, TimeSpan.FromHours(-3));
 
-    private static readonly Error _encerrada = new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.");
+    private static readonly Error _encerrada =
+        new("Sessao.Encerrada", "Sessão encerrada. Entre novamente.", ErrorType.Unauthorized);
 
     // Abertura (RN-ID-11): cada login abre uma sessão própria, com o hash do primeiro token (D6).
 

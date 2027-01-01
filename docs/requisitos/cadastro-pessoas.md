@@ -5,7 +5,7 @@
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
 > funcionais; 1.9 — Consolidação e aprovação; 1.10 — Ajustes da revisão de código. \
-> **Última atualização:** 2026-12-25.
+> **Última atualização:** 2027-01-01.
 
 **Índice**
 
@@ -293,17 +293,34 @@ O título de cada seção indica a atividade em que ela foi definida.
   - **quando** o campo tem 25 caracteres,
   - **então** a pessoa é cadastrada.
 
-**RN-05 — Isenção de inscrição estadual** *[Referência]* \
+**RN-05 — Isenção de inscrição estadual** *[Referência] [Decisão 2026-12-29]* \
 Indicador **opcional**, desmarcado por padrão, disponível para os dois tipos de pessoa.
 Quando marcado, o RG ou inscrição estadual fica bloqueado e passa a indicar "ISENTO". Quando
-desmarcado, o campo volta a aceitar digitação, sem conteúdo. O texto "ISENTO" digitado com
-a isenção desmarcada está na QUESTÃO-15.
+desmarcado, o campo volta a aceitar digitação, sem conteúdo.
+
+- **"ISENTO" com a isenção desmarcada** *[Decisão 2026-12-29]*: o RG ou inscrição
+  estadual igual a "ISENTO", após a normalização da RN-02 e sem diferença entre
+  maiúsculas e minúsculas, é recusado no cadastro e na edição, com a mensagem de que a
+  isenção deve ser indicada pela caixa de isenção. Um texto que contém essa palavra junto
+  de outros caracteres segue a RN-04.
+
+Critérios:
 
 - **CA-22** — Dado um novo cadastro, então a isenção vem desmarcada.
 - **CA-23** — Dado um cadastro, quando a isenção é marcada, então o RG ou inscrição estadual
   passa a "ISENTO" e não pode ser editado.
 - **CA-24** — Dado um cadastro com a isenção marcada, quando ela é desmarcada, então o RG ou
   inscrição estadual fica vazio e editável.
+- **CA-511** — Dado um cadastro com a isenção desmarcada, quando o RG ou inscrição
+  estadual é "ISENTO", "isento" ou "␣Isento␣", então o cadastro é recusado com a mensagem
+  de que a isenção deve ser indicada pela caixa de isenção.
+- **CA-512** — Dada uma pessoa cadastrada com a isenção desmarcada, quando o RG ou
+  inscrição estadual é alterado para "ISENTO" sem marcar a isenção, então a alteração é
+  recusada com a mensagem de que a isenção deve ser indicada pela caixa de isenção, e a
+  pessoa continua como estava.
+- **CA-513** — Dado um cadastro com os demais dados válidos e a isenção desmarcada, quando
+  o RG ou inscrição estadual é "ISENTO␣IE", então a pessoa é cadastrada com o campo
+  "ISENTO␣IE".
 
 <hr style="margin: 18px 0;">
 <h3 id="rn-06" style="margin: 18px 0;">RN-06 — Data de nascimento ou fundação</h3>
@@ -1053,7 +1070,10 @@ a isenção desmarcada está na QUESTÃO-15.
     - **Quando é verificado** *[Decisão 2026-12-15]*: quando o vendedor responsável é
       indicado ou substituído, inclusive na reinclusão do papel Cliente, em que o vendedor
       guardado é verificado de novo (RN-29). Manter o mesmo vendedor responsável não é
-      substituição.
+      substituição. Quando a própria pessoa é indicada, vale o papel Vendedor como fica
+      depois da alteração, que é avaliada pelo resultado de todas as mudanças enviadas
+      (RN-24): a pessoa pode incluir ou ativar o papel Vendedor e se indicar na mesma
+      operação. *[Decisão 2027-01-01]*
     - **Vínculos existentes** *[Decisão 2026-12-15]*: a inativação do vendedor e o
       bloqueio da pessoa vendedora não desfazem o vínculo, e o cliente pode ser alterado
       normalmente, mantendo o mesmo vendedor responsável. Já a retirada do papel Vendedor
@@ -1141,6 +1161,20 @@ a isenção desmarcada está na QUESTÃO-15.
     responsável,
   - **então** a alteração é recusada, o papel Cliente de A continua retirado e os
     dados guardados continuam com o vendedor responsável B.
+- 🔴 **CA-516**
+  - **Dada** a pessoa A, ativa e não excluída, com o papel Cliente sem vendedor
+    responsável e com o papel Vendedor exercido com a situação ativo,
+  - **quando**, na mesma alteração, o Vendedor é alterado para inativo e A é indicada
+    como o seu próprio vendedor responsável,
+  - **então** a alteração inteira é recusada com o motivo do vendedor responsável, e A
+    continua com o Vendedor ativo e sem vendedor responsável.
+- 🔴 **CA-517**
+  - **Dada** a pessoa A, ativa e não excluída, só com o papel Cliente, sem vendedor
+    responsável,
+  - **quando**, na mesma alteração, o papel Vendedor é incluído com a situação inativo e
+    A é indicada como o seu próprio vendedor responsável,
+  - **então** a alteração inteira é recusada com o motivo do vendedor responsável, e A
+    continua só com o papel Cliente, sem vendedor responsável.
 
 ### 🟢 Verificações — Aceita
 
@@ -1209,6 +1243,20 @@ a isenção desmarcada está na QUESTÃO-15.
   - **Dado** o cliente A com o vendedor responsável B, ativo, de uma pessoa ativa,
   - **quando** a pessoa B é bloqueada,
   - **então** a alteração é aceita e A continua com o vendedor responsável B.
+- 🟢 **CA-514**
+  - **Dada** a pessoa A, ativa e não excluída, só com o papel Cliente, sem vendedor
+    responsável,
+  - **quando**, na mesma alteração, o papel Vendedor é incluído com a situação ativo e A
+    é indicada como o seu próprio vendedor responsável,
+  - **então** a alteração é aceita, e A passa a exercer o papel Vendedor e a ser o seu
+    próprio vendedor responsável.
+- 🟢 **CA-515**
+  - **Dada** a pessoa A, ativa e não excluída, com o papel Cliente sem vendedor
+    responsável e com o papel Vendedor exercido com a situação inativo,
+  - **quando**, na mesma alteração, o Vendedor é alterado para ativo e A é indicada como
+    o seu próprio vendedor responsável,
+  - **então** a alteração é aceita, e A fica com o Vendedor ativo e como o seu próprio
+    vendedor responsável.
 
 **Fornecedor**
 
@@ -1981,7 +2029,8 @@ as pessoas com quem a empresa conversa. *[Referência]*
 
 #### Endereço principal
 
-**RN-22 · INV-03 — Endereço principal** *[Referência] [Decisão 2026-12-12]* \
+**RN-22 · INV-03 — Endereço principal** *[Referência] [Decisão 2026-12-12] [Decisão
+2026-12-29]* \
 Quando a Pessoa possui endereços, **exatamente um** deles é o principal: o endereço usado
 por padrão. *[Referência]* para a finalidade; as regras abaixo são decisões do projeto
 *[Decisão 2026-12-12]*.
@@ -1990,7 +2039,9 @@ por padrão. *[Referência]* para a finalidade; as regras abaixo são decisões 
   novo endereço entra como secundário, salvo se for marcado como principal; nesse caso,
   aplica-se a troca.
 - **Troca:** marcar outro endereço como principal desmarca o anterior na mesma operação.
-- **Mais de um principal no cadastro:** ver a QUESTÃO-14.
+- **Mais de um principal na mesma operação** *[Decisão 2026-12-29]*: quando o cadastro
+  ou a edição traz mais de um endereço marcado como principal, vale o último marcado, na
+  ordem da lista de endereços, pela troca; os demais ficam como secundários.
 - **Desmarcar:** o principal só deixa de ser principal quando outro endereço é marcado no
   seu lugar; desmarcá-lo sem definir outro é recusado.
 - **Remoção:** um endereço secundário pode ser removido. O principal só pode ser removido
@@ -2034,6 +2085,12 @@ Critérios:
   como secundário, quando a consulta de CNPJ retorna um endereço, então somente os dados
   de A são substituídos no formulário pelos dados retornados, e os dados de B não são
   alterados.
+- **CA-509** — Dado um cadastro com os demais dados válidos, quando são informados os
+  endereços A, B e C, nessa ordem, com A e C marcados como principal, então a pessoa é
+  cadastrada com C como o principal e A e B como secundários.
+- **CA-510** — Dada uma pessoa com o endereço A como principal e o endereço B como
+  secundário, quando a alteração traz A e B marcados como principal, com A antes de B na
+  lista, então a alteração é aceita, B passa a ser o principal e A passa a ser secundário.
 
 **Busca por CEP**
 
@@ -2351,7 +2408,8 @@ Critérios:
 
 #### Cadastro e edição
 
-**RN-24 — Cadastro e edição** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+**RN-24 — Cadastro e edição** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]
+[Decisão 2026-12-29]* \
 O cadastro e a edição de uma pessoa aplicam as mesmas regras (RN-01 a RN-23).
 
 - **Unicidade na edição:** o próprio registro é desconsiderado (já previsto nas RN-07,
@@ -2364,8 +2422,13 @@ O cadastro e a edição de uma pessoa aplicam as mesmas regras (RN-01 a RN-23).
 - **Alteração recusada** *[Decisão 2026-12-15]*: a alteração é avaliada pelo resultado de
   todas as mudanças enviadas na mesma operação; se qualquer uma delas for recusada, a
   alteração inteira é recusada, nenhuma mudança é gravada e a pessoa continua como estava.
-  O usuário é informado do motivo da recusa; a forma de apresentar mais de um motivo na
-  mesma operação está na QUESTÃO-12.
+  O usuário é informado dos motivos da recusa, conforme "Várias recusas".
+- **Várias recusas** *[Decisão 2026-12-29]*: quando o cadastro, a edição ou a
+  restauração (RN-27) é recusado por mais de um motivo, o usuário recebe todos os motivos
+  apurados na operação, inclusive os que dependem de outras pessoas, como a unicidade
+  (RN-07, RN-14 e RN-18) e o vendedor responsável (RN-16). Cada campo recebe um único
+  motivo, o primeiro da sua regra, e os motivos seguem a ordem dos campos nestes
+  requisitos (seção 5).
 - **Tipo de pessoa:** pode ser alterado; passam a valer as regras do novo tipo; papéis,
   endereços e contatos são preservados. *[Referência]* para a troca; *[Decisão
   2026-12-14]* para as consequências. Efeitos em módulos futuros: QUESTÃO-07.
@@ -2447,6 +2510,26 @@ Critérios:
   física no formulário, então é exibido o mesmo aviso de revisão.
 - **CA-277** — Dado o cadastro de uma pessoa nova ainda não salva, quando o tipo é trocado
   no formulário, então nenhum aviso de revisão é exibido.
+- **CA-504** — Dado um cadastro, quando o nome é "Al" e o e-mail é "ana.empresa.com", com
+  os demais dados válidos, então o cadastro é recusado com os dois motivos, primeiro o do
+  nome e depois o do e-mail, e nada é gravado.
+- **CA-505** — Dado um cadastro com os demais dados válidos, quando o e-mail é
+  "ana␣silva@empresa", sem ponto no domínio e com um espaço, então o cadastro é recusado
+  com um único motivo para o e-mail.
+- **CA-506** — Dadas a pessoa A, com o e-mail "ana@empresa.com", e o cadastro de uma
+  pessoa nova na mesma empresa, quando o cadastro traz o nome "Al" e o e-mail
+  "ana@empresa.com", com os demais dados válidos, então o cadastro é recusado com os dois
+  motivos, primeiro o do nome e depois o de que o e-mail já pertence a outra pessoa, e
+  nada é gravado.
+- **CA-507** — Dada uma pessoa cadastrada, quando a alteração traz o nome "Al" e um
+  celular com 16 caracteres, com os demais dados válidos, então a alteração é recusada com
+  os dois motivos, primeiro o do nome e depois o do celular, e a pessoa continua como
+  estava.
+- **CA-508** — Dada a pessoa física A excluída, com o e-mail "ana@empresa.com" e o CPF
+  "12345678909", e a pessoa física B, cadastrada depois na mesma empresa com o mesmo
+  e-mail e o mesmo CPF, quando a restauração de A é pedida, então ela é recusada com os
+  dois motivos, primeiro o de que o e-mail já pertence a outra pessoa e depois o de que o
+  documento já pertence a outra pessoa, e A continua excluída.
 
 **Situação da Pessoa**
 
@@ -2648,17 +2731,19 @@ Critérios:
   - **então** a exclusão é aceita, B passa a ser excluída e os dados guardados de A
     continuam com o vendedor responsável B.
 
-**RN-27 — Restauração** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]* \
+**RN-27 — Restauração** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]
+[Decisão 2026-12-29]* \
 Só uma pessoa excluída pode ser restaurada. Ao ser restaurada, ela deixa de estar excluída
 e volta exatamente como estava, salvo o vendedor responsável descrito abaixo: com a mesma
 situação (RN-25), os papéis, os endereços e os contatos. *[Referência]*
 
 - **Conflito de unicidade:** se, enquanto a pessoa estava excluída, outra pessoa da mesma
   empresa passou a usar o mesmo e-mail, documento ou código de vendedor, a restauração é
-  recusada com a indicação do valor em conflito, e a pessoa continua excluída. A
-  restauração é aceita depois que o conflito é resolvido, com a alteração do valor da
-  outra pessoa, com a exclusão dela ou, no caso do código de vendedor, com a retirada do
-  papel Vendedor dela (RN-29). *[Decisão 2026-12-14] [Decisão 2026-12-15]*
+  recusada com a indicação de cada valor em conflito (RN-24, "Várias recusas"), e a
+  pessoa continua excluída. A restauração é aceita depois que o conflito é resolvido, com
+  a alteração do valor da outra pessoa, com a exclusão dela ou, no caso do código de
+  vendedor, com a retirada do papel Vendedor dela (RN-29). *[Decisão 2026-12-14]
+  [Decisão 2026-12-15] [Decisão 2026-12-29]*
 - **Comparação:** os valores são comparados com as regras de cada campo: o e-mail e o
   código de vendedor sem diferença entre maiúsculas e minúsculas (RN-07 e RN-18), e o
   documento sem a máscara (RN-14). *[Decisão 2026-12-15]*
@@ -3888,25 +3973,28 @@ vendedor está ativo, o que prevalece? O efeito sobre os clientes vinculados nã
 desta questão (RN-16). \
 *Onde decidir:* no módulo de Vendas, em conjunto com a QUESTÃO-08.
 
-**QUESTÃO-12 — Apresentação de várias recusas na mesma operação** \
+**QUESTÃO-12 — Apresentação de várias recusas na mesma operação** · Resolvida em
+2026-12-29 \
 Quando uma operação é recusada por mais de um motivo, o usuário recebe todos os motivos ou
 só o primeiro? Em que ordem? \
-*Onde decidir:* na Etapa 06, junto com o formato das respostas de erro da API.
+*Resposta:* todos os motivos apurados na operação, um por campo, na ordem dos campos
+destes requisitos (RN-24, "Várias recusas").
 
 **QUESTÃO-13 — Quem pode ver o salário do colaborador** \
 O salário é um dado confidencial (RN-20 e RNF-02). Quais usuários podem vê-lo e
 alterá-lo? \
 *Onde decidir:* no módulo de controle de acesso (DECISÃO-03).
 
-**QUESTÃO-14 — Mais de um endereço marcado como principal no cadastro** \
+**QUESTÃO-14 — Mais de um endereço marcado como principal no cadastro** · Resolvida em
+2026-12-29 \
 Quando o cadastro traz mais de um endereço marcado como principal, ele é recusado ou vale
 o último marcado, como na troca da RN-22? \
-*Onde decidir:* na Etapa 06, junto com o contrato da API.
+*Resposta:* vale o último marcado, no cadastro e na edição (RN-22).
 
-**QUESTÃO-15 — Texto "ISENTO" com a isenção desmarcada** \
+**QUESTÃO-15 — Texto "ISENTO" com a isenção desmarcada** · Resolvida em 2026-12-29 \
 Com a isenção de inscrição estadual desmarcada (RN-05), o RG ou inscrição estadual pode
 receber o texto "ISENTO" digitado, ou esse valor é recusado? \
-*Onde decidir:* na Etapa 06, junto com o contrato da API.
+*Resposta:* é recusado, no cadastro e na edição (RN-05).
 
 ---
 
@@ -3914,7 +4002,7 @@ receber o texto "ISENTO" digitado, ou esse valor é recusado? \
 
 Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
 regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
-dos quais 3 RN também são INV) e 503 critérios.
+dos quais 3 RN também são INV) e 513 critérios.
 
 ### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
 
@@ -3922,7 +4010,7 @@ dos quais 3 RN também são INV) e 503 critérios.
 - **RN-02 · INV-02** — Nome ou razão social: CA-04 a CA-11.
 - **RN-03** — Nome fantasia ou apelido: CA-12 a CA-16.
 - **RN-04** — RG ou inscrição estadual: CA-17 a CA-21.
-- **RN-05** — Isenção de inscrição estadual: CA-22 a CA-24.
+- **RN-05** — Isenção de inscrição estadual: CA-22 a CA-24, CA-511 a CA-513.
 - **RN-06** — Data de nascimento ou fundação: CA-25 a CA-26, CA-470 a CA-473.
 - **RN-07** — Dados de contato: CA-27 a CA-33, CA-40 a CA-42, CA-65 a CA-70, CA-131 a
   CA-133, CA-459 a CA-461, CA-495 a CA-502.
@@ -3943,7 +4031,7 @@ dos quais 3 RN também são INV) e 503 critérios.
 ### Seção 5.3 — Papéis
 
 - **RN-15** — Regra geral dos papéis: CA-80 a CA-83.
-- **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349.
+- **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349, CA-514 a CA-517.
 - **RN-17** — Papel Fornecedor: CA-96 a CA-109, CA-476.
 - **RN-18** — Papel Vendedor: CA-110 a CA-130, CA-318 a CA-323, CA-328 a CA-331, CA-477 a
   CA-478, CA-482 a CA-489.
@@ -3953,13 +4041,13 @@ dos quais 3 RN também são INV) e 503 critérios.
 ### Seção 5.4 — Endereços e contatos
 
 - **RN-21** — Endereços: CA-152 a CA-192.
-- **RN-22 · INV-03** — Endereço principal: CA-193 a CA-203.
+- **RN-22 · INV-03** — Endereço principal: CA-193 a CA-203, CA-509 a CA-510.
 - **RF-03** — Busca por CEP: CA-204 a CA-216.
 - **RN-23** — Contatos: CA-217 a CA-249, CA-462 a CA-463.
 
 ### Seção 5.5 — Ciclo de vida
 
-- **RN-24** — Cadastro e edição: CA-250 a CA-264, CA-271 a CA-277.
+- **RN-24** — Cadastro e edição: CA-250 a CA-264, CA-271 a CA-277, CA-504 a CA-508.
 - **RN-25** — Situação da Pessoa: CA-280 a CA-290, CA-332 a CA-335, CA-373.
 - **RN-26** — Exclusão da Pessoa: CA-291 a CA-297, CA-353 a CA-354, CA-357, CA-361.
 - **RN-27** — Restauração: CA-298 a CA-308, CA-324 a CA-327, CA-362 a CA-364, CA-366 a

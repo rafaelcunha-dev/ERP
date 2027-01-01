@@ -97,7 +97,7 @@ public class PessoaRetiradaDePapelTests
 
         AssertRecusado(
             pessoa.IncluirCliente(_clienteGuardado with { DescontoFixo = 100.01m }),
-            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.");
+            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.", "DescontoFixo");
 
         Assert.True(pessoa.Cliente!.Retirado);
         Assert.Equal(1500.00m, pessoa.Cliente.LimiteCredito);
@@ -116,7 +116,7 @@ public class PessoaRetiradaDePapelTests
         Assert.True(pessoa.RetirarCliente().IsSuccess);
         Excluir(pessoa);
 
-        Assert.True(pessoa.Restaurar(vendedorResponsavelExercePapel: false).IsSuccess);
+        Assert.True(pessoa.Restaurar(VerificacoesDoCadastro.SemValoresEmUso, vendedorResponsavelExercePapel: false).IsSuccess);
 
         Assert.False(pessoa.Excluida);
         Assert.True(pessoa.Cliente!.Retirado);
@@ -134,7 +134,7 @@ public class PessoaRetiradaDePapelTests
     {
         Pessoa pessoa = Cadastrar(ComOsQuatroPapeis());
 
-        AssertRecusado(Operar(pessoa, "Incluir" + papel), codigo, mensagem);
+        AssertRecusado(Operar(pessoa, "Incluir" + papel), codigo, mensagem, campo: null);
     }
 
     [Theory]
@@ -148,7 +148,7 @@ public class PessoaRetiradaDePapelTests
     [InlineData("Retirar", "Colaborador", "Colaborador.NaoExercido", "A pessoa não é colaboradora.")]
     public void Alteracao_ou_retirada_de_papel_que_a_pessoa_nunca_teve_e_recusada(
         string operacao, string papel, string codigo, string mensagem) =>
-        AssertRecusado(Operar(Cadastrar(DadosPessoaValidos.Criar()), operacao + papel), codigo, mensagem);
+        AssertRecusado(Operar(Cadastrar(DadosPessoaValidos.Criar()), operacao + papel), codigo, mensagem, campo: null);
 
     [Theory]
     [InlineData("Alterar")]
@@ -157,7 +157,7 @@ public class PessoaRetiradaDePapelTests
     {
         Pessoa pessoa = ClienteRetirado();
 
-        AssertRecusado(Operar(pessoa, operacao + "Cliente"), "Cliente.NaoExercido", "A pessoa não é cliente.");
+        AssertRecusado(Operar(pessoa, operacao + "Cliente"), "Cliente.NaoExercido", "A pessoa não é cliente.", campo: null);
         Assert.True(pessoa.Cliente!.Retirado);
     }
 
@@ -192,7 +192,7 @@ public class PessoaRetiradaDePapelTests
 
         AssertRecusado(
             pessoa.AlterarCliente(_clienteGuardado with { LimiteCredito = 2000.00m, DescontoFixo = 100.01m }),
-            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.");
+            "Cliente.DescontoFixo.ForaDoIntervalo", "O desconto fixo deve estar entre 0,00 e 100,00.", "DescontoFixo");
 
         Assert.Equal(1500.00m, pessoa.Cliente!.LimiteCredito);
         Assert.Equal(5.00m, pessoa.Cliente.DescontoFixo);
@@ -217,7 +217,7 @@ public class PessoaRetiradaDePapelTests
         Excluir(pessoa);
 
         AssertRecusado(
-            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.");
+            Operar(pessoa, operacao), "Pessoa.Excluida", "A pessoa está excluída e precisa ser restaurada antes.", campo: null);
         Assert.False(pessoa.Cliente!.Retirado);
         Assert.Equal(0.00m, pessoa.Cliente.LimiteCredito);
         Assert.False(pessoa.Fornecedor!.Retirado);

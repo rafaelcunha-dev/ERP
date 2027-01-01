@@ -23,20 +23,21 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
+- **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** nenhuma em andamento
-- **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 06 — Casos de uso e API de Pessoas
+- **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** rodada restante do molde dos requisitos (trabalho documental
+  abaixo); depois, abertura da Etapa 07 — Fundação do frontend
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
   (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-10 e
   RNF-01 a RNF-04; na identidade, RN-ID-01 a RN-ID-17, RF-ID-01 a RF-ID-04 e RNF-ID-01)
   concluídas em 2026-12-30; falta a rodada da RN-05, da RN-22, da RN-24 e da RN-27,
-  depois da integração da Etapa 06 na `main`
+  liberada pela integração da Etapa 06 na `main`
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-30
+- **Última atualização:** 2027-01-01
 
 ---
 
@@ -114,7 +115,7 @@ executada depois dela.
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
-- ⚪ **Etapa 06 — Casos de uso e API de Pessoas** · Não iniciada · depende de: Etapas 04 e 05
+- ✅ **Etapa 06 — Casos de uso e API de Pessoas** · Concluída · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
@@ -536,7 +537,10 @@ aplicado tanto na leitura quanto na escrita.
   banco da PENDÊNCIA-06.
 - **Busca e ordenação:** collation `Latin1_General_100_CI_AI` só nas colunas de nome e
   nome fantasia; desempate pelo `Id`; paginação por offset. É o mecanismo da
-  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06.
+  PENDÊNCIA-05; o desempenho (RNF-04) é medido na Etapa 06. Desde a atividade 6.10, a
+  busca compara o termo com um texto de busca gravado com a pessoa, já sem maiúsculas e
+  sem acentos, numa coluna de collation binária; a ordenação continua pela collation do
+  nome.
 - **Exclusão:** filtro nomeado sobre a marca de excluída, sem interceptor de exclusão
   lógica; a exclusão definitiva remove a pessoa com cascata nos papéis, endereços e
   contatos; a referência ao vendedor responsável fica sem cascata e é limpa pela própria
@@ -894,8 +898,9 @@ que guardam o histórico das migrations no schema `pessoas`.
 - Um hash de senha com parâmetros antigos é aceito no login sem ser refeito; refazê-lo
   com os parâmetros atuais fica como evolução.
 - As recusas saem em `ProblemDetails`, com 400, 401, 403 ou 429 e a lista de erros com o
-  código e a mensagem. O formato antecipa a decisão de erros da Etapa 06 (QUESTÃO-12), e
-  os endpoints da Identidade seguem o que ela decidir.
+  código e a mensagem. Desde a atividade 6.1, o formato é o das decisões técnicas da
+  Etapa 06 ("Formato das recusas"), e os erros da Identidade continuam sem a indicação do
+  campo.
 - O limite de login tem janela fixa de 1 minuto por endereço de origem, definida no
   código; só os testes a reduzem.
 - A connection string é a `ConnectionStrings:Erp`, única do sistema, e o README descreve a
@@ -919,8 +924,8 @@ que guardam o histórico das migrations no schema `pessoas`.
   `Guid.Empty`. Um endpoint que precise de token sem empresa terá de declarar uma política
   própria.
 - As recusas 401 e 403 das políticas saem sem corpo, e o `WWW-Authenticate` do 401 não
-  traz o motivo da recusa. Elas seguem a decisão de erros da Etapa 06 (QUESTÃO-12), como
-  os endpoints da Identidade.
+  traz o motivo da recusa. Desde a atividade 6.1, continuam sem corpo (decisões técnicas
+  da Etapa 06, "Formato das recusas").
 - O `ITenantContext` da Api lê a empresa da requisição atual a cada uso, com a mesma
   regra da política padrão; fora de uma requisição, como no comando de administração da
   atividade 5.8, não há empresa.
@@ -995,34 +1000,396 @@ que guardam o histórico das migrations no schema `pessoas`.
 
 ### Etapa 06 — Casos de uso e API de Pessoas
 
-**Status:** ⚪ Não iniciada.
+**Status:** ✅ Concluída em 2027-01-01, com a integração da branch
+`etapa/06-casos-de-uso-api-pessoas` na `main`. Iniciada em 2026-12-29; atividades 6.1 a
+6.11 concluídas. As correções do fechamento (os pontos da atividade 6.5 e o achado do
+`/code-review`) foram aplicadas na própria branch.
 
 **Objetivo:** expor pela API os casos de uso do módulo, atendendo aos critérios de aceitação da
 Etapa 01 e aos testes de isolamento entre empresas.
 
 **Dependências:** Etapas 04 e 05.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2026-12-29):
 
-- Cadastro e edição (conforme a PENDÊNCIA-01).
-- Consulta por id.
-- Listagem com paginação e filtros (conforme a PENDÊNCIA-05).
-- Exclusão (conforme a PENDÊNCIA-04).
-- Erros em `ProblemDetails` (formato padrão de erro HTTP).
-- Testes de integração.
-- Teste de desempenho, executado ao fim da etapa (RNF-04 dos requisitos).
+- Respostas às QUESTÕES 12, 14 e 15 nos [requisitos](requisitos/cadastro-pessoas.md),
+  com os critérios novos.
+- ADR 0006 — Formato das recusas da API.
+- ADR 0007 — Armazenamento da foto da pessoa.
+- ADR 0008 — Conexão só por HTTPS, incluído em 2026-12-30, na atividade 6.4.
+- Ajustes do domínio: a recusa do texto "ISENTO" com a isenção desmarcada e a operação que
+  desfaz o vínculo guardado de clientes na exclusão definitiva.
+- Casos de uso na `ERP.Pessoas.Application`: cadastro e edição (conforme a PENDÊNCIA-01),
+  consulta por id, listagem com paginação e filtros (conforme a PENDÊNCIA-05), exclusão,
+  restauração e exclusão definitiva (conforme a PENDÊNCIA-04), e o envio, a leitura e a
+  remoção da foto (conforme a PENDÊNCIA-23).
+- Repositório e consultas na `ERP.Pessoas.Infrastructure`, e o `PagedResult<T>` no
+  `ERP.BuildingBlocks.Application`.
+- Endpoints em `api/pessoas`, com as recusas em `ProblemDetails` (formato padrão de erro
+  HTTP), e o documento OpenAPI só em desenvolvimento.
+- Projeto `ERP.Pessoas.Application.Tests` e testes de integração na Infrastructure e na
+  Api.
+- Executor do teste de desempenho, fora do `dotnet test`, executado ao fim da etapa
+  (RNF-04 dos requisitos).
 
-**Decisões pendentes:** QUESTÃO-12 dos requisitos (várias recusas na mesma operação),
-junto com o formato das respostas de erro; QUESTÃO-14 (mais de um endereço principal no
-cadastro) e QUESTÃO-15 (texto "ISENTO" com a isenção desmarcada), junto com o contrato da
-API; a recusa de propriedades desconhecidas nos contratos (ADR 0003, seção 2.4), junto
-com o formato das respostas de erro; e a PENDÊNCIA-17 (chave clusterizada com o `Guid`
-versão 7), junto com o teste de desempenho.
+**Decisões técnicas** (aprovadas em 2026-12-29; o formato das recusas passa ao ADR 0006
+na atividade 6.4):
+
+- **Consultas externas (PENDÊNCIA-16):** a consulta de CNPJ (RF-02) e a busca por CEP
+  (RF-03) são chamadas pelo frontend, na Etapa 08; a Etapa 06 cobre só a gravação do
+  endereço com CEP não encontrado ou com a busca indisponível. Descartado: endpoint da API
+  que repassa a consulta.
+- **Várias recusas (QUESTÃO-12):** a recusa traz todos os motivos apurados na operação, um
+  por campo, na ordem dos campos do contrato; a Application junta as recusas do domínio
+  com as que dependem do banco (unicidade e vendedor responsável). Descartados: só o
+  primeiro motivo e a verificação por etapas, parando na primeira recusa.
+- **Formato das recusas:** o `ProblemDetails` da Identidade (`title` com a primeira
+  mensagem e a extensão `erros` com `codigo` e `mensagem`), com o campo opcional `campo`
+  (caminho no contrato, como `enderecos[1].cep`); 400 para as recusas de regra, inclusive
+  a unicidade, 404 para a pessoa não encontrada e 409 para o conflito de edição (RNF-03);
+  as falhas de leitura do JSON saem no mesmo formato; as recusas 401 e 403 das políticas
+  continuam sem corpo. Descartados: `ValidationProblemDetails`, 422 para as regras de
+  negócio e `ProblemDetails` no 401 e no 403.
+- **Propriedades desconhecidas (ADR 0003, seção 2.4):** continuam descartadas, e a omissão
+  de um campo obrigatório é recusada pelo próprio contrato. Descartado: recusar com 400,
+  que exigiria um ADR que substituísse em parte o ADR 0003.
+- **Alteração:** uma requisição com o estado completo da pessoa, que a Application compara
+  com a guardada: endereço ou contato com `id` é alterado, sem `id` é incluído, e o que não
+  veio é removido; papel que não veio é retirado, e papel retirado que voltou é reincluído;
+  um `id` de endereço ou contato que não é da pessoa é recusado. O cadastro usa o mesmo
+  contrato, sem `id` nem `versao`. Descartados: endpoints separados por parte e
+  `JSON Patch`.
+- **Endereço principal (QUESTÃO-14):** com mais de um marcado, vale o último, pela troca
+  da RN-22, no cadastro e na alteração. Descartado: recusar.
+- **Presença dos campos:** na alteração, todos os campos precisam estar presentes; no
+  cadastro, a ausência vale "não informado"; o `null` continua valendo "não informado" nas
+  regras. Descartados: todos obrigatórios também no cadastro e o campo ausente na
+  alteração mantendo o valor guardado.
+- **Versão da pessoa:** `versao` no corpo, como texto (a `rowversion` em Base64),
+  devolvida na consulta e obrigatória na alteração; versão diferente da guardada gera 409
+  com a mensagem do RNF-03; a exclusão, a restauração e a exclusão definitiva não recebem
+  versão. Descartados: os cabeçalhos `ETag` e `If-Match`.
+- **Texto "ISENTO" (QUESTÃO-15):** com a isenção desmarcada, é recusado no cadastro e na
+  alteração, depois da normalização da RN-02 e sem diferença entre maiúsculas e
+  minúsculas, com o erro no campo do RG ou inscrição estadual. Descartados: aceitar como
+  valor comum e marcar a isenção automaticamente.
+- **Rotas:** `POST /api/pessoas` (201 com `Location`), `GET /api/pessoas/{id}`,
+  `PUT /api/pessoas/{id}`, `DELETE /api/pessoas/{id}` (204),
+  `POST /api/pessoas/{id}/restauracao` (200, com a lista `avisos`, que leva o aviso da
+  RN-27) e `POST /api/pessoas/{id}/exclusao-definitiva` (204); a API não recebe
+  confirmação. Descartados: todas as operações do ciclo de vida como ações nomeadas com
+  `POST` e o `DELETE` com `?definitiva=true`.
+- **Aviso da exclusão definitiva:** `GET /api/pessoas/{id}/exclusao-definitiva` responde
+  só se há clientes com vínculo guardado com a pessoa, com as mesmas recusas da exclusão
+  definitiva; a execução verifica tudo de novo (RNF-03). Descartados: um campo a mais na
+  consulta da pessoa e a confirmação em duas chamadas.
+- **OpenAPI:** gerador oficial (`Microsoft.AspNetCore.OpenApi`), com o documento publicado
+  só em desenvolvimento e sem tela, descrevendo o token e o formato das recusas; a geração
+  do cliente a partir do documento é decisão da Etapa 08. Sem ADR: é fácil de reverter e
+  não afeta outros módulos (ADR 0001). Descartados: a tela Scalar, o Swashbuckle e a API
+  sem OpenAPI.
+- **Listagem:** parâmetros `pagina` (padrão 1), `situacao` (`Todas`, o padrão, `Ativas`,
+  `Bloqueadas` ou `Excluidas`), `papel` (ausente vale "Todos os papéis") e `busca`; um
+  valor fora das opções ou uma página menor que 1 é recusado com 400; a página além da
+  última devolve a última, com o número dela em `pagina` (RF-08); sem resultados, `itens`
+  vazio, `pagina` 1 e `totalPaginas` 0; ordenação fixa (RF-09); `PagedResult<T>` no
+  `ERP.BuildingBlocks.Application` ([ADR 0002](adr/0002-monolito-modular.md)).
+  Descartados: a regra da página aplicada pela interface e o 404 para a página fora do
+  intervalo.
+- **Tamanho da página:** fixo em 10 na Application, sem parâmetro, e por isso sem limite
+  técnico (PENDÊNCIA-05). Descartado: parâmetro `tamanho`, com máximo de 100.
+- **Dados da listagem:** brutos: documento sem máscara, com o tipo; celular e telefone
+  separados; e-mail; a situação guardada e `excluida` em campo próprio, também na
+  consulta; a formatação fica para a Etapa 08. Descartados: dados formatados e a situação
+  "Excluída" no próprio campo `situacao`.
+- **Respostas:** a consulta, o cadastro e a alteração devolvem a pessoa no formato do
+  contrato de alteração, com `id`, `versao`, `excluida` e `papeisRetirados` (dados
+  guardados dos papéis retirados, para a reinclusão da RN-29); a pessoa excluída é
+  devolvida pela consulta só para leitura (RF-10). Descartados: só `id` e `versao` no
+  cadastro e na alteração, e respostas sem corpo.
+- **Testes:** por camada ([ADR 0002](adr/0002-monolito-modular.md), seção 4):
+  `ERP.Pessoas.Application.Tests`, novo, com fakes, para os handlers;
+  `ERP.Pessoas.Infrastructure.Tests`, no LocalDB, para as consultas e a exclusão
+  definitiva; `ERP.Api.Tests` para as rotas, os contratos, as recusas, o OpenAPI, os
+  testes de isolamento e as operações simultâneas do RNF-03. Descartados: tudo pela API e
+  os handlers sobre o LocalDB, sem fakes.
+- **TESTE-01:** estendido aos endpoints de Pessoas pela descoberta das rotas de
+  `api/pessoas` na tabela de rotas da Api. Descartada: lista fixa de rotas no teste.
+- **Rastreabilidade:** como nas Etapas 03 e 05: os critérios são classificados no início
+  de cada atividade, os testes dos requisitos marcam `[Trait("CA", "CA-NN")]`, e o
+  fechamento confere que os critérios classificados para a etapa têm `Trait` e existem nos
+  requisitos; os de interface ficam para a Etapa 08; os testes técnicos se apoiam nos
+  CA-E06, sem `Trait`. Descartado: teste automatizado que lê os requisitos.
+- **Desempenho (RNF-04):** executor próprio, fora do `dotnet test` e compilado pelo build;
+  gera a base de referência num banco dedicado do SQL Server Express local, criado pela
+  migration, com a carga em massa fora de `backend/src` e o tamanho conferido contra o
+  limite de 10 GB do Express; chama a API em memória e calcula o p95 com no mínimo 100
+  medições por operação; o resultado é registrado neste roteiro. Descartados: o
+  BenchmarkDotNet e as ferramentas de carga (k6 e NBomber).
+- **Chave clusterizada (PENDÊNCIA-17):** decidida pela medição: a base é gerada com a
+  chave atual, e a chave só é trocada se um limite do RNF-04 não for atendido ou se a
+  fragmentação dos índices clusterizados comprometer a medição; nesse caso, as
+  alternativas voltam numa proposta própria, dentro da etapa. Descartados: gerar já o `Id`
+  na ordem do SQL Server e trocar já a chave clusterizada.
+- **Comprovação:** todo teste novo é comprovado falhando com uma alteração descartável,
+  desfeita antes do commit.
+
+**Atividades** (planejamento aprovado em 2026-12-29):
+
+- [x] **6.1** — Planejamento no roteiro · Concluída em 2026-12-29
+- [x] **6.2** — Requisitos: QUESTÕES 12, 14 e 15 · Concluída em 2026-12-29
+- [x] **6.3** — Ajustes do domínio com TDD · Concluída em 2026-12-29
+- [x] **6.4** — Cadastro e consulta por id, com o ADR 0006 aceito antes do código ·
+  Concluída em 2026-12-30
+- [x] **6.5** — Alteração · Concluída em 2026-12-30
+- [x] **6.6** — Exclusão, restauração e exclusão definitiva · Concluída em 2026-12-31
+- [x] **6.7** — Foto da pessoa (PENDÊNCIA-23), incluída em 2026-12-29 · Concluída em
+  2026-12-31
+- [x] **6.8** — Listagem · Concluída em 2026-12-31
+- [x] **6.9** — OpenAPI · Concluída em 2026-12-31
+- [x] **6.10** — Desempenho e PENDÊNCIA-17 · Concluída em 2026-12-31
+- [x] **6.11** — Fechamento · Concluída em 2027-01-01
+
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-29) são verificados nas
+atividades 6.4 a 6.11. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
+CA-E06-19, em 2026-12-31, na atividade 6.6; os CA-E06-20 a CA-E06-26, em 2026-12-31, na
+atividade 6.7; o CA-E06-27, em 2026-12-31, na atividade 6.8; e os CA-E06-28 e CA-E06-29,
+em 2027-01-01, na atividade 6.11. O CA-E06-14 foi ajustado em
+2026-12-31, na atividade 6.9: em Production, a rota do documento responde 404 com um token
+válido e 401 sem token, como qualquer rota inexistente, pela política de fallback (ADR
+0005). Na atividade 6.4, em 2026-12-30, foram validados:
+
+- **CA-E06-01:** o cadastro com o nome vazio, o e-mail inválido e o CNPJ de outra pessoa
+  da empresa recebe 400 em `ProblemDetails`, com o `title` igual à primeira mensagem e os
+  três erros, com o `campo`, na ordem dos campos, sem nada gravado; os testes da
+  Identidade continuam verdes, com os erros sem `campo`.
+- **CA-E06-02:** o JSON malformado e o texto numa data recebem 400 no mesmo formato, o
+  segundo com o `campo`, sem a extensão `errors` e sem nada gravado.
+- **CA-E06-03, só a última cláusula:** o cadastro sem os campos com padrão é aceito, com
+  os padrões do domínio; a alteração fica para a atividade 6.5.
+- **CA-E06-04:** com o relógio às 23h30 em Brasília, o nascimento no dia seguinte é
+  recusado pela RN-06, e o do próprio dia é aceito.
+- **CA-E06-05:** o cadastro responde 201, com o `Location` da consulta e a pessoa no
+  contrato de alteração; o `GET` do `Location` devolve o mesmo corpo, e nenhum dos dois
+  tem campo de empresa.
+- **CA-E06-06, nas rotas da atividade:** cada rota de `api/pessoas`, lida da tabela de
+  rotas, responde 401 e 403 nos cinco casos do TESTE-01, e o teste falha sem nenhuma
+  rota; uma rota anônima descartável fez o teste falhar e foi removida antes do commit.
+- **CA-E06-18:** o erro do CEP do segundo endereço e o do e-mail do primeiro contato
+  trazem o `campo` `enderecos[1].cep` e `contatos[0].email`, sem erro dos itens válidos.
+- **TESTE-02, na consulta:** a pessoa de outra empresa, excluída ou não, recebe o mesmo
+  404 da inexistente e continua intacta.
+- **TESTE-04, no cadastro, e TESTE-06:** a empresa enviada no corpo e no cabeçalho é
+  ignorada, e a pessoa fica na empresa do token; o CNPJ de outra empresa é aceito, e o da
+  mesma empresa é recusado.
+
+Os 50 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos.
+
+Na atividade 6.5, em 2026-12-30, foram validados:
+
+- **CA-E06-03, a parte da alteração:** a alteração sem a `situacao`, a `versao`, um campo
+  dos dados de um papel ou o `id` de um endereço recebe 400 no formato do CA-E06-01, com o
+  `campo` do que faltou, sem nada gravado.
+- **CA-E06-06, com a rota da alteração:** o `PUT` de `api/pessoas/{id}` entrou no teste
+  pela tabela de rotas, sem mudança no teste.
+- **CA-E06-07:** a alteração altera o endereço enviado com o `id`, remove o outro, inclui
+  o novo com um `id` gerado, remove o contato e retira o Fornecedor, com os dados
+  guardados em `papeisRetirados`; a alteração seguinte reinclui o Fornecedor com os dados
+  enviados; cada resposta traz os `id` atuais e uma versão nova.
+- **CA-E06-08:** o `id` de um endereço da pessoa B enviado na alteração da pessoa A recebe
+  400 com o `campo` do endereço, sem nada gravado em A nem em B.
+- **CA-E06-09:** das duas alterações com a mesma versão, a primeira é gravada com uma
+  versão nova, e a segunda recebe 409 com a mensagem do RNF-03, sem nada gravado; a
+  `versao` que não é Base64 válido recebe 400 com o `campo` `versao`.
+- **TESTE-02, na alteração:** a alteração da pessoa de outra empresa, excluída ou não,
+  recebe o mesmo 404 da inexistente, e a pessoa continua intacta.
+- **TESTE-04, na alteração:** a empresa enviada no corpo e no cabeçalho é ignorada, e a
+  pessoa continua na empresa do token.
+
+Os 42 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos. O CA-450 (indicação do vendedor responsável simultânea à exclusão da pessoa
+vendedora) passou para a atividade 6.6, que cria a exclusão.
+
+Na atividade 6.6, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com as rotas do ciclo de vida:** o `DELETE` de `api/pessoas/{id}`, os
+  `POST` de `api/pessoas/{id}/restauracao` e de `api/pessoas/{id}/exclusao-definitiva` e
+  o `GET` de `api/pessoas/{id}/exclusao-definitiva` entraram no teste pela tabela de
+  rotas, sem mudança no teste; uma dessas rotas declarada anônima, de forma descartável,
+  fez o teste falhar.
+- **CA-E06-10:** a exclusão, a exclusão repetida, a restauração, a restauração repetida e
+  a exclusão definitiva depois de outra exclusão respondem 204, 400, 200, 400 e 204, com
+  as recusas no formato único; a restauração responde com a lista `avisos`, vazia quando
+  não há aviso; a exclusão definitiva da pessoa não excluída recebe 400.
+- **CA-E06-11:** a consulta prévia diz sim para a pessoa vendedora excluída com um
+  cliente de vínculo guardado e não para a sem cliente, só com esse dado e sem alterar
+  nada; a pessoa não excluída recebe 400, e a de outra empresa e a inexistente, 404.
+- **CA-E06-19** (vendedor responsável protegido na restauração): no LocalDB, com dois
+  contextos intercalados, a restauração do cliente que encontra a pessoa vendedora
+  excluída ou sem o papel depois da leitura volta sem vendedor responsável, com o aviso;
+  a exclusão que perde para a restauração é recusada porque a pessoa vendedora possui
+  clientes vinculados, e a retirada do papel Vendedor, pelo conflito de edição; na
+  Application, uma segunda mudança na pessoa vendedora recusa a restauração com o
+  conflito de edição.
+- **TESTE-02, completo:** a exclusão, a restauração, a exclusão definitiva e a consulta
+  prévia da pessoa de outra empresa, excluída ou não, recebem o mesmo 404 da inexistente,
+  e a pessoa continua intacta.
+
+Os 45 critérios dos requisitos classificados para a atividade têm `Trait` e existem nos
+requisitos; os CA-312 e CA-313 têm também o `Trait` na Api, pelo TESTE-02. Ficam para a
+Etapa 08 os CA-292 e CA-310 (confirmação, que a API não recebe) e o texto do aviso dos
+CA-368 e CA-369; a listagem e a busca do CA-443, para a atividade 6.8; o CA-456, para a
+atividade 6.10.
+
+Na atividade 6.7, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com as rotas da foto:** o `PUT`, o `GET` e o `DELETE` de
+  `api/pessoas/{id}/foto` entraram no teste pela tabela de rotas, sem mudança no teste; o
+  controller da foto declarado anônimo, de forma descartável, fez o teste falhar.
+- **CA-E06-20:** o envio de uma imagem PNG e a troca por uma JPEG respondem 204, e o `GET`
+  da foto devolve os mesmos bytes com `image/png` e, depois, `image/jpeg`; a consulta traz
+  `temFoto` verdadeiro depois do envio e falso depois das duas remoções, que respondem 204;
+  o `GET` da foto então responde 404 com o código da foto ausente, diferente do da pessoa
+  não encontrada.
+- **CA-E06-21:** a imagem PNG enviada com o `Content-Type` `image/jpeg` e sem
+  `Content-Type` é aceita e lida como `image/png`.
+- **CA-E06-22:** o corpo de 10 MB recebe 400 com a recusa de tamanho da RN-08, no formato
+  único, com 2.097.153 bytes lidos pela Api, contados no servidor, e nada gravado; o corpo
+  vazio recebe 400 com a recusa de formato.
+- **CA-E06-23:** a foto da pessoa excluída é lida; o envio e a remoção recebem 400 com a
+  recusa da pessoa excluída, e a foto continua a mesma.
+- **CA-E06-24:** no LocalDB, a exclusão definitiva apaga a foto em cascata; com a remoção
+  da pessoa recusada pelo banco, a foto continua guardada.
+- **CA-E06-25:** no LocalDB, nenhum comando SQL da consulta por id seleciona o conteúdo da
+  foto, e a resposta traz `temFoto` verdadeiro.
+- **CA-E06-26:** no LocalDB, com dois contextos intercalados, o envio da foto que perde
+  para a exclusão definitiva recebe o 404 da pessoa, e nenhuma foto fica guardada.
+- **TESTE-02, na foto:** o envio, a leitura e a remoção da foto da pessoa de outra
+  empresa, excluída ou não, recebem o mesmo 404 da inexistente, e a foto continua a mesma.
+
+Os 6 critérios dos requisitos classificados para a atividade (CA-34 a CA-36 e CA-464 a
+CA-466) têm `Trait` e existem nos requisitos; os CA-34, CA-35, CA-36 e CA-465 têm também o
+`Trait` na Api. O CA-37 (pré-visualização da foto no formulário) fica para a Etapa 08.
+
+Na atividade 6.8, em 2026-12-31, foram validados:
+
+- **CA-E06-06, com a rota da listagem:** o `GET` de `api/pessoas` entrou no teste pela
+  tabela de rotas, sem mudança no teste; a action declarada anônima, de forma
+  descartável, fez o teste falhar.
+- **CA-E06-12:** com 25 pessoas, a listagem sem parâmetros traz 10 itens, `pagina` 1,
+  `totalPaginas` 3 e `totalItens` 25; a página 7 devolve a página 3, com 5 itens e
+  `pagina` 3; `tamanho=50` é ignorado; `situacao=Fantasma` e `pagina=0` recebem 400 no
+  formato do CA-E06-01, com o `campo`; `pagina=abc` recebe a recusa da leitura, com o
+  `campo` `pagina`; a busca sem resultados traz `itens` vazio, `pagina` 1 e
+  `totalPaginas` 0.
+- **CA-E06-13:** a pessoa bloqueada e excluída aparece com o filtro `Excluidas`, com o
+  documento sem máscara e o tipo, o celular e o telefone em campos separados e sem
+  máscara, o e-mail, `situacao` `Bloqueada` e `excluida` verdadeiro, sem nenhum campo de
+  empresa na resposta.
+- **CA-E06-27:** `situacao=1`, `situacao=Ativas,Bloqueadas` e `papel=Gerente` recebem 400,
+  com o `campo` `situacao` ou `papel`; `situacao=ativas&papel=cliente` devolve a mesma
+  resposta de `Ativas` e `Cliente`.
+- **TESTE-03:** a listagem da empresa B, sem filtros, com a busca, com o papel e com os
+  três juntos, nas duas páginas, traz exatamente as 12 pessoas de B, com 2 páginas e 12
+  no total, ao lado de 15 pessoas da empresa A com o mesmo termo; a pessoa excluída da
+  empresa A não aparece no filtro `Excluidas` da empresa B.
+
+Os 37 critérios dos requisitos classificados para a atividade (CA-374, CA-375, CA-383 a
+CA-387, CA-391 a CA-403, CA-406 a CA-417, CA-419, CA-421 a CA-423 e a listagem e a
+busca do CA-443) têm `Trait` e existem nos requisitos; o filtro, a busca e a ordem são
+provados no LocalDB, a regra da página na Application, e o CA-443 também na Api. Ficam
+para a Etapa 08 os CA-376 a CA-382, CA-388 a CA-390, CA-404, CA-405, CA-418 e CA-420 e
+a navegação entre as páginas dos CA-415 a CA-417.
+
+Na atividade 6.9, em 2026-12-31, foram validados:
+
+- **CA-E06-14:** em Development, o documento `/openapi/v1.json` é devolvido sem token, com
+  todas as rotas de `api/pessoas` e de `api/identidade`, lidas da tabela de rotas, o esquema
+  `Bearer`, exigido só nas rotas de Pessoas, e as recusas em `application/problem+json`, com
+  o `ProblemDetails` e a extensão `erros`; em Production, a rota responde 404 com um token
+  válido e 401 sem token, sem corpo; o documento mapeado também em Production, de forma
+  descartável, fez o teste falhar.
+- **Descrição do contrato:** os códigos de resposta de cada rota; o sucesso com corpo só em
+  `application/json`; os parâmetros `pagina`, `situacao`, `papel` e `busca`, com as opções
+  do RF-05 e do RF-07; e a foto binária em `image/png`, `image/jpeg` e `image/webp`, no
+  envio e na leitura.
+
+Nenhum critério dos requisitos foi classificado para a atividade: eles não tratam do
+documento OpenAPI.
+
+Na atividade 6.10, em 2026-12-31, os CA-452 a CA-456 (RNF-04) foram medidos pelo executor
+de desempenho (README, "Medição de desempenho"), sobre a base de referência gerada do zero
+e conferida por tabela e por empresa (1.000.000 de pessoas, 100.000 delas excluídas;
+3,95 GB de dados), com os índices como ficam depois da carga, a API em memória em
+Production e o SQL Server 2022 Express local. Percentil 95 da medição final:
+
+- **CA-452:** 41,2 ms na página 1 e 94,4 ms na última página; atendido.
+- **CA-453:** 90,3 ms na página 1 e 157,3 ms na última página; atendido.
+- **CA-454:** 6,8 ms; atendido.
+- **CA-455:** 23,9 ms no cadastro e 14,9 ms na alteração; atendido.
+- **CA-456:** 16,0 ms na exclusão, 24,4 ms na restauração e 18,8 ms na exclusão
+  definitiva; atendido.
+
+A primeira medição, com o código da atividade 6.8, não atendeu o CA-452 (560,7 ms na
+última página) nem o CA-453 (655,4 ms na página 1 e 4.568,6 ms na última). Com os índices
+reconstruídos, sem fragmentação, os dois continuaram fora do limite (995,7 ms e
+3.743,2 ms na última página): a fragmentação não era a causa (PENDÊNCIA-17). As correções
+entraram na própria atividade:
+
+- **Listagem:** o índice do nome passou a ter só as pessoas não excluídas e as colunas da
+  listagem incluídas, e a página é lida só no índice, sem ir à tabela.
+- **Busca:** a pessoa grava um texto de busca, calculado pelo domínio, com o nome e o
+  apelido sem maiúsculas, sem acentos e sem cedilha, separados para que um termo não junte
+  os dois; o termo é tratado da mesma forma e comparado numa coluna de collation binária,
+  incluída no índice da listagem. O documento só entra na comparação quando o termo, sem a
+  máscara, tem só dígitos, como o documento guardado (RN-14). Os testes de busca da
+  Infrastructure, que já existiam, não mudaram e continuam verdes: o resultado do RF-06 é
+  o mesmo. Diferença aceita: letras que a collation iguala e a decomposição Unicode não,
+  como "ß" e "ss".
+
+Os CA-452 a CA-456 são verificados pelo executor, fora do `dotnet test`, e não têm
+`Trait`. O CA-456, deixado para esta atividade pela 6.6, está entre eles. Com a medição,
+foram validados:
+
+- **CA-E06-15:** o build compila o executor, em `backend/tools`, com as regras de estilo,
+  e o `dotnet test` não o executa, o que foi conferido de novo na atividade 6.11; o
+  TESTE-08 continua verde.
+- **CA-E06-16:** a base de referência foi conferida por contagem, com o tamanho acima;
+  cada operação teve 100 medições, depois de 10 aquecimentos, e o relatório traz o
+  percentil 95 de cada critério, o ambiente e a data.
+- **CA-E06-17:** a fragmentação dos índices clusterizados e os percentis 95 estão nesta
+  seção e na PENDÊNCIA-17, em "Resolvidas", com a chave atual mantida.
+
+Na atividade 6.11, em 2027-01-01, foram validados:
+
+- **CA-E06-28:** o item nulo nas listas `enderecos` e `contatos` do cadastro e da
+  alteração recebe 400 no formato do CA-E06-01, com `Requisicao.ValorInvalido` e o
+  `campo` da posição de cada item nulo, sem nada gravado nem alterado; a lista nula e a
+  lista vazia continuam valendo "nenhum item".
+- **CA-E06-29:** a `versao` vazia, só com espaços ou nula recebe a mesma recusa da versão
+  que não é Base64 (CA-E06-09), com o `campo` `versao`, sem nada alterado; a alteração
+  sem o campo `versao` continua recusada pela leitura.
+
+Os CA-514 a CA-517, incluídos na RN-16 dos requisitos na atividade 6.11, têm `Trait` nos
+testes da Application e existem nos requisitos. Cada teste novo foi comprovado falhando
+antes da correção, ou com uma alteração descartável.
+
+**Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
+desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
+técnicas); as respostas às questões foram registradas nos
+[requisitos](requisitos/cadastro-pessoas.md) na atividade 6.2, em 2026-12-29. A
+PENDÊNCIA-16, decidida em 2026-12-29, está em "Resolvidas", e o limite técnico da
+PENDÊNCIA-05 foi registrado nela. A PENDÊNCIA-17 foi resolvida pela medição em
+2026-12-31, na atividade 6.10, e está em "Resolvidas". A PENDÊNCIA-23 (foto da pessoa),
+surgida na atividade 6.4, foi decidida em 2026-12-29 e está em "Resolvidas"; o código
+entrou na atividade 6.7, concluída em 2026-12-31.
 
 **Ponto da atividade 3.7:** no domínio, a situação não informada vale ativa; o contrato
 da requisição de alteração da pessoa exige a situação, para que a omissão não desbloqueie
 a pessoa. Avaliar o mesmo para os demais campos com padrão (indicador de contribuinte e
-consumidor final).
+consumidor final). Desde a atividade 6.5, o contrato da alteração exige todos os campos,
+inclusive a situação, o indicador de contribuinte e o consumidor final (CA-E06-03).
 
 **Pontos da atividade 3.8** (`/code-review` da Etapa 03):
 
@@ -1032,6 +1399,7 @@ consumidor final).
   Application carrega os dados guardados (RN-29).
 - Quando a restauração desfaz o vínculo com o vendedor responsável, a Application monta
   o aviso da RN-27; é ela que informa ao domínio se o vendedor ainda exerce o papel.
+  Desde a atividade 6.6, a restauração devolve o aviso na lista `avisos`.
 
 **Pontos do planejamento da Etapa 04:**
 
@@ -1040,24 +1408,94 @@ consumidor final).
 - A exclusão definitiva limpa a referência dos clientes ao vendedor removido na mesma
   gravação (CA-365 e CA-372).
 - A regra entre pessoas da RN-16 sob operações simultâneas (CA-450 e CA-451) pode usar a
-  versão da pessoa vendedora.
+  versão da pessoa vendedora. Desde a atividade 6.5, o cadastro e a alteração que criam
+  um vínculo novo gravam a pessoa vendedora junto, sem mudar os seus dados, com a
+  condição de versão; o conflito nela repete a operação uma vez, com a recusa da RN-16 se
+  o vendedor deixou de ser apto (CA-451). Desde a atividade 6.6, a exclusão da pessoa
+  vendedora também grava com a condição de versão, e a restauração de um cliente protege
+  a pessoa vendedora da mesma forma; o conflito repete a operação uma vez, o que cobre o
+  CA-450 e o CA-E06-19.
 
 **Ponto da atividade 4.2:** o `ERP.Pessoas.Application` passa a referenciar o
 `ERP.BuildingBlocks.Application` junto com o `PagedResult`, primeiro tipo dele que o
 módulo consome.
 
 **Ponto da atividade 4.5:** a exclusão definitiva precisa de uma operação do domínio que
-desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28);
-hoje o `AlterarCliente` recusa esses casos.
+desfaça o vínculo guardado de clientes excluídos ou com o papel Cliente retirado (RN-28).
+Desde a atividade 6.3, a operação existe (`Pessoa.DesfazerVinculoGuardadoComVendedor`), e,
+desde a atividade 6.6, a Application a usa na exclusão definitiva.
 
 **Ponto do planejamento da Etapa 05:** o TESTE-01 (ADR 0003, seção 4), comprovado na
 Etapa 05 com um endpoint só de teste, é estendido aos endpoints do Cadastro de Pessoas.
+Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas da Api
+(CA-E06-06), e as rotas das atividades seguintes entram nele sem mudança no teste.
 
-**Definition of Done:**
+**Pontos da atividade 6.4:**
 
-- [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
+- O [ADR 0006](adr/0006-formato-das-recusas-da-api.md) registra o formato das recusas da
+  API, com o tipo e o campo do erro no `ERP.SharedKernel` e a conversão única na
+  `ERP.Api`, usada também pela Identidade; foi aceito em 2026-12-29, antes do código.
+- O [ADR 0008](adr/0008-conexao-so-por-https.md) registra a recusa, com 400 no formato
+  único, de toda requisição sem HTTPS, sem redirecionamento, em todos os módulos e no
+  `/health` (RNF-02 e CA-442 dos requisitos); foi aceito em 2026-12-30, antes do código.
+
+**Pontos da atividade 6.5**, decididos e corrigidos na atividade 6.11, em 2027-01-01:
+
+- Pela ordem das operações da alteração, uma pessoa só cliente que, na mesma alteração,
+  inclui o papel Vendedor e se indica como vendedor responsável era recusada, porque
+  ainda não era vendedora quando o Cliente era aplicado. Desde a atividade 6.11, vale o
+  papel Vendedor como fica depois da alteração ([RN-16](requisitos/cadastro-pessoas.md),
+  "Quando é verificado", e CA-514 a CA-517): a inclusão e a alteração do Vendedor são
+  aplicadas antes do Cliente, e a retirada, depois.
+- Um item nulo dentro de uma lista do corpo (por exemplo, `"enderecos": [null]`)
+  respondia 500 no cadastro e na alteração. Desde a atividade 6.11, a recusa fica no
+  contrato, na Api, antes do caso de uso, com um erro para cada item nulo (CA-E06-28); o
+  domínio e a Application não mudaram.
+
+**Ponto da atividade 6.7:** o corpo do envio da foto com mais de 30.000.000 bytes (limite
+padrão do servidor HTTP do ASP.NET Core) recebe 413 do próprio servidor, sem o formato do
+[ADR 0006](adr/0006-formato-das-recusas-da-api.md); abaixo disso, a Api lê no máximo um
+byte além do limite da RN-08, e a recusa vem do domínio. O limite do servidor foi mantido
+para protegê-lo de corpos enormes.
+
+**Ponto da atividade 6.8:** os filtros `situacao` e `papel` chegam como texto e aceitam
+só o nome de uma opção, sem diferença de maiúsculas; o número, a combinação de opções e
+o nome desconhecido são recusados com o `campo` (CA-E06-27). Por isso, o documento
+OpenAPI (atividade 6.9) precisa listar as opções de cada filtro e dizer que o `papel`
+ausente vale "Todos os papéis", sem uma opção `Todos`. Desde a atividade 6.9, o documento
+lista as opções de `situacao` e `papel`, lidas dos enums que a Application usa para
+aceitá-las, e diz que o `papel` ausente vale todos os papéis.
+
+**Pontos da atividade 6.11:**
+
+- O `/security-review` da etapa não teve achados. Do `/code-review`, foi corrigida na
+  branch a `versao` nula da alteração, que recebia a recusa da leitura em vez da regra da
+  versão (CA-E06-29); ficaram sem ação, com o motivo registrado: a foto gravada na pessoa
+  recém-excluída (corrida aceita na atividade 6.7), a migration do texto de busca sem
+  preencher as linhas existentes (sem dados de produção, atividade 6.10), a restauração
+  que responde com o conflito de edição na segunda tentativa (decidido na atividade 6.6) e
+  o nome `PagedResult<T>` sem o sufixo `Dto` (definido no
+  [ADR 0002](adr/0002-monolito-modular.md)).
+- A `versao` do contrato da alteração é declarada anulável, mas continua obrigatória: sem
+  o `?`, o `[Required]` implícito do ASP.NET Core recusaria o `null` antes da action.
+
+**Definition of Done** (aprovada em 2026-12-29):
+
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08).
+- [x] CA-E06-01 a CA-E06-29 validados, com a evidência registrada.
+- [x] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
+  classificados para a etapa têm `Trait` e existem nos requisitos.
+- [x] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
+- [x] ADRs 0006, 0007 e 0008 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
+  atualizada.
+- [x] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
+  "Resolvidas".
+- [x] PENDÊNCIA-16 em "Resolvidas" e o limite técnico da PENDÊNCIA-05 registrado.
+- [x] README com a versão do pacote do OpenAPI e o comando do executor de desempenho.
+- [x] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -1152,31 +1590,6 @@ registrada:
   [ADR 0001](adr/0001-registrar-decisoes-arquiteturais.md): é difícil de reverter, afeta mais
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
-
-### Etapas 06 e 08 — Persistência, API e frontend
-
-**PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03)**
-
-- **Descrição:** a consulta de CNPJ (RF-02) e a busca por CEP (RF-03, CA-204 a CA-216)
-  usam serviços externos e só preenchem o formulário; falta definir se o serviço é
-  chamado pelo frontend ou pela API e, com isso, em que etapa os critérios são cobertos.
-- **Resolução:** antes da Etapa 06.
-- **Hipótese:** Etapa 08, com a chamada feita pelo frontend.
-- **Origem:** classificação dos critérios da atividade 3.6, em 2026-12-24.
-
-**PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7**
-
-- **Descrição:** a pessoa é clusterizada por `(TenantId, Id)` e as tabelas filhas por
-  `(TenantId, PessoaId, Id)`. O `Guid` versão 7 cresce no tempo na ordem do .NET, mas o
-  SQL Server ordena o `uniqueidentifier` primeiro pelos últimos bytes, que são aleatórios
-  na versão 7. Os `Id` novos não entram no fim do índice, o que pode fragmentar as tabelas
-  nas inserções. Não afeta os requisitos nem o isolamento, só o desempenho.
-- **Resolução:** Etapa 06, com o teste de desempenho (RNF-04 dos requisitos).
-- **Alternativas a avaliar:** manter a chave atual, gerar o `Id` na ordem do SQL Server ou
-  trocar a chave clusterizada.
-- **Origem:** teste do CA-E04-07, na atividade 4.5, em 2026-12-27: numa conferência
-  descartável, só 1 de 20 `Id` criados em sequência saiu na mesma posição na ordem do SQL
-  Server.
 
 ### Etapa 07 — Frontend
 
@@ -1285,8 +1698,9 @@ registrada:
   2026-12-21 pelos RF-04 a RF-10 dos [requisitos](requisitos/cadastro-pessoas.md):
   filtros pelo RF-05 e pelo RF-07; busca sem acento pelo RF-06; ordenação pelo RF-09;
   paginação pelo RF-08, por número de página e com tamanho fixo de 10. Como o usuário não
-  escolhe o tamanho, não há tamanho máximo no requisito. Um eventual limite técnico da API
-  fica para a Etapa 06. O mecanismo está nas decisões técnicas da Etapa 04 (busca e
+  escolhe o tamanho, não há tamanho máximo no requisito. Também não há limite técnico na
+  API, porque o tamanho não é parâmetro (decisões técnicas da Etapa 06, "Tamanho da
+  página", em 2026-12-29). O mecanismo está nas decisões técnicas da Etapa 04 (busca e
   ordenação): collation sem acento no nome e no nome fantasia, desempate pelo `Id` e
   paginação por offset.
 - **PENDÊNCIA-08 — Biblioteca dos testes de arquitetura:** resolvida em 2026-12-21:
@@ -1328,6 +1742,34 @@ registrada:
   renovação; sem bloqueio imediato, e o token de acesso já emitido vale até expirar. As
   regras para o usuário estão nos [requisitos da identidade](requisitos/identidade.md)
   (RN-ID-11 a RN-ID-13, RF-ID-02 e RF-ID-03).
+- **PENDÊNCIA-16 — Etapa das consultas externas (RF-02 e RF-03):** resolvida em
+  2026-12-29 nas decisões técnicas da Etapa 06 ("Consultas externas"): a consulta de CNPJ
+  e a busca por CEP são chamadas pelo frontend, e os critérios do RF-02 e do RF-03 ficam
+  na Etapa 08, exceto a gravação do endereço com CEP não encontrado ou com a busca
+  indisponível, coberta na Etapa 06. A hipótese foi confirmada. Alternativa descartada: um
+  endpoint da API que repassa a consulta. Custo aceito: o serviço precisa aceitar CORS e
+  não ter chave secreta, e trocar de serviço muda o frontend.
+- **PENDÊNCIA-23 — Foto da pessoa:** resolvida em 2026-12-29 pelo
+  [ADR 0007](adr/0007-armazenamento-da-foto-da-pessoa.md): a foto fica no banco do
+  módulo, numa tabela própria; é enviada, lida e removida por rotas próprias, com o corpo
+  binário, fora do JSON do cadastro; e o formato e o tamanho são verificados no domínio,
+  pela assinatura do arquivo. O código entrou na atividade 6.7, incluída na Etapa 06 e
+  concluída em 2026-12-31, que cobriu os CA-34 a CA-36 e CA-464 a CA-466. Alternativas
+  descartadas: disco ou
+  serviço de armazenamento, coluna na tabela da pessoa, Base64 no JSON e o código ainda na
+  atividade 6.4. Custo aceito: o banco cresce com as fotos, e o cadastro com foto faz duas
+  requisições.
+- **PENDÊNCIA-17 — Chave clusterizada com o `Guid` versão 7:** resolvida em 2026-12-31,
+  na atividade 6.10, pela medição (decisões técnicas da Etapa 06, "Chave clusterizada"): a
+  chave atual foi mantida, com a pessoa clusterizada por `(TenantId, Id)` e as tabelas
+  filhas por `(TenantId, PessoaId, Id)`. Na base gerada, os índices clusterizados ficam
+  com cerca de 99% de fragmentação e de 60% a 70% de ocupação das páginas, e os limites do
+  RNF-04 foram atendidos assim. Com os índices reconstruídos, a listagem e a busca
+  continuaram fora do limite; as correções foram nos índices e na busca, sem trocar a
+  chave (atividade 6.10). Alternativas descartadas: gerar o `Id` na ordem do SQL Server e
+  trocar a chave clusterizada. Custo aceito: as tabelas ocupam mais páginas do que
+  ocupariam com inserções no fim do índice; na primeira medição, o índice clusterizado da
+  pessoa tinha 47.448 páginas como gerado e 30.838 reconstruído.
 
 ---
 

@@ -69,7 +69,7 @@ public class PessoaColaboradorTests
     public void Cargo_com_151_caracteres_e_recusado() =>
         AssertRecusado(
             ComColaborador(new DadosColaborador { Cargo = new string('a', 151) }),
-            "Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres.");
+            "Colaborador.Cargo.TamanhoMaximo", "O cargo tem no máximo 150 caracteres.", "Colaborador.Cargo");
 
     // Salário (RN-20): sem valor padrão.
 
@@ -83,7 +83,7 @@ public class PessoaColaboradorTests
     public void Salario_negativo_e_recusado() =>
         AssertRecusado(
             ComColaborador(new DadosColaborador { Salario = -0.01m }),
-            "Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99.", "Colaborador.Salario");
 
     [Fact]
     [Trait("CA", "CA-148")]
@@ -97,14 +97,14 @@ public class PessoaColaboradorTests
     public void Salario_acima_do_maximo_e_recusado() =>
         AssertRecusado(
             ComColaborador(new DadosColaborador { Salario = 10_000_000_000_000.00m }),
-            "Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99.");
+            "Colaborador.Salario.ForaDoIntervalo", "O salário deve estar entre 0,00 e 9.999.999.999.999,99.", "Colaborador.Salario");
 
     [Fact]
     [Trait("CA", "CA-149")]
     public void Salario_com_mais_de_2_casas_decimais_e_recusado() =>
         AssertRecusado(
             ComColaborador(new DadosColaborador { Salario = 2500.555m }),
-            "Colaborador.Salario.CasasDecimais", "O salário tem no máximo 2 casas decimais.");
+            "Colaborador.Salario.CasasDecimais", "O salário tem no máximo 2 casas decimais.", "Colaborador.Salario");
 
     // Data de admissão (RN-20): de 01/01/1900 a 31/12 do ano seguinte ao atual (Hoje = 23/12/2026, então até 31/12/2027).
 
@@ -130,5 +130,6 @@ public class PessoaColaboradorTests
         AssertRecusado(
             ComColaborador(new DadosColaborador { DataAdmissao = new DateOnly(ano, mes, dia) }),
             "Colaborador.DataAdmissao.ForaDoIntervalo",
-            "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.");
+            "A data de admissão do colaborador deve estar entre 01/01/1900 e 31/12 do ano seguinte ao atual.",
+            "Colaborador.DataAdmissao");
 }

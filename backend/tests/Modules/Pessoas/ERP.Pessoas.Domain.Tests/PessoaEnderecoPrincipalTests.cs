@@ -69,6 +69,19 @@ public class PessoaEnderecoPrincipalTests
         AssertPrincipal(pessoa, pessoa.Enderecos[1]);
     }
 
+    [Fact]
+    [Trait("CA", "CA-509")]
+    public void Cadastro_com_o_primeiro_e_o_ultimo_marcados_tem_o_ultimo_como_principal()
+    {
+        Pessoa pessoa = Cadastrar(DadosPessoaValidos.Criar() with
+        {
+            Enderecos = [Dados("A", principal: true), Dados("B", principal: false), Dados("C", principal: true)],
+        });
+
+        Assert.Equal(["A", "B", "C"], pessoa.Enderecos.Select(e => e.NomeLocal));
+        AssertPrincipal(pessoa, pessoa.Enderecos[2]);
+    }
+
     // Troca (RN-22 · INV-03).
 
     [Fact]
@@ -94,7 +107,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.AlterarEndereco(a.Id, Dados("A", principal: false)),
-            "Endereco.Principal.DefinirOutro", "Para retirar a marca de principal, defina outro endereço como principal.");
+            "Endereco.Principal.DefinirOutro", "Para retirar a marca de principal, defina outro endereço como principal.", "Principal");
         AssertPrincipal(pessoa, a);
     }
 
@@ -107,7 +120,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.AlterarEndereco(a.Id, Dados("A", principal: false)),
-            "Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.");
+            "Endereco.Principal.Obrigatorio", "A pessoa com endereços precisa ter um endereço principal.", "Principal");
         AssertPrincipal(pessoa, a);
     }
 
@@ -134,7 +147,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.RemoverEndereco(a.Id),
-            "Endereco.Remocao.Principal", "Defina outro endereço como principal antes de remover este.");
+            "Endereco.Remocao.Principal", "Defina outro endereço como principal antes de remover este.", campo: null);
         Assert.Equal([a, b], pessoa.Enderecos);
         AssertPrincipal(pessoa, a);
     }
@@ -191,7 +204,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.AlterarEndereco(b.Id, Dados("Filial", principal: true) with { Cep = null }),
-            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.");
+            "Endereco.Cep.Obrigatorio", "O CEP é obrigatório.", "Cep");
         Assert.Equal("B", b.NomeLocal);
         AssertPrincipal(pessoa, a);
     }
@@ -205,10 +218,10 @@ public class PessoaEnderecoPrincipalTests
 
         Assert.Equal(
             [
-                new Error("Endereco.Bairro.Obrigatorio", "O bairro é obrigatório."),
+                new Error("Endereco.Bairro.Obrigatorio", "O bairro é obrigatório.", field: "Bairro"),
                 new Error(
                     "Endereco.Principal.DefinirOutro",
-                    "Para retirar a marca de principal, defina outro endereço como principal."),
+                    "Para retirar a marca de principal, defina outro endereço como principal.", field: "Principal"),
             ],
             resultado.Errors);
     }
@@ -241,7 +254,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.AlterarEndereco(Guid.CreateVersion7(), new DadosEndereco()),
-            "Endereco.NaoEncontrado", "O endereço não foi encontrado.");
+            "Endereco.NaoEncontrado", "O endereço não foi encontrado.", campo: null);
     }
 
     [Fact]
@@ -251,7 +264,7 @@ public class PessoaEnderecoPrincipalTests
 
         AssertRecusado(
             pessoa.RemoverEndereco(Guid.CreateVersion7()),
-            "Endereco.NaoEncontrado", "O endereço não foi encontrado.");
+            "Endereco.NaoEncontrado", "O endereço não foi encontrado.", campo: null);
         Assert.Equal([a, b], pessoa.Enderecos);
     }
 
