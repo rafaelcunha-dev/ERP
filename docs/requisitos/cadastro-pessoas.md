@@ -68,8 +68,7 @@ Cada regra segue o molde de leitura: **quem usa** e **para quê** a informação
 **combinado** (a regra de negócio), as **verificações** (os critérios, com os recusados
 🔴 antes dos aceitos 🟢) e o **problema evitado**. Nos critérios, Dado é a situação,
 Quando é o que acontece e Então é o resultado. Cada resposta de quem usa, para quê e
-problema evitado traz a sua origem. As regras passam para o molde aos poucos; as que ainda
-não passaram mantêm o formato anterior, com o mesmo conteúdo. *[Decisão 2026-12-30]*
+problema evitado traz a sua origem. *[Decisão 2026-12-30]*
 
 ---
 
@@ -293,34 +292,56 @@ O título de cada seção indica a atividade em que ela foi definida.
   - **quando** o campo tem 25 caracteres,
   - **então** a pessoa é cadastrada.
 
-**RN-05 — Isenção de inscrição estadual** *[Referência] [Decisão 2026-12-29]* \
-Indicador **opcional**, desmarcado por padrão, disponível para os dois tipos de pessoa.
-Quando marcado, o RG ou inscrição estadual fica bloqueado e passa a indicar "ISENTO". Quando
-desmarcado, o campo volta a aceitar digitação, sem conteúdo.
+<hr style="margin: 18px 0;">
+<h3 id="rn-05" style="margin: 18px 0;">RN-05 — Isenção de inscrição estadual</h3>
+<hr style="margin: 18px 0;">
 
-- **"ISENTO" com a isenção desmarcada** *[Decisão 2026-12-29]*: o RG ou inscrição
-  estadual igual a "ISENTO", após a normalização da RN-02 e sem diferença entre
-  maiúsculas e minúsculas, é recusado no cadastro e na edição, com a mensagem de que a
-  isenção deve ser indicada pela caixa de isenção. Um texto que contém essa palavra junto
-  de outros caracteres segue a RN-04.
+*[Referência] [Decisão 2026-12-29]*
 
-Critérios:
+- **Quem usa:** Contabilidade *[Decisão 2026-12-30]*.
+- **Para quê:** indicar que a pessoa é isenta de inscrição estadual, sem digitar o campo
+  *[Referência]*.
+- **Combinado:** Indicador **opcional**, desmarcado por padrão, disponível para os dois
+  tipos de pessoa. Quando marcado, o RG ou inscrição estadual fica bloqueado e passa a
+  indicar "ISENTO". Quando desmarcado, o campo volta a aceitar digitação, sem conteúdo.
+  - **"ISENTO" com a isenção desmarcada** *[Decisão 2026-12-29]*: o RG ou inscrição
+    estadual igual a "ISENTO", após a normalização da RN-02 e sem diferença entre
+    maiúsculas e minúsculas, é recusado no cadastro e na edição, com a mensagem de que a
+    isenção deve ser indicada pela caixa de isenção. Um texto que contém essa palavra
+    junto de outros caracteres segue a RN-04.
+- **Problema evitado:** a isenção guardada de duas formas, pela caixa ou pelo texto
+  "ISENTO" digitado no campo *[Decisão 2026-12-30]*.
 
-- **CA-22** — Dado um novo cadastro, então a isenção vem desmarcada.
-- **CA-23** — Dado um cadastro, quando a isenção é marcada, então o RG ou inscrição estadual
-  passa a "ISENTO" e não pode ser editado.
-- **CA-24** — Dado um cadastro com a isenção marcada, quando ela é desmarcada, então o RG ou
-  inscrição estadual fica vazio e editável.
-- **CA-511** — Dado um cadastro com a isenção desmarcada, quando o RG ou inscrição
-  estadual é "ISENTO", "isento" ou "␣Isento␣", então o cadastro é recusado com a mensagem
-  de que a isenção deve ser indicada pela caixa de isenção.
-- **CA-512** — Dada uma pessoa cadastrada com a isenção desmarcada, quando o RG ou
-  inscrição estadual é alterado para "ISENTO" sem marcar a isenção, então a alteração é
-  recusada com a mensagem de que a isenção deve ser indicada pela caixa de isenção, e a
-  pessoa continua como estava.
-- **CA-513** — Dado um cadastro com os demais dados válidos e a isenção desmarcada, quando
-  o RG ou inscrição estadual é "ISENTO␣IE", então a pessoa é cadastrada com o campo
-  "ISENTO␣IE".
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-511**
+  - **Dado** um cadastro com a isenção desmarcada,
+  - **quando** o RG ou inscrição estadual é "ISENTO", "isento" ou "␣Isento␣",
+  - **então** o cadastro é recusado com a mensagem de que a isenção deve ser indicada pela
+    caixa de isenção.
+- 🔴 **CA-512**
+  - **Dada** uma pessoa cadastrada com a isenção desmarcada,
+  - **quando** o RG ou inscrição estadual é alterado para "ISENTO" sem marcar a isenção,
+  - **então** a alteração é recusada com a mensagem de que a isenção deve ser indicada
+    pela caixa de isenção, e a pessoa continua como estava.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-22**
+  - **Dado** um novo cadastro,
+  - **então** a isenção vem desmarcada.
+- 🟢 **CA-23**
+  - **Dado** um cadastro,
+  - **quando** a isenção é marcada,
+  - **então** o RG ou inscrição estadual passa a "ISENTO" e não pode ser editado.
+- 🟢 **CA-24**
+  - **Dado** um cadastro com a isenção marcada,
+  - **quando** ela é desmarcada,
+  - **então** o RG ou inscrição estadual fica vazio e editável.
+- 🟢 **CA-513**
+  - **Dado** um cadastro com os demais dados válidos e a isenção desmarcada,
+  - **quando** o RG ou inscrição estadual é "ISENTO␣IE",
+  - **então** a pessoa é cadastrada com o campo "ISENTO␣IE".
 
 <hr style="margin: 18px 0;">
 <h3 id="rn-06" style="margin: 18px 0;">RN-06 — Data de nascimento ou fundação</h3>
@@ -2027,70 +2048,104 @@ as pessoas com quem a empresa conversa. *[Referência]*
     "␣␣␣",
   - **então** o endereço é aceito sem código IBGE.
 
-#### Endereço principal
+**Endereço principal**
 
-**RN-22 · INV-03 — Endereço principal** *[Referência] [Decisão 2026-12-12] [Decisão
-2026-12-29]* \
-Quando a Pessoa possui endereços, **exatamente um** deles é o principal: o endereço usado
-por padrão. *[Referência]* para a finalidade; as regras abaixo são decisões do projeto
-*[Decisão 2026-12-12]*.
+<hr style="margin: 18px 0;">
+<h3 id="rn-22" style="margin: 18px 0;">RN-22 · INV-03 — Endereço principal</h3>
+<hr style="margin: 18px 0;">
 
-- **Inclusão:** o primeiro endereço da Pessoa torna-se o principal automaticamente. Um
-  novo endereço entra como secundário, salvo se for marcado como principal; nesse caso,
-  aplica-se a troca.
-- **Troca:** marcar outro endereço como principal desmarca o anterior na mesma operação.
-- **Mais de um principal na mesma operação** *[Decisão 2026-12-29]*: quando o cadastro
-  ou a edição traz mais de um endereço marcado como principal, vale o último marcado, na
-  ordem da lista de endereços, pela troca; os demais ficam como secundários.
-- **Desmarcar:** o principal só deixa de ser principal quando outro endereço é marcado no
-  seu lugar; desmarcá-lo sem definir outro é recusado.
-- **Remoção:** um endereço secundário pode ser removido. O principal só pode ser removido
-  quando é o único endereço; havendo outros, a remoção é recusada até outro endereço ser
-  definido como principal.
-- **Consulta de CNPJ (RF-02):** os dados de endereço retornados preenchem o endereço
-  principal no formulário, sem salvar; os demais endereços não são alterados.
+*[Referência] [Decisão 2026-12-12] [Decisão 2026-12-29]*
 
-Critérios:
+- **Quem usa:** Contabilidade, pelo endereço da sede ou fiscal *[Referência]*; Estoque e
+  logística e Financeiro, pelo endereço usado por padrão na entrega e na cobrança
+  *[Decisão 2026-12-30]*.
+- **Para quê:** indicar qual dos endereços da pessoa é usado por padrão *[Referência]*.
+- **Combinado:** Quando a Pessoa possui endereços, **exatamente um** deles é o principal:
+  o endereço usado por padrão. *[Referência]* para a finalidade; as regras abaixo são
+  decisões do projeto *[Decisão 2026-12-12]*.
+  - **Inclusão:** o primeiro endereço da Pessoa torna-se o principal automaticamente. Um
+    novo endereço entra como secundário, salvo se for marcado como principal; nesse
+    caso, aplica-se a troca.
+  - **Troca:** marcar outro endereço como principal desmarca o anterior na mesma
+    operação.
+  - **Mais de um principal na mesma operação** *[Decisão 2026-12-29]*: quando o cadastro
+    ou a edição traz mais de um endereço marcado como principal, vale o último marcado,
+    na ordem da lista de endereços, pela troca; os demais ficam como secundários.
+  - **Desmarcar:** o principal só deixa de ser principal quando outro endereço é marcado
+    no seu lugar; desmarcá-lo sem definir outro é recusado.
+  - **Remoção:** um endereço secundário pode ser removido. O principal só pode ser
+    removido quando é o único endereço; havendo outros, a remoção é recusada até outro
+    endereço ser definido como principal.
+  - **Consulta de CNPJ (RF-02):** os dados de endereço retornados preenchem o endereço
+    principal no formulário, sem salvar; os demais endereços não são alterados.
+- **Problema evitado:** uma pessoa com endereços e nenhum principal, ou com mais de um,
+  sem saber qual usar *[Decisão 2026-12-30]*.
 
-- **CA-193** — Dada uma pessoa sem endereços, quando o primeiro endereço é cadastrado sem
-  a marca de principal, então ele é cadastrado como o principal.
-- **CA-194** — Dada uma pessoa com o endereço A como principal, quando o endereço B é
-  cadastrado sem a marca de principal, então B é cadastrado como secundário e A continua
-  como o principal.
-- **CA-195** — Dada uma pessoa com o endereço A como principal, quando o endereço B é
-  cadastrado com a marca de principal, então B passa a ser o principal e A passa a ser
-  secundário.
-- **CA-196** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando B é marcado como principal, então B passa a ser o principal, A passa
-  a ser secundário e a pessoa continua com um único endereço principal.
-- **CA-197** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando a marca de principal de A é retirada sem que outro endereço seja
-  marcado como principal, então a alteração é recusada com a mensagem de que é preciso
-  definir outro endereço principal, e A continua como o principal.
-- **CA-198** — Dada uma pessoa com um único endereço, que é o principal, quando a marca de
-  principal desse endereço é retirada, então a alteração é recusada com a mensagem de que
-  a pessoa com endereços precisa ter um endereço principal, e o endereço continua como o
-  principal.
-- **CA-199** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando B é removido, então a remoção é feita e A continua como o principal.
-- **CA-200** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando a remoção de A é pedida, então ela é recusada com a mensagem de que é
-  preciso definir outro endereço principal antes, e A e B são preservados.
-- **CA-201** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando B é marcado como principal e depois A é removido, então a remoção é
-  feita e B continua como o principal.
-- **CA-202** — Dada uma pessoa com um único endereço, que é o principal, quando ele é
-  removido, então a remoção é feita e a pessoa fica sem endereço.
-- **CA-203** — Dada uma pessoa jurídica com o endereço A como principal e o endereço B
-  como secundário, quando a consulta de CNPJ retorna um endereço, então somente os dados
-  de A são substituídos no formulário pelos dados retornados, e os dados de B não são
-  alterados.
-- **CA-509** — Dado um cadastro com os demais dados válidos, quando são informados os
-  endereços A, B e C, nessa ordem, com A e C marcados como principal, então a pessoa é
-  cadastrada com C como o principal e A e B como secundários.
-- **CA-510** — Dada uma pessoa com o endereço A como principal e o endereço B como
-  secundário, quando a alteração traz A e B marcados como principal, com A antes de B na
-  lista, então a alteração é aceita, B passa a ser o principal e A passa a ser secundário.
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-197**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** a marca de principal de A é retirada sem que outro endereço seja marcado
+    como principal,
+  - **então** a alteração é recusada com a mensagem de que é preciso definir outro
+    endereço principal, e A continua como o principal.
+- 🔴 **CA-198**
+  - **Dada** uma pessoa com um único endereço, que é o principal,
+  - **quando** a marca de principal desse endereço é retirada,
+  - **então** a alteração é recusada com a mensagem de que a pessoa com endereços precisa
+    ter um endereço principal, e o endereço continua como o principal.
+- 🔴 **CA-200**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** a remoção de A é pedida,
+  - **então** ela é recusada com a mensagem de que é preciso definir outro endereço
+    principal antes, e A e B são preservados.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-193**
+  - **Dada** uma pessoa sem endereços,
+  - **quando** o primeiro endereço é cadastrado sem a marca de principal,
+  - **então** ele é cadastrado como o principal.
+- 🟢 **CA-194**
+  - **Dada** uma pessoa com o endereço A como principal,
+  - **quando** o endereço B é cadastrado sem a marca de principal,
+  - **então** B é cadastrado como secundário e A continua como o principal.
+- 🟢 **CA-195**
+  - **Dada** uma pessoa com o endereço A como principal,
+  - **quando** o endereço B é cadastrado com a marca de principal,
+  - **então** B passa a ser o principal e A passa a ser secundário.
+- 🟢 **CA-196**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** B é marcado como principal,
+  - **então** B passa a ser o principal, A passa a ser secundário e a pessoa continua com
+    um único endereço principal.
+- 🟢 **CA-199**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** B é removido,
+  - **então** a remoção é feita e A continua como o principal.
+- 🟢 **CA-201**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** B é marcado como principal e depois A é removido,
+  - **então** a remoção é feita e B continua como o principal.
+- 🟢 **CA-202**
+  - **Dada** uma pessoa com um único endereço, que é o principal,
+  - **quando** ele é removido,
+  - **então** a remoção é feita e a pessoa fica sem endereço.
+- 🟢 **CA-203**
+  - **Dada** uma pessoa jurídica com o endereço A como principal e o endereço B como
+    secundário,
+  - **quando** a consulta de CNPJ retorna um endereço,
+  - **então** somente os dados de A são substituídos no formulário pelos dados retornados,
+    e os dados de B não são alterados.
+- 🟢 **CA-509**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** são informados os endereços A, B e C, nessa ordem, com A e C marcados como
+    principal,
+  - **então** a pessoa é cadastrada com C como o principal e A e B como secundários.
+- 🟢 **CA-510**
+  - **Dada** uma pessoa com o endereço A como principal e o endereço B como secundário,
+  - **quando** a alteração traz A e B marcados como principal, com A antes de B na lista,
+  - **então** a alteração é aceita, B passa a ser o principal e A passa a ser secundário.
 
 **Busca por CEP**
 
@@ -2406,130 +2461,191 @@ Critérios:
 
 ### 5.5 Ciclo de vida (atividade 1.6)
 
-#### Cadastro e edição
+**Cadastro e edição**
 
-**RN-24 — Cadastro e edição** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]
-[Decisão 2026-12-29]* \
-O cadastro e a edição de uma pessoa aplicam as mesmas regras (RN-01 a RN-23).
+<hr style="margin: 18px 0;">
+<h3 id="rn-24" style="margin: 18px 0;">RN-24 — Cadastro e edição</h3>
+<hr style="margin: 18px 0;">
 
-- **Unicidade na edição:** o próprio registro é desconsiderado (já previsto nas RN-07,
-  RN-14 e RN-18). *[Referência]*
-- **Pessoa existente da mesma empresa:** só ela pode ser alterada; pessoa de outra empresa
-  ou inexistente recebe a mesma resposta, "pessoa não encontrada". *[Referência]* para a
-  regra; *[Decisão 2026-12-14]* para a resposta igual.
-- **Pessoa excluída:** não pode ser alterada; precisa ser restaurada antes (RN-27).
-  *[Referência] [Decisão 2026-12-14]*
-- **Alteração recusada** *[Decisão 2026-12-15]*: a alteração é avaliada pelo resultado de
-  todas as mudanças enviadas na mesma operação; se qualquer uma delas for recusada, a
-  alteração inteira é recusada, nenhuma mudança é gravada e a pessoa continua como estava.
-  O usuário é informado dos motivos da recusa, conforme "Várias recusas".
-- **Várias recusas** *[Decisão 2026-12-29]*: quando o cadastro, a edição ou a
-  restauração (RN-27) é recusado por mais de um motivo, o usuário recebe todos os motivos
-  apurados na operação, inclusive os que dependem de outras pessoas, como a unicidade
-  (RN-07, RN-14 e RN-18) e o vendedor responsável (RN-16). Cada campo recebe um único
-  motivo, o primeiro da sua regra, e os motivos seguem a ordem dos campos nestes
-  requisitos (seção 5).
-- **Tipo de pessoa:** pode ser alterado; passam a valer as regras do novo tipo; papéis,
-  endereços e contatos são preservados. *[Referência]* para a troca; *[Decisão
-  2026-12-14]* para as consequências. Efeitos em módulos futuros: QUESTÃO-07.
-- **Campos de significado duplo na troca de tipo:** RG ou inscrição estadual, apelido ou
-  nome fantasia e data de nascimento ou de fundação mantêm os valores, assim como a isenção
-  de IE e os indicadores fiscais. *[Referência]*
-- **Aviso de revisão na troca de tipo** *[Decisão 2026-12-14]*: ao alterar o tipo de uma
-  pessoa já cadastrada, o formulário exibe um aviso para revisar o RG ou inscrição
-  estadual, o apelido ou nome fantasia, a data de nascimento ou de fundação, a isenção de
-  IE, o indicador de contribuinte e o consumidor final. O aviso não altera valores nem
-  impede salvar. No cadastro de uma pessoa nova, trocar o tipo antes do primeiro
-  salvamento não exibe o aviso.
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15] [Decisão 2026-12-29]*
 
-Critérios:
+- **Quem usa:** os setores atendidos, ao cadastrar e manter atualizados os dados da
+  pessoa *[Decisão 2026-12-30]*.
+- **Para quê:** cadastrar e alterar a pessoa num único lugar, com as mesmas regras
+  *[Referência]*.
+- **Combinado:** O cadastro e a edição de uma pessoa aplicam as mesmas regras (RN-01 a
+  RN-23).
+  - **Unicidade na edição:** o próprio registro é desconsiderado (já previsto nas RN-07,
+    RN-14 e RN-18). *[Referência]*
+  - **Pessoa existente da mesma empresa:** só ela pode ser alterada; pessoa de outra
+    empresa ou inexistente recebe a mesma resposta, "pessoa não encontrada".
+    *[Referência]* para a regra; *[Decisão 2026-12-14]* para a resposta igual.
+  - **Pessoa excluída:** não pode ser alterada; precisa ser restaurada antes (RN-27).
+    *[Referência] [Decisão 2026-12-14]*
+  - **Alteração recusada** *[Decisão 2026-12-15]*: a alteração é avaliada pelo resultado
+    de todas as mudanças enviadas na mesma operação; se qualquer uma delas for recusada,
+    a alteração inteira é recusada, nenhuma mudança é gravada e a pessoa continua como
+    estava. O usuário é informado dos motivos da recusa, conforme "Várias recusas".
+  - **Várias recusas** *[Decisão 2026-12-29]*: quando o cadastro, a edição ou a
+    restauração (RN-27) é recusado por mais de um motivo, o usuário recebe todos os
+    motivos apurados na operação, inclusive os que dependem de outras pessoas, como a
+    unicidade (RN-07, RN-14 e RN-18) e o vendedor responsável (RN-16). Cada campo recebe
+    um único motivo, o primeiro da sua regra, e os motivos seguem a ordem dos campos
+    nestes requisitos (seção 5).
+  - **Tipo de pessoa:** pode ser alterado; passam a valer as regras do novo tipo; papéis,
+    endereços e contatos são preservados. *[Referência]* para a troca; *[Decisão
+    2026-12-14]* para as consequências. Efeitos em módulos futuros: QUESTÃO-07.
+  - **Campos de significado duplo na troca de tipo:** RG ou inscrição estadual, apelido
+    ou nome fantasia e data de nascimento ou de fundação mantêm os valores, assim como a
+    isenção de IE e os indicadores fiscais. *[Referência]*
+  - **Aviso de revisão na troca de tipo** *[Decisão 2026-12-14]*: ao alterar o tipo de
+    uma pessoa já cadastrada, o formulário exibe um aviso para revisar o RG ou inscrição
+    estadual, o apelido ou nome fantasia, a data de nascimento ou de fundação, a isenção
+    de IE, o indicador de contribuinte e o consumidor final. O aviso não altera valores
+    nem impede salvar. No cadastro de uma pessoa nova, trocar o tipo antes do primeiro
+    salvamento não exibe o aviso.
+- **Problema evitado:** uma pessoa de outra empresa alterada por engano *[Referência]*;
+  uma alteração gravada pela metade ou com um dado que o cadastro recusaria *[Decisão
+  2026-12-30]*.
 
-- **CA-250** — Dada uma pessoa cadastrada, quando o nome é alterado para "Maria Souza" com
-  os demais dados válidos, então a alteração é aceita e o nome passa a ser "Maria Souza".
-- **CA-251** — Dada uma pessoa cadastrada, quando o nome é alterado para "Al", então a
-  alteração é recusada, pela mesma regra aplicada no cadastro (RN-02).
-- **CA-252** — Dada a pessoa A com o e-mail "ana@empresa.com" e a pessoa B, na mesma
-  empresa, quando o e-mail de B é alterado para "ana@empresa.com", então a alteração é
-  recusada.
-- **CA-253** — Dadas as pessoas físicas A, com o CPF "12345678909", e B, na mesma empresa,
-  quando o CPF de B é alterado para "123.456.789-09", então a alteração é recusada.
-- **CA-254** — Dados o vendedor A, com o código "V01", e o vendedor B, na mesma empresa,
-  quando o código de B é alterado para "V01", então a alteração é recusada.
-- **CA-255** — Dada uma pessoa da empresa A, quando um usuário da empresa B pede a
-  alteração dessa pessoa, então a alteração é recusada com a mensagem de que a pessoa não
-  foi encontrada.
-- **CA-256** — Dada uma empresa, quando é pedida a alteração de uma pessoa que não existe,
-  então a alteração é recusada com a mensagem de que a pessoa não foi encontrada.
-- **CA-257** — Dada uma pessoa excluída, quando a sua alteração é pedida, então a
-  alteração é recusada com a mensagem de que a pessoa precisa ser restaurada antes.
-- **CA-258** — Dada uma pessoa física, quando o tipo é alterado para pessoa jurídica com o
-  documento "12.345.678/0001-90" e os demais dados válidos, então a alteração é aceita e a
-  pessoa passa a ser jurídica.
-- **CA-259** — Dada uma pessoa física, quando o tipo é alterado para pessoa jurídica com o
-  documento "12..345.678/0001-90" (19 caracteres e 14 dígitos), então a alteração é
-  recusada com a mensagem de que o CNPJ tem no máximo 18 caracteres.
-- **CA-260** — Dada uma pessoa física com o papel Cliente, um endereço e um contato, quando
-  o tipo é alterado para pessoa jurídica com os demais dados válidos, então o papel, o
-  endereço e o contato são preservados.
-- **CA-261** — Dada uma pessoa física com o CPF "123.456.789-09", quando o tipo é alterado
-  para pessoa jurídica mantendo esse documento, então a alteração é recusada com a mensagem
-  de que o CNPJ deve ter 14 dígitos.
-- **CA-262** — Dada uma pessoa jurídica, quando o tipo é alterado para pessoa física com o
-  documento "529.982.247-25" e os demais dados válidos, então a alteração é aceita e a
-  pessoa passa a ser física.
-- **CA-263** — Dada uma pessoa jurídica com o CNPJ "12.345.678/0001-90", quando o tipo é
-  alterado para pessoa física mantendo esse documento, então a alteração é recusada com a
-  mensagem de que o CPF deve ter 11 dígitos, porque a quantidade de dígitos é verificada
-  antes do tamanho.
-- **CA-264** — Dada uma pessoa jurídica com o papel Fornecedor, um endereço e um contato,
-  quando o tipo é alterado para pessoa física com os demais dados válidos, então o papel, o
-  endereço e o contato são preservados.
-- **CA-271** — Dada uma pessoa física sem documento, quando o tipo é alterado para pessoa
-  jurídica com os demais dados válidos, então a alteração é aceita e a pessoa continua sem
-  documento.
-- **CA-272** — Dada uma pessoa jurídica sem documento, quando o tipo é alterado para
-  pessoa física com os demais dados válidos, então a alteração é aceita e a pessoa continua
-  sem documento.
-- **CA-273** — Dada uma pessoa física com o RG "12.345.678-9", o apelido "Zé", a data de
-  nascimento 10/05/1980, o indicador "não contribuinte" e o consumidor final "sim", quando
-  o tipo é alterado para pessoa jurídica com o documento "12.345.678/0001-90" e a pessoa é
-  salva sem alterar esses campos, após o aviso de revisão, então a alteração é aceita, e os
-  valores são mantidos e passam a ser tratados como inscrição estadual, nome fantasia e
-  data de fundação.
-- **CA-274** — Dada uma pessoa jurídica com a isenção de IE marcada ("ISENTO"), o nome
-  fantasia "Mercadinho do Zé", a data de fundação 01/02/2010, o indicador "contribuinte de
-  ICMS" e o consumidor final "não", quando o tipo é alterado para pessoa física com o
-  documento "529.982.247-25" e a pessoa é salva sem alterar esses campos, após o aviso de
-  revisão, então a alteração é aceita, os valores são mantidos, a isenção continua marcada
-  e os campos passam a ser tratados como RG, apelido e data de nascimento.
-- **CA-275** — Dada uma pessoa física já cadastrada, quando o tipo é alterado para pessoa
-  jurídica no formulário, então é exibido um aviso para revisar o RG ou inscrição estadual,
-  o apelido ou nome fantasia, a data de nascimento ou de fundação, a isenção de IE, o
-  indicador de contribuinte e o consumidor final.
-- **CA-276** — Dada uma pessoa jurídica já cadastrada, quando o tipo é alterado para pessoa
-  física no formulário, então é exibido o mesmo aviso de revisão.
-- **CA-277** — Dado o cadastro de uma pessoa nova ainda não salva, quando o tipo é trocado
-  no formulário, então nenhum aviso de revisão é exibido.
-- **CA-504** — Dado um cadastro, quando o nome é "Al" e o e-mail é "ana.empresa.com", com
-  os demais dados válidos, então o cadastro é recusado com os dois motivos, primeiro o do
-  nome e depois o do e-mail, e nada é gravado.
-- **CA-505** — Dado um cadastro com os demais dados válidos, quando o e-mail é
-  "ana␣silva@empresa", sem ponto no domínio e com um espaço, então o cadastro é recusado
-  com um único motivo para o e-mail.
-- **CA-506** — Dadas a pessoa A, com o e-mail "ana@empresa.com", e o cadastro de uma
-  pessoa nova na mesma empresa, quando o cadastro traz o nome "Al" e o e-mail
-  "ana@empresa.com", com os demais dados válidos, então o cadastro é recusado com os dois
-  motivos, primeiro o do nome e depois o de que o e-mail já pertence a outra pessoa, e
-  nada é gravado.
-- **CA-507** — Dada uma pessoa cadastrada, quando a alteração traz o nome "Al" e um
-  celular com 16 caracteres, com os demais dados válidos, então a alteração é recusada com
-  os dois motivos, primeiro o do nome e depois o do celular, e a pessoa continua como
-  estava.
-- **CA-508** — Dada a pessoa física A excluída, com o e-mail "ana@empresa.com" e o CPF
-  "12345678909", e a pessoa física B, cadastrada depois na mesma empresa com o mesmo
-  e-mail e o mesmo CPF, quando a restauração de A é pedida, então ela é recusada com os
-  dois motivos, primeiro o de que o e-mail já pertence a outra pessoa e depois o de que o
-  documento já pertence a outra pessoa, e A continua excluída.
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-251**
+  - **Dada** uma pessoa cadastrada,
+  - **quando** o nome é alterado para "Al",
+  - **então** a alteração é recusada, pela mesma regra aplicada no cadastro (RN-02).
+- 🔴 **CA-252**
+  - **Dada** a pessoa A com o e-mail "ana@empresa.com" e a pessoa B, na mesma empresa,
+  - **quando** o e-mail de B é alterado para "ana@empresa.com",
+  - **então** a alteração é recusada.
+- 🔴 **CA-253**
+  - **Dadas** as pessoas físicas A, com o CPF "12345678909", e B, na mesma empresa,
+  - **quando** o CPF de B é alterado para "123.456.789-09",
+  - **então** a alteração é recusada.
+- 🔴 **CA-254**
+  - **Dados** o vendedor A, com o código "V01", e o vendedor B, na mesma empresa,
+  - **quando** o código de B é alterado para "V01",
+  - **então** a alteração é recusada.
+- 🔴 **CA-255**
+  - **Dada** uma pessoa da empresa A,
+  - **quando** um usuário da empresa B pede a alteração dessa pessoa,
+  - **então** a alteração é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-256**
+  - **Dada** uma empresa,
+  - **quando** é pedida a alteração de uma pessoa que não existe,
+  - **então** a alteração é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-257**
+  - **Dada** uma pessoa excluída,
+  - **quando** a sua alteração é pedida,
+  - **então** a alteração é recusada com a mensagem de que a pessoa precisa ser restaurada
+    antes.
+- 🔴 **CA-259**
+  - **Dada** uma pessoa física,
+  - **quando** o tipo é alterado para pessoa jurídica com o documento
+    "12..345.678/0001-90" (19 caracteres e 14 dígitos),
+  - **então** a alteração é recusada com a mensagem de que o CNPJ tem no máximo 18
+    caracteres.
+- 🔴 **CA-261**
+  - **Dada** uma pessoa física com o CPF "123.456.789-09",
+  - **quando** o tipo é alterado para pessoa jurídica mantendo esse documento,
+  - **então** a alteração é recusada com a mensagem de que o CNPJ deve ter 14 dígitos.
+- 🔴 **CA-263**
+  - **Dada** uma pessoa jurídica com o CNPJ "12.345.678/0001-90",
+  - **quando** o tipo é alterado para pessoa física mantendo esse documento,
+  - **então** a alteração é recusada com a mensagem de que o CPF deve ter 11 dígitos,
+    porque a quantidade de dígitos é verificada antes do tamanho.
+- 🔴 **CA-504**
+  - **Dado** um cadastro,
+  - **quando** o nome é "Al" e o e-mail é "ana.empresa.com", com os demais dados válidos,
+  - **então** o cadastro é recusado com os dois motivos, primeiro o do nome e depois o do
+    e-mail, e nada é gravado.
+- 🔴 **CA-505**
+  - **Dado** um cadastro com os demais dados válidos,
+  - **quando** o e-mail é "ana␣silva@empresa", sem ponto no domínio e com um espaço,
+  - **então** o cadastro é recusado com um único motivo para o e-mail.
+- 🔴 **CA-506**
+  - **Dadas** a pessoa A, com o e-mail "ana@empresa.com", e o cadastro de uma pessoa nova
+    na mesma empresa,
+  - **quando** o cadastro traz o nome "Al" e o e-mail "ana@empresa.com", com os demais
+    dados válidos,
+  - **então** o cadastro é recusado com os dois motivos, primeiro o do nome e depois o de
+    que o e-mail já pertence a outra pessoa, e nada é gravado.
+- 🔴 **CA-507**
+  - **Dada** uma pessoa cadastrada,
+  - **quando** a alteração traz o nome "Al" e um celular com 16 caracteres, com os demais
+    dados válidos,
+  - **então** a alteração é recusada com os dois motivos, primeiro o do nome e depois o do
+    celular, e a pessoa continua como estava.
+- 🔴 **CA-508**
+  - **Dada** a pessoa física A excluída, com o e-mail "ana@empresa.com" e o CPF
+    "12345678909", e a pessoa física B, cadastrada depois na mesma empresa com o mesmo
+    e-mail e o mesmo CPF,
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com os dois motivos, primeiro o de que o e-mail já pertence a
+    outra pessoa e depois o de que o documento já pertence a outra pessoa, e A continua
+    excluída.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-250**
+  - **Dada** uma pessoa cadastrada,
+  - **quando** o nome é alterado para "Maria Souza" com os demais dados válidos,
+  - **então** a alteração é aceita e o nome passa a ser "Maria Souza".
+- 🟢 **CA-258**
+  - **Dada** uma pessoa física,
+  - **quando** o tipo é alterado para pessoa jurídica com o documento "12.345.678/0001-90"
+    e os demais dados válidos,
+  - **então** a alteração é aceita e a pessoa passa a ser jurídica.
+- 🟢 **CA-260**
+  - **Dada** uma pessoa física com o papel Cliente, um endereço e um contato,
+  - **quando** o tipo é alterado para pessoa jurídica com os demais dados válidos,
+  - **então** o papel, o endereço e o contato são preservados.
+- 🟢 **CA-262**
+  - **Dada** uma pessoa jurídica,
+  - **quando** o tipo é alterado para pessoa física com o documento "529.982.247-25" e os
+    demais dados válidos,
+  - **então** a alteração é aceita e a pessoa passa a ser física.
+- 🟢 **CA-264**
+  - **Dada** uma pessoa jurídica com o papel Fornecedor, um endereço e um contato,
+  - **quando** o tipo é alterado para pessoa física com os demais dados válidos,
+  - **então** o papel, o endereço e o contato são preservados.
+- 🟢 **CA-271**
+  - **Dada** uma pessoa física sem documento,
+  - **quando** o tipo é alterado para pessoa jurídica com os demais dados válidos,
+  - **então** a alteração é aceita e a pessoa continua sem documento.
+- 🟢 **CA-272**
+  - **Dada** uma pessoa jurídica sem documento,
+  - **quando** o tipo é alterado para pessoa física com os demais dados válidos,
+  - **então** a alteração é aceita e a pessoa continua sem documento.
+- 🟢 **CA-273**
+  - **Dada** uma pessoa física com o RG "12.345.678-9", o apelido "Zé", a data de
+    nascimento 10/05/1980, o indicador "não contribuinte" e o consumidor final "sim",
+  - **quando** o tipo é alterado para pessoa jurídica com o documento "12.345.678/0001-90"
+    e a pessoa é salva sem alterar esses campos, após o aviso de revisão,
+  - **então** a alteração é aceita, e os valores são mantidos e passam a ser tratados como
+    inscrição estadual, nome fantasia e data de fundação.
+- 🟢 **CA-274**
+  - **Dada** uma pessoa jurídica com a isenção de IE marcada ("ISENTO"), o nome fantasia
+    "Mercadinho do Zé", a data de fundação 01/02/2010, o indicador "contribuinte de ICMS"
+    e o consumidor final "não",
+  - **quando** o tipo é alterado para pessoa física com o documento "529.982.247-25" e a
+    pessoa é salva sem alterar esses campos, após o aviso de revisão,
+  - **então** a alteração é aceita, os valores são mantidos, a isenção continua marcada e
+    os campos passam a ser tratados como RG, apelido e data de nascimento.
+- 🟢 **CA-275**
+  - **Dada** uma pessoa física já cadastrada,
+  - **quando** o tipo é alterado para pessoa jurídica no formulário,
+  - **então** é exibido um aviso para revisar o RG ou inscrição estadual, o apelido ou
+    nome fantasia, a data de nascimento ou de fundação, a isenção de IE, o indicador de
+    contribuinte e o consumidor final.
+- 🟢 **CA-276**
+  - **Dada** uma pessoa jurídica já cadastrada,
+  - **quando** o tipo é alterado para pessoa física no formulário,
+  - **então** é exibido o mesmo aviso de revisão.
+- 🟢 **CA-277**
+  - **Dado** o cadastro de uma pessoa nova ainda não salva,
+  - **quando** o tipo é trocado no formulário,
+  - **então** nenhum aviso de revisão é exibido.
 
 **Situação da Pessoa**
 
@@ -2731,134 +2847,189 @@ Critérios:
   - **então** a exclusão é aceita, B passa a ser excluída e os dados guardados de A
     continuam com o vendedor responsável B.
 
-**RN-27 — Restauração** *[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15]
-[Decisão 2026-12-29]* \
-Só uma pessoa excluída pode ser restaurada. Ao ser restaurada, ela deixa de estar excluída
-e volta exatamente como estava, salvo o vendedor responsável descrito abaixo: com a mesma
-situação (RN-25), os papéis, os endereços e os contatos. *[Referência]*
+<hr style="margin: 18px 0;">
+<h3 id="rn-27" style="margin: 18px 0;">RN-27 — Restauração</h3>
+<hr style="margin: 18px 0;">
 
-- **Conflito de unicidade:** se, enquanto a pessoa estava excluída, outra pessoa da mesma
-  empresa passou a usar o mesmo e-mail, documento ou código de vendedor, a restauração é
-  recusada com a indicação de cada valor em conflito (RN-24, "Várias recusas"), e a
-  pessoa continua excluída. A restauração é aceita depois que o conflito é resolvido, com
-  a alteração do valor da outra pessoa, com a exclusão dela ou, no caso do código de
-  vendedor, com a retirada do papel Vendedor dela (RN-29). *[Decisão 2026-12-14]
-  [Decisão 2026-12-15] [Decisão 2026-12-29]*
-- **Comparação:** os valores são comparados com as regras de cada campo: o e-mail e o
-  código de vendedor sem diferença entre maiúsculas e minúsculas (RN-07 e RN-18), e o
-  documento sem a máscara (RN-14). *[Decisão 2026-12-15]*
-- **Papel Vendedor já retirado:** o código de um papel Vendedor que já estava retirado
-  quando a pessoa foi excluída não entra na verificação de conflito; na restauração, o
-  papel continua retirado, e a reinclusão segue a RN-18 e a RN-29. *[Decisão 2026-12-15]*
-- **Vendedor responsável do cliente restaurado** *[Decisão 2026-12-15]*: vale quando o
-  papel Cliente da pessoa restaurada é exercido. O vendedor responsável é avaliado pelo seu
-  estado no momento da restauração: se ele estiver com o papel Vendedor retirado ou
-  excluído, o vínculo é desfeito, e o usuário é informado de que o cliente ficou sem
-  vendedor responsável; se exercer o papel Vendedor e não estiver excluído, o vínculo é
-  preservado, mesmo que o vendedor esteja inativo ou a pessoa vendedora bloqueada (RN-16).
-  Quando a pessoa restaurada é o seu próprio vendedor responsável, o vínculo volta com
-  ela. Se o papel Cliente já estava retirado quando a pessoa foi excluída, ele continua
-  retirado, o vendedor guardado não é avaliado na restauração e só é verificado na
-  reinclusão do papel (RN-16).
-- **Operação única** *[Decisão 2026-12-15]*: a restauração da pessoa e o desfazimento do
-  vínculo com o vendedor responsável, quando houver, são uma única operação: ou tudo é
-  gravado, ou nada é gravado, e a pessoa continua excluída, com os seus dados guardados
-  como estavam.
-- **Pessoa de outra empresa ou inexistente:** a restauração é recusada com a mensagem de
-  que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+*[Referência] [Decisão 2026-12-14] [Decisão 2026-12-15] [Decisão 2026-12-29]*
 
-Critérios:
+- **Quem usa:** Vendas e Financeiro, quando a pessoa excluída volta a ter operações
+  *[Decisão 2026-12-30]*.
+- **Para quê:** desfazer a exclusão e trazer a pessoa de volta como estava
+  *[Referência]*.
+- **Combinado:** Só uma pessoa excluída pode ser restaurada. Ao ser restaurada, ela deixa
+  de estar excluída e volta exatamente como estava, salvo o vendedor responsável descrito
+  abaixo: com a mesma situação (RN-25), os papéis, os endereços e os contatos.
+  *[Referência]*
+  - **Conflito de unicidade:** se, enquanto a pessoa estava excluída, outra pessoa da
+    mesma empresa passou a usar o mesmo e-mail, documento ou código de vendedor, a
+    restauração é recusada com a indicação de cada valor em conflito (RN-24, "Várias
+    recusas"), e a pessoa continua excluída. A restauração é aceita depois que o
+    conflito é resolvido, com a alteração do valor da outra pessoa, com a exclusão dela
+    ou, no caso do código de vendedor, com a retirada do papel Vendedor dela (RN-29).
+    *[Decisão 2026-12-14] [Decisão 2026-12-15] [Decisão 2026-12-29]*
+  - **Comparação:** os valores são comparados com as regras de cada campo: o e-mail e o
+    código de vendedor sem diferença entre maiúsculas e minúsculas (RN-07 e RN-18), e o
+    documento sem a máscara (RN-14). *[Decisão 2026-12-15]*
+  - **Papel Vendedor já retirado:** o código de um papel Vendedor que já estava retirado
+    quando a pessoa foi excluída não entra na verificação de conflito; na restauração, o
+    papel continua retirado, e a reinclusão segue a RN-18 e a RN-29. *[Decisão
+    2026-12-15]*
+  - **Vendedor responsável do cliente restaurado** *[Decisão 2026-12-15]*: vale quando o
+    papel Cliente da pessoa restaurada é exercido. O vendedor responsável é avaliado pelo
+    seu estado no momento da restauração: se ele estiver com o papel Vendedor retirado ou
+    excluído, o vínculo é desfeito, e o usuário é informado de que o cliente ficou sem
+    vendedor responsável; se exercer o papel Vendedor e não estiver excluído, o vínculo é
+    preservado, mesmo que o vendedor esteja inativo ou a pessoa vendedora bloqueada
+    (RN-16). Quando a pessoa restaurada é o seu próprio vendedor responsável, o vínculo
+    volta com ela. Se o papel Cliente já estava retirado quando a pessoa foi excluída, ele
+    continua retirado, o vendedor guardado não é avaliado na restauração e só é
+    verificado na reinclusão do papel (RN-16).
+  - **Operação única** *[Decisão 2026-12-15]*: a restauração da pessoa e o desfazimento
+    do vínculo com o vendedor responsável, quando houver, são uma única operação: ou tudo
+    é gravado, ou nada é gravado, e a pessoa continua excluída, com os seus dados
+    guardados como estavam.
+  - **Pessoa de outra empresa ou inexistente:** a restauração é recusada com a mensagem
+    de que a pessoa não foi encontrada. *[Referência] [Decisão 2026-12-14]*
+- **Problema evitado:** a pessoa excluída cadastrada de novo, sem os seus dados, ou
+  restaurada com um e-mail, documento ou código de vendedor que já é de outra pessoa
+  *[Decisão 2026-12-30]*.
 
-- **CA-298** — Dada uma pessoa excluída, com a situação ativa, o papel Cliente, um endereço
-  e um contato, quando ela é restaurada, então deixa de estar excluída e volta com a
-  situação ativa, o papel, o endereço e o contato.
-- **CA-299** — Dada uma pessoa excluída com a situação bloqueada, quando ela é restaurada,
-  então deixa de estar excluída e continua bloqueada.
-- **CA-300** — Dada uma pessoa que não está excluída, quando a restauração é pedida, então
-  ela é recusada com a mensagem de que a pessoa não está excluída.
-- **CA-301** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
-  cadastrada depois na mesma empresa com o mesmo e-mail, quando a restauração de A é
-  pedida, então ela é recusada com a mensagem de que o e-mail já pertence a outra pessoa, e
-  A continua excluída.
-- **CA-302** — Dada a pessoa física A excluída com o CPF "12345678909" e a pessoa física B,
-  cadastrada depois na mesma empresa com o mesmo CPF, quando a restauração de A é pedida,
-  então ela é recusada com a mensagem de que o documento já pertence a outra pessoa, e A
-  continua excluída.
-- **CA-303** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e o
-  vendedor B, cadastrado depois na mesma empresa com o código "V01", quando a restauração
-  de A é pedida, então ela é recusada com a mensagem de que o código de vendedor já
-  pertence a outro vendedor, e A continua excluída.
-- **CA-304** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
-  cadastrada depois na mesma empresa com o mesmo e-mail e que depois teve o e-mail alterado
-  para "bia@empresa.com" ou foi excluída, quando a restauração de A é pedida, então a
-  restauração é aceita e A volta com o e-mail "ana@empresa.com".
-- **CA-305** — Dada a pessoa física A excluída com o CPF "12345678909" e a pessoa física
-  B, cadastrada depois na mesma empresa com o mesmo CPF e que depois teve o CPF alterado
-  para "529.982.247-25" ou removido, ou foi excluída, quando a restauração de A é pedida,
-  então a restauração é aceita e A volta com o CPF "12345678909".
-- **CA-306** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa
-  B, com o papel Vendedor, cadastrada depois na mesma empresa com o código "V01" e que
-  depois teve o código alterado para "V02" ou removido, ou foi excluída, quando a
-  restauração de A é pedida, então a restauração é aceita e A volta com o papel Vendedor e
-  o código "V01".
-- **CA-307** — Dada uma pessoa excluída da empresa B, quando um usuário da empresa A pede a
-  restauração dessa pessoa, então a restauração é recusada com a mensagem de que a pessoa
-  não foi encontrada.
-- **CA-308** — Dada uma empresa, quando é pedida a restauração de uma pessoa que não
-  existe, então a restauração é recusada com a mensagem de que a pessoa não foi
-  encontrada.
-- **CA-324** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa
-  B, cadastrada depois na mesma empresa com o papel Vendedor e o código "V01" e que depois
-  teve o papel Vendedor retirado, sem outro conflito de unicidade, quando a restauração de
-  A é pedida, então a restauração é aceita e A volta com o papel Vendedor e o código "V01".
-- **CA-325** — Dada a pessoa A, cujo papel Vendedor foi retirado quando tinha o código
-  "V01" e que depois foi excluída, e o vendedor B, que recebeu o código "V01" depois da
-  retirada, na mesma empresa, sem outro conflito de unicidade, quando a restauração de A é
-  pedida, então a restauração é aceita e A volta com o papel Vendedor ainda retirado e o
-  código "V01" guardado.
-- **CA-326** — Dada a pessoa A excluída, com o papel Vendedor e o código "V01", e o
-  vendedor B, cadastrado depois na mesma empresa com o código "v01", quando a restauração
-  de A é pedida, então ela é recusada com a mensagem de que o código de vendedor já
-  pertence a outro vendedor, e A continua excluída.
-- **CA-327** — Dada a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B,
-  cadastrada depois na mesma empresa com o e-mail "Ana@Empresa.com", quando a restauração
-  de A é pedida, então ela é recusada com a mensagem de que o e-mail já pertence a outra
-  pessoa, e A continua excluída.
-- **CA-362** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
-  responsável B, que, no momento da restauração, está com o papel Vendedor retirado ou
-  excluída, sem outro impedimento à restauração, quando a restauração de A é pedida, então
-  a restauração é aceita, A volta com o papel Cliente sem vendedor responsável e o usuário
-  é informado de que o cliente ficou sem vendedor responsável.
-- **CA-363** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
-  responsável B, que, no momento da restauração, exerce o papel Vendedor, não está excluída
-  e está inativo ou com a pessoa bloqueada, sem outro impedimento à restauração, quando a
-  restauração de A é pedida, então a restauração é aceita e A volta com o papel Cliente e o
-  vendedor responsável B.
-- **CA-364** — Dada a pessoa B excluída, com os papéis Cliente e Vendedor, que é o seu
-  próprio vendedor responsável, sem outro impedimento à restauração, quando a restauração
-  de B é pedida, então a restauração é aceita e B volta como o seu próprio vendedor
-  responsável.
-- **CA-366** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
-  responsável B, que, enquanto A estava excluída, teve o papel Vendedor retirado e depois
-  reincluído, ou foi excluída e depois restaurada, e que, no momento da restauração de A,
-  exerce o papel Vendedor com a situação ativo e não está excluída, sem outro impedimento à
-  restauração, quando a restauração de A é pedida, então a restauração é aceita, A volta
-  com o papel Cliente e o vendedor responsável B, e o usuário não recebe aviso sobre o
-  vendedor responsável.
-- **CA-367** — Dada a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
-  responsável B e que depois foi excluída, e a pessoa B, que teve o papel Vendedor retirado
-  ou foi excluída enquanto A estava excluída, sem outro impedimento à restauração, quando a
-  restauração de A é pedida, então a restauração é aceita, o papel Cliente de A continua
-  retirado, os dados guardados continuam com o vendedor responsável B e o usuário não
-  recebe aviso sobre o vendedor responsável.
-- **CA-371** — Dada a pessoa A excluída, com o papel Cliente exercido e o vendedor
-  responsável B, que, no momento da restauração, está com o papel Vendedor retirado ou
-  excluída, sem outro impedimento à restauração, quando a restauração de A é pedida e o
-  desfazimento do vínculo com B falha, então nada é gravado, A continua excluída, os dados
-  guardados de A continuam com o vendedor responsável B e o usuário é informado de que a
-  restauração não foi feita.
+*Premissa dos CA-304 a CA-306: não há outro conflito de unicidade que impeça a
+restauração.*
 
-Premissa dos CA-304 a CA-306: não há outro conflito de unicidade que impeça a restauração.
+### 🔴 Verificações — Recusada
+
+- 🔴 **CA-300**
+  - **Dada** uma pessoa que não está excluída,
+  - **quando** a restauração é pedida,
+  - **então** ela é recusada com a mensagem de que a pessoa não está excluída.
+- 🔴 **CA-301**
+  - **Dada** a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B, cadastrada
+    depois na mesma empresa com o mesmo e-mail,
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com a mensagem de que o e-mail já pertence a outra pessoa, e
+    A continua excluída.
+- 🔴 **CA-302**
+  - **Dada** a pessoa física A excluída com o CPF "12345678909" e a pessoa física B,
+    cadastrada depois na mesma empresa com o mesmo CPF,
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com a mensagem de que o documento já pertence a outra pessoa,
+    e A continua excluída.
+- 🔴 **CA-303**
+  - **Dada** a pessoa A excluída, com o papel Vendedor e o código "V01", e o vendedor B,
+    cadastrado depois na mesma empresa com o código "V01",
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com a mensagem de que o código de vendedor já pertence a
+    outro vendedor, e A continua excluída.
+- 🔴 **CA-307**
+  - **Dada** uma pessoa excluída da empresa B,
+  - **quando** um usuário da empresa A pede a restauração dessa pessoa,
+  - **então** a restauração é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-308**
+  - **Dada** uma empresa,
+  - **quando** é pedida a restauração de uma pessoa que não existe,
+  - **então** a restauração é recusada com a mensagem de que a pessoa não foi encontrada.
+- 🔴 **CA-326**
+  - **Dada** a pessoa A excluída, com o papel Vendedor e o código "V01", e o vendedor B,
+    cadastrado depois na mesma empresa com o código "v01",
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com a mensagem de que o código de vendedor já pertence a
+    outro vendedor, e A continua excluída.
+- 🔴 **CA-327**
+  - **Dada** a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B, cadastrada
+    depois na mesma empresa com o e-mail "Ana@Empresa.com",
+  - **quando** a restauração de A é pedida,
+  - **então** ela é recusada com a mensagem de que o e-mail já pertence a outra pessoa, e
+    A continua excluída.
+- 🔴 **CA-371**
+  - **Dada** a pessoa A excluída, com o papel Cliente exercido e o vendedor responsável B,
+    que, no momento da restauração, está com o papel Vendedor retirado ou excluída, sem
+    outro impedimento à restauração,
+  - **quando** a restauração de A é pedida e o desfazimento do vínculo com B falha,
+  - **então** nada é gravado, A continua excluída, os dados guardados de A continuam com o
+    vendedor responsável B e o usuário é informado de que a restauração não foi feita.
+
+### 🟢 Verificações — Aceita
+
+- 🟢 **CA-298**
+  - **Dada** uma pessoa excluída, com a situação ativa, o papel Cliente, um endereço e um
+    contato,
+  - **quando** ela é restaurada,
+  - **então** deixa de estar excluída e volta com a situação ativa, o papel, o endereço e
+    o contato.
+- 🟢 **CA-299**
+  - **Dada** uma pessoa excluída com a situação bloqueada,
+  - **quando** ela é restaurada,
+  - **então** deixa de estar excluída e continua bloqueada.
+- 🟢 **CA-304**
+  - **Dada** a pessoa A excluída com o e-mail "ana@empresa.com" e a pessoa B, cadastrada
+    depois na mesma empresa com o mesmo e-mail e que depois teve o e-mail alterado para
+    "bia@empresa.com" ou foi excluída,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o e-mail "ana@empresa.com".
+- 🟢 **CA-305**
+  - **Dada** a pessoa física A excluída com o CPF "12345678909" e a pessoa física B,
+    cadastrada depois na mesma empresa com o mesmo CPF e que depois teve o CPF alterado
+    para "529.982.247-25" ou removido, ou foi excluída,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o CPF "12345678909".
+- 🟢 **CA-306**
+  - **Dada** a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa B, com
+    o papel Vendedor, cadastrada depois na mesma empresa com o código "V01" e que depois
+    teve o código alterado para "V02" ou removido, ou foi excluída,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o papel Vendedor e o código "V01".
+- 🟢 **CA-324**
+  - **Dada** a pessoa A excluída, com o papel Vendedor e o código "V01", e a pessoa B,
+    cadastrada depois na mesma empresa com o papel Vendedor e o código "V01" e que depois
+    teve o papel Vendedor retirado, sem outro conflito de unicidade,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o papel Vendedor e o código "V01".
+- 🟢 **CA-325**
+  - **Dada** a pessoa A, cujo papel Vendedor foi retirado quando tinha o código "V01" e
+    que depois foi excluída, e o vendedor B, que recebeu o código "V01" depois da
+    retirada, na mesma empresa, sem outro conflito de unicidade,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o papel Vendedor ainda retirado e o
+    código "V01" guardado.
+- 🟢 **CA-362**
+  - **Dada** a pessoa A excluída, com o papel Cliente exercido e o vendedor responsável B,
+    que, no momento da restauração, está com o papel Vendedor retirado ou excluída, sem
+    outro impedimento à restauração,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita, A volta com o papel Cliente sem vendedor responsável
+    e o usuário é informado de que o cliente ficou sem vendedor responsável.
+- 🟢 **CA-363**
+  - **Dada** a pessoa A excluída, com o papel Cliente exercido e o vendedor responsável B,
+    que, no momento da restauração, exerce o papel Vendedor, não está excluída e está
+    inativo ou com a pessoa bloqueada, sem outro impedimento à restauração,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita e A volta com o papel Cliente e o vendedor
+    responsável B.
+- 🟢 **CA-364**
+  - **Dada** a pessoa B excluída, com os papéis Cliente e Vendedor, que é o seu próprio
+    vendedor responsável, sem outro impedimento à restauração,
+  - **quando** a restauração de B é pedida,
+  - **então** a restauração é aceita e B volta como o seu próprio vendedor responsável.
+- 🟢 **CA-366**
+  - **Dada** a pessoa A excluída, com o papel Cliente exercido e o vendedor responsável B,
+    que, enquanto A estava excluída, teve o papel Vendedor retirado e depois reincluído,
+    ou foi excluída e depois restaurada, e que, no momento da restauração de A, exerce o
+    papel Vendedor com a situação ativo e não está excluída, sem outro impedimento à
+    restauração,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita, A volta com o papel Cliente e o vendedor responsável
+    B, e o usuário não recebe aviso sobre o vendedor responsável.
+- 🟢 **CA-367**
+  - **Dada** a pessoa A, cujo papel Cliente foi retirado quando tinha o vendedor
+    responsável B e que depois foi excluída, e a pessoa B, que teve o papel Vendedor
+    retirado ou foi excluída enquanto A estava excluída, sem outro impedimento à
+    restauração,
+  - **quando** a restauração de A é pedida,
+  - **então** a restauração é aceita, o papel Cliente de A continua retirado, os dados
+    guardados continuam com o vendedor responsável B e o usuário não recebe aviso sobre o
+    vendedor responsável.
 
 <hr style="margin: 18px 0;">
 <h3 id="rn-28" style="margin: 18px 0;">RN-28 — Exclusão definitiva</h3>
@@ -4002,7 +4173,7 @@ receber o texto "ISENTO" digitado, ou esse valor é recusado? \
 
 Liga cada requisito aos seus critérios de aceitação. Cada critério pertence a uma única
 regra e aparece logo abaixo dela na seção 5. Total: 43 requisitos (10 RF, 29 RN e 4 RNF,
-dos quais 3 RN também são INV) e 513 critérios.
+dos quais 3 RN também são INV) e 517 critérios.
 
 ### Seção 5.1 — Pessoa: dados comuns, pessoa física e pessoa jurídica
 

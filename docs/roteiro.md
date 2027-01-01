@@ -26,15 +26,11 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** nenhuma em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** rodada restante do molde dos requisitos (trabalho documental
-  abaixo); depois, abertura da Etapa 07 — Fundação do frontend
-- **Trabalho documental em andamento:** reorganização dos requisitos no molde
-  Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
-  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
-  (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-10 e
-  RNF-01 a RNF-04; na identidade, RN-ID-01 a RN-ID-17, RF-ID-01 a RF-ID-04 e RNF-ID-01)
-  concluídas em 2026-12-30; falta a rodada da RN-05, da RN-22, da RN-24 e da RN-27,
-  liberada pela integração da Etapa 06 na `main`
+- **Próxima atividade:** abertura da Etapa 07 — Fundação do frontend
+- **Último trabalho documental:** reorganização dos requisitos no molde
+  Dado / Quando / Então (ver a seção 2 de
+  [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
+  2027-01-01, com todas as regras do Cadastro de Pessoas e da identidade
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
 - **Última atualização:** 2027-01-01
