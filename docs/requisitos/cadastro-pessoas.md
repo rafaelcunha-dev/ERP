@@ -5,7 +5,7 @@
 > pessoa física e pessoa jurídica; 1.3 — Documento: CPF e CNPJ; 1.4 — Papéis; 1.5 —
 > Endereços e contatos; 1.6 — Ciclo de vida; 1.7 — Consultas; 1.8 — Requisitos não
 > funcionais; 1.9 — Consolidação e aprovação; 1.10 — Ajustes da revisão de código. \
-> **Última atualização:** 2026-12-29.
+> **Última atualização:** 2027-01-01.
 
 **Índice**
 
@@ -1070,7 +1070,10 @@ Critérios:
     - **Quando é verificado** *[Decisão 2026-12-15]*: quando o vendedor responsável é
       indicado ou substituído, inclusive na reinclusão do papel Cliente, em que o vendedor
       guardado é verificado de novo (RN-29). Manter o mesmo vendedor responsável não é
-      substituição.
+      substituição. Quando a própria pessoa é indicada, vale o papel Vendedor como fica
+      depois da alteração, que é avaliada pelo resultado de todas as mudanças enviadas
+      (RN-24): a pessoa pode incluir ou ativar o papel Vendedor e se indicar na mesma
+      operação. *[Decisão 2027-01-01]*
     - **Vínculos existentes** *[Decisão 2026-12-15]*: a inativação do vendedor e o
       bloqueio da pessoa vendedora não desfazem o vínculo, e o cliente pode ser alterado
       normalmente, mantendo o mesmo vendedor responsável. Já a retirada do papel Vendedor
@@ -1158,6 +1161,20 @@ Critérios:
     responsável,
   - **então** a alteração é recusada, o papel Cliente de A continua retirado e os
     dados guardados continuam com o vendedor responsável B.
+- 🔴 **CA-516**
+  - **Dada** a pessoa A, ativa e não excluída, com o papel Cliente sem vendedor
+    responsável e com o papel Vendedor exercido com a situação ativo,
+  - **quando**, na mesma alteração, o Vendedor é alterado para inativo e A é indicada
+    como o seu próprio vendedor responsável,
+  - **então** a alteração inteira é recusada com o motivo do vendedor responsável, e A
+    continua com o Vendedor ativo e sem vendedor responsável.
+- 🔴 **CA-517**
+  - **Dada** a pessoa A, ativa e não excluída, só com o papel Cliente, sem vendedor
+    responsável,
+  - **quando**, na mesma alteração, o papel Vendedor é incluído com a situação inativo e
+    A é indicada como o seu próprio vendedor responsável,
+  - **então** a alteração inteira é recusada com o motivo do vendedor responsável, e A
+    continua só com o papel Cliente, sem vendedor responsável.
 
 ### 🟢 Verificações — Aceita
 
@@ -1226,6 +1243,20 @@ Critérios:
   - **Dado** o cliente A com o vendedor responsável B, ativo, de uma pessoa ativa,
   - **quando** a pessoa B é bloqueada,
   - **então** a alteração é aceita e A continua com o vendedor responsável B.
+- 🟢 **CA-514**
+  - **Dada** a pessoa A, ativa e não excluída, só com o papel Cliente, sem vendedor
+    responsável,
+  - **quando**, na mesma alteração, o papel Vendedor é incluído com a situação ativo e A
+    é indicada como o seu próprio vendedor responsável,
+  - **então** a alteração é aceita, e A passa a exercer o papel Vendedor e a ser o seu
+    próprio vendedor responsável.
+- 🟢 **CA-515**
+  - **Dada** a pessoa A, ativa e não excluída, com o papel Cliente sem vendedor
+    responsável e com o papel Vendedor exercido com a situação inativo,
+  - **quando**, na mesma alteração, o Vendedor é alterado para ativo e A é indicada como
+    o seu próprio vendedor responsável,
+  - **então** a alteração é aceita, e A fica com o Vendedor ativo e como o seu próprio
+    vendedor responsável.
 
 **Fornecedor**
 
@@ -4000,7 +4031,7 @@ dos quais 3 RN também são INV) e 513 critérios.
 ### Seção 5.3 — Papéis
 
 - **RN-15** — Regra geral dos papéis: CA-80 a CA-83.
-- **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349.
+- **RN-16** — Papel Cliente: CA-84 a CA-95, CA-336 a CA-349, CA-514 a CA-517.
 - **RN-17** — Papel Fornecedor: CA-96 a CA-109, CA-476.
 - **RN-18** — Papel Vendedor: CA-110 a CA-130, CA-318 a CA-323, CA-328 a CA-331, CA-477 a
   CA-478, CA-482 a CA-489.
