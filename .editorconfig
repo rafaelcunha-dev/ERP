@@ -19,6 +19,10 @@ end_of_line = crlf
 [*.{json,yml,yaml,xml,csproj,props,targets,slnx,config}]
 indent_size = 2
 
+# Configuração do Prettier: JSON sem extensão
+[.prettierrc]
+indent_size = 2
+
 [*.md]
 trim_trailing_whitespace = false
 
