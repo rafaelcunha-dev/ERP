@@ -10,8 +10,11 @@ namespace ERP.Api.Pessoas;
 /// <remarks>Public porque a action pública o recebe; a empresa vem só do token (ADR 0003, seção 2.2).</remarks>
 public sealed record AlterarPessoaRequest
 {
-    /// <summary>A versão devolvida pela consulta, em Base64 (D8 da atividade 6.1).</summary>
-    public required string Versao { get; init; }
+    /// <summary>
+    /// A versão devolvida pela consulta, em Base64 (D8 da atividade 6.1). Anulável para o null chegar ao handler, que o recusa
+    /// como a versão mal formada (D7 da atividade 6.11): sem o ?, o [Required] implícito do MVC o recusaria antes.
+    /// </summary>
+    public required string? Versao { get; init; }
 
     public required TipoPessoa Tipo { get; init; }
 
@@ -67,8 +70,8 @@ public sealed record AlterarPessoaRequest
     /// <summary>A lista nula vale "nenhum item", como no cadastro (D20 da atividade 6.5).</summary>
     public required IReadOnlyList<ContatoRequest>? Contatos { get; init; }
 
-    /// <summary>O comando da Application, com o id da rota.</summary>
-    public AlterarPessoaCommand ParaComando(Guid id) => new(id, Versao, new DadosAlteracaoPessoa
+    /// <summary>O comando da Application, com o id da rota; a versão nula vai vazia, e o handler a recusa (D7 da atividade 6.11).</summary>
+    public AlterarPessoaCommand ParaComando(Guid id) => new(id, Versao ?? string.Empty, new DadosAlteracaoPessoa
     {
         Comuns = new DadosComunsPessoa
         {

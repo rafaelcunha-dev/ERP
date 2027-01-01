@@ -648,6 +648,26 @@ public partial class PessoasEndpointsTests(ApiDeTeste api)
         Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
     }
 
+    // CA-E06-29: o vazio, os espaços e o null chegam à regra da versão, como o texto que não é Base64 (D7 da atividade 6.11).
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task A_versao_vazia_ou_nula_responde_400_com_a_versao_invalida(string? versao)
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+        JsonNode corpo = antes.DeepClone();
+        corpo["versao"] = versao;
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest,
+            """[{"codigo": "Pessoa.Versao.Invalida", "mensagem": "A versão da pessoa não é válida.", "campo": "versao"}]""");
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
+    }
+
     [Theory]
     [InlineData("situacao")]
     [InlineData("versao")]
