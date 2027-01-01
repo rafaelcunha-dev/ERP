@@ -406,6 +406,60 @@ public partial class PessoasEndpointsTests(ApiDeTeste api)
     public async Task O_null_num_campo_sem_nao_informado_no_tipo_e_recusado_com_o_campo(string campo) =>
         await AssertValorInvalidoNoCadastroAsync($"\"{campo}\": null", campo);
 
+    // CA-E06-28: o item nulo é um valor que o tipo do item não aceita, com um erro por item, na ordem das listas (D4 da 6.11).
+    [Theory]
+    [InlineData("\"enderecos\": [null]", """["enderecos[0]"]""")]
+    [InlineData("\"contatos\": [{\"nome\": \"Ana Souza\", \"email\": \"ana@exemplo.com.br\"}, null]", """["contatos[1]"]""")]
+    [InlineData("\"enderecos\": [null], \"contatos\": [null, null]", """["enderecos[0]", "contatos[0]", "contatos[1]"]""")]
+    public async Task O_item_nulo_numa_lista_do_cadastro_e_recusado_com_a_posicao_e_nada_e_gravado(string trecho, string campos)
+    {
+        string token = api.MontarToken();
+
+        using HttpResponseMessage resposta = await EnviarAsync(HttpMethod.Post, Rota, token, $$"""
+            {"tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", {{trecho}}}
+            """);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, ValoresInvalidos(campos));
+        Assert.Equal(0, await QuantidadeAsync(token));
+    }
+
+    [Fact]
+    public async Task O_item_nulo_numa_lista_da_alteracao_e_recusado_com_a_posicao_e_a_pessoa_nao_muda()
+    {
+        string token = api.MontarToken();
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode antes = await ConsultarAsync(token, id);
+        JsonNode corpo = antes.DeepClone();
+        corpo["enderecos"]!.AsArray().Add(null);
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        AssertErros(resposta.StatusCode, await CorpoAsync(resposta), HttpStatusCode.BadRequest, ValoresInvalidos("""["enderecos[1]"]"""));
+        Assert.True(JsonNode.DeepEquals(antes, await ConsultarAsync(token, id)));
+    }
+
+    // CA-E06-28, última cláusula: a lista nula e a vazia valem "nenhum item" (D20 da 6.5), no cadastro e na alteração.
+    [Fact]
+    public async Task A_lista_nula_e_a_vazia_valem_nenhum_item_no_cadastro_e_na_alteracao()
+    {
+        string token = api.MontarToken();
+        Guid semItens = await CadastrarAsync(token,
+            """{"tipo": "Fisica", "nome": "Maria Silva", "email": "maria@exemplo.com.br", "enderecos": null, "contatos": []}""");
+        Guid id = await CadastrarAsync(token, PessoaJuridicaCliente);
+        JsonNode corpo = (await ConsultarAsync(token, id)).DeepClone();
+        corpo["enderecos"] = new JsonArray();
+        corpo["contatos"] = null;
+
+        using HttpResponseMessage resposta = await AlterarAsync(token, id, corpo);
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        foreach (JsonNode pessoa in (JsonNode[])[await ConsultarAsync(token, semItens), await ConsultarAsync(token, id)])
+        {
+            Assert.Empty(pessoa["enderecos"]!.AsArray());
+            Assert.Empty(pessoa["contatos"]!.AsArray());
+        }
+    }
+
     [Fact]
     [Trait("CA", "CA-431")]
     public async Task O_cadastro_sem_a_empresa_grava_a_pessoa_na_empresa_do_token()
@@ -1363,6 +1417,15 @@ public partial class PessoasEndpointsTests(ApiDeTeste api)
             $$"""[{"codigo": "Requisicao.ValorInvalido", "mensagem": "O valor informado não é válido para este campo.", "campo": "{{campo}}"}]""");
         Assert.Equal(0, await QuantidadeAsync(token));
     }
+
+    // A lista erros esperada com um Requisicao.ValorInvalido para cada campo, na ordem dada.
+    private static string ValoresInvalidos(string campos) => new JsonArray([.. JsonNode.Parse(campos)!.AsArray().Select(campo =>
+        (JsonNode)new JsonObject
+        {
+            ["codigo"] = "Requisicao.ValorInvalido",
+            ["mensagem"] = "O valor informado não é válido para este campo.",
+            ["campo"] = campo!.GetValue<string>(),
+        })]).ToJsonString();
 
     private async Task<int> QuantidadeAsync(string token)
     {

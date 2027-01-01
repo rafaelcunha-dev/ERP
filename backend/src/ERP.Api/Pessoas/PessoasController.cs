@@ -37,6 +37,15 @@ public sealed class PessoasController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, DocumentoOpenApi.TipoDaRecusa)]
     public async Task<IActionResult> Cadastrar(DadosCadastroPessoa dados, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(dados);
+
+        IReadOnlyList<Error> itensNulos = ItensNulosDoCorpo.Recusas(
+            (nameof(dados.Enderecos), dados.Enderecos), (nameof(dados.Contatos), dados.Contatos));
+        if (itensNulos.Count > 0)
+        {
+            return RespostasDeErro.Recusa(itensNulos);
+        }
+
         Result<PessoaDto> resultado =
             await cadastrarPessoaHandler.ExecutarAsync(new CadastrarPessoaCommand(dados), cancellationToken);
 
@@ -74,6 +83,14 @@ public sealed class PessoasController(
     public async Task<IActionResult> Alterar(Guid id, AlterarPessoaRequest dados, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(dados);
+
+        // Antes do ParaComando, que lê o id de cada item (D4 da atividade 6.11).
+        IReadOnlyList<Error> itensNulos = ItensNulosDoCorpo.Recusas(
+            (nameof(dados.Enderecos), dados.Enderecos), (nameof(dados.Contatos), dados.Contatos));
+        if (itensNulos.Count > 0)
+        {
+            return RespostasDeErro.Recusa(itensNulos);
+        }
 
         Result<PessoaDto> resultado = await alterarPessoaHandler.ExecutarAsync(dados.ParaComando(id), cancellationToken);
 
