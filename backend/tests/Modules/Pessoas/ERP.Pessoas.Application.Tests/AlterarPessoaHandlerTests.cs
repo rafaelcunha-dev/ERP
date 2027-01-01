@@ -353,6 +353,58 @@ public class AlterarPessoaHandlerTests
         Assert.Equal(0, _banco.Gravacoes);
     }
 
+    // Autoindicação pelo resultado da alteração (RN-16 e RN-24; D5 e D6 da atividade 6.11): vale o Vendedor como fica depois
+    // da operação. Na recusa, o "nada gravado" é a ausência de gravação: o dublê não desfaz as mudanças já feitas na instância.
+
+    [Theory]
+    [Trait("CA", "CA-514")]
+    [Trait("CA", "CA-515")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_autoindicacao_com_o_vendedor_incluido_ou_ativado_na_mesma_alteracao_e_aceita(bool vendedorGuardadoInativo)
+    {
+        Pessoa pessoa = Guardar(Cadastro() with
+        {
+            Cliente = new DadosCliente(),
+            Vendedor = vendedorGuardadoInativo ? new DadosVendedor { Ativo = false } : null,
+        });
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Cliente = new DadosCliente { VendedorResponsavelId = pessoa.Id },
+            Vendedor = new DadosVendedor { Ativo = true },
+        });
+
+        Assert.True(resultado.IsSuccess, string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        Assert.True(pessoa.Vendedor is { Retirado: false, Ativo: true });
+        Assert.Equal(pessoa.Id, pessoa.Cliente?.VendedorResponsavelId);
+        Assert.Equal(1, _banco.Gravacoes);
+    }
+
+    [Theory]
+    [Trait("CA", "CA-516")]
+    [Trait("CA", "CA-517")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_autoindicacao_com_o_vendedor_inativado_ou_incluido_inativo_na_mesma_alteracao_e_recusada_inteira(
+        bool vendedorGuardadoAtivo)
+    {
+        Pessoa pessoa = Guardar(Cadastro() with
+        {
+            Cliente = new DadosCliente(),
+            Vendedor = vendedorGuardadoAtivo ? new DadosVendedor() : null,
+        });
+
+        Result<PessoaDto> resultado = await AlterarAsync(pessoa.Id, Alteracao() with
+        {
+            Cliente = new DadosCliente { VendedorResponsavelId = pessoa.Id },
+            Vendedor = new DadosVendedor { Ativo = false },
+        });
+
+        Assert.Equal([_vendedorInapto], resultado.Errors);
+        Assert.Equal(0, _banco.Gravacoes);
+    }
+
     // Regra entre pessoas sob operações simultâneas (RNF-03; D23 e D24): o vínculo novo protege a pessoa vendedora antes da consulta.
     // A recusa pela aptidão na nova tentativa é provada no LocalDB, porque o dublê relê a mesma instância, já vinculada.
 

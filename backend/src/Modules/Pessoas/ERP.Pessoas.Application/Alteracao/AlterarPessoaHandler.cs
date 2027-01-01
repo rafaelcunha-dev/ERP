@@ -114,8 +114,17 @@ public sealed class AlterarPessoaHandler(
             && pessoa.Vendedor is { Retirado: false }
             && await pessoaConsultas.PossuiOutrosClientesVinculadosAsync(pessoa.Id, cancellationToken);
 
-        // O Cliente vem antes do Vendedor: o responsável é trocado ou removido antes da retirada (CA-356 a CA-359).
+        // A inclusão e a alteração do Vendedor vêm antes do Cliente, para que a autoindicação valha pelo Vendedor resultante
+        // (RN-16 e RN-24; CA-514 a CA-517); a retirada vem depois, para que o responsável seja trocado ou removido antes dela
+        // (CA-356 a CA-359). As recusas continuam na ordem dos campos do contrato (D9 da atividade 6.5 e D6 da atividade 6.11).
+        Result AplicarVendedor() => AplicarPapel(
+            pessoa.Vendedor, dados.Vendedor,
+            vendedor => pessoa.IncluirVendedor(vendedor, dataAtual, unicidade.CodigoVendedorEmUso),
+            vendedor => pessoa.AlterarVendedor(vendedor, dataAtual, unicidade.CodigoVendedorEmUso),
+            () => pessoa.RetirarVendedor(possuiOutrosClientesVinculados));
+
         List<Error> recusas = [.. pessoa.Alterar(dados.Comuns, dataAtual, unicidade).Errors];
+        Result? vendedorAplicadoAntes = dados.Vendedor is null ? null : AplicarVendedor();
         recusas.AddRange(NoPapel(
             nameof(DadosAlteracaoPessoa.Cliente),
             AplicarPapel(pessoa.Cliente, cliente, pessoa.IncluirCliente, pessoa.AlterarCliente, pessoa.RetirarCliente)));
@@ -124,13 +133,7 @@ public sealed class AlterarPessoaHandler(
             AplicarPapel(
                 pessoa.Fornecedor, dados.Fornecedor, pessoa.IncluirFornecedor, pessoa.AlterarFornecedor,
                 pessoa.RetirarFornecedor)));
-        recusas.AddRange(NoPapel(
-            nameof(DadosAlteracaoPessoa.Vendedor),
-            AplicarPapel(
-                pessoa.Vendedor, dados.Vendedor,
-                vendedor => pessoa.IncluirVendedor(vendedor, dataAtual, unicidade.CodigoVendedorEmUso),
-                vendedor => pessoa.AlterarVendedor(vendedor, dataAtual, unicidade.CodigoVendedorEmUso),
-                () => pessoa.RetirarVendedor(possuiOutrosClientesVinculados))));
+        recusas.AddRange(NoPapel(nameof(DadosAlteracaoPessoa.Vendedor), vendedorAplicadoAntes ?? AplicarVendedor()));
         recusas.AddRange(NoPapel(
             nameof(DadosAlteracaoPessoa.Transportadora),
             AplicarPapel(
