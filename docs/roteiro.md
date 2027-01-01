@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.3 — Token de renovação em cookie na Api
+- **Próxima atividade:** 7.4 — Criação e configuração do projeto
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1498,7 +1498,7 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 ### Etapa 07 — Fundação do frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividades 7.1 e 7.2 concluídas.
+2027-01-01; atividades 7.1 a 7.3 concluídas.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1578,7 +1578,11 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 - [x] **7.1** — Planejamento no roteiro · Concluída em 2027-01-01
 - [x] **7.2** — ADR 0009 (sessão no navegador), com o status *Proposta*, aceito antes do
   código · Concluída em 2027-01-01
-- [ ] **7.3** — Token de renovação em cookie na Api
+- [x] **7.3** — Token de renovação em cookie na Api · Concluída em 2027-01-01
+  - A Application informa o fim da sessão, usado só no prazo do cookie; o corpo do login
+    e da renovação passa a ser o `AcessoConcedidoResponse`, da Api, sem o token de
+    renovação.
+  - Convenção do `Response` acrescentada ao `CLAUDE.md`.
 - [ ] **7.4** — Criação e configuração do projeto
 - [ ] **7.5** — Sessão e interceptor
 - [ ] **7.6** — Login, guards e layout
@@ -1587,13 +1591,33 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 Os critérios de aceitação técnicos da etapa (CA-E07-01 a CA-E07-15) são verificados nas
 atividades 7.3 a 7.7.
 
+Na atividade 7.3, em 2027-01-01, foram validados:
+
+- **CA-E07-03:** o login aceito grava o cookie `erp-renovacao` com `HttpOnly`, `Secure`,
+  `SameSite=Strict`, `Path=/api/identidade` e o prazo no fim da sessão, e o corpo traz só
+  o token de acesso, o prazo dele, o nome do usuário e a razão social da empresa; as
+  recusas do login não gravam o cookie.
+- **CA-E07-04:** a renovação sem corpo, só com o cookie e o cabeçalho próprio, troca o
+  cookie sem estender o prazo; o cookie anterior, apresentado de novo, é recusado e
+  encerra a sessão, e a renovação sem o cookie recebe a recusa da sessão encerrada.
+- **CA-E07-05:** a saída responde 204 e apaga o cookie com o mesmo `Path`, e a renovação
+  com o token anterior é recusada; sem o cookie, ou com um valor nunca emitido, a saída
+  também responde 204.
+- **CA-E07-06:** sem o cabeçalho próprio, a renovação e a saída recebem 400 com o erro
+  `Requisicao.CabecalhoDeSessaoAusente`, sem `Set-Cookie`, e o mesmo token continua
+  renovando.
+
+Cada critério foi comprovado com uma alteração descartável no controller, desfeita antes
+do commit: o cookie sem `HttpOnly` ou sem prazo, o DTO no corpo, a renovação e a saída
+sem conferir o cabeçalho e a saída sem apagar o cookie.
+
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
 PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".
 
 **Ponto da atividade 5.6:** o token de renovação vai e volta no corpo JSON. A etapa decide
 onde o frontend o guarda, por exemplo só em memória, e reavalia o cookie `HttpOnly`.
 Decidido no planejamento, em 2027-01-01: cookie `HttpOnly` (decisões técnicas, "Sessão no
-navegador").
+navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 
 **Definition of Done** (aprovada em 2027-01-01):
 

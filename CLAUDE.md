@@ -160,6 +160,8 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Contratos da Api: o tipo que uma action recebe no corpo, quando não é o próprio comando
   ou os dados do domínio, termina em `Request` (`AlterarPessoaRequest`, `ClienteRequest`)
   e monta o comando no método `ParaComando`. É `public`, porque a action pública o recebe.
+  O tipo que uma action devolve no corpo, quando não é o próprio `Dto`, termina em
+  `Response` (`AcessoConcedidoResponse`) e é montado no método `De`; também é `public`.
 - Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
   `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
   `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).

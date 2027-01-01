@@ -74,20 +74,20 @@ public class LimiteDeLoginTests(ApiDeTeste api)
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
-    // O limite é só do login: a renovação fica de fora.
+    // O limite é só do login: a renovação fica de fora. O cliente guarda o cookie e o troca a cada renovação, como o navegador.
     [Fact]
     public async Task A_renovacao_nao_tem_limite_de_tentativas()
     {
         (_, Usuario usuario) = await api.CadastrarAsync(cancellationToken: Cancelamento);
         HttpClient origem = api.Cliente(ApiDeTeste.NovaOrigem());
         using HttpResponseMessage login = await EntrarAsync(origem, usuario.Email, ApiDeTeste.Senha);
-        string token = await TokenDeRenovacaoAsync(login);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
         for (int i = 0; i <= 10; i++)
         {
-            using HttpResponseMessage renovacao = await origem.PostAsJsonAsync("/api/identidade/renovacao", new { tokenDeRenovacao = token }, Cancelamento);
+            using HttpRequestMessage pedido = new(HttpMethod.Post, "/api/identidade/renovacao") { Headers = { { "X-ERP-Sessao", "1" } } };
+            using HttpResponseMessage renovacao = await origem.SendAsync(pedido, Cancelamento);
             Assert.Equal(HttpStatusCode.OK, renovacao.StatusCode);
-            token = await TokenDeRenovacaoAsync(renovacao);
         }
     }
 
@@ -103,7 +103,4 @@ public class LimiteDeLoginTests(ApiDeTeste api)
 
     private static Task<HttpResponseMessage> EntrarAsync(HttpClient origem, string email, string senha) =>
         origem.PostAsJsonAsync("/api/identidade/login", new { email, senha }, Cancelamento);
-
-    private static async Task<string> TokenDeRenovacaoAsync(HttpResponseMessage resposta) =>
-        (await resposta.Content.ReadFromJsonAsync<JsonElement>(Cancelamento)).GetProperty("tokenDeRenovacao").GetString()!;
 }
