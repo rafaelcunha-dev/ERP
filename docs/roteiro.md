@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.2 — ADR 0009 (sessão no navegador)
+- **Próxima atividade:** 7.3 — Token de renovação em cookie na Api
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1498,7 +1498,7 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 ### Etapa 07 — Fundação do frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividade 7.1 concluída.
+2027-01-01; atividades 7.1 e 7.2 concluídas.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1517,8 +1517,8 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 - Guards e layout.
 - Comandos do frontend no `CLAUDE.md` e no README.
 
-**Decisões técnicas** (aprovadas em 2027-01-01; a sessão no navegador passa ao ADR 0009
-na atividade 7.2):
+**Decisões técnicas** (aprovadas em 2027-01-01; a sessão no navegador está no
+[ADR 0009](adr/0009-sessao-no-navegador.md), aceito em 2027-01-01):
 
 - **Versão (PENDÊNCIA-12):** Angular 22, a versão ativa em 2027-01-01 (22.3.4, sem versão
   23 publicada), com o major fixado no `npx @angular/cli@22` e no `^22` do
@@ -1543,8 +1543,9 @@ na atividade 7.2):
   `/api/identidade`, gravado pela Api no login e na renovação, fora do corpo, e lido na
   renovação e na saída, que exigem um cabeçalho próprio contra CSRF; as renovações de abas
   diferentes são feitas uma de cada vez (`navigator.locks`), para que a rotação não
-  encerre a sessão (RN-ID-12). A mudança fica na Api, sem alterar o Domain e a
-  Application da Identidade. O ADR 0009 completa o
+  encerre a sessão (RN-ID-12). A mudança fica na Api, sem alterar as regras da sessão; a
+  Application da Identidade só passa a informar o fim da sessão, usado no prazo do
+  cookie. O ADR 0009 completa o
   [ADR 0005](adr/0005-identidade-e-autenticacao.md), que deixou a guarda para esta etapa,
   e registra a premissa de que, na publicação, o frontend e a API ficam na mesma origem
   ou no mesmo site. Descartados: os dois tokens só na memória e o token de renovação no
@@ -1575,8 +1576,8 @@ na atividade 7.2):
 **Atividades** (planejamento aprovado em 2027-01-01):
 
 - [x] **7.1** — Planejamento no roteiro · Concluída em 2027-01-01
-- [ ] **7.2** — ADR 0009 (sessão no navegador), com o status *Proposta*, aceito antes do
-  código
+- [x] **7.2** — ADR 0009 (sessão no navegador), com o status *Proposta*, aceito antes do
+  código · Concluída em 2027-01-01
 - [ ] **7.3** — Token de renovação em cookie na Api
 - [ ] **7.4** — Criação e configuração do projeto
 - [ ] **7.5** — Sessão e interceptor
@@ -1599,7 +1600,7 @@ navegador").
 - [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
 - [ ] `ng build`, `npm test`, `npm run lint` e `npm run format:check` verdes, sem avisos.
 - [ ] CA-E07-01 a CA-E07-15 validados, com a evidência registrada.
-- [ ] ADR 0009 com o status *Aceita* antes do código da atividade 7.3, e a tabela de ADRs
+- [x] ADR 0009 com o status *Aceita* antes do código da atividade 7.3, e a tabela de ADRs
   do `CLAUDE.md` atualizada.
 - [ ] PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18 em "Resolvidas".
 - [ ] `CLAUDE.md` e README com os comandos do frontend; README com o Angular Material na
@@ -1840,8 +1841,9 @@ registrada:
   comercial, com chave de licença renovada todo ano. Custo aceito: o campo com máscara e
   o envio de arquivo ficam por conta do projeto, na Etapa 08.
 - **PENDÊNCIA-18 — Guarda do token de renovação no frontend:** resolvida em 2027-01-01
-  nas decisões técnicas da Etapa 07 ("Sessão no navegador"), com o registro no ADR 0009
-  na atividade 7.2: token de acesso na memória e token de renovação em cookie
+  nas decisões técnicas da Etapa 07 ("Sessão no navegador") e registrada no
+  [ADR 0009](adr/0009-sessao-no-navegador.md): token de acesso na memória e token de
+  renovação em cookie
   `HttpOnly`, `Secure` e `SameSite=Strict`, com um cabeçalho próprio contra CSRF.
   Alternativas descartadas: os dois tokens só na memória e o token de renovação no
   `sessionStorage` ou no `localStorage`. Custo aceito: a Api muda nesta etapa, e a

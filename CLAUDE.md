@@ -129,6 +129,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Formato das recusas da API: `ProblemDetails`, tipo e campo do erro | 0006 |
 | Foto da pessoa: armazenamento no banco, rotas próprias e verificação no domínio | 0007 |
 | Conexão só por HTTPS: recusa da requisição sem HTTPS, sem redirecionamento | 0008 |
+| Sessão no navegador: token de renovação em cookie `HttpOnly`, CSRF e abas (completa o ADR 0005) | 0009 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
