@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.4 — Criação e configuração do projeto
+- **Próxima atividade:** 7.5 — Sessão e interceptor
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1498,7 +1498,7 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 ### Etapa 07 — Fundação do frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividades 7.1 a 7.3 concluídas.
+2027-01-01; atividades 7.1 a 7.4 concluídas.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1583,7 +1583,12 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
     e da renovação passa a ser o `AcessoConcedidoResponse`, da Api, sem o token de
     renovação.
   - Convenção do `Response` acrescentada ao `CLAUDE.md`.
-- [ ] **7.4** — Criação e configuração do projeto
+- [x] **7.4** — Criação e configuração do projeto · Concluída em 2027-01-01
+  - Roboto servida pelo próprio ERP, sem o Google Fonts; a origem dos ícones fica para
+    a atividade 7.6.
+  - ESLint com os conjuntos gerados pelo `angular-eslint` e nenhum aviso aceito.
+  - Real (`BRL`) como moeda padrão, junto com o locale `pt-BR`.
+  - Scripts de instalação de quatro dependências indiretas negados no `package.json`.
 - [ ] **7.5** — Sessão e interceptor
 - [ ] **7.6** — Login, guards e layout
 - [ ] **7.7** — Fechamento
@@ -1610,6 +1615,20 @@ Na atividade 7.3, em 2027-01-01, foram validados:
 Cada critério foi comprovado com uma alteração descartável no controller, desfeita antes
 do commit: o cookie sem `HttpOnly` ou sem prazo, o DTO no corpo, a renovação e a saída
 sem conferir o cabeçalho e a saída sem apagar o cookie.
+
+Na atividade 7.4, em 2027-01-01, foram validados:
+
+- **CA-E07-01:** os pacotes `@angular/*` estão no major 22, o `package-lock.json` está
+  versionado, o `frontend/` não tem Git próprio nem SSR, e o build, os testes, o lint e
+  a conferência da formatação terminam sem erro e sem aviso.
+- **CA-E07-02:** aspas duplas e uma linha acima de 100 caracteres reprovam o
+  `format:check`, e um `any` explícito e um aviso reprovam o `lint`; não existem
+  `frontend/.editorconfig` nem `frontend/.vscode/`, e o `.angular/cache` é ignorado.
+- **CA-E07-14:** datas, números e valores em reais saem no formato `pt-BR`
+  (`31/12/2026`, `1.234,56` e `R$ 1.234,56`).
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+o locale retirado, e o código fora do formato e das regras do ESLint.
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
 PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".
@@ -1881,7 +1900,8 @@ Uma etapa só é concluída com o build e os testes verdes em **todos os projeto
 naquele momento**:
 
 - **Backend**, a partir da Etapa 02: `dotnet build` e `dotnet test`.
-- **Frontend**, só depois de o projeto ser criado na Etapa 07: `ng build` e `npm test`.
+- **Frontend**, só depois de o projeto ser criado na Etapa 07: `ng build`, `npm test`,
+  `npm run lint` e `npm run format:check`.
 
 Antes de existirem projetos (Etapas 00 e 01), não há build nem testes a executar.
 

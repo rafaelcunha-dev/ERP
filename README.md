@@ -15,7 +15,7 @@ O método de trabalho com apoio de IA está descrito em [`docs/metodologia.md`](
 |---|---|
 | Backend | .NET 10 (LTS), ASP.NET Core Web API, EF Core 10 |
 | Banco de dados | SQL Server 2022 |
-| Frontend | Angular 22, TypeScript |
+| Frontend | Angular 22, TypeScript, Angular Material 22 |
 | Testes | xUnit (backend), Vitest (frontend) |
 | Documentação da API | OpenAPI 3.1, gerado pelo `Microsoft.AspNetCore.OpenApi` 10.0.16, só em desenvolvimento |
 
@@ -74,7 +74,7 @@ Os testes de integração usam o LocalDB (`(localdb)\MSSQLLocalDB`), com bancos 
 
 ## Build, execução e testes
 
-Os comandos são executados a partir da raiz do repositório.
+Os comandos do backend são executados a partir da raiz do repositório.
 
 ```bash
 # Compila a solução (avisos, inclusive de estilo, viram erros)
@@ -87,6 +87,29 @@ dotnet test --solution backend/ERP.slnx
 # OpenAPI em /openapi/v1.json, sem token
 dotnet run --project backend/src/ERP.Api
 ```
+
+Os comandos do frontend são executados em `frontend/`.
+
+```bash
+# Instala as dependências exatamente como no package-lock.json
+npm ci
+
+# Inicia o ng serve em http://localhost:4200
+npm start
+
+# Compila a aplicação em dist/
+npm run build
+
+# Executa os testes (Vitest) uma vez
+npm test -- --watch=false
+
+# Verifica o código (ESLint; um aviso também reprova) e a formatação (Prettier)
+npm run lint
+npm run format:check
+```
+
+Os scripts de instalação de quatro dependências indiretas ficam negados no `package.json`: o Angular usa os
+binários prontos, e o build e os testes não dependem deles.
 
 ## Comandos de administração
 
@@ -146,4 +169,4 @@ dotnet run --project backend/tools/ERP.Desempenho -c Release -- medir
 
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), por exemplo `feat(pessoas): adiciona value object Cpf`.
 - Uma branch por etapa (`etapa/NN-descricao`), revisada antes do merge na `main`.
-- Formatação definida em `.editorconfig`.
+- Formatação definida em `.editorconfig`; no frontend, aplicada e conferida pelo Prettier.

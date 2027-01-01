@@ -186,10 +186,18 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - `git add` com arquivos explícitos (nunca `-A` ou `.` sem revisar o `git status`).
 
 ## Comandos
-Executados a partir da raiz do repositório.
+Backend, executados a partir da raiz do repositório:
 - `dotnet tool restore`: restaura as ferramentas locais (dotnet-ef).
 - `dotnet build backend/ERP.slnx`: compila a solução; avisos, inclusive de estilo, viram
   erros.
 - `dotnet test --solution backend/ERP.slnx`: executa os testes (executor MTP, definido no
   `global.json`; sem `--logger`).
 - `dotnet run --project backend/src/ERP.Api`: inicia a API; health check em `/health`.
+
+Frontend, executados em `frontend/`:
+- `npm ci`: instala as dependências exatamente como no `package-lock.json`.
+- `npm start`: inicia o `ng serve` em `http://localhost:4200`.
+- `npm run build`: compila a aplicação em `dist/`.
+- `npm test -- --watch=false`: executa os testes (Vitest) uma vez.
+- `npm run lint`: ESLint; um aviso também reprova (`maxWarnings: 0`).
+- `npm run format:check`: confere a formatação do Prettier; `npm run format` corrige.
