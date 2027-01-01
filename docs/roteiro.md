@@ -23,20 +23,21 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 05 — Identidade e resolução de tenant
-- **Etapa atual:** Etapa 06 — Casos de uso e API de Pessoas (em andamento)
-- **Progresso geral:** 6 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 6.11 — Fechamento
+- **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** rodada restante do molde dos requisitos (trabalho documental
+  abaixo); depois, abertura da Etapa 07 — Fundação do frontend
 - **Trabalho documental em andamento:** reorganização dos requisitos no molde
   Dado / Quando / Então, uma seção por rodada (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)); rodadas 1 a 12
   (RN-01 a RN-04, RN-06 a RN-21, RN-23, RN-25, RN-26, RN-28, RN-29, RF-01 a RF-10 e
   RNF-01 a RNF-04; na identidade, RN-ID-01 a RN-ID-17, RF-ID-01 a RF-ID-04 e RNF-ID-01)
   concluídas em 2026-12-30; falta a rodada da RN-05, da RN-22, da RN-24 e da RN-27,
-  depois da integração da Etapa 06 na `main`
+  liberada pela integração da Etapa 06 na `main`
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2026-12-31
+- **Última atualização:** 2027-01-01
 
 ---
 
@@ -114,7 +115,7 @@ executada depois dela.
 - ✅ **Marco arquitetural — Multi-tenancy (ADR 0003)** · Concluído · depende de: ADR 0002
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
-- 🔵 **Etapa 06 — Casos de uso e API de Pessoas** · Em andamento · depende de: Etapas 04 e 05
+- ✅ **Etapa 06 — Casos de uso e API de Pessoas** · Concluída · depende de: Etapas 04 e 05
 - ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
@@ -999,8 +1000,10 @@ que guardam o histórico das migrations no schema `pessoas`.
 
 ### Etapa 06 — Casos de uso e API de Pessoas
 
-**Status:** 🔵 Em andamento. Iniciada em 2026-12-29; planejamento (atividade 6.1)
-aprovado em 2026-12-29.
+**Status:** ✅ Concluída em 2027-01-01, com a integração da branch
+`etapa/06-casos-de-uso-api-pessoas` na `main`. Iniciada em 2026-12-29; atividades 6.1 a
+6.11 concluídas. As correções do fechamento (os pontos da atividade 6.5 e o achado do
+`/code-review`) foram aplicadas na própria branch.
 
 **Objetivo:** expor pela API os casos de uso do módulo, atendendo aos critérios de aceitação da
 Etapa 01 e aos testes de isolamento entre empresas.
@@ -1145,12 +1148,13 @@ na atividade 6.4):
 - [x] **6.8** — Listagem · Concluída em 2026-12-31
 - [x] **6.9** — OpenAPI · Concluída em 2026-12-31
 - [x] **6.10** — Desempenho e PENDÊNCIA-17 · Concluída em 2026-12-31
-- [ ] **6.11** — Fechamento
+- [x] **6.11** — Fechamento · Concluída em 2027-01-01
 
-Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-27) são verificados nas
-atividades 6.4 a 6.10. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
+Os critérios de aceitação técnicos da etapa (CA-E06-01 a CA-E06-29) são verificados nas
+atividades 6.4 a 6.11. O CA-E06-18 foi incluído em 2026-12-29, na atividade 6.4; o
 CA-E06-19, em 2026-12-31, na atividade 6.6; os CA-E06-20 a CA-E06-26, em 2026-12-31, na
-atividade 6.7; e o CA-E06-27, em 2026-12-31, na atividade 6.8. O CA-E06-14 foi ajustado em
+atividade 6.7; o CA-E06-27, em 2026-12-31, na atividade 6.8; e os CA-E06-28 e CA-E06-29,
+em 2027-01-01, na atividade 6.11. O CA-E06-14 foi ajustado em
 2026-12-31, na atividade 6.9: em Production, a rota do documento responde 404 com um token
 válido e 401 sem token, como qualquer rota inexistente, pela política de fallback (ADR
 0005). Na atividade 6.4, em 2026-12-30, foram validados:
@@ -1345,7 +1349,31 @@ entraram na própria atividade:
   como "ß" e "ss".
 
 Os CA-452 a CA-456 são verificados pelo executor, fora do `dotnet test`, e não têm
-`Trait`. O CA-456, deixado para esta atividade pela 6.6, está entre eles.
+`Trait`. O CA-456, deixado para esta atividade pela 6.6, está entre eles. Com a medição,
+foram validados:
+
+- **CA-E06-15:** o build compila o executor, em `backend/tools`, com as regras de estilo,
+  e o `dotnet test` não o executa, o que foi conferido de novo na atividade 6.11; o
+  TESTE-08 continua verde.
+- **CA-E06-16:** a base de referência foi conferida por contagem, com o tamanho acima;
+  cada operação teve 100 medições, depois de 10 aquecimentos, e o relatório traz o
+  percentil 95 de cada critério, o ambiente e a data.
+- **CA-E06-17:** a fragmentação dos índices clusterizados e os percentis 95 estão nesta
+  seção e na PENDÊNCIA-17, em "Resolvidas", com a chave atual mantida.
+
+Na atividade 6.11, em 2027-01-01, foram validados:
+
+- **CA-E06-28:** o item nulo nas listas `enderecos` e `contatos` do cadastro e da
+  alteração recebe 400 no formato do CA-E06-01, com `Requisicao.ValorInvalido` e o
+  `campo` da posição de cada item nulo, sem nada gravado nem alterado; a lista nula e a
+  lista vazia continuam valendo "nenhum item".
+- **CA-E06-29:** a `versao` vazia, só com espaços ou nula recebe a mesma recusa da versão
+  que não é Base64 (CA-E06-09), com o `campo` `versao`, sem nada alterado; a alteração
+  sem o campo `versao` continua recusada pela leitura.
+
+Os CA-514 a CA-517, incluídos na RN-16 dos requisitos na atividade 6.11, têm `Trait` nos
+testes da Application e existem nos requisitos. Cada teste novo foi comprovado falhando
+antes da correção, ou com uma alteração descartável.
 
 **Decisões pendentes:** as QUESTÕES 12, 14 e 15 dos requisitos e a recusa de propriedades
 desconhecidas (ADR 0003, seção 2.4) foram decididas em 2026-12-29 (ver as decisões
@@ -1411,15 +1439,18 @@ Desde a atividade 6.4, o teste lê as rotas de `api/pessoas` da tabela de rotas 
   único, de toda requisição sem HTTPS, sem redirecionamento, em todos os módulos e no
   `/health` (RNF-02 e CA-442 dos requisitos); foi aceito em 2026-12-30, antes do código.
 
-**Pontos da atividade 6.5**, a decidir até o fechamento da etapa (atividade 6.11):
+**Pontos da atividade 6.5**, decididos e corrigidos na atividade 6.11, em 2027-01-01:
 
 - Pela ordem das operações da alteração, uma pessoa só cliente que, na mesma alteração,
-  inclui o papel Vendedor e se indica como vendedor responsável é recusada, porque ainda
-  não é vendedora quando o Cliente é aplicado; nenhum critério cobre o caso, e a RN-16 não
-  diz se a indicação vale na mesma operação.
-- Um item nulo dentro de uma lista do corpo (por exemplo, `"enderecos": [null]`) responde
-  500 no cadastro e na alteração; a correção, comum aos dois contratos, decide se a recusa
-  fica no contrato ou no domínio.
+  inclui o papel Vendedor e se indica como vendedor responsável era recusada, porque
+  ainda não era vendedora quando o Cliente era aplicado. Desde a atividade 6.11, vale o
+  papel Vendedor como fica depois da alteração ([RN-16](requisitos/cadastro-pessoas.md),
+  "Quando é verificado", e CA-514 a CA-517): a inclusão e a alteração do Vendedor são
+  aplicadas antes do Cliente, e a retirada, depois.
+- Um item nulo dentro de uma lista do corpo (por exemplo, `"enderecos": [null]`)
+  respondia 500 no cadastro e na alteração. Desde a atividade 6.11, a recusa fica no
+  contrato, na Api, antes do caso de uso, com um erro para cada item nulo (CA-E06-28); o
+  domínio e a Application não mudaram.
 
 **Ponto da atividade 6.7:** o corpo do envio da foto com mais de 30.000.000 bytes (limite
 padrão do servidor HTTP do ASP.NET Core) recebe 413 do próprio servidor, sem o formato do
@@ -1435,23 +1466,36 @@ ausente vale "Todos os papéis", sem uma opção `Todos`. Desde a atividade 6.9,
 lista as opções de `situacao` e `papel`, lidas dos enums que a Application usa para
 aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 
+**Pontos da atividade 6.11:**
+
+- O `/security-review` da etapa não teve achados. Do `/code-review`, foi corrigida na
+  branch a `versao` nula da alteração, que recebia a recusa da leitura em vez da regra da
+  versão (CA-E06-29); ficaram sem ação, com o motivo registrado: a foto gravada na pessoa
+  recém-excluída (corrida aceita na atividade 6.7), a migration do texto de busca sem
+  preencher as linhas existentes (sem dados de produção, atividade 6.10), a restauração
+  que responde com o conflito de edição na segunda tentativa (decidido na atividade 6.6) e
+  o nome `PagedResult<T>` sem o sufixo `Dto` (definido no
+  [ADR 0002](adr/0002-monolito-modular.md)).
+- A `versao` do contrato da alteração é declarada anulável, mas continua obrigatória: sem
+  o `?`, o `[Required]` implícito do ASP.NET Core recusaria o `null` antes da action.
+
 **Definition of Done** (aprovada em 2026-12-29):
 
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] TESTE-01 a TESTE-10 passando, exceto o TESTE-05, que não se aplica (ADR 0003,
   seção 4).
-- [ ] CA-E06-01 a CA-E06-27 validados, com a evidência registrada.
-- [ ] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
+- [x] CA-E06-01 a CA-E06-29 validados, com a evidência registrada.
+- [x] Critérios de aceitação da Etapa 01 cobertos, exceto os de interface (Etapa 08): os
   classificados para a etapa têm `Trait` e existem nos requisitos.
-- [ ] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
-- [ ] ADRs 0006, 0007 e 0008 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
+- [x] QUESTÕES 12, 14 e 15 respondidas nos requisitos, com os critérios novos.
+- [x] ADRs 0006, 0007 e 0008 com o status *Aceita*, e a tabela de ADRs do `CLAUDE.md`
   atualizada.
-- [ ] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
+- [x] CA-452 a CA-456 atendidos, com o resultado no roteiro; PENDÊNCIA-17 em
   "Resolvidas".
-- [ ] PENDÊNCIA-16 em "Resolvidas" e o limite técnico da PENDÊNCIA-05 registrado.
-- [ ] README com a versão do pacote do OpenAPI e o comando do executor de desempenho.
-- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] PENDÊNCIA-16 em "Resolvidas" e o limite técnico da PENDÊNCIA-05 registrado.
+- [x] README com a versão do pacote do OpenAPI e o comando do executor de desempenho.
+- [x] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
