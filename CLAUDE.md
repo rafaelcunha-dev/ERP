@@ -196,7 +196,8 @@ Backend, executados a partir da raiz do repositório:
 
 Frontend, executados em `frontend/`:
 - `npm ci`: instala as dependências exatamente como no `package-lock.json`.
-- `npm start`: inicia o `ng serve` em `http://localhost:4200`.
+- `npm start`: inicia o `ng serve` em `http://localhost:4200`, com `/api` repassado à
+  API em `https://localhost:7118` (`proxy.conf.json`).
 - `npm run build`: compila a aplicação em `dist/`.
 - `npm test -- --watch=false`: executa os testes (Vitest) uma vez.
 - `npm run lint`: ESLint; um aviso também reprova (`maxWarnings: 0`).

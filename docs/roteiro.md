@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.5 — Sessão e interceptor
+- **Próxima atividade:** 7.6 — Login, guards e layout
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1498,7 +1498,7 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 ### Etapa 07 — Fundação do frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividades 7.1 a 7.4 concluídas.
+2027-01-01; atividades 7.1 a 7.5 concluídas.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1589,7 +1589,13 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
   - ESLint com os conjuntos gerados pelo `angular-eslint` e nenhum aviso aceito.
   - Real (`BRL`) como moeda padrão, junto com o locale `pt-BR`.
   - Scripts de instalação de quatro dependências indiretas negados no `package.json`.
-- [ ] **7.5** — Sessão e interceptor
+- [x] **7.5** — Sessão e interceptor · Concluída em 2027-01-01
+  - Inclui o proxy do `ng serve`, previsto para a 7.4 e não feito nela.
+  - A renovação é compartilhada pelas chamadas da mesma aba; só as recusas da API
+    encerram a sessão, e com o servidor indisponível ela continua.
+  - A mensagem da recusa vai para o login no estado da navegação, fora do endereço.
+  - Sem `navigator.locks`, a renovação é feita sem o bloqueio entre abas (gatilho de
+    revisão do ADR 0009).
 - [ ] **7.6** — Login, guards e layout
 - [ ] **7.7** — Fechamento
 
@@ -1629,6 +1635,23 @@ Na atividade 7.4, em 2027-01-01, foram validados:
 
 Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
 o locale retirado, e o código fora do formato e das regras do ESLint.
+
+Na atividade 7.5, em 2027-01-01, foram validados:
+
+- **CA-E07-07:** só as chamadas a `/api/`, fora de `/api/identidade/`, levam o token, e
+  nenhuma recebe a empresa, outro cabeçalho ou parâmetro do interceptor; os endereços
+  externos e os sem a barra inicial saem sem o token.
+- **CA-E07-08:** o token que vence em menos de 30 segundos é renovado antes da chamada;
+  depois de um 401, a chamada é renovada e repetida uma só vez, e o segundo 401 chega a
+  quem chamou.
+- **CA-E07-09**, na parte do interceptor: a renovação recusada limpa a sessão e leva ao
+  login com o `title` da recusa; a tela que o mostra é da atividade 7.6.
+- **CA-E07-10:** duas instâncias do bloqueio entre abas, com o mesmo gerenciador, fazem
+  a renovação uma de cada vez, com o nome `erp-renovacao`.
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+o token para qualquer endereço, a renovação fora do bloqueio, a repetição em laço e a
+navegação ausente, entre outras.
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
 PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".

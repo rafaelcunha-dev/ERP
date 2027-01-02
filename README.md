@@ -94,7 +94,7 @@ Os comandos do frontend são executados em `frontend/`.
 # Instala as dependências exatamente como no package-lock.json
 npm ci
 
-# Inicia o ng serve em http://localhost:4200
+# Inicia o ng serve em http://localhost:4200, com /api repassado à API em https://localhost:7118
 npm start
 
 # Compila a aplicação em dist/
