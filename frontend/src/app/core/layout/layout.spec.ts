@@ -1,3 +1,4 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -7,7 +8,10 @@ import {
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { MatSidenav } from '@angular/material/sidenav';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
+import { BehaviorSubject, map } from 'rxjs';
 import { GERENCIADOR_DE_BLOQUEIOS } from '../sessao/bloqueio-entre-abas';
 import { Sessao } from '../sessao/sessao';
 import { Layout } from './layout';
@@ -23,15 +27,27 @@ describe('Layout', () => {
   let router: Router;
   let fixture: ComponentFixture<Layout>;
   let elemento: HTMLElement;
+  let telaEstreita: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
+    telaEstreita = new BehaviorSubject(false);
     TestBed.configureTestingModule({
       imports: [Layout, MatIconTestingModule],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'login', component: PaginaDeTesteComponent }]),
+        provideRouter([
+          { path: '', component: PaginaDeTesteComponent },
+          { path: 'login', component: PaginaDeTesteComponent },
+        ]),
         { provide: GERENCIADOR_DE_BLOQUEIOS, useValue: undefined },
+        {
+          provide: BreakpointObserver,
+          useValue: {
+            observe: () =>
+              telaEstreita.pipe(map((matches): BreakpointState => ({ matches, breakpoints: {} }))),
+          },
+        },
       ],
     });
     api = TestBed.inject(HttpTestingController);
@@ -57,6 +73,29 @@ describe('Layout', () => {
 
   function botaoSair(): HTMLButtonElement {
     return elemento.querySelector('button.sair') as HTMLButtonElement;
+  }
+
+  function menu(): MatSidenav {
+    return fixture.debugElement.query(By.directive(MatSidenav)).injector.get(MatSidenav);
+  }
+
+  function botaoAbrirMenu(): HTMLButtonElement | null {
+    return elemento.querySelector('button.abrir-menu');
+  }
+
+  function itemInicio(): HTMLAnchorElement {
+    return elemento.querySelector('mat-nav-list a') as HTMLAnchorElement;
+  }
+
+  /** Muda a largura que o `BreakpointObserver` falso informa e espera a tela. */
+  async function mudarLargura(estreita: boolean): Promise<void> {
+    telaEstreita.next(estreita);
+    await fixture.whenStable();
+  }
+
+  async function clicar(elementoClicado: HTMLElement | null): Promise<void> {
+    elementoClicado?.click();
+    await fixture.whenStable();
   }
 
   async function sair(responder: (pedido: TestRequest) => void) {
@@ -107,5 +146,62 @@ describe('Layout', () => {
 
     expect(sessao.ativa()).toBe(false);
     expect(router.url).toBe('/login');
+  });
+
+  // CA-E08-03 — com 960 px ou mais, o menu fica fixo e aberto, sem o botão
+  it('deixa o menu fixo e aberto na tela larga, sem o botão e com a empresa', () => {
+    expect(menu().mode).toBe('side');
+    expect(menu().opened).toBe(true);
+    expect(botaoAbrirMenu()).toBeNull();
+    expect(elemento.querySelector('.empresa')).not.toBeNull();
+  });
+
+  // CA-E08-03 — abaixo de 960 px, o menu fica fechado, por cima do conteúdo, e a empresa some
+  it('recolhe o menu na tela estreita, mostra o botão e esconde a empresa', async () => {
+    await mudarLargura(true);
+
+    expect(menu().mode).toBe('over');
+    expect(menu().opened).toBe(false);
+    expect(botaoAbrirMenu()?.getAttribute('aria-label')).toBe('Abrir menu');
+    expect(botaoAbrirMenu()?.getAttribute('aria-expanded')).toBe('false');
+    expect(elemento.querySelector('.empresa')).toBeNull();
+    expect(elemento.querySelector('.usuario')?.textContent).toBe('Ana Souza');
+    expect(botaoSair()).not.toBeNull();
+  });
+
+  // CA-E08-03 e D2 — o botão abre e fecha o menu, com o aria-expanded
+  it('abre e fecha o menu pelo botão da barra', async () => {
+    await mudarLargura(true);
+
+    await clicar(botaoAbrirMenu());
+    expect(menu().opened).toBe(true);
+    expect(botaoAbrirMenu()?.getAttribute('aria-expanded')).toBe('true');
+
+    await clicar(botaoAbrirMenu());
+    expect(menu().opened).toBe(false);
+    expect(botaoAbrirMenu()?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // CA-E08-03 — escolher um item fecha o menu na tela estreita, e não na larga
+  it('fecha o menu ao escolher um item só na tela estreita', async () => {
+    await clicar(itemInicio());
+    expect(menu().opened).toBe(true);
+
+    await mudarLargura(true);
+    await clicar(botaoAbrirMenu());
+    await clicar(itemInicio());
+    expect(menu().opened).toBe(false);
+  });
+
+  // CA-E08-03 — a passagem de uma largura para a outra
+  it('fecha o menu ao passar para a tela estreita e abre ao voltar para a larga', async () => {
+    await mudarLargura(true);
+    expect(menu().opened).toBe(false);
+
+    await mudarLargura(false);
+    expect(menu().mode).toBe('side');
+    expect(menu().opened).toBe(true);
+    expect(botaoAbrirMenu()).toBeNull();
+    expect(elemento.querySelector('.empresa')).not.toBeNull();
   });
 });

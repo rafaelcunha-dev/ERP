@@ -30,7 +30,7 @@
                 "input": "public"
               },
               {
-                "glob": "{home,logout}.svg",
+                "glob": "{home,logout,menu}.svg",
                 "input": "node_modules/@material-symbols/svg-400/outlined",
                 "output": "icones"
               }

@@ -1,8 +1,22 @@
 <mat-toolbar class="barra">
+  @if (estreito()) {
+    <button
+      matIconButton
+      type="button"
+      class="abrir-menu"
+      aria-label="Abrir menu"
+      [attr.aria-expanded]="menu.opened"
+      (click)="menu.toggle()"
+    >
+      <mat-icon svgIcon="menu" />
+    </button>
+  }
   <span class="marca">ERP</span>
   <span class="espaco"></span>
   <span class="usuario">{{ nomeDoUsuario() }}</span>
-  <span class="empresa">{{ razaoSocialDaEmpresa() }}</span>
+  @if (!estreito()) {
+    <span class="empresa">{{ razaoSocialDaEmpresa() }}</span>
+  }
   <button matButton type="button" class="sair" [disabled]="saindo()" (click)="sair()">
     <mat-icon svgIcon="logout" />
     Sair
@@ -10,7 +24,7 @@
 </mat-toolbar>
 
 <mat-sidenav-container class="corpo">
-  <mat-sidenav class="menu" mode="side" opened>
+  <mat-sidenav #menu class="menu" [mode]="estreito() ? 'over' : 'side'" [opened]="!estreito()">
     <mat-nav-list aria-label="Menu principal">
       <a
         mat-list-item
@@ -19,6 +33,7 @@
         #inicio="routerLinkActive"
         [routerLinkActiveOptions]="{ exact: true }"
         [activated]="inicio.isActive"
+        (click)="fecharMenuNaTelaEstreita()"
       >
         <mat-icon matListItemIcon svgIcon="home" />
         <span matListItemTitle>Início</span>
