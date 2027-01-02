@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { CanActivateFn, Params, RedirectCommand, Router } from '@angular/router';
+import { CanActivateFn, RedirectCommand, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { MENSAGEM_FALHA_INESPERADA, lerRecusa } from '../http/recusa';
 import { Sessao } from '../sessao/sessao';
-import { INICIO, PARAMETRO_DE_RETORNO } from './endereco-de-retorno';
+import { parametrosDeRetorno } from './endereco-de-retorno';
 
 /**
  * Abre a rota só com sessão. Sem ela na memória, como numa página recarregada, tenta restaurar
@@ -20,7 +20,7 @@ export const sessaoExigidaGuard: CanActivateFn = (_rota, estado) => {
     return true;
   }
 
-  const login = router.createUrlTree(['/login'], { queryParams: retornoPara(estado.url) });
+  const login = router.createUrlTree(['/login'], { queryParams: parametrosDeRetorno(estado.url) });
 
   return sessao.renovar().pipe(
     map(() => true),
@@ -34,10 +34,6 @@ export const sessaoExigidaGuard: CanActivateFn = (_rota, estado) => {
     ),
   );
 };
-
-function retornoPara(url: string): Params {
-  return url === INICIO ? {} : { [PARAMETRO_DE_RETORNO]: url };
-}
 
 function sessaoEncerrada(erro: unknown): boolean {
   return erro instanceof HttpErrorResponse && erro.status === 401;

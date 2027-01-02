@@ -1,4 +1,4 @@
-import { INICIO, enderecoDeRetorno } from './endereco-de-retorno';
+import { INICIO, enderecoDeRetorno, parametrosDeRetorno } from './endereco-de-retorno';
 
 describe('enderecoDeRetorno', () => {
   // CA-E07-11 — volta ao endereço pedido quando é uma rota interna
@@ -20,5 +20,15 @@ describe('enderecoDeRetorno', () => {
     ]) {
       expect(enderecoDeRetorno(valor)).toBe(INICIO);
     }
+  });
+});
+
+describe('parametrosDeRetorno', () => {
+  // CA-E07-11 e CA-E08-01 — o endereço atual vai no retorno; do início, nada
+  it('põe o endereço no retorno, com os parâmetros, exceto o início', () => {
+    expect(parametrosDeRetorno('/pessoas?busca=maria&pagina=2')).toEqual({
+      retorno: '/pessoas?busca=maria&pagina=2',
+    });
+    expect(parametrosDeRetorno('/')).toEqual({});
   });
 });
