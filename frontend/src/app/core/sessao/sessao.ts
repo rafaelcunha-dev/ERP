@@ -70,12 +70,18 @@ export class Sessao {
     return this.renovacaoEmAndamento;
   }
 
-  /** Encerra na API e limpa a memória mesmo se a chamada falhar; nunca termina em erro (RF-ID-03). */
+  /**
+   * Encerra na API e limpa a memória mesmo se a chamada falhar; nunca termina em erro (RF-ID-03).
+   * Pede o mesmo bloqueio da renovação: com uma em andamento, a saída espera ela terminar e usa
+   * o cookie novo, e a resposta da renovação não grava a sessão de novo depois da saída.
+   */
   sair(): Observable<void> {
-    return this.identidade.sair().pipe(
-      catchError(() => of(undefined)),
-      map(() => this.estado.set(null)),
-    );
+    return this.bloqueio
+      .executar(() => this.identidade.sair())
+      .pipe(
+        catchError(() => of(undefined)),
+        map(() => this.estado.set(null)),
+      );
   }
 
   private aplicar(acesso: AcessoConcedido): void {

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Observable } from 'rxjs';
+import { Observable, Subscription, finalize } from 'rxjs';
 import { BloqueioEntreAbas } from './bloqueio-entre-abas';
 import { AcessoConcedido } from './identidade-client';
 import { Sessao } from './sessao';
@@ -19,13 +19,36 @@ function acesso(token: string, segundosAteVencer: number): AcessoConcedido {
 
 const PROBLEMA_401 = { title: 'Sessão encerrada. Entre novamente.', status: 401, erros: [] };
 
-/** Conta as execuções e roda a tarefa direto, sem fila. */
+/** Imita o bloqueio entre abas: uma tarefa de cada vez, na ordem dos pedidos; conta as execuções. */
 class BloqueioFalso {
   execucoes = 0;
+  private ocupado = false;
+  private readonly fila: (() => void)[] = [];
 
   executar<T>(tarefa: () => Observable<T>): Observable<T> {
-    this.execucoes++;
-    return tarefa();
+    return new Observable<T>((assinante) => {
+      let inscricao: Subscription | undefined;
+      const rodar = () => {
+        this.ocupado = true;
+        this.execucoes++;
+        inscricao = tarefa()
+          .pipe(finalize(() => this.liberar()))
+          .subscribe(assinante);
+      };
+
+      if (this.ocupado) {
+        this.fila.push(rodar);
+      } else {
+        rodar();
+      }
+
+      return () => inscricao?.unsubscribe();
+    });
+  }
+
+  private liberar(): void {
+    this.ocupado = false;
+    this.fila.shift()?.();
   }
 }
 
@@ -166,5 +189,23 @@ describe('Sessao', () => {
     http.expectOne('/api/identidade/saida').error(new ProgressEvent('error'));
     expect(sessao.ativa()).toBe(false);
     expect(falhou).toBe(false);
+  });
+
+  // CA-E07-13 — a saída espera a renovação em andamento, e a sessão não volta
+  it('sai só depois da renovação em andamento e não volta a ter sessão', () => {
+    entrarCom(acesso('token-1', 10));
+    sessao.renovar().subscribe();
+    const renovacao = http.expectOne('/api/identidade/renovacao');
+    let concluida = false;
+
+    sessao.sair().subscribe({ complete: () => (concluida = true) });
+    http.expectNone('/api/identidade/saida');
+
+    renovacao.flush(acesso('token-2', 900));
+    http.expectOne('/api/identidade/saida').flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(sessao.ativa()).toBe(false);
+    expect(concluida).toBe(true);
+    expect(bloqueio.execucoes).toBe(2);
   });
 });
