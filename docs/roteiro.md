@@ -23,10 +23,10 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
-- **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
-- **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.7 — Fechamento
+- **Última etapa concluída:** Etapa 07 — Fundação do frontend
+- **Etapa atual:** nenhuma em andamento
+- **Progresso geral:** 8 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 08 — Funcionalidade Pessoas no frontend
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -112,7 +112,7 @@ executada depois dela.
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
 - ✅ **Etapa 06 — Casos de uso e API de Pessoas** · Concluída · depende de: Etapas 04 e 05
-- 🔵 **Etapa 07 — Fundação do frontend** · Em andamento · depende de: Etapa 05
+- ✅ **Etapa 07 — Fundação do frontend** · Concluída · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
 
@@ -1497,8 +1497,10 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 
 ### Etapa 07 — Fundação do frontend
 
-**Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividades 7.1 a 7.6 concluídas.
+**Status:** ✅ Concluída em 2027-01-02, com a integração da branch
+`etapa/07-fundacao-frontend` na `main`. Iniciada em 2027-01-01; atividades 7.1 a 7.7
+concluídas. As correções do fechamento (dois achados do `/code-review`) foram aplicadas na
+própria branch.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1605,7 +1607,10 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
     página "não encontrada" ficam para a Etapa 08, e um endereço inexistente leva ao
     início.
   - Formulário reativo no login, sem as regras da RF-ID-01 no frontend.
-- [ ] **7.7** — Fechamento
+- [x] **7.7** — Fechamento · Concluída em 2027-01-02
+  - O Sair passa pelo bloqueio entre abas e espera a renovação em andamento.
+  - A renovação recusada com 403 leva ao login com a mensagem da API; só o 401 vai sem
+    mensagem.
 
 Os critérios de aceitação técnicos da etapa (CA-E07-01 a CA-E07-15) são verificados nas
 atividades 7.3 a 7.7.
@@ -1681,6 +1686,29 @@ Cada critério foi comprovado com uma alteração descartável, desfeita antes d
 a regra do retorno aceitando `//` e `/\`, as rotas sem os guards, o Entrar sem o
 `disabled` e o Sair sem a saída pela API, entre outras.
 
+Na atividade 7.7, em 2027-01-02, foram validados:
+
+- **CA-E07-15:** com a API e o `ng serve` rodando, o login no navegador abriu o layout; a
+  página recarregada e uma segunda aba continuaram com a sessão; depois de mais de 15
+  minutos, as duas seguiram funcionando, com a renovação aceita; depois do Sair, a rota
+  protegida levou ao login; o `document.cookie` não mostrou o token de renovação, e as
+  requisições não levaram a empresa. Verificação manual, feita pelo desenvolvedor.
+- **CA-E07-11**, com a correção do fechamento: a renovação recusada com 403 leva ao login
+  com o `retorno` e a mensagem da API.
+- **CA-E07-13**, com a correção do fechamento: o Sair pedido durante uma renovação espera
+  ela terminar, e a sessão não volta.
+
+Os dois testes novos foram comprovados falhando antes da correção.
+
+**Pontos da atividade 7.7:**
+
+- O `/security-review` da etapa não teve achados.
+- Do `/code-review`, foram corrigidos na branch o Sair desfeito por uma renovação em
+  andamento e o login sem a mensagem do 403; não se confirmou, no `ng serve` sem a API, a
+  resposta 500 do proxy (ele responde 502, já tratado como servidor indisponível); ficaram
+  para a Etapa 08 o `retorno` na ida ao login pelo interceptor (PENDÊNCIA-24) e o relógio
+  da máquina adiantado (PENDÊNCIA-25).
+
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
 PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".
 
@@ -1691,16 +1719,16 @@ navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 
 **Definition of Done** (aprovada em 2027-01-01):
 
-- [ ] `dotnet build` e `dotnet test` verdes, sem avisos.
-- [ ] `ng build`, `npm test`, `npm run lint` e `npm run format:check` verdes, sem avisos.
-- [ ] CA-E07-01 a CA-E07-15 validados, com a evidência registrada.
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] `ng build`, `npm test`, `npm run lint` e `npm run format:check` verdes, sem avisos.
+- [x] CA-E07-01 a CA-E07-15 validados, com a evidência registrada.
 - [x] ADR 0009 com o status *Aceita* antes do código da atividade 7.3, e a tabela de ADRs
   do `CLAUDE.md` atualizada.
-- [ ] PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18 em "Resolvidas".
-- [ ] `CLAUDE.md` e README com os comandos do frontend; README com o Angular Material na
+- [x] PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18 em "Resolvidas".
+- [x] `CLAUDE.md` e README com os comandos do frontend; README com o Angular Material na
   stack; seção 8 deste roteiro com as verificações do frontend.
-- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
-- [ ] Etapa integrada à `main`.
+- [x] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -1719,6 +1747,8 @@ navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 - Testes de componentes e serviços com Vitest.
 
 A forma do formulário depende da PENDÊNCIA-01, da DECISÃO-01 e das RN-15 a RN-23 dos requisitos.
+
+**Decisões pendentes:** PENDÊNCIA-24 e PENDÊNCIA-25, surgidas no fechamento da Etapa 07.
 
 **Definition of Done:**
 
@@ -1777,6 +1807,28 @@ registrada:
   ser oferecidos também como Skills do Claude Code e se vale manter uma biblioteca de
   modelos de prompt para iniciar, verificar e fechar atividades.
 - **Resolução:** avaliação posterior, em decisão separada.
+
+### Etapa 08 — Funcionalidade Pessoas no frontend
+
+**PENDÊNCIA-24 — Endereço pedido na ida ao login pelo interceptor**
+
+- **Descrição:** quando a renovação é recusada durante uma chamada à API, o interceptor
+  leva ao login com a mensagem, mas sem o `retorno`; depois do login, o usuário vai para
+  o início, e não para a tela em que estava.
+- **Resolução:** Etapa 08, quando existirem telas além do início.
+- **Alternativas a avaliar:** o `retorno` com o endereço atual, pela mesma regra do
+  guard da sessão.
+- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
+
+**PENDÊNCIA-25 — Relógio da máquina adiantado**
+
+- **Descrição:** o frontend compara o prazo do token de acesso, informado pela API, com
+  o relógio da máquina; com o relógio adiantado mais de cerca de 14,5 minutos, toda
+  chamada à API renova a sessão antes, sem erro, mas com o dobro de chamadas.
+- **Resolução:** Etapa 08.
+- **Alternativas a avaliar:** guardar o tempo restante do token, medido na chegada da
+  resposta, em vez do horário absoluto.
+- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
 
 ### Adiadas
 
