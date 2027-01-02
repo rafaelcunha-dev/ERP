@@ -42,7 +42,9 @@ public class RenovarSessaoHandlerTests
         Result<AcessoConcedidoDto> resultado = await RenovarAsync(r1);
 
         Assert.True(resultado.IsSuccess);
-        Assert.Equal(new AcessoConcedidoDto("A2", _relogio.Agora.AddMinutes(15), "R2", _usuario.Nome, _empresa.RazaoSocial), resultado.Value);
+        Assert.Equal(
+            new AcessoConcedidoDto("A2", _relogio.Agora.AddMinutes(15), "R2", _login.AddHours(12), _usuario.Nome, _empresa.RazaoSocial),
+            resultado.Value);
         Assert.Equal((_usuario, _relogio.Agora), _emissor.Emitidos[^1]);
         Assert.Equal(_gerador.CalcularHash("R2"), Assert.Single(_banco.Sessoes).HashDoTokenVigente);
     }

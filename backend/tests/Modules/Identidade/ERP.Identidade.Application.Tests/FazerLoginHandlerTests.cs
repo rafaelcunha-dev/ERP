@@ -30,7 +30,9 @@ public class FazerLoginHandlerTests
         Result<AcessoConcedidoDto> resultado = await Entrar(Email, Senha);
 
         Assert.True(resultado.IsSuccess);
-        Assert.Equal(new AcessoConcedidoDto("A1", _agora.AddMinutes(15), "R1", usuario.Nome, empresa.RazaoSocial), resultado.Value);
+        Assert.Equal(
+            new AcessoConcedidoDto("A1", _agora.AddMinutes(15), "R1", _agora.AddHours(12), usuario.Nome, empresa.RazaoSocial),
+            resultado.Value);
         Assert.Equal((usuario, _agora), Assert.Single(_emissor.Emitidos));
         Sessao sessao = Assert.Single(_banco.Sessoes);
         Assert.Equal(usuario.Id, sessao.UsuarioId);

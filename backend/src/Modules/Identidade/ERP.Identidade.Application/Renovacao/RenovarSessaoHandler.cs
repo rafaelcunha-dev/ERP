@@ -75,7 +75,7 @@ public sealed class RenovarSessaoHandler(
         }
 
         TokenDeAcesso acesso = emissor.Emitir(usuario, agora);
-        return Result<AcessoConcedidoDto>.Success(
-            new AcessoConcedidoDto(acesso.Valor, acesso.ExpiraEm, renovacao.Valor, usuario.Nome, empresa.RazaoSocial));
+        return Result<AcessoConcedidoDto>.Success(new AcessoConcedidoDto(
+            acesso.Valor, acesso.ExpiraEm, renovacao.Valor, sessao.ExpiraEm, usuario.Nome, empresa.RazaoSocial));
     }
 }

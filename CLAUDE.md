@@ -129,6 +129,7 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 | Formato das recusas da API: `ProblemDetails`, tipo e campo do erro | 0006 |
 | Foto da pessoa: armazenamento no banco, rotas próprias e verificação no domínio | 0007 |
 | Conexão só por HTTPS: recusa da requisição sem HTTPS, sem redirecionamento | 0008 |
+| Sessão no navegador: token de renovação em cookie `HttpOnly`, CSRF e abas (completa o ADR 0005) | 0009 |
 
 ## Regras inegociáveis (resumo; detalhes nos ADRs)
 - Dependências: Domain ← Application ← Infrastructure ← Api. Domain e Application não
@@ -159,6 +160,8 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - Contratos da Api: o tipo que uma action recebe no corpo, quando não é o próprio comando
   ou os dados do domínio, termina em `Request` (`AlterarPessoaRequest`, `ClienteRequest`)
   e monta o comando no método `ParaComando`. É `public`, porque a action pública o recebe.
+  O tipo que uma action devolve no corpo, quando não é o próprio `Dto`, termina em
+  `Response` (`AcessoConcedidoResponse`) e é montado no método `De`; também é `public`.
 - Parâmetros e campos de repositório e da unidade de trabalho têm o nome do tipo sem o
   `I`, para mostrar o papel da dependência: `IPessoaRepository pessoaRepository`,
   `IUnitOfWork unitOfWork` (campo privado: `_pessoaRepository`).
@@ -183,10 +186,19 @@ ou alterar algo. Não contrarie um ADR aceito: proponha um novo ADR que o substi
 - `git add` com arquivos explícitos (nunca `-A` ou `.` sem revisar o `git status`).
 
 ## Comandos
-Executados a partir da raiz do repositório.
+Backend, executados a partir da raiz do repositório:
 - `dotnet tool restore`: restaura as ferramentas locais (dotnet-ef).
 - `dotnet build backend/ERP.slnx`: compila a solução; avisos, inclusive de estilo, viram
   erros.
 - `dotnet test --solution backend/ERP.slnx`: executa os testes (executor MTP, definido no
   `global.json`; sem `--logger`).
 - `dotnet run --project backend/src/ERP.Api`: inicia a API; health check em `/health`.
+
+Frontend, executados em `frontend/`:
+- `npm ci`: instala as dependências exatamente como no `package-lock.json`.
+- `npm start`: inicia o `ng serve` em `http://localhost:4200`, com `/api` repassado à
+  API em `https://localhost:7118` (`proxy.conf.json`).
+- `npm run build`: compila a aplicação em `dist/`.
+- `npm test -- --watch=false`: executa os testes (Vitest) uma vez.
+- `npm run lint`: ESLint; um aviso também reprova (`maxWarnings: 0`).
+- `npm run format:check`: confere a formatação do Prettier; `npm run format` corrige.

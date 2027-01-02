@@ -21,6 +21,10 @@ internal static partial class RespostasDeErro
     internal static Error ConexaoSemHttps { get; } =
         new("Requisicao.ConexaoSemHttps", "A requisição precisa usar uma conexão criptografada (HTTPS).");
 
+    /// <summary>Renovação ou saída sem o cabeçalho contra CSRF, recusada antes de o cookie ser lido (ADR 0009, seção 3).</summary>
+    internal static Error CabecalhoDeSessaoAusente { get; } =
+        new("Requisicao.CabecalhoDeSessaoAusente", "A requisição precisa do cabeçalho X-ERP-Sessao.");
+
     public static ObjectResult Recusa(IReadOnlyList<Error> erros)
     {
         ArgumentNullException.ThrowIfNull(erros);

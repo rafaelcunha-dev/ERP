@@ -23,17 +23,17 @@
 ## 1. Situação atual
 
 - **Módulo atual:** Cadastro de Pessoas
-- **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
+- **Última etapa concluída:** Etapa 07 — Fundação do frontend
 - **Etapa atual:** nenhuma em andamento
-- **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 07 — Fundação do frontend
+- **Progresso geral:** 8 de 10 etapas concluídas; marco arquitetural concluído
+- **Próxima atividade:** abertura da Etapa 08 — Funcionalidade Pessoas no frontend
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
   2027-01-01, com todas as regras do Cadastro de Pessoas e da identidade
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2027-01-01
+- **Última atualização:** 2027-01-02
 
 ---
 
@@ -112,7 +112,7 @@ executada depois dela.
 - ✅ **Etapa 04 — Persistência com isolamento** · Concluída · depende de: Etapa 03 e marco
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
 - ✅ **Etapa 06 — Casos de uso e API de Pessoas** · Concluída · depende de: Etapas 04 e 05
-- ⚪ **Etapa 07 — Fundação do frontend** · Não iniciada · depende de: Etapa 05
+- ✅ **Etapa 07 — Fundação do frontend** · Concluída · depende de: Etapa 05
 - ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
 
@@ -1497,28 +1497,238 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 
 ### Etapa 07 — Fundação do frontend
 
-**Status:** ⚪ Não iniciada.
+**Status:** ✅ Concluída em 2027-01-02, com a integração da branch
+`etapa/07-fundacao-frontend` na `main`. Iniciada em 2027-01-01; atividades 7.1 a 7.7
+concluídas. As correções do fechamento (dois achados do `/code-review`) foram aplicadas na
+própria branch.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
 **Dependências:** Etapa 05.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2027-01-01):
 
-- Projeto Angular `erp-web` em `frontend/`, criado via `npx`, com a versão major fixada.
+- ADR 0009 — Sessão no navegador.
+- Token de renovação em cookie na Api (login, renovação e saída), com os testes
+  ajustados.
+- Projeto Angular `erp-web` em `frontend/`, criado via `npx`, com a versão major fixada,
+  o Angular Material, o ESLint e o Prettier.
 - Estrutura core/shared/features.
 - Login.
 - Interceptor que anexa o token (e nunca a empresa).
 - Guards e layout.
+- Comandos do frontend no `CLAUDE.md` e no README.
 
-**Decisões pendentes:** PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18.
+**Decisões técnicas** (aprovadas em 2027-01-01; a sessão no navegador está no
+[ADR 0009](adr/0009-sessao-no-navegador.md), aceito em 2027-01-01):
+
+- **Versão (PENDÊNCIA-12):** Angular 22, a versão ativa em 2027-01-01 (22.3.4, sem versão
+  23 publicada), com o major fixado no `npx @angular/cli@22` e no `^22` do
+  `package.json`, e o `package-lock.json` versionado. Descartados: versões exatas, sem
+  `^`, e esperar o Angular 23.
+- **Projeto:** workspace direto em `frontend/`, com o nome `erp-web`, sem Git próprio e
+  sem SSR, e estilos em SCSS. Descartado: workspace em `frontend/erp-web/`.
+- **Configuração (PENDÊNCIA-11):** o `.editorconfig` gerado pelo `ng new` é apagado, e
+  vale o da raiz; o `.prettierrc` gerado é mantido; ESLint pelo `angular-eslint`, com as
+  regras recomendadas do Angular e do typescript-eslint; `npm run lint`, com zero avisos,
+  e `npm run format:check` são verificações obrigatórias, como o estilo no build do
+  backend; o `.gitignore` gerado fica em `frontend/`, e a `.vscode/` gerada é apagada.
+  Descartados: manter o `.editorconfig` gerado, o Prettier só no editor, o projeto sem
+  ESLint e a `.vscode/` no repositório.
+- **Biblioteca de componentes (PENDÊNCIA-10):** Angular Material, com o tema
+  personalizado do Material 3 em SCSS; o campo com máscara e o envio da foto, que ele não
+  tem, são decididos na Etapa 08. Descartados: PrimeNG, com licença comercial desde a
+  versão 21 e chave de licença renovada todo ano; só o CDK, com estilos próprios; e CSS
+  com um tema pronto.
+- **Sessão no navegador (PENDÊNCIA-18):** token de acesso só na memória; token de
+  renovação em cookie `HttpOnly`, `Secure` e `SameSite=Strict`, restrito a
+  `/api/identidade`, gravado pela Api no login e na renovação, fora do corpo, e lido na
+  renovação e na saída, que exigem um cabeçalho próprio contra CSRF; as renovações de abas
+  diferentes são feitas uma de cada vez (`navigator.locks`), para que a rotação não
+  encerre a sessão (RN-ID-12). A mudança fica na Api, sem alterar as regras da sessão; a
+  Application da Identidade só passa a informar o fim da sessão, usado no prazo do
+  cookie. O ADR 0009 completa o
+  [ADR 0005](adr/0005-identidade-e-autenticacao.md), que deixou a guarda para esta etapa,
+  e registra a premissa de que, na publicação, o frontend e a API ficam na mesma origem
+  ou no mesmo site. Descartados: os dois tokens só na memória e o token de renovação no
+  `sessionStorage` ou no `localStorage`.
+- **Conexão no desenvolvimento:** proxy do `ng serve` de `/api` para
+  `https://localhost:7118`, sem CORS na API; o `ng serve` roda em `http://localhost:4200`,
+  e o trecho até a API é HTTPS ([ADR 0008](adr/0008-conexao-so-por-https.md)).
+  Descartados: CORS na API e HTTPS no `ng serve` com o certificado do .NET exportado.
+- **Estado e estrutura:** serviço da sessão com signals, sem biblioteca de estado; pastas
+  `core/` (sessão, HTTP, guards e layout), `shared/` e `features/` (login e início, com
+  lazy loading); locale `pt-BR`. Descartado: NgRx.
+- **Interceptor:** anexa o token só às chamadas relativas a `/api/`, exceto
+  `api/identidade/*`, e nunca anexa a empresa; renova sob demanda, quando o token vence em
+  menos de 30 segundos e uma vez depois de um 401, com uma única repetição da requisição;
+  com a renovação recusada, a sessão é limpa e o usuário vai para o login. Descartado:
+  token em toda requisição e renovação por temporizador.
+- **Rotas e layout:** `/login` aberta; as demais rotas dentro do layout, com o guard que
+  tenta restaurar a sessão pelo cookie e guarda o endereço pedido, aceito depois só se for
+  rota interna; barra com o nome do usuário, a razão social da empresa e Sair; menu
+  lateral; o login mostra a mensagem da recusa da API, sem repetir as regras da RF-ID-01.
+  Descartado: layout só com a barra até a Etapa 08.
+- **Testes:** Vitest com `TestBed` e o `HttpTestingController`, no `ng test`, e cada teste
+  cita o critério CA-E07 que cobre; ponta a ponta na Etapa 09; o fluxo real é verificado
+  manualmente (CA-E07-15). Descartado: testes de ponta a ponta já nesta etapa.
+- **Comprovação:** todo teste novo, do backend e do frontend, é comprovado falhando com
+  uma alteração descartável, desfeita antes do commit.
+
+**Atividades** (planejamento aprovado em 2027-01-01):
+
+- [x] **7.1** — Planejamento no roteiro · Concluída em 2027-01-01
+- [x] **7.2** — ADR 0009 (sessão no navegador), com o status *Proposta*, aceito antes do
+  código · Concluída em 2027-01-01
+- [x] **7.3** — Token de renovação em cookie na Api · Concluída em 2027-01-01
+  - A Application informa o fim da sessão, usado só no prazo do cookie; o corpo do login
+    e da renovação passa a ser o `AcessoConcedidoResponse`, da Api, sem o token de
+    renovação.
+  - Convenção do `Response` acrescentada ao `CLAUDE.md`.
+- [x] **7.4** — Criação e configuração do projeto · Concluída em 2027-01-01
+  - Roboto servida pelo próprio ERP, sem o Google Fonts; a origem dos ícones fica para
+    a atividade 7.6.
+  - ESLint com os conjuntos gerados pelo `angular-eslint` e nenhum aviso aceito.
+  - Real (`BRL`) como moeda padrão, junto com o locale `pt-BR`.
+  - Scripts de instalação de quatro dependências indiretas negados no `package.json`.
+- [x] **7.5** — Sessão e interceptor · Concluída em 2027-01-01
+  - Inclui o proxy do `ng serve`, previsto para a 7.4 e não feito nela.
+  - A renovação é compartilhada pelas chamadas da mesma aba; só as recusas da API
+    encerram a sessão, e com o servidor indisponível ela continua.
+  - A mensagem da recusa vai para o login no estado da navegação, fora do endereço.
+  - Sem `navigator.locks`, a renovação é feita sem o bloqueio entre abas (gatilho de
+    revisão do ADR 0009).
+- [x] **7.6** — Login, guards e layout · Concluída em 2027-01-02
+  - Ícones em SVG do pacote `@material-symbols/svg-400`, servidos pelo próprio ERP: o
+    build copia só os ícones listados no `angular.json`, sem o Google Fonts.
+  - O endereço pedido vai no parâmetro `retorno` do login e só é aceito quando é rota
+    interna; com o servidor indisponível, o guard leva ao login com a mensagem própria.
+  - Menu lateral fixo, com o item "Início"; o menu em telas estreitas, o tema e uma
+    página "não encontrada" ficam para a Etapa 08, e um endereço inexistente leva ao
+    início.
+  - Formulário reativo no login, sem as regras da RF-ID-01 no frontend.
+- [x] **7.7** — Fechamento · Concluída em 2027-01-02
+  - O Sair passa pelo bloqueio entre abas e espera a renovação em andamento.
+  - A renovação recusada com 403 leva ao login com a mensagem da API; só o 401 vai sem
+    mensagem.
+
+Os critérios de aceitação técnicos da etapa (CA-E07-01 a CA-E07-15) são verificados nas
+atividades 7.3 a 7.7.
+
+Na atividade 7.3, em 2027-01-01, foram validados:
+
+- **CA-E07-03:** o login aceito grava o cookie `erp-renovacao` com `HttpOnly`, `Secure`,
+  `SameSite=Strict`, `Path=/api/identidade` e o prazo no fim da sessão, e o corpo traz só
+  o token de acesso, o prazo dele, o nome do usuário e a razão social da empresa; as
+  recusas do login não gravam o cookie.
+- **CA-E07-04:** a renovação sem corpo, só com o cookie e o cabeçalho próprio, troca o
+  cookie sem estender o prazo; o cookie anterior, apresentado de novo, é recusado e
+  encerra a sessão, e a renovação sem o cookie recebe a recusa da sessão encerrada.
+- **CA-E07-05:** a saída responde 204 e apaga o cookie com o mesmo `Path`, e a renovação
+  com o token anterior é recusada; sem o cookie, ou com um valor nunca emitido, a saída
+  também responde 204.
+- **CA-E07-06:** sem o cabeçalho próprio, a renovação e a saída recebem 400 com o erro
+  `Requisicao.CabecalhoDeSessaoAusente`, sem `Set-Cookie`, e o mesmo token continua
+  renovando.
+
+Cada critério foi comprovado com uma alteração descartável no controller, desfeita antes
+do commit: o cookie sem `HttpOnly` ou sem prazo, o DTO no corpo, a renovação e a saída
+sem conferir o cabeçalho e a saída sem apagar o cookie.
+
+Na atividade 7.4, em 2027-01-01, foram validados:
+
+- **CA-E07-01:** os pacotes `@angular/*` estão no major 22, o `package-lock.json` está
+  versionado, o `frontend/` não tem Git próprio nem SSR, e o build, os testes, o lint e
+  a conferência da formatação terminam sem erro e sem aviso.
+- **CA-E07-02:** aspas duplas e uma linha acima de 100 caracteres reprovam o
+  `format:check`, e um `any` explícito e um aviso reprovam o `lint`; não existem
+  `frontend/.editorconfig` nem `frontend/.vscode/`, e o `.angular/cache` é ignorado.
+- **CA-E07-14:** datas, números e valores em reais saem no formato `pt-BR`
+  (`31/12/2026`, `1.234,56` e `R$ 1.234,56`).
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+o locale retirado, e o código fora do formato e das regras do ESLint.
+
+Na atividade 7.5, em 2027-01-01, foram validados:
+
+- **CA-E07-07:** só as chamadas a `/api/`, fora de `/api/identidade/`, levam o token, e
+  nenhuma recebe a empresa, outro cabeçalho ou parâmetro do interceptor; os endereços
+  externos e os sem a barra inicial saem sem o token.
+- **CA-E07-08:** o token que vence em menos de 30 segundos é renovado antes da chamada;
+  depois de um 401, a chamada é renovada e repetida uma só vez, e o segundo 401 chega a
+  quem chamou.
+- **CA-E07-09**, na parte do interceptor: a renovação recusada limpa a sessão e leva ao
+  login com o `title` da recusa; a tela que o mostra é da atividade 7.6.
+- **CA-E07-10:** duas instâncias do bloqueio entre abas, com o mesmo gerenciador, fazem
+  a renovação uma de cada vez, com o nome `erp-renovacao`.
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+o token para qualquer endereço, a renovação fora do bloqueio, a repetição em laço e a
+navegação ausente, entre outras.
+
+Na atividade 7.6, em 2027-01-01, foram validados:
+
+- **CA-E07-09**, na parte de tela: a mensagem recebida no estado da navegação aparece
+  no login, e um valor que não é texto é ignorado.
+- **CA-E07-11:** sem sessão na memória, o guard renova pelo cookie e abre a rota; com a
+  renovação recusada, leva ao login com o endereço pedido no `retorno`, e com o servidor
+  indisponível, também com a mensagem própria; depois do login aceito, volta ao endereço
+  pedido, e `//exemplo.com`, `/\exemplo.com`, `https://exemplo.com` e um valor ausente
+  levam ao início; com sessão, `/login` e um endereço inexistente levam ao início.
+- **CA-E07-12:** o Entrar fica desabilitado até a resposta; a recusa mostra o `title`
+  da API, inclusive no 429, e a API fora do ar mostra a mensagem de servidor
+  indisponível; o e-mail vazio é enviado e recusado pela API.
+- **CA-E07-13:** a barra mostra o nome do usuário, a razão social da empresa e o Sair,
+  e o menu tem o item "Início"; o Sair chama a saída da API, limpa a memória e vai para
+  o login, também quando a chamada falha ou o servidor não responde.
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+a regra do retorno aceitando `//` e `/\`, as rotas sem os guards, o Entrar sem o
+`disabled` e o Sair sem a saída pela API, entre outras.
+
+Na atividade 7.7, em 2027-01-02, foram validados:
+
+- **CA-E07-15:** com a API e o `ng serve` rodando, o login no navegador abriu o layout; a
+  página recarregada e uma segunda aba continuaram com a sessão; depois de mais de 15
+  minutos, as duas seguiram funcionando, com a renovação aceita; depois do Sair, a rota
+  protegida levou ao login; o `document.cookie` não mostrou o token de renovação, e as
+  requisições não levaram a empresa. Verificação manual, feita pelo desenvolvedor.
+- **CA-E07-11**, com a correção do fechamento: a renovação recusada com 403 leva ao login
+  com o `retorno` e a mensagem da API.
+- **CA-E07-13**, com a correção do fechamento: o Sair pedido durante uma renovação espera
+  ela terminar, e a sessão não volta.
+
+Os dois testes novos foram comprovados falhando antes da correção.
+
+**Pontos da atividade 7.7:**
+
+- O `/security-review` da etapa não teve achados.
+- Do `/code-review`, foram corrigidos na branch o Sair desfeito por uma renovação em
+  andamento e o login sem a mensagem do 403; não se confirmou, no `ng serve` sem a API, a
+  resposta 500 do proxy (ele responde 502, já tratado como servidor indisponível); ficaram
+  para a Etapa 08 o `retorno` na ida ao login pelo interceptor (PENDÊNCIA-24) e o relógio
+  da máquina adiantado (PENDÊNCIA-25).
+
+**Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
+PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".
 
 **Ponto da atividade 5.6:** o token de renovação vai e volta no corpo JSON. A etapa decide
 onde o frontend o guarda, por exemplo só em memória, e reavalia o cookie `HttpOnly`.
+Decidido no planejamento, em 2027-01-01: cookie `HttpOnly` (decisões técnicas, "Sessão no
+navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 
-**Definition of Done:**
+**Definition of Done** (aprovada em 2027-01-01):
 
-- [ ] `ng build` e `npm test` verdes.
+- [x] `dotnet build` e `dotnet test` verdes, sem avisos.
+- [x] `ng build`, `npm test`, `npm run lint` e `npm run format:check` verdes, sem avisos.
+- [x] CA-E07-01 a CA-E07-15 validados, com a evidência registrada.
+- [x] ADR 0009 com o status *Aceita* antes do código da atividade 7.3, e a tabela de ADRs
+  do `CLAUDE.md` atualizada.
+- [x] PENDÊNCIA-10, PENDÊNCIA-11, PENDÊNCIA-12 e PENDÊNCIA-18 em "Resolvidas".
+- [x] `CLAUDE.md` e README com os comandos do frontend; README com o Angular Material na
+  stack; seção 8 deste roteiro com as verificações do frontend.
+- [x] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [x] Etapa integrada à `main`.
 
 ---
 
@@ -1537,6 +1747,8 @@ onde o frontend o guarda, por exemplo só em memória, e reavalia o cookie `Http
 - Testes de componentes e serviços com Vitest.
 
 A forma do formulário depende da PENDÊNCIA-01, da DECISÃO-01 e das RN-15 a RN-23 dos requisitos.
+
+**Decisões pendentes:** PENDÊNCIA-24 e PENDÊNCIA-25, surgidas no fechamento da Etapa 07.
 
 **Definition of Done:**
 
@@ -1587,33 +1799,6 @@ registrada:
   de um módulo ou camada, ou alguém provavelmente vai perguntar "por que foi feito assim?";
 - caso contrário, no documento da etapa correspondente (por exemplo, nos requisitos).
 
-### Etapa 07 — Frontend
-
-**PENDÊNCIA-10 — Biblioteca de componentes de interface**
-
-- **Resolução:** Etapa 07.
-- **Alternativas:** Angular Material ou PrimeNG.
-
-**PENDÊNCIA-11 — Configuração do frontend**
-
-- **Descrição:** destino do `.editorconfig` gerado pelo `ng new`; configuração de Prettier e
-  ESLint.
-- **Resolução:** Etapa 07.
-
-**PENDÊNCIA-12 — Versão do Angular**
-
-- **Descrição:** confirmar que o Angular 22 continua sendo a versão ativa.
-- **Resolução:** Etapa 07.
-
-**PENDÊNCIA-18 — Guarda do token de renovação no frontend**
-
-- **Descrição:** a API emite um token de renovação rotativo, válido por até 12 horas
-  (decisões técnicas da Etapa 05). Falta definir como o frontend o guarda e como a API o
-  entrega, por exemplo em cookie `HttpOnly` ou só na memória da aplicação, considerando
-  os riscos de XSS e de CSRF.
-- **Resolução:** Etapa 07.
-- **Origem:** planejamento da Etapa 05, em 2026-12-27.
-
 ### Revisão da metodologia de trabalho
 
 **PENDÊNCIA-14 — Skills e biblioteca de prompts reutilizáveis**
@@ -1622,6 +1807,28 @@ registrada:
   ser oferecidos também como Skills do Claude Code e se vale manter uma biblioteca de
   modelos de prompt para iniciar, verificar e fechar atividades.
 - **Resolução:** avaliação posterior, em decisão separada.
+
+### Etapa 08 — Funcionalidade Pessoas no frontend
+
+**PENDÊNCIA-24 — Endereço pedido na ida ao login pelo interceptor**
+
+- **Descrição:** quando a renovação é recusada durante uma chamada à API, o interceptor
+  leva ao login com a mensagem, mas sem o `retorno`; depois do login, o usuário vai para
+  o início, e não para a tela em que estava.
+- **Resolução:** Etapa 08, quando existirem telas além do início.
+- **Alternativas a avaliar:** o `retorno` com o endereço atual, pela mesma regra do
+  guard da sessão.
+- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
+
+**PENDÊNCIA-25 — Relógio da máquina adiantado**
+
+- **Descrição:** o frontend compara o prazo do token de acesso, informado pela API, com
+  o relógio da máquina; com o relógio adiantado mais de cerca de 14,5 minutos, toda
+  chamada à API renova a sessão antes, sem erro, mas com o dobro de chamadas.
+- **Resolução:** Etapa 08.
+- **Alternativas a avaliar:** guardar o tempo restante do token, medido na chegada da
+  resposta, em vez do horário absoluto.
+- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
 
 ### Adiadas
 
@@ -1766,6 +1973,27 @@ registrada:
   trocar a chave clusterizada. Custo aceito: as tabelas ocupam mais páginas do que
   ocupariam com inserções no fim do índice; na primeira medição, o índice clusterizado da
   pessoa tinha 47.448 páginas como gerado e 30.838 reconstruído.
+- **PENDÊNCIA-12 — Versão do Angular:** resolvida em 2027-01-01 nas decisões técnicas da
+  Etapa 07 ("Versão"): Angular 22, a versão ativa (22.3.4 em 2027-01-01, sem versão 23
+  publicada), com o major fixado. A hipótese foi confirmada.
+- **PENDÊNCIA-11 — Configuração do frontend:** resolvida em 2027-01-01 nas decisões
+  técnicas da Etapa 07 ("Configuração"): o `.editorconfig` gerado pelo `ng new` é
+  apagado, e vale o da raiz; o Prettier gerado é mantido, e o ESLint entra pelo
+  `angular-eslint`, os dois verificados sem tolerância. Alternativas descartadas: manter
+  o `.editorconfig` gerado, o Prettier só no editor e o projeto sem ESLint.
+- **PENDÊNCIA-10 — Biblioteca de componentes de interface:** resolvida em 2027-01-01 nas
+  decisões técnicas da Etapa 07 ("Biblioteca de componentes"): Angular Material, com o
+  tema em SCSS. Alternativa descartada: PrimeNG, que desde a versão 21 tem licença
+  comercial, com chave de licença renovada todo ano. Custo aceito: o campo com máscara e
+  o envio de arquivo ficam por conta do projeto, na Etapa 08.
+- **PENDÊNCIA-18 — Guarda do token de renovação no frontend:** resolvida em 2027-01-01
+  nas decisões técnicas da Etapa 07 ("Sessão no navegador") e registrada no
+  [ADR 0009](adr/0009-sessao-no-navegador.md): token de acesso na memória e token de
+  renovação em cookie
+  `HttpOnly`, `Secure` e `SameSite=Strict`, com um cabeçalho próprio contra CSRF.
+  Alternativas descartadas: os dois tokens só na memória e o token de renovação no
+  `sessionStorage` ou no `localStorage`. Custo aceito: a Api muda nesta etapa, e a
+  publicação fica presa à mesma origem ou ao mesmo site.
 
 ---
 
@@ -1775,7 +2003,8 @@ Uma etapa só é concluída com o build e os testes verdes em **todos os projeto
 naquele momento**:
 
 - **Backend**, a partir da Etapa 02: `dotnet build` e `dotnet test`.
-- **Frontend**, só depois de o projeto ser criado na Etapa 07: `ng build` e `npm test`.
+- **Frontend**, só depois de o projeto ser criado na Etapa 07: `ng build`, `npm test`,
+  `npm run lint` e `npm run format:check`.
 
 Antes de existirem projetos (Etapas 00 e 01), não há build nem testes a executar.
 

@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
-using ERP.Identidade.Application;
+using ERP.Api.Identidade;
 using ERP.Identidade.Application.Usuarios;
 using ERP.Identidade.Domain;
 using ERP.SharedKernel;
@@ -33,7 +33,7 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     [Fact]
     public async Task Com_o_token_do_login_responde_200_com_o_usuario()
     {
-        (_, Usuario usuario, AcessoConcedidoDto acesso) = await EntrarComUsuarioNovoAsync();
+        (_, Usuario usuario, AcessoConcedidoResponse acesso) = await EntrarComUsuarioNovoAsync();
 
         using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
 
@@ -98,7 +98,7 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     [Trait("CA", "CA-ID-67")]
     public async Task Depois_do_bloqueio_do_usuario_o_token_ja_emitido_continua_aceito()
     {
-        (_, Usuario usuario, AcessoConcedidoDto acesso) = await EntrarComUsuarioNovoAsync();
+        (_, Usuario usuario, AcessoConcedidoResponse acesso) = await EntrarComUsuarioNovoAsync();
         await api.AlterarAsync<Usuario>(usuario.Id, u => Assert.True(u.Bloquear().IsSuccess), Cancelamento);
 
         using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
@@ -110,7 +110,7 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     [Fact]
     public async Task Depois_da_suspensao_da_empresa_o_token_ja_emitido_continua_aceito()
     {
-        (Empresa empresa, _, AcessoConcedidoDto acesso) = await EntrarComUsuarioNovoAsync();
+        (Empresa empresa, _, AcessoConcedidoResponse acesso) = await EntrarComUsuarioNovoAsync();
         await api.AlterarAsync<Empresa>(empresa.Id, e => Assert.True(e.Suspender().IsSuccess), Cancelamento);
 
         using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
@@ -122,9 +122,11 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     [Trait("CA", "CA-ID-80")]
     public async Task Depois_da_saida_o_token_de_acesso_da_sessao_continua_aceito()
     {
-        (_, _, AcessoConcedidoDto acesso) = await EntrarComUsuarioNovoAsync();
-        using HttpResponseMessage saida = await _cliente.PostAsJsonAsync(
-            "/api/identidade/saida", new { tokenDeRenovacao = acesso.TokenDeRenovacao }, Cancelamento);
+        (_, _, AcessoConcedidoResponse acesso) = await EntrarComUsuarioNovoAsync();
+
+        // Sem corpo: o cliente envia o cookie gravado no login, e o cabeçalho próprio vai no pedido (ADR 0009).
+        using HttpRequestMessage pedido = new(HttpMethod.Post, "/api/identidade/saida") { Headers = { { "X-ERP-Sessao", "1" } } };
+        using HttpResponseMessage saida = await _cliente.SendAsync(pedido, Cancelamento);
         Assert.Equal(HttpStatusCode.NoContent, saida.StatusCode);
 
         using HttpResponseMessage resposta = await UsarAsync(acesso.TokenDeAcesso);
@@ -137,7 +139,7 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     [Trait("CA", "CA-ID-105")]
     public async Task Depois_da_redefinicao_de_senha_o_token_ja_emitido_continua_aceito()
     {
-        (_, Usuario usuario, AcessoConcedidoDto acesso) = await EntrarComUsuarioNovoAsync();
+        (_, Usuario usuario, AcessoConcedidoResponse acesso) = await EntrarComUsuarioNovoAsync();
         await using (AsyncServiceScope escopo = api.Services.CreateAsyncScope())
         {
             Result redefinicao = await escopo.ServiceProvider.GetRequiredService<RedefinirSenhaHandler>()
@@ -153,13 +155,14 @@ public class ValidacaoDoTokenTests(ApiDeTeste api)
     private Task<HttpResponseMessage> UsarAsync(string token) =>
         ApiDeTeste.GetComTokenAsync(_cliente, $"/{EndpointDeTeste.Rota}", token, Cancelamento);
 
-    private async Task<(Empresa Empresa, Usuario Usuario, AcessoConcedidoDto Acesso)> EntrarComUsuarioNovoAsync()
+    private async Task<(Empresa Empresa, Usuario Usuario, AcessoConcedidoResponse Acesso)> EntrarComUsuarioNovoAsync()
     {
         (Empresa empresa, Usuario usuario) = await api.CadastrarAsync(cancellationToken: Cancelamento);
         using HttpResponseMessage resposta = await _cliente.PostAsJsonAsync(
             "/api/identidade/login", new { email = usuario.Email, senha = ApiDeTeste.Senha }, Cancelamento);
         resposta.EnsureSuccessStatusCode();
-        AcessoConcedidoDto acesso = (await resposta.Content.ReadFromJsonAsync<AcessoConcedidoDto>(JsonSerializerOptions.Web, Cancelamento))!;
+        AcessoConcedidoResponse acesso =
+            (await resposta.Content.ReadFromJsonAsync<AcessoConcedidoResponse>(JsonSerializerOptions.Web, Cancelamento))!;
         return (empresa, usuario, acesso);
     }
 }

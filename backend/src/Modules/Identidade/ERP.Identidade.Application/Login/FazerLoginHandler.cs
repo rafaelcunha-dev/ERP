@@ -61,10 +61,11 @@ public sealed class FazerLoginHandler(
         DateTimeOffset agora = relogio.GetUtcNow();
         TokenDeAcesso acesso = emissor.Emitir(usuario, agora);
         TokenDeRenovacao renovacao = gerador.Gerar();
-        sessaoRepository.Adicionar(Sessao.Abrir(usuario, renovacao.Hash, agora));
+        Sessao sessao = Sessao.Abrir(usuario, renovacao.Hash, agora);
+        sessaoRepository.Adicionar(sessao);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<AcessoConcedidoDto>.Success(
-            new AcessoConcedidoDto(acesso.Valor, acesso.ExpiraEm, renovacao.Valor, usuario.Nome, empresa.RazaoSocial));
+        return Result<AcessoConcedidoDto>.Success(new AcessoConcedidoDto(
+            acesso.Valor, acesso.ExpiraEm, renovacao.Valor, sessao.ExpiraEm, usuario.Nome, empresa.RazaoSocial));
     }
 }

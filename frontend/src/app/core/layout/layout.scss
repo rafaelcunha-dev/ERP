@@ -1,0 +1,40 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.barra {
+  gap: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.marca {
+  font: var(--mat-sys-title-large);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.usuario {
+  font: var(--mat-sys-label-large);
+}
+
+.empresa {
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.corpo {
+  flex: 1;
+}
+
+.menu {
+  width: 240px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.conteudo {
+  padding: 24px;
+}
