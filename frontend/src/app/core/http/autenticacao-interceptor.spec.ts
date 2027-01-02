@@ -33,6 +33,7 @@ describe('autenticacaoInterceptor', () => {
   let http: HttpClient;
   let api: HttpTestingController;
   let sessao: Sessao;
+  let router: Router;
   let navegar: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -49,7 +50,8 @@ describe('autenticacaoInterceptor', () => {
     http = TestBed.inject(HttpClient);
     api = TestBed.inject(HttpTestingController);
     sessao = TestBed.inject(Sessao);
-    navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    router = TestBed.inject(Router);
+    navegar = vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -121,6 +123,7 @@ describe('autenticacaoInterceptor', () => {
   });
 
   // CA-E07-09 — renovação recusada limpa a sessão e leva ao login com a mensagem
+  // CA-E08-01 — a partir do início, o login vai sem o retorno
   it('vai para o login com a mensagem da API quando a renovação é recusada', () => {
     entrarCom(acesso('token-1', 10));
     let erro: HttpErrorResponse | undefined;
@@ -133,8 +136,41 @@ describe('autenticacaoInterceptor', () => {
     api.expectNone('/api/pessoas');
     expect(sessao.ativa()).toBe(false);
     expect(navegar).toHaveBeenCalledWith(['/login'], {
+      queryParams: {},
       state: { mensagem: 'Sessão encerrada. Entre novamente.' },
     });
+    expect(erro?.status).toBe(401);
+  });
+
+  // CA-E08-01 — renovação recusada: login com a tela atual no retorno e a mensagem
+  it('vai para o login com a tela atual no retorno quando a renovação é recusada', () => {
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/pessoas?busca=maria&pagina=2');
+    entrarCom(acesso('token-1', 10));
+
+    http.get('/api/pessoas').subscribe({ error: () => undefined });
+    api
+      .expectOne('/api/identidade/renovacao')
+      .flush(PROBLEMA_401, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navegar).toHaveBeenCalledWith(['/login'], {
+      queryParams: { retorno: '/pessoas?busca=maria&pagina=2' },
+      state: { mensagem: 'Sessão encerrada. Entre novamente.' },
+    });
+  });
+
+  // CA-E08-01 — já no login, nenhuma navegação nova; o erro chega a quem chamou
+  it('não navega de novo quando a renovação é recusada já no login', () => {
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/login?retorno=%2Fpessoas');
+    entrarCom(acesso('token-1', 10));
+    let erro: HttpErrorResponse | undefined;
+
+    http.get('/api/pessoas').subscribe({ error: (e: HttpErrorResponse) => (erro = e) });
+    api
+      .expectOne('/api/identidade/renovacao')
+      .flush(PROBLEMA_401, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navegar).not.toHaveBeenCalled();
+    expect(sessao.ativa()).toBe(false);
     expect(erro?.status).toBe(401);
   });
 
