@@ -9,7 +9,8 @@ import { INICIO, PARAMETRO_DE_RETORNO } from './endereco-de-retorno';
 /**
  * Abre a rota só com sessão. Sem ela na memória, como numa página recarregada, tenta restaurar
  * pelo cookie; recusada a renovação, vai para o login com o endereço pedido no `retorno`. Com o
- * servidor indisponível, leva também a mensagem, no estado da navegação, fora do endereço.
+ * acesso impedido (403) ou o servidor indisponível, leva também a mensagem, no estado da
+ * navegação, fora do endereço.
  */
 export const sessaoExigidaGuard: CanActivateFn = (_rota, estado) => {
   const sessao = inject(Sessao);
@@ -24,9 +25,9 @@ export const sessaoExigidaGuard: CanActivateFn = (_rota, estado) => {
   return sessao.renovar().pipe(
     map(() => true),
     catchError((erro: unknown) =>
-      // A recusa da API (4xx) é o caso de quem nunca entrou ou já saiu: login, sem mensagem.
+      // A sessão encerrada (401) é o caso de quem nunca entrou ou já saiu: login, sem mensagem.
       of(
-        recusadaPelaApi(erro)
+        sessaoEncerrada(erro)
           ? login
           : new RedirectCommand(login, { state: { mensagem: mensagemDe(erro) } }),
       ),
@@ -38,8 +39,8 @@ function retornoPara(url: string): Params {
   return url === INICIO ? {} : { [PARAMETRO_DE_RETORNO]: url };
 }
 
-function recusadaPelaApi(erro: unknown): boolean {
-  return erro instanceof HttpErrorResponse && erro.status >= 400 && erro.status < 500;
+function sessaoEncerrada(erro: unknown): boolean {
+  return erro instanceof HttpErrorResponse && erro.status === 401;
 }
 
 function mensagemDe(erro: unknown): string {

@@ -28,6 +28,8 @@ const ACESSO: AcessoConcedido = {
 
 const PROBLEMA_401 = { title: 'Sessão encerrada. Entre novamente.', status: 401, erros: [] };
 
+const PROBLEMA_403 = { title: 'O acesso da empresa está suspenso.', status: 403, erros: [] };
+
 describe('sessaoExigidaGuard', () => {
   let api: HttpTestingController;
   let router: Router;
@@ -102,6 +104,16 @@ describe('sessaoExigidaGuard', () => {
     );
 
     expect(router.url).toBe('/login');
+  });
+
+  // CA-E07-11 — acesso impedido (403): login com o retorno e a mensagem da API
+  it('vai para o login com a mensagem da API quando o acesso está impedido', async () => {
+    await navegarComRenovacao('/pessoas', (pedido) =>
+      pedido.flush(PROBLEMA_403, { status: 403, statusText: 'Forbidden' }),
+    );
+
+    expect(router.url).toBe('/login?retorno=%2Fpessoas');
+    expect(estadoDaNavegacao()).toEqual({ mensagem: 'O acesso da empresa está suspenso.' });
   });
 
   // CA-E07-11 — servidor indisponível: login com o retorno e a mensagem fora do endereço
