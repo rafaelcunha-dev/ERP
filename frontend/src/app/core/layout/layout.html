@@ -1,0 +1,34 @@
+<mat-toolbar class="barra">
+  <span class="marca">ERP</span>
+  <span class="espaco"></span>
+  <span class="usuario">{{ nomeDoUsuario() }}</span>
+  <span class="empresa">{{ razaoSocialDaEmpresa() }}</span>
+  <button matButton type="button" class="sair" [disabled]="saindo()" (click)="sair()">
+    <mat-icon svgIcon="logout" />
+    Sair
+  </button>
+</mat-toolbar>
+
+<mat-sidenav-container class="corpo">
+  <mat-sidenav class="menu" mode="side" opened>
+    <mat-nav-list aria-label="Menu principal">
+      <a
+        mat-list-item
+        routerLink="/"
+        routerLinkActive
+        #inicio="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [activated]="inicio.isActive"
+      >
+        <mat-icon matListItemIcon svgIcon="home" />
+        <span matListItemTitle>Início</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <main class="conteudo">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
