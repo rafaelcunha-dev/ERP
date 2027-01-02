@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatIconRegistry } from '@angular/material/icon';
 import { appConfig } from './app.config';
 import { Sessao } from './core/sessao/sessao';
 
@@ -40,6 +41,16 @@ describe('appConfig', () => {
     const pessoas = api.expectOne('/api/pessoas');
     expect(pessoas.request.headers.get('Authorization')).toBe('Bearer token-1');
     pessoas.flush([]);
+    api.verify();
+  });
+
+  // D3 (7.6) — o resolvedor dos ícones é registrado pelo appConfig
+  it('registra o resolvedor dos ícones servidos pelo próprio ERP', () => {
+    const api = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(MatIconRegistry).getNamedSvgIcon('home').subscribe();
+
+    api.expectOne('icones/home.svg').flush('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
     api.verify();
   });
 

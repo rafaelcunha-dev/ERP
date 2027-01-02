@@ -28,6 +28,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{home,logout}.svg",
+                "input": "node_modules/@material-symbols/svg-400/outlined",
+                "output": "icones"
               }
             ],
             "styles": [

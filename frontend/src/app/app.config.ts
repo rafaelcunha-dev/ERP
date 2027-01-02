@@ -5,11 +5,13 @@ import {
   ApplicationConfig,
   DEFAULT_CURRENCY_CODE,
   LOCALE_ID,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { autenticacaoInterceptor } from './core/http/autenticacao-interceptor';
+import { registrarIcones } from './core/layout/icones';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -18,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([autenticacaoInterceptor])),
+    provideAppInitializer(registrarIcones),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
   ],
