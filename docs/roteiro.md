@@ -26,14 +26,14 @@
 - **Última etapa concluída:** Etapa 06 — Casos de uso e API de Pessoas
 - **Etapa atual:** Etapa 07 — Fundação do frontend, em andamento
 - **Progresso geral:** 7 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 7.6 — Login, guards e layout
+- **Próxima atividade:** 7.7 — Fechamento
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
   2027-01-01, com todas as regras do Cadastro de Pessoas e da identidade
 - **Bloqueios:** nenhum
 - **Pré-condição:** cada atividade começa somente com aprovação explícita do desenvolvedor
-- **Última atualização:** 2027-01-01
+- **Última atualização:** 2027-01-02
 
 ---
 
@@ -1498,7 +1498,7 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
 ### Etapa 07 — Fundação do frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/07-fundacao-frontend`. Iniciada em
-2027-01-01; atividades 7.1 a 7.5 concluídas.
+2027-01-01; atividades 7.1 a 7.6 concluídas.
 
 **Objetivo:** criar a base da aplicação Angular, com estrutura, autenticação e navegação.
 
@@ -1596,7 +1596,15 @@ aceitá-las, e diz que o `papel` ausente vale todos os papéis.
   - A mensagem da recusa vai para o login no estado da navegação, fora do endereço.
   - Sem `navigator.locks`, a renovação é feita sem o bloqueio entre abas (gatilho de
     revisão do ADR 0009).
-- [ ] **7.6** — Login, guards e layout
+- [x] **7.6** — Login, guards e layout · Concluída em 2027-01-02
+  - Ícones em SVG do pacote `@material-symbols/svg-400`, servidos pelo próprio ERP: o
+    build copia só os ícones listados no `angular.json`, sem o Google Fonts.
+  - O endereço pedido vai no parâmetro `retorno` do login e só é aceito quando é rota
+    interna; com o servidor indisponível, o guard leva ao login com a mensagem própria.
+  - Menu lateral fixo, com o item "Início"; o menu em telas estreitas, o tema e uma
+    página "não encontrada" ficam para a Etapa 08, e um endereço inexistente leva ao
+    início.
+  - Formulário reativo no login, sem as regras da RF-ID-01 no frontend.
 - [ ] **7.7** — Fechamento
 
 Os critérios de aceitação técnicos da etapa (CA-E07-01 a CA-E07-15) são verificados nas
@@ -1652,6 +1660,26 @@ Na atividade 7.5, em 2027-01-01, foram validados:
 Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
 o token para qualquer endereço, a renovação fora do bloqueio, a repetição em laço e a
 navegação ausente, entre outras.
+
+Na atividade 7.6, em 2027-01-01, foram validados:
+
+- **CA-E07-09**, na parte de tela: a mensagem recebida no estado da navegação aparece
+  no login, e um valor que não é texto é ignorado.
+- **CA-E07-11:** sem sessão na memória, o guard renova pelo cookie e abre a rota; com a
+  renovação recusada, leva ao login com o endereço pedido no `retorno`, e com o servidor
+  indisponível, também com a mensagem própria; depois do login aceito, volta ao endereço
+  pedido, e `//exemplo.com`, `/\exemplo.com`, `https://exemplo.com` e um valor ausente
+  levam ao início; com sessão, `/login` e um endereço inexistente levam ao início.
+- **CA-E07-12:** o Entrar fica desabilitado até a resposta; a recusa mostra o `title`
+  da API, inclusive no 429, e a API fora do ar mostra a mensagem de servidor
+  indisponível; o e-mail vazio é enviado e recusado pela API.
+- **CA-E07-13:** a barra mostra o nome do usuário, a razão social da empresa e o Sair,
+  e o menu tem o item "Início"; o Sair chama a saída da API, limpa a memória e vai para
+  o login, também quando a chamada falha ou o servidor não responde.
+
+Cada critério foi comprovado com uma alteração descartável, desfeita antes do commit:
+a regra do retorno aceitando `//` e `/\`, as rotas sem os guards, o Entrar sem o
+`disabled` e o Sair sem a saída pela API, entre outras.
 
 **Decisões pendentes:** nenhuma; a PENDÊNCIA-10, a PENDÊNCIA-11, a PENDÊNCIA-12 e a
 PENDÊNCIA-18 foram decididas em 2027-01-01 e estão em "Resolvidas".
