@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 07 — Fundação do frontend
 - **Etapa atual:** Etapa 08 — Funcionalidade Pessoas no frontend, em andamento
 - **Progresso geral:** 8 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 8.2 — Sessão
+- **Próxima atividade:** 8.3 — Layout
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1735,7 +1735,7 @@ navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 ### Etapa 08 — Funcionalidade Pessoas no frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/08-funcionalidade-pessoas-frontend`.
-Iniciada em 2027-01-02; atividade 8.1 concluída.
+Iniciada em 2027-01-02; atividades 8.1 e 8.2 concluídas.
 
 **Objetivo:** implementar no frontend os fluxos do Cadastro de Pessoas definidos na Etapa 01.
 
@@ -1861,8 +1861,14 @@ Iniciada em 2027-01-02; atividade 8.1 concluída.
 **Atividades** (planejamento aprovado em 2027-01-02):
 
 - [x] **8.1** — Planejamento no roteiro · Concluída em 2027-01-02
-- [ ] **8.2** — Sessão: o `retorno` na ida ao login pelo interceptor e o prazo do token
-  pelo tempo restante
+- [x] **8.2** — Sessão: o `retorno` na ida ao login pelo interceptor e o prazo do token
+  pelo tempo restante · Concluída em 2027-01-02
+  - O guard da sessão e o interceptor montam o `retorno` pela mesma função; já no login,
+    a renovação recusada não leva a outra navegação.
+  - O prazo do token conta pelo cabeçalho `Date` e, sem ele, pelo relógio da máquina.
+    Custo aceito: em alguns navegadores, o tempo não conta com o computador suspenso, e a
+    primeira chamada depois disso pode receber 401, seguido da renovação e da repetição.
+  - A conferência do cabeçalho `Date` no fluxo real fica na verificação manual da 8.10.
 - [ ] **8.3** — Layout: menu em telas estreitas, página "não encontrada" e o teste do
   CA-E07-11 ajustado
 - [ ] **8.4** — Cliente da API e listagem: `PessoasClient`, rota `/pessoas`, item
@@ -2141,14 +2147,15 @@ registrada:
   uma chamada à API leva ao login com o `retorno` da tela atual, pela mesma regra do guard
   da sessão. A alternativa avaliada foi confirmada. Alternativa descartada: o login num
   diálogo sobre a tela atual. Custo aceito: o digitado num formulário se perde na ida ao
-  login. O código entra na atividade 8.2.
+  login. O código entrou na atividade 8.2, concluída em 2027-01-02.
 - **PENDÊNCIA-25 — Relógio da máquina adiantado:** resolvida em 2027-01-02 nas decisões
   técnicas da Etapa 08 ("Sessão"): a sessão guarda o prazo do token de acesso como tempo
   restante, calculado pelo cabeçalho `Date` da resposta e contado com
   `performance.now()`; sem o `Date`, vale o cálculo atual. A alternativa avaliada foi
   confirmada. Alternativas descartadas: a duração do token informada pela API, que muda o
   contrato e o ADR 0009, e o prazo lido de dentro do token. Custo aceito: a dependência do
-  cabeçalho `Date`, com precisão de um segundo. O código entra na atividade 8.2.
+  cabeçalho `Date`, com precisão de um segundo. O código entrou na atividade 8.2,
+  concluída em 2027-01-02.
 
 ---
 
