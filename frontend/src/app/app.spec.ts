@@ -78,16 +78,39 @@ describe('App', () => {
     expect(tela().querySelector('app-layout main h1')?.textContent).toBe('Início');
   });
 
-  // CA-E07-11 e D6 — com sessão, o login e um endereço que não existe vão para o início
-  it('leva ao início quem tem sessão e abre o login ou um endereço que não existe', async () => {
+  // CA-E07-11 e D6 — com sessão, o login vai para o início
+  it('leva ao início quem tem sessão e abre o login', async () => {
     await abrirComRenovacao('/', true);
 
-    for (const url of ['/login', '/nao-existe']) {
-      await router.navigateByUrl(url);
-      await fixture.whenStable();
+    await router.navigateByUrl('/login');
+    await fixture.whenStable();
 
-      expect(router.url).toBe('/');
-      expect(tela().querySelector('app-layout main h1')?.textContent).toBe('Início');
-    }
+    expect(router.url).toBe('/');
+    expect(tela().querySelector('app-layout main h1')?.textContent).toBe('Início');
+  });
+
+  // CA-E08-04 — com sessão, o endereço que não existe mostra a página dentro do layout
+  it('mostra a página não encontrada dentro do layout, com o link para o início', async () => {
+    await abrirComRenovacao('/nao-existe', true);
+
+    expect(router.url).toBe('/nao-existe');
+    expect(tela().querySelector('app-layout main h1')?.textContent).toBe('Página não encontrada');
+
+    const link = tela().querySelector('app-layout main a') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('Ir para o início');
+    link.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/');
+    expect(tela().querySelector('app-layout main h1')?.textContent).toBe('Início');
+  });
+
+  // CA-E08-04 — sem sessão, o endereço que não existe vai para o login com o retorno
+  it('leva ao login com o retorno quem abre um endereço que não existe sem sessão', async () => {
+    await abrirComRenovacao('/nao-existe', false);
+
+    expect(router.url).toBe('/login?retorno=%2Fnao-existe');
+    expect(tela().querySelector('app-login form')).not.toBeNull();
+    expect(tela().querySelector('app-layout')).toBeNull();
   });
 });

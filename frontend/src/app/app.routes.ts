@@ -5,7 +5,8 @@ import { Layout } from './core/layout/layout';
 
 /**
  * O login fica aberto; as demais rotas ficam dentro do layout, com o guard da sessão, que roda
- * ao entrar nele (D6 da 7.6). As funcionalidades são carregadas sob demanda.
+ * ao entrar nele (D6 da 7.6), inclusive a página "não encontrada", a última (D8 da 8.1). As
+ * funcionalidades são carregadas sob demanda.
  */
 export const routes: Routes = [
   {
@@ -23,7 +24,11 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
       },
+      {
+        path: '**',
+        loadComponent: () =>
+          import('./features/nao-encontrada/nao-encontrada').then((m) => m.NaoEncontrada),
+      },
     ],
   },
-  { path: '**', redirectTo: '' },
 ];
