@@ -24,9 +24,9 @@
 
 - **Módulo atual:** Cadastro de Pessoas
 - **Última etapa concluída:** Etapa 07 — Fundação do frontend
-- **Etapa atual:** nenhuma em andamento
+- **Etapa atual:** Etapa 08 — Funcionalidade Pessoas no frontend, em andamento
 - **Progresso geral:** 8 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** abertura da Etapa 08 — Funcionalidade Pessoas no frontend
+- **Próxima atividade:** 8.2 — Sessão
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -113,7 +113,7 @@ executada depois dela.
 - ✅ **Etapa 05 — Identidade e resolução de tenant** · Concluída · depende de: Etapa 04 e marco
 - ✅ **Etapa 06 — Casos de uso e API de Pessoas** · Concluída · depende de: Etapas 04 e 05
 - ✅ **Etapa 07 — Fundação do frontend** · Concluída · depende de: Etapa 05
-- ⚪ **Etapa 08 — Funcionalidade Pessoas no frontend** · Não iniciada · depende de: Etapas 06 e 07
+- 🔵 **Etapa 08 — Funcionalidade Pessoas no frontend** · Em andamento · depende de: Etapas 06 e 07
 - ⚪ **Etapa 09 — Fechamento do módulo** · Não iniciada · depende de: Etapas 01 a 08
 
 **Status possíveis:** ✅ Concluída · 🔵 Em andamento · 🟡 Em planejamento · ⚪ Não iniciada ·
@@ -1734,26 +1734,190 @@ navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 
 ### Etapa 08 — Funcionalidade Pessoas no frontend
 
-**Status:** ⚪ Não iniciada.
+**Status:** 🔵 Em andamento, na branch `etapa/08-funcionalidade-pessoas-frontend`.
+Iniciada em 2027-01-02; atividade 8.1 concluída.
 
 **Objetivo:** implementar no frontend os fluxos do Cadastro de Pessoas definidos na Etapa 01.
 
 **Dependências:** Etapas 06 e 07.
 
-**Entregáveis:**
+**Entregáveis** (detalhados em 2027-01-02):
 
-- Telas de cadastro, edição, listagem com paginação e filtros, e exclusão com confirmação,
-  conforme os requisitos da Etapa 01.
+- Sessão: o `retorno` na ida ao login pelo interceptor e o prazo do token pelo tempo
+  restante (PENDÊNCIA-24 e PENDÊNCIA-25).
+- Layout: menu em telas estreitas, item "Pessoas" e página "não encontrada".
+- `PessoasClient`, com os tipos e as chamadas da API de Pessoas escritos à mão.
+- Listagem com busca, filtros, paginação e estado no endereço.
+- Exclusão, restauração e exclusão definitiva pela listagem, com confirmação.
+- Formulário de cadastro, edição e consulta só de leitura da pessoa excluída, com os
+  papéis, os endereços, os contatos, as máscaras e a foto.
+- Busca por CEP e consulta de CNPJ (RF-02 e RF-03).
 - Testes de componentes e serviços com Vitest.
 
-A forma do formulário depende da PENDÊNCIA-01, da DECISÃO-01 e das RN-15 a RN-23 dos requisitos.
+**Decisões técnicas** (aprovadas em 2027-01-02):
 
-**Decisões pendentes:** PENDÊNCIA-24 e PENDÊNCIA-25, surgidas no fechamento da Etapa 07.
+- **Telas e rotas:** `/pessoas` (listagem), `/pessoas/nova` (cadastro) e `/pessoas/:id`
+  (edição e, para a pessoa excluída, consulta só de leitura, sem Salvar, como pede o
+  RF-10; a pessoa inexistente ou de outra empresa mostra "pessoa não encontrada"), na
+  pasta `features/pessoas/`, com lazy loading. As ações do ciclo de vida ficam na
+  listagem, com diálogo de confirmação (`MatDialog`); depois de salvar, a tela volta à
+  listagem, com os filtros anteriores e um aviso curto (`MatSnackBar`). Menu com
+  "Início" e "Pessoas"; a tela de início fica como está. Descartados: tela de consulta
+  separada do formulário, as ações também no formulário, ficar no formulário depois de
+  salvar e o início levando direto a `/pessoas`.
+- **Cliente da API:** a escolha deixada pela Etapa 06 ("OpenAPI"): tipos e chamadas de
+  `/api/pessoas` e `/api/pessoas/{id}/foto` escritos à mão no `PessoasClient`, só com o
+  transporte, como o `IdentidadeClient`. Uma mudança no contrato não vira erro de
+  compilação no frontend; gatilho para rever: o segundo módulo no frontend ou um desvio de
+  contrato encontrado em uso. Descartados: os tipos gerados pelo `openapi-typescript` e o
+  cliente inteiro gerado, como o `ng-openapi-gen`.
+- **Recusas ([ADR 0006](adr/0006-formato-das-recusas-da-api.md)):** o formulário tem a
+  forma do contrato, e cada motivo 400 com `campo` aparece no seu controle (por exemplo,
+  `enderecos[1].cep`); o motivo sem `campo`, ou sem controle, vai para uma lista no topo,
+  na ordem recebida, para que nenhum motivo da RN-24 se perca. No 409, a mensagem da API
+  fica no topo, o digitado continua, e "Abrir de novo" recarrega a pessoa (RNF-03); no
+  404, "pessoa não encontrada" substitui o formulário; com o servidor fora do ar, a
+  mensagem própria fica no topo, e o digitado continua. A recusa de uma ação da listagem
+  aparece num aviso, e a listagem é recarregada. Descartados: todos os motivos só no
+  topo, recarregar a pessoa automaticamente no 409 e a recusa da ação dentro do diálogo.
+- **Formulário:** um só formulário para o cadastro e a alteração (PENDÊNCIA-01), em
+  página única, com as seções na ordem da seção 5 dos requisitos e dos motivos da RN-24:
+  dados da pessoa, documento e dados fiscais, papéis (DECISÃO-01 e RN-15 a RN-20),
+  endereços e contatos (RN-21 a RN-23). Rótulos conforme o tipo ("Nome" ou "Razão
+  social", "CPF" ou "CNPJ" e os demais) e aviso de revisão na troca de tipo de uma pessoa
+  já cadastrada (RN-24). Cada papel tem uma marcação; desmarcado, vai `null` (retirada,
+  RN-29), e o papel retirado, remarcado, recebe os dados guardados para revisão. A
+  condição de pagamento (RN-16) não aparece, e o valor guardado volta sem mudança na
+  alteração. Descartado: abas (`MatTabs`), que escondem o erro de uma aba fechada.
+- **Validação no frontend:** só o que não se consegue enviar (data incompleta ou
+  inexistente e número que não se lê), com o erro no campo; as regras de negócio
+  (obrigatório, tamanho, faixa, formato do e-mail e dígito verificador) ficam com a API,
+  como no login da Etapa 07. Descartado: repetir as RN-01 a RN-23 no frontend.
+- **Máscaras:** diretiva própria em `shared/mascaras/`, sem pacote e sem calendário
+  (custo aceito da PENDÊNCIA-10): CPF ou CNPJ conforme o tipo, CEP, celular e telefone,
+  data em DD/MM/AAAA, convertida em AAAA-MM-DD, e valores em pt-BR, convertidos em número
+  sem arredondar. Gatilho para rever: um pedido de calendário ou uma máscara nova de regra
+  complexa. Descartados: `ngx-mask`, `MatDatepicker` com adaptador de datas e a
+  formatação só ao sair do campo.
+- **Vendedor responsável:** autocomplete pela listagem (papel Vendedor, situação `Ativas`
+  e o termo), com o nome e o documento; na edição, com o papel Vendedor marcado, a opção
+  "Esta pessoa" (RN-16). A aptidão é conferida pela API, e o vendedor inativo aparece nas
+  opções e é recusado ao salvar. Descartada: lista suspensa com todos os vendedores.
+- **Foto ([ADR 0007](adr/0007-armazenamento-da-foto-da-pessoa.md)):** a foto escolhida,
+  ou a remoção, é enviada no mesmo Salvar, logo depois da pessoa aceita; com a pessoa
+  gravada e a foto recusada, abre o formulário da pessoa gravada, com o motivo no topo.
+  Pré-visualização por URL de objeto (CA-37), e a foto guardada é lida com o token, como
+  blob; sem conferência de formato ou tamanho no frontend (RN-08), sem redimensionar nem
+  comprimir. Descartados: o envio ao escolher o arquivo, a volta à listagem quando só a
+  foto falha e a conferência de tamanho e tipo antes da pré-visualização.
+- **Consultas externas (RF-02 e RF-03):** busca por CEP no ViaCEP, que sempre devolve o
+  código IBGE, e consulta de CNPJ na BrasilAPI, chamadas pelo frontend (PENDÊNCIA-16) em
+  HTTPS, sem o token, cada uma num adaptador que devolve um tipo do ERP, para que a troca
+  de serviço mude um só arquivo. A busca por CEP roda ao sair do campo, só com o CEP no
+  formato da RN-21 e alterado desde a última busca; a consulta de CNPJ, pelo botão
+  "Consultar CNPJ", habilitado para a pessoa jurídica (CA-76). Os dados dos sócios não
+  são lidos, e a resposta que chega depois de o CEP ou o CNPJ mudar é descartada. Se o
+  ERP passar a ter CSP, o `connect-src` libera os dois serviços. Descartados: a BrasilAPI
+  também para o CEP (o código IBGE depende do provedor), a CNPJá aberta (fica como
+  substituta, trocando só o adaptador), a CNPJ.ws pública (3 consultas por minuto), a
+  busca ao completar os oito dígitos e um botão de busca em cada endereço.
+- **Listagem:** o estado fica no endereço (`busca`, `situacao`, `papel` e `pagina`), só
+  com os valores diferentes do padrão; um valor desconhecido vale o padrão, e o endereço é
+  corrigido sem nova entrada no histórico. A busca sai 500 ms depois da última tecla, e os
+  filtros, na hora. Tabela (`MatTable`) na ordem da API (RF-09), com os dados formatados
+  na tela; `MatPaginator` com "Página X de Y", só anterior e seguinte; as ações de cada
+  linha em botões de ícone, com `aria-label` e dica. Descartados: o estado num serviço em
+  memória, a busca só com Enter ou botão, a paginação própria e o menu "⋮" por linha.
+- **Avisos da restauração (RN-27):** no `MatSnackBar`: sem avisos, "Pessoa restaurada.";
+  com avisos, o texto de cada um, com o botão "Fechar", sem sumir sozinho. Descartado: um
+  segundo diálogo, depois do de confirmação.
+- **Sessão (PENDÊNCIA-24 e PENDÊNCIA-25):** a renovação recusada durante uma chamada leva
+  ao login com o `retorno` da tela atual, pela regra do guard da sessão; a sessão guarda
+  o prazo do token como tempo restante, calculado pelo cabeçalho `Date` da resposta e
+  contado com `performance.now()`, e, sem o `Date`, vale o cálculo atual. Sem mudança na
+  API nem no [ADR 0009](adr/0009-sessao-no-navegador.md). Gatilho para rever: a
+  publicação atrás de um proxy que remova o `Date`. Descartados: o login num diálogo
+  sobre a tela atual, a duração do token informada pela API e o prazo lido de dentro do
+  token.
+- **Layout:** mantido o da Etapa 07 (barra no topo e menu lateral); abaixo de 960 px, o
+  menu fica recolhido, aberto por cima do conteúdo pelo botão da barra, e a razão social
+  da empresa some; tema atual (Material 3, paletas `azure` e `blue`), só no modo claro. O
+  endereço inexistente mostra "Página não encontrada" dentro do layout, com o guard da
+  sessão, o que muda o comportamento do CA-E07-11. As telas de Pessoas não dependem do
+  layout: sem largura fixa que conte com o menu, sem cor escrita no código (só as
+  variáveis `--mat-sys-*`) e sem nada da barra ou do menu; assim, trocar o layout depois
+  é um detalhe de implementação, sem ADR. Descartados: outras quatro estruturas de
+  layout, o menu fixo sempre, o modo claro e escuro conforme o sistema, outras paletas e
+  cores de marca, e o endereço inexistente levando ao início.
+- **Testes:** Vitest com `TestBed` e o `HttpTestingController`, como na Etapa 07; cada
+  teste cita por comentário o critério que cobre, CA-E08 ou critério de interface dos
+  requisitos; o fechamento confere por busca que cada critério de interface está num
+  `.spec.ts` e existe nos requisitos, sem `it.skip`, `describe.skip` nem `.only`; o fluxo
+  real, com os serviços externos, é verificado manualmente (CA-E08-20). Descartado: o
+  identificador no nome do teste.
+- **Comprovação:** todo teste novo é comprovado falhando com uma alteração descartável,
+  desfeita antes do commit.
 
-**Definition of Done:**
+**Atividades** (planejamento aprovado em 2027-01-02):
 
-- [ ] `ng build` e `npm test` verdes.
-- [ ] Critérios de aceitação de interface cobertos.
+- [x] **8.1** — Planejamento no roteiro · Concluída em 2027-01-02
+- [ ] **8.2** — Sessão: o `retorno` na ida ao login pelo interceptor e o prazo do token
+  pelo tempo restante
+- [ ] **8.3** — Layout: menu em telas estreitas, página "não encontrada" e o teste do
+  CA-E07-11 ajustado
+- [ ] **8.4** — Cliente da API e listagem: `PessoasClient`, rota `/pessoas`, item
+  "Pessoas" no menu, filtros, busca, paginação e estado no endereço
+- [ ] **8.5** — Ações da listagem: excluir, restaurar e excluir definitivamente, com os
+  diálogos de confirmação e a consulta prévia dos vínculos
+- [ ] **8.6** — Formulário: dados da pessoa, documento e dados fiscais, endereços e
+  contatos; máscaras; cadastro, edição e modo só de leitura; recusas
+- [ ] **8.7** — Papéis no formulário: os cinco papéis, a retirada e a reinclusão, e o
+  vendedor responsável
+- [ ] **8.8** — Foto da pessoa
+- [ ] **8.9** — Consultas externas: busca por CEP e consulta de CNPJ
+- [ ] **8.10** — Fechamento: verificação manual do fluxo real, conferência da
+  rastreabilidade, revisão do diff, `/code-review`, `/security-review` e atualização dos
+  documentos
+
+Os critérios de aceitação técnicos da etapa (CA-E08-01 a CA-E08-20) são verificados nas
+atividades 8.2 a 8.10.
+
+Os critérios de interface dos [requisitos](requisitos/cadastro-pessoas.md) são
+classificados assim, e cada um é citado no teste que o cobre:
+
+- **8.4:** CA-376 a CA-382, CA-388 a CA-390, CA-404, CA-405, CA-418 e CA-420; a navegação
+  entre as páginas dos CA-415 a CA-417; a parte de interface dos CA-436 e CA-441.
+- **8.5:** CA-292 e CA-310; a parte de interface dos CA-291, CA-309, CA-368 e CA-369
+  (confirmação e texto do aviso) e dos CA-362, CA-365 e CA-372.
+- **8.6:** CA-275 a CA-277; a parte de interface dos CA-23, CA-24, CA-273 e CA-274; o
+  CA-475.
+- **8.7:** CA-430.
+- **8.8:** CA-37.
+- **8.9:** CA-75 a CA-79, CA-203 a CA-211, CA-213, CA-215, CA-216 e CA-494.
+
+São 56 critérios, todos conferidos nos requisitos. Na conferência dos requisitos contra os
+`Trait` do backend, no planejamento, os CA-430, CA-436, CA-441 e CA-475 estavam sem teste
+e sem etapa no roteiro, e a parte de tela dos CA-362, CA-365 e CA-372 não estava citada;
+os sete entraram nesta etapa. No CA-436 e no CA-441, a tela mostra o que a API devolve, e
+a separação entre as empresas já é provada pelos testes de isolamento da Etapa 06. Os
+critérios da identidade já têm `Trait`, e nenhum fica para esta etapa; os CA-452 a CA-456
+(RNF-04) são da nova medição de desempenho (Etapa 09).
+
+**Decisões pendentes:** nenhuma; a PENDÊNCIA-24 e a PENDÊNCIA-25 foram decididas em
+2027-01-02 e estão em "Resolvidas".
+
+**Definition of Done** (aprovada em 2027-01-02):
+
+- [ ] `dotnet build` e `dotnet test` verdes, sem avisos, e nenhum arquivo de `backend/`
+  alterado na etapa.
+- [ ] `ng build`, `npm test`, `npm run lint` e `npm run format:check` verdes, sem avisos.
+- [ ] CA-E08-01 a CA-E08-20 validados, com a evidência registrada.
+- [ ] Critérios de interface dos requisitos cobertos: cada um citado num `.spec.ts` e
+  existente nos requisitos, conferido por busca no fechamento, sem `it.skip`,
+  `describe.skip` nem `.only` nos testes.
+- [ ] PENDÊNCIA-24 e PENDÊNCIA-25 em "Resolvidas".
+- [ ] Revisão do diff, `/code-review` e `/security-review` feitos antes do merge.
+- [ ] Etapa integrada à `main`.
 
 ---
 
@@ -1807,28 +1971,6 @@ registrada:
   ser oferecidos também como Skills do Claude Code e se vale manter uma biblioteca de
   modelos de prompt para iniciar, verificar e fechar atividades.
 - **Resolução:** avaliação posterior, em decisão separada.
-
-### Etapa 08 — Funcionalidade Pessoas no frontend
-
-**PENDÊNCIA-24 — Endereço pedido na ida ao login pelo interceptor**
-
-- **Descrição:** quando a renovação é recusada durante uma chamada à API, o interceptor
-  leva ao login com a mensagem, mas sem o `retorno`; depois do login, o usuário vai para
-  o início, e não para a tela em que estava.
-- **Resolução:** Etapa 08, quando existirem telas além do início.
-- **Alternativas a avaliar:** o `retorno` com o endereço atual, pela mesma regra do
-  guard da sessão.
-- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
-
-**PENDÊNCIA-25 — Relógio da máquina adiantado**
-
-- **Descrição:** o frontend compara o prazo do token de acesso, informado pela API, com
-  o relógio da máquina; com o relógio adiantado mais de cerca de 14,5 minutos, toda
-  chamada à API renova a sessão antes, sem erro, mas com o dobro de chamadas.
-- **Resolução:** Etapa 08.
-- **Alternativas a avaliar:** guardar o tempo restante do token, medido na chegada da
-  resposta, em vez do horário absoluto.
-- **Origem:** `/code-review` do fechamento da Etapa 07, em 2027-01-02.
 
 ### Adiadas
 
@@ -1994,6 +2136,19 @@ registrada:
   Alternativas descartadas: os dois tokens só na memória e o token de renovação no
   `sessionStorage` ou no `localStorage`. Custo aceito: a Api muda nesta etapa, e a
   publicação fica presa à mesma origem ou ao mesmo site.
+- **PENDÊNCIA-24 — Endereço pedido na ida ao login pelo interceptor:** resolvida em
+  2027-01-02 nas decisões técnicas da Etapa 08 ("Sessão"): a renovação recusada durante
+  uma chamada à API leva ao login com o `retorno` da tela atual, pela mesma regra do guard
+  da sessão. A alternativa avaliada foi confirmada. Alternativa descartada: o login num
+  diálogo sobre a tela atual. Custo aceito: o digitado num formulário se perde na ida ao
+  login. O código entra na atividade 8.2.
+- **PENDÊNCIA-25 — Relógio da máquina adiantado:** resolvida em 2027-01-02 nas decisões
+  técnicas da Etapa 08 ("Sessão"): a sessão guarda o prazo do token de acesso como tempo
+  restante, calculado pelo cabeçalho `Date` da resposta e contado com
+  `performance.now()`; sem o `Date`, vale o cálculo atual. A alternativa avaliada foi
+  confirmada. Alternativas descartadas: a duração do token informada pela API, que muda o
+  contrato e o ADR 0009, e o prazo lido de dentro do token. Custo aceito: a dependência do
+  cabeçalho `Date`, com precisão de um segundo. O código entra na atividade 8.2.
 
 ---
 
