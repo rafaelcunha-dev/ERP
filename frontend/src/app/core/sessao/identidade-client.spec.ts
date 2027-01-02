@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AcessoConcedido, IdentidadeClient } from './identidade-client';
+import { AcessoConcedido, IdentidadeClient, RespostaDeAcesso } from './identidade-client';
 
 const ACESSO: AcessoConcedido = {
   tokenDeAcesso: 'token-de-acesso',
@@ -9,6 +9,8 @@ const ACESSO: AcessoConcedido = {
   nomeDoUsuario: 'Ana Souza',
   razaoSocialDaEmpresa: 'Empresa Exemplo Ltda',
 };
+
+const DATA_DO_SERVIDOR = 'Fri, 01 Jan 2027 12:00:00 GMT';
 
 describe('IdentidadeClient', () => {
   let client: IdentidadeClient;
@@ -25,23 +27,27 @@ describe('IdentidadeClient', () => {
   afterEach(() => http.verify());
 
   // D4 (7.5) — login com e-mail e senha, sem o cabeçalho próprio
-  it('entra com POST /api/identidade/login e devolve o corpo como veio', () => {
-    let recebido: AcessoConcedido | undefined;
-    client.entrar('ana@empresa.com', 'senha-secreta').subscribe((acesso) => (recebido = acesso));
+  // CA-E08-02 — o cabeçalho Date da resposta chega à sessão, como veio
+  it('entra com POST /api/identidade/login e devolve o corpo e o Date como vieram', () => {
+    let recebido: RespostaDeAcesso | undefined;
+    client
+      .entrar('ana@empresa.com', 'senha-secreta')
+      .subscribe((resposta) => (recebido = resposta));
 
     const pedido = http.expectOne('/api/identidade/login');
     expect(pedido.request.method).toBe('POST');
     expect(pedido.request.body).toEqual({ email: 'ana@empresa.com', senha: 'senha-secreta' });
     expect(pedido.request.headers.has('X-ERP-Sessao')).toBe(false);
-    pedido.flush(ACESSO);
+    pedido.flush(ACESSO, { headers: { Date: DATA_DO_SERVIDOR } });
 
-    expect(recebido).toEqual(ACESSO);
+    expect(recebido).toEqual({ acesso: ACESSO, dataDoServidor: DATA_DO_SERVIDOR });
   });
 
   // ADR 0009, seções 2 e 3 — renovação sem corpo, com o cabeçalho próprio
+  // CA-E08-02 — sem o Date na resposta, a sessão recebe null
   it('renova com POST /api/identidade/renovacao, sem corpo e com X-ERP-Sessao: 1', () => {
-    let recebido: AcessoConcedido | undefined;
-    client.renovar().subscribe((acesso) => (recebido = acesso));
+    let recebido: RespostaDeAcesso | undefined;
+    client.renovar().subscribe((resposta) => (recebido = resposta));
 
     const pedido = http.expectOne('/api/identidade/renovacao');
     expect(pedido.request.method).toBe('POST');
@@ -49,7 +55,7 @@ describe('IdentidadeClient', () => {
     expect(pedido.request.headers.get('X-ERP-Sessao')).toBe('1');
     pedido.flush(ACESSO);
 
-    expect(recebido).toEqual(ACESSO);
+    expect(recebido).toEqual({ acesso: ACESSO, dataDoServidor: null });
   });
 
   // ADR 0009, seções 2 e 3 — saída sem corpo, com o cabeçalho próprio

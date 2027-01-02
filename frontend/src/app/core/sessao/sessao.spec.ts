@@ -77,11 +77,14 @@ describe('Sessao', () => {
   afterEach(() => {
     http.verify();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  function entrarCom(resposta: AcessoConcedido): void {
+  function entrarCom(resposta: AcessoConcedido, dataDoServidor?: string): void {
     sessao.entrar('ana@empresa.com', 'senha-secreta').subscribe();
-    http.expectOne('/api/identidade/login').flush(resposta);
+    http
+      .expectOne('/api/identidade/login')
+      .flush(resposta, { headers: dataDoServidor === undefined ? {} : { Date: dataDoServidor } });
   }
 
   // ADR 0009, seção 1 — o token de acesso fica só na memória
@@ -120,6 +123,31 @@ describe('Sessao', () => {
 
     entrarCom(acesso('token-2', 29));
     expect(sessao.precisaRenovar()).toBe(true);
+  });
+
+  // CA-E08-02 — relógio da máquina adiantado: o prazo vem do Date da resposta
+  it('conta o prazo pelo Date da resposta, com o relógio da máquina adiantado', () => {
+    const agora = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+    vi.setSystemTime(AGORA.getTime() + 20 * 60_000);
+
+    entrarCom(acesso('token-1', 900), AGORA.toUTCString());
+    expect(sessao.precisaRenovar()).toBe(false);
+
+    agora.mockReturnValue(1_000 + (900 - 31) * 1_000);
+    expect(sessao.precisaRenovar()).toBe(false);
+
+    agora.mockReturnValue(1_000 + (900 - 29) * 1_000);
+    expect(sessao.precisaRenovar()).toBe(true);
+  });
+
+  // CA-E08-02 — sem o Date, ou com ele ilegível, vale o relógio da máquina
+  it('conta o prazo pelo relógio da máquina sem o Date ou com ele ilegível', () => {
+    vi.setSystemTime(AGORA.getTime() + 20 * 60_000);
+
+    for (const dataDoServidor of [undefined, 'ilegivel']) {
+      entrarCom(acesso('token-1', 900), dataDoServidor);
+      expect(sessao.precisaRenovar()).toBe(true);
+    }
   });
 
   // CA-E07-10 e D6 (7.5) — a renovação passa pelo bloqueio entre abas e troca o token

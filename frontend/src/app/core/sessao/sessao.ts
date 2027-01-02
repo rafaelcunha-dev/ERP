@@ -2,14 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, throwError } from 'rxjs';
 import { BloqueioEntreAbas } from './bloqueio-entre-abas';
-import { AcessoConcedido, IdentidadeClient } from './identidade-client';
+import { IdentidadeClient, RespostaDeAcesso } from './identidade-client';
 
 /** Antecedência para renovar antes do vencimento do token de acesso (D13 da 7.1). */
 export const ANTECEDENCIA_DA_RENOVACAO_MS = 30_000;
 
 interface EstadoDaSessao {
   readonly tokenDeAcesso: string;
-  readonly tokenExpiraEm: Date;
+  /** Instante do vencimento do token no relógio do `performance.now()`, em milissegundos. */
+  readonly venceEm: number;
   readonly nomeDoUsuario: string;
   readonly razaoSocialDaEmpresa: string;
 }
@@ -37,14 +38,12 @@ export class Sessao {
   /** Sem sessão, ou com o token de acesso vencido ou vencendo em menos de 30 segundos. */
   precisaRenovar(): boolean {
     const estado = this.estado();
-    return (
-      estado === null || estado.tokenExpiraEm.getTime() - Date.now() < ANTECEDENCIA_DA_RENOVACAO_MS
-    );
+    return estado === null || estado.venceEm - performance.now() < ANTECEDENCIA_DA_RENOVACAO_MS;
   }
 
   /** Aceito, grava a sessão; recusado, o erro chega a quem chamou, e nada muda. */
   entrar(email: string, senha: string): Observable<void> {
-    return this.identidade.entrar(email, senha).pipe(map((acesso) => this.aplicar(acesso)));
+    return this.identidade.entrar(email, senha).pipe(map((resposta) => this.aplicar(resposta)));
   }
 
   /**
@@ -56,7 +55,7 @@ export class Sessao {
     this.renovacaoEmAndamento ??= this.bloqueio
       .executar(() => this.identidade.renovar())
       .pipe(
-        map((acesso) => this.aplicar(acesso)),
+        map((resposta) => this.aplicar(resposta)),
         catchError((erro: unknown) => {
           if (erro instanceof HttpErrorResponse && erro.status >= 400 && erro.status < 500) {
             this.estado.set(null);
@@ -84,12 +83,23 @@ export class Sessao {
       );
   }
 
-  private aplicar(acesso: AcessoConcedido): void {
+  private aplicar({ acesso, dataDoServidor }: RespostaDeAcesso): void {
     this.estado.set({
       tokenDeAcesso: acesso.tokenDeAcesso,
-      tokenExpiraEm: new Date(acesso.tokenDeAcessoExpiraEm),
+      venceEm: performance.now() + tempoRestante(acesso.tokenDeAcessoExpiraEm, dataDoServidor),
       nomeDoUsuario: acesso.nomeDoUsuario,
       razaoSocialDaEmpresa: acesso.razaoSocialDaEmpresa,
     });
   }
+}
+
+/**
+ * Milissegundos até o vencimento, pela hora do servidor no cabeçalho `Date`: o erro do relógio
+ * da máquina não entra na conta (PENDÊNCIA-25). Sem o `Date`, ou com ele ilegível, pelo relógio
+ * da máquina.
+ */
+function tempoRestante(expiraEm: string, dataDoServidor: string | null): number {
+  const agoraNoServidor = dataDoServidor === null ? Number.NaN : Date.parse(dataDoServidor);
+  const agora = Number.isNaN(agoraNoServidor) ? Date.now() : agoraNoServidor;
+  return Date.parse(expiraEm) - agora;
 }
