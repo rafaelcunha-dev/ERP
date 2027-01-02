@@ -26,7 +26,7 @@
 - **Última etapa concluída:** Etapa 07 — Fundação do frontend
 - **Etapa atual:** Etapa 08 — Funcionalidade Pessoas no frontend, em andamento
 - **Progresso geral:** 8 de 10 etapas concluídas; marco arquitetural concluído
-- **Próxima atividade:** 8.3 — Layout
+- **Próxima atividade:** 8.4 — Cliente da API e listagem
 - **Último trabalho documental:** reorganização dos requisitos no molde
   Dado / Quando / Então (ver a seção 2 de
   [`requisitos/cadastro-pessoas.md`](requisitos/cadastro-pessoas.md)), concluída em
@@ -1735,7 +1735,7 @@ navegador"). Aplicado na Api na atividade 7.3, em 2027-01-01.
 ### Etapa 08 — Funcionalidade Pessoas no frontend
 
 **Status:** 🔵 Em andamento, na branch `etapa/08-funcionalidade-pessoas-frontend`.
-Iniciada em 2027-01-02; atividades 8.1 e 8.2 concluídas.
+Iniciada em 2027-01-02; atividades 8.1 a 8.3 concluídas.
 
 **Objetivo:** implementar no frontend os fluxos do Cadastro de Pessoas definidos na Etapa 01.
 
@@ -1869,8 +1869,14 @@ Iniciada em 2027-01-02; atividades 8.1 e 8.2 concluídas.
     Custo aceito: em alguns navegadores, o tempo não conta com o computador suspenso, e a
     primeira chamada depois disso pode receber 401, seguido da renovação e da repetição.
   - A conferência do cabeçalho `Date` no fluxo real fica na verificação manual da 8.10.
-- [ ] **8.3** — Layout: menu em telas estreitas, página "não encontrada" e o teste do
-  CA-E07-11 ajustado
+- [x] **8.3** — Layout: menu em telas estreitas, página "não encontrada" e o teste do
+  CA-E07-11 ajustado · Concluída em 2027-01-02
+  - O botão "Abrir menu" abre e fecha o menu, com o `aria-expanded`; abaixo de 960 px, a
+    razão social sai da tela.
+  - A página "não encontrada" é a última rota dentro do layout, e as rotas de Pessoas
+    entram antes dela.
+  - Com sessão, o `/login` continua levando ao início (CA-E07-11), e o endereço
+    inexistente segue o CA-E08-04.
 - [ ] **8.4** — Cliente da API e listagem: `PessoasClient`, rota `/pessoas`, item
   "Pessoas" no menu, filtros, busca, paginação e estado no endereço
 - [ ] **8.5** — Ações da listagem: excluir, restaurar e excluir definitivamente, com os
